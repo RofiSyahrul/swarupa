@@ -11,6 +11,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa/` | The library. Its public API is what `src/index.ts` exports. |
 | `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
+| `tests/package/` | The test that installs the packed packages in a project outside the repo. |
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
@@ -24,6 +25,8 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps.
 
 - Run `pnpm check` after each change.
+- Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
+- Pack a package with `pnpm pack`. `npm pack` ignores the paths in `publishConfig`.
 - Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
 - Add files by path (`git add <paths>`), so that a commit has only the files of its change.
 
