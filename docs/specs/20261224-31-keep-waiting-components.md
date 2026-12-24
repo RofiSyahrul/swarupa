@@ -11,12 +11,12 @@ When `reportError()` throws an error, it stops a batch of components. The compon
 2. **The batch still stops, and the caller still gets the error.** To catch the error and continue is different from effects, and hides the error from a test.
 3. **The component that failed does not run again.** The full batch goes back in the queue, because a start or a stop does nothing when it is already done.
 4. **The next batch has the usual sequence: first the stops, then the starts in document order.** Components that came on the page after the error are part of that batch.
-5. **There is no changeset.** The repo has no setup for changesets before #23.
+5. **There is no changeset.** #23 adds the tool for changesets.
 
 ## Out of scope
 
 - The cleanups of the component that failed → #37
-- The setup of changesets → #23
+- The tool for changesets → #23
 - A batch that continues after `reportError()` throws → not planned
 
 ## Checks

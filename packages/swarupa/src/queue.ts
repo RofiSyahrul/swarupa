@@ -3,6 +3,7 @@ import type { Fn } from './types.ts';
 
 export interface Job {
   host: HTMLElement;
+  // The queue can call each function again. When the work is already done, it must do nothing.
   start: Fn;
   stop: Fn;
 }
@@ -41,7 +42,7 @@ export function runQueue() {
       }
     });
   } catch (error) {
-    // The full batch waits for the next one. A job that is already done does nothing there.
+    // The full batch waits for the next one.
     jobs.forEach(enqueue);
     throw error;
   }

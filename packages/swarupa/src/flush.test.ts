@@ -320,19 +320,10 @@ test('the components after an error in a cleanup stop and start in the next batc
 test('the next batch after an error in a microtask runs without flush', async (t) => {
   const log: string[] = [];
   const thrown: string[] = [];
-  // Node stops the test when a microtask throws an error. A browser only reports it.
-  const { queueMicrotask } = globalThis;
-  t.after(() => {
-    globalThis.queueMicrotask = queueMicrotask;
-  });
-  globalThis.queueMicrotask = (run) =>
-    queueMicrotask(() => {
-      try {
-        run();
-      } catch (error) {
-        thrown.push(String(error));
-      }
-    });
+  // happy-dom reports an error in a microtask to the window, as a browser does.
+  const onError = ({ message }: ErrorEvent) => thrown.push(message);
+  window.addEventListener('error', onError);
+  t.after(() => window.removeEventListener('error', onError));
   define('crashing-card', () => {
     throw new Error('broken setup');
   });
@@ -342,6 +333,6 @@ test('the next batch after an error in a microtask runs without flush', async (t
   throwReportedErrors();
   page('<div><crashing-card></crashing-card><next-card></next-card></div>');
   await new Promise((resolve) => setTimeout(resolve));
-  assert.deepEqual(thrown, ['Error: broken setup']);
+  assert.deepEqual(thrown, ['broken setup']);
   assert.deepEqual(log, ['start']);
 });
