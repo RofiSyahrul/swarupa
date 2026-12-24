@@ -1,0 +1,11 @@
+language js(typescript)
+
+or {
+  JsPropertyClassMember(name=$name),
+  JsMethodClassMember(name=$name),
+  JsGetterClassMember(name=$name),
+  JsSetterClassMember(name=$name)
+} where {
+  $name <: r"_[A-Za-z0-9_$]*",
+  register_diagnostic(span=$name, message="Mark a private class member with #, not with _. It is private at runtime, and the minifier makes its name short.", severity="error")
+}

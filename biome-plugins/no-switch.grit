@@ -1,0 +1,5 @@
+language js(typescript)
+
+JsSwitchStatement() as $switch where {
+  register_diagnostic(span=$switch, message="Use an object that maps each case to its value or handler. Two results can be an if or a ternary.", severity="error")
+}
