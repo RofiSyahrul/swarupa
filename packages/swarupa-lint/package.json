@@ -17,6 +17,22 @@
       "default": "./src/index.ts"
     }
   },
+  "files": [
+    "dist",
+    "biome",
+    "biome-manifest.json"
+  ],
+  "publishConfig": {
+    "bin": {
+      "swarupa-lint": "./dist/command.js"
+    },
+    "exports": {
+      ".": {
+        "biome": "./biome-manifest.json",
+        "default": "./dist/index.js"
+      }
+    }
+  },
   "scripts": {
     "test": "node --test 'src/**/*.test.ts'"
   },

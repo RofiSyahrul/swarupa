@@ -10,19 +10,25 @@
   },
   "scripts": {
     "bench": "pnpm --filter swarupa-benchmarks bench",
+    "build": "node scripts/build/main.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm size",
     "lint": "biome check . && node scripts/docs-check/main.ts && knip",
     "lint:fix": "biome check --write .",
     "size": "node scripts/size-check/main.ts",
     "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
+    "test:package": "pnpm build && node --test 'tests/**/*.test.ts'",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@biomejs/biome": "^2.6.12",
     "@types/node": "^26.6.12",
     "knip": "^6.57.0",
     "lefthook": "^2.3.3",
+    "playwright": "^1.66.1",
+    "publint": "^0.3.25",
     "rolldown": "^1.5.1",
+    "rolldown-plugin-dts": "^0.31.3",
     "swarupa-lint": "workspace:*",
     "typescript": "^7.1.2"
   }

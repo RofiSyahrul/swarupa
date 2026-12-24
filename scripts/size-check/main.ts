@@ -7,13 +7,12 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { build } from 'rolldown';
+import { browserCode } from '../build/browser-code.ts';
 import { checkSize, compareSizes } from './rules.ts';
 
 async function measure(folder: string): Promise<number> {
   const { output } = await build({
-    input: join(folder, 'packages', 'swarupa', 'src', 'index.ts'),
-    output: { format: 'esm', minify: true },
-    transform: { target: 'es2022' },
+    ...browserCode(join(folder, 'packages', 'swarupa')),
     write: false,
   });
   return gzipSync(output[0].code).length;
