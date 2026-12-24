@@ -12,8 +12,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "lint": "biome check . && node scripts/docs-check/main.ts",
     "lint:fix": "biome check --write .",
-    "test": "node --test 'scripts/**/*.test.ts'",
-    "typecheck": "tsc --noEmit"
+    "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

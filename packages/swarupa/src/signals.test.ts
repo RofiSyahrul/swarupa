@@ -1,0 +1,778 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
+import { createScope, onCleanup } from './scope.ts';
+import { computed, effect, runEffects, signal } from './signals.ts';
+
+test('an effect runs immediately, and again in a microtask when a signal that it read changes', async () => {
+  const count = signal(1);
+  const other = signal('a');
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+  assert.deepEqual(seen, [1], 'the first run is immediate');
+
+  count.value = 2;
+  assert.equal(count.value, 2, 'the new value is ready immediately');
+  assert.deepEqual(seen, [1], 'the new run waits');
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 2]);
+
+  count.value = 2;
+  other.value = 'b';
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 2], 'the same value and another signal do not start the effect');
+});
+
+test('an effect follows a signal that it reads for the first time in a later run', async () => {
+  const show = signal(false);
+  const name = signal('apple');
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(show.value ? name.value : 'Hidden');
+  });
+
+  show.value = true;
+  await Promise.resolve();
+  name.value = 'banana';
+  await Promise.resolve();
+
+  assert.deepEqual(seen, ['Hidden', 'apple', 'banana']);
+});
+
+test('a read outside an effect does not add the last effect to the signal', async () => {
+  const count = signal(1);
+  const other = signal('a');
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    count.value;
+  });
+
+  assert.equal(other.value, 'a', 'this read is after the effect, not in it');
+  other.value = 'b';
+  await Promise.resolve();
+
+  assert.equal(runs, 1);
+});
+
+test('many changes in the same task start an effect only one time', async () => {
+  const first = signal('apple');
+  const last = signal('plum');
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(`${first.value} ${last.value}`);
+  });
+
+  first.value = 'banana';
+  first.value = 'cherry';
+  last.value = 'date';
+  await Promise.resolve();
+  assert.deepEqual(seen, ['apple plum', 'cherry date']);
+
+  last.value = 'elderberry';
+  await Promise.resolve();
+  assert.deepEqual(
+    seen,
+    ['apple plum', 'cherry date', 'cherry elderberry'],
+    'a later change starts it again',
+  );
+});
+
+test('an effect does not follow a signal that its last run did not read', async () => {
+  const show = signal(true);
+  const name = signal('apple');
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(show.value ? name.value : 'Hidden');
+  });
+
+  show.value = false;
+  await Promise.resolve();
+  name.value = 'banana';
+  await Promise.resolve();
+  assert.deepEqual(seen, ['apple', 'Hidden'], 'the last run did not read the name');
+
+  show.value = true;
+  await Promise.resolve();
+  name.value = 'cherry';
+  await Promise.resolve();
+  assert.deepEqual(
+    seen,
+    ['apple', 'Hidden', 'banana', 'cherry'],
+    'the effect follows the name again',
+  );
+});
+
+test('an effect stops with its scope, also when it already waits', async () => {
+  const count = signal(1);
+  const seen: number[] = [];
+  const scope = createScope();
+  scope.run(() => {
+    effect(() => {
+      seen.push(count.value);
+    });
+  });
+
+  count.value = 2;
+  scope.dispose();
+  await Promise.resolve();
+  assert.deepEqual(seen, [1], 'the waiting run does not start');
+
+  count.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1], 'a later change does not start it');
+});
+
+test('effect gives a function that stops it, also from an earlier effect in the same batch', async () => {
+  const count = signal(1);
+  const seen: string[] = [];
+  let stopSecond = () => {};
+  effect(() => {
+    seen.push(`first ${count.value}`);
+    if (count.value === 2) stopSecond();
+  });
+  stopSecond = effect(() => {
+    seen.push(`second ${count.value}`);
+  });
+  effect(() => {
+    seen.push(`third ${count.value}`);
+  });
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, ['first 1', 'second 1', 'third 1', 'first 2', 'third 2']);
+});
+
+test('the browser can free an effect that stops itself and then reads a signal', async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage: () => void = runInNewContext('gc');
+  const done = signal(false);
+  const today = signal(1);
+
+  function startEffect() {
+    const element = { name: 'removed element' };
+    let stop = () => {};
+    stop = effect(() => {
+      element.name;
+      if (done.value) {
+        stop();
+        today.value;
+      }
+    });
+    return new WeakRef(element);
+  }
+  const element = startEffect();
+  done.value = true;
+  await new Promise((resolve) => setTimeout(resolve));
+  collectGarbage();
+
+  assert.equal(element.deref(), undefined);
+  assert.equal(today.value, 1, 'the signal itself is still in use');
+});
+
+test('a cleanup in an effect runs before the next run, and when the effect stops', async () => {
+  const count = signal(1);
+  const log: string[] = [];
+  const stop = effect(() => {
+    const value = count.value;
+    log.push(`run ${value}`);
+    onCleanup(() => log.push(`cleanup ${value}`));
+  });
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(log, ['run 1', 'cleanup 1', 'run 2']);
+
+  stop();
+  assert.deepEqual(log, ['run 1', 'cleanup 1', 'run 2', 'cleanup 2']);
+});
+
+test('an effect in an effect stops before the next run of the outer one', async () => {
+  const outer = signal('a');
+  const inner = signal(1);
+  const seen: string[] = [];
+  effect(() => {
+    const name = outer.value;
+    effect(() => {
+      seen.push(`${name}${inner.value}`);
+    });
+  });
+
+  outer.value = 'b';
+  await Promise.resolve();
+  inner.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, ['a1', 'b1', 'b2'], 'the inner effect of the first run does not run');
+});
+
+test('an effect that throws is reported, and it runs again after the next change', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const failure = new Error('broken effect');
+  const count = signal(1);
+  const seen: string[] = [];
+  effect(() => {
+    if (count.value < 3) throw failure;
+    seen.push(`first ${count.value}`);
+  });
+  assert.deepEqual(reported, [failure], 'the first run does not throw to its caller');
+  effect(() => {
+    seen.push(`second ${count.value}`);
+  });
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(reported, [failure, failure]);
+  assert.deepEqual(seen, ['second 1', 'second 2'], 'the other effect continues');
+
+  count.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(seen, ['second 1', 'second 2', 'first 3', 'second 3']);
+});
+
+test('an endless loop of effects stops with one error, and the next change works', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const looping = signal(true);
+  const count = signal(0);
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+    if (looping.value && runs < 1000) count.value += 1;
+  });
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.ok(runs < 1000, `the guard stops the loop, but the effect ran ${runs} times`);
+  assert.equal(reported.length, 1);
+  assert.match(String(reported[0]), /loop/i);
+  assert.match(
+    (reported[0] as Error).stack ?? '',
+    /signals\.test\.ts/,
+    'it shows the line in the effect',
+  );
+
+  const runsBefore = runs;
+  looping.value = false;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.equal(runs, runsBefore + 1, 'the effect still works');
+});
+
+test('many separate changes, or a short chain of effects, are not an endless loop', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const count = signal(0);
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    if (count.value % 10 !== 0) count.value += 1;
+  });
+
+  for (let change = 0; change < 200; change += 1) {
+    count.value += 1;
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  assert.deepEqual(reported, []);
+  assert.equal(count.value, 2000);
+  assert.equal(runs, 2001);
+});
+
+test('one batch with many effects is not an endless loop', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const first = signal(0);
+  const second = signal(0);
+  const last = signal(0);
+  effect(() => {
+    last.value;
+  });
+  let runs = 0;
+  effect(() => {
+    second.value = first.value;
+  });
+  for (let index = 0; index < 150; index += 1) {
+    effect(() => {
+      last.value = second.value;
+      runs += 1;
+    });
+  }
+
+  first.value = 1;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(reported, []);
+  assert.equal(runs, 300);
+});
+
+test('an endless loop stops when two effects change the same signal', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const count = signal(0);
+  let runs = 0;
+  const addOne = () => {
+    runs += 1;
+    // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+    if (runs < 1000) count.value += 1;
+  };
+  effect(addOne);
+  effect(addOne);
+
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.ok(runs < 1000, `the guard stops the loop, but the effects ran ${runs} times`);
+  assert.equal(reported.length, 2, 'one error for each effect');
+});
+
+test('a computed value calculates only when code reads it, and one time for each change', () => {
+  const count = signal(2);
+  let calculations = 0;
+  const double = computed(() => {
+    calculations += 1;
+    return count.value * 2;
+  });
+  assert.equal(calculations, 0, 'no code reads it yet');
+
+  assert.equal(double.value, 4);
+  assert.equal(double.value, 4);
+  assert.equal(calculations, 1, 'the second read gets the kept result');
+
+  count.value = 3;
+  count.value = 5;
+  assert.equal(calculations, 1, 'a change does not calculate');
+  assert.equal(double.value, 10, 'the next read never gets the old result');
+  assert.equal(calculations, 2);
+});
+
+test('an effect follows a computed value, and never sees an old one', async () => {
+  const count = signal(1);
+  const double = computed(() => count.value * 2);
+  const text = computed(() => `double is ${double.value}`);
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(text.value);
+  });
+  effect(() => {
+    seen.push(`${count.value}: ${text.value}`);
+  });
+  assert.deepEqual(seen, ['double is 2', '1: double is 2']);
+
+  seen.length = 0;
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen.sort(), ['2: double is 4', 'double is 4'], 'each effect runs one time');
+});
+
+test('each effect that reads a computed value follows it, also when the result is not stale', async () => {
+  const count = signal(1);
+  const double = computed(() => count.value * 2);
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(`first ${double.value}`);
+  });
+  effect(() => {
+    seen.push(`second ${double.value}`);
+  });
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, ['first 2', 'second 2', 'first 4', 'second 4']);
+});
+
+test('a computed value that throws gives the error to its reader, and works after the next change', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const failure = new Error('broken calculation');
+  const count = signal(1);
+  const double = computed(() => {
+    if (count.value === 1) throw failure;
+    return count.value * 2;
+  });
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(double.value);
+  });
+  assert.deepEqual(reported, [failure]);
+  assert.throws(() => double.value, failure, 'a second read does not get an empty result');
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, [4]);
+});
+
+test('a signal does not keep a computed value in memory after its scope goes away', async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage: () => void = runInNewContext('gc');
+  const today = signal(1);
+  const scope = createScope();
+
+  function startComponent() {
+    const element = { name: 'removed element' };
+    scope.run(() => {
+      const label = computed(() => `${element.name} ${today.value}`);
+      assert.equal(label.value, 'removed element 1');
+    });
+    return new WeakRef(element);
+  }
+  const element = startComponent();
+  scope.dispose();
+  await new Promise((resolve) => setTimeout(resolve));
+  collectGarbage();
+
+  assert.equal(element.deref(), undefined);
+  assert.equal(today.value, 1, 'the signal itself is still in use');
+});
+
+test('a read after the scope went away does not get an old result', () => {
+  const count = signal(1);
+  const scope = createScope();
+  const values: { readonly value: number }[] = [];
+  scope.run(() => {
+    values.push(computed(() => count.value * 2));
+  });
+  const [double] = values;
+  assert.equal(double?.value, 2);
+  scope.dispose();
+
+  count.value = 5;
+  assert.equal(double?.value, 10);
+  count.value = 7;
+  assert.equal(double?.value, 14);
+});
+
+test('an endless loop does not leave an old value in other effects and computed values', async () => {
+  globalThis.reportError = () => {};
+  const count = signal(0);
+  const copies = [computed(() => count.value), computed(() => count.value)];
+  let runs = 0;
+  let seen = 0;
+  effect(() => {
+    runs += 1;
+    // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+    if (runs < 1000) count.value += 1;
+  });
+  effect(() => {
+    seen = count.value;
+  });
+  for (const copy of copies) effect(() => void copy.value);
+
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.ok(runs < 1000);
+  assert.deepEqual([seen, ...copies.map((copy) => copy.value)], Array(3).fill(count.value));
+});
+
+test('an effect that stops itself also undoes the work that it starts after that', async () => {
+  const done = signal(false);
+  const count = signal(1);
+  const log: string[] = [];
+  let stop = () => {};
+  stop = effect(() => {
+    if (!done.value) return;
+    stop();
+    onCleanup(() => log.push('cleanup'));
+    effect(() => {
+      log.push(`inner ${count.value}`);
+    });
+  });
+  done.value = true;
+  await Promise.resolve();
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(log, ['inner 1', 'cleanup']);
+});
+
+test('a diamond with many levels takes one calculation for each value', async () => {
+  const count = signal(1);
+  let calculations = 0;
+  const counted = (fn: () => number) =>
+    computed(() => {
+      calculations += 1;
+      return fn();
+    });
+  let last: { readonly value: number } = count;
+  for (let level = 0; level < 40; level++) {
+    const previous = last;
+    const left = counted(() => previous.value);
+    const right = counted(() => previous.value);
+    last = counted(() => (left.value + right.value) / 2);
+  }
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(last.value);
+  });
+  calculations = 0;
+
+  const change = () => {
+    count.value = 2;
+  };
+  // If each path sends its own message, the change needs 2 ** 40 of them and never ends. The time
+  // limit only stops that case.
+  runInNewContext('change()', { change }, { timeout: 5000 });
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 2]);
+  assert.equal(calculations, 40 * 3);
+});
+
+test('an effect does not run when the result of its computed value is the same', async () => {
+  const count = signal(1);
+  const isPositive = computed(() => count.value > 0);
+  let labels = 0;
+  const label = computed(() => {
+    labels += 1;
+    return isPositive.value ? 'positive' : 'not positive';
+  });
+  const log: string[] = [];
+  effect(() => {
+    log.push(label.value);
+    onCleanup(() => log.push('cleanup'));
+  });
+
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(log, ['positive'], 'the cleanup of the last run also waits');
+  assert.equal(labels, 1, 'a computed value does not calculate again for the same value');
+
+  count.value = -1;
+  await Promise.resolve();
+  assert.deepEqual(log, ['positive', 'cleanup', 'not positive']);
+});
+
+test('an effect does not run when a signal gets its old value again in the same task', async () => {
+  const count = signal(1);
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+  count.value = 2;
+  count.value = 1;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1]);
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 2]);
+});
+
+test('an effect follows the signals of its last run when the sequence of the reads changes', async () => {
+  const names = ['a', 'b', 'c'] as const;
+  const signals = { a: signal(0), b: signal(0), c: signal(0) };
+  const sequence = signal('abc');
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    for (const name of sequence.value) void signals[name as 'a'].value;
+  });
+  // A second reader of the same signals must keep its place.
+  let otherRuns = 0;
+  effect(() => {
+    otherRuns += 1;
+    for (const name of names) void signals[name].value;
+  });
+
+  for (const next of ['cba', 'b', 'aabba', 'bc', '', 'cabac', 'ab', 'ba', 'c', 'abc']) {
+    sequence.value = next;
+    await Promise.resolve();
+    for (const name of names) {
+      runs = otherRuns = 0;
+      signals[name].value += 1;
+      await Promise.resolve();
+      assert.equal(runs, next.includes(name) ? 1 : 0, `sequence "${next}", change of ${name}`);
+      assert.equal(otherRuns, 1);
+    }
+  }
+});
+
+test('a computed value that changes its own source still tells its readers about a later change', async () => {
+  const count = signal(1);
+  const limited = computed(() => {
+    if (count.value > 10) count.value = 10;
+    return count.value;
+  });
+  count.value = 50;
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(limited.value);
+  });
+  count.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(seen, [10, 3]);
+});
+
+test('a computed value that reads itself is an error', () => {
+  const values: { readonly value: number }[] = [];
+  values.push(computed(() => (values[0]?.value ?? 0) + 1));
+  assert.throws(() => values[0]?.value, /reads itself/);
+});
+
+test('an effect does not run after a computed value that it follows stops it', async () => {
+  const count = signal(1);
+  let stop = () => {};
+  const limited = computed(() => {
+    if (count.value === 2) stop();
+    return count.value;
+  });
+  const seen: number[] = [];
+  stop = effect(() => {
+    seen.push(limited.value);
+  });
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1]);
+});
+
+test('an effect that changes its own signal runs again, also when other code sets the old value', async () => {
+  const count = signal(1);
+  let shown = 0;
+  effect(() => {
+    if (count.value === 1) count.value = 2;
+    shown = count.value;
+  });
+  count.value = 1;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual([count.value, shown], [2, 2]);
+});
+
+test('a computed value that changes its own source calculates again when other code sets the old value', () => {
+  const count = signal(20);
+  const limited = computed(() => {
+    if (count.value > 10) count.value = 10;
+    return count.value;
+  });
+  assert.equal(limited.value, 10);
+  count.value = 20;
+  assert.equal(limited.value, 10);
+  assert.equal(count.value, 10, 'it corrects the source again');
+});
+
+test('the work in a computed value stops before the next calculation, and with its scope', async () => {
+  const count = signal(1);
+  const log: string[] = [];
+  const scope = createScope();
+  scope.run(() => {
+    const double = computed(() => {
+      const value = count.value;
+      onCleanup(() => log.push(`cleanup ${value}`));
+      return value * 2;
+    });
+    effect(() => {
+      log.push(`run ${double.value}`);
+    });
+  });
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(log, ['run 2', 'cleanup 1', 'run 4']);
+  scope.dispose();
+  assert.deepEqual(log, ['run 2', 'cleanup 1', 'run 4', 'cleanup 2']);
+});
+
+test('a batch that an error stops does not block the other effects', async () => {
+  globalThis.reportError = () => {};
+  const count = signal(1);
+  effect(() => {
+    if (count.value === 2) throw new Error('broken effect');
+  });
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+  count.value = 2;
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+  assert.throws(runEffects, /broken effect/);
+  globalThis.reportError = () => {};
+
+  count.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 3]);
+});
+
+test('a chain that is too deep for the call stack gives an error for each change', () => {
+  const count = signal(0);
+  let last: { readonly value: number } = count;
+  for (let i = 0; i < 50_000; i++) {
+    const previous = last;
+    last = computed(() => previous.value + 1);
+    // From the start of the chain, so that these reads are not deep.
+    void last.value;
+  }
+  for (const next of [1, 2]) {
+    assert.throws(() => {
+      count.value = next;
+    }, RangeError);
+  }
+});
+
+test('a computed value that throws keeps its error until a source changes', async () => {
+  globalThis.reportError = () => {};
+  const count = signal(1);
+  let calculations = 0;
+  const first = computed(() => {
+    calculations += 1;
+    if (count.value === 2) throw new Error('broken calculation');
+    return count.value;
+  });
+  const second = computed(() => first.value);
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(second.value);
+  });
+  calculations = 0;
+  count.value = 2;
+  await Promise.resolve();
+  assert.throws(() => second.value, /broken calculation/);
+  assert.equal(calculations, 1);
+  count.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1, 3]);
+});
+
+test('an effect that stops another one does not follow the signals of its cleanup', async () => {
+  const start = signal(false);
+  const other = signal(1);
+  const stopOther = effect(() => {
+    onCleanup(() => void other.value);
+  });
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    if (start.value) stopOther();
+  });
+  start.value = true;
+  await Promise.resolve();
+  runs = 0;
+  other.value = 2;
+  await Promise.resolve();
+  assert.equal(runs, 0);
+});
+
+test('the effects after an error that stops a batch run in the next batch', async () => {
+  globalThis.reportError = () => {};
+  const count = signal(1);
+  const other = signal(1);
+  const double = computed(() => count.value * 2);
+  effect(() => {
+    if (count.value === 1) return;
+    other.value = count.value;
+    throw new Error('broken effect');
+  });
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(`other ${other.value}`);
+  });
+  effect(() => {
+    seen.push(`double ${double.value}`);
+  });
+  seen.length = 0;
+  count.value = 2;
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+  assert.throws(runEffects, /broken effect/);
+  globalThis.reportError = () => {};
+
+  await Promise.resolve();
+  assert.deepEqual(seen.sort(), ['double 4', 'other 2']);
+  count.value = 3;
+  // Two batches: the first effect changes `other`.
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(seen.sort(), ['double 4', 'double 6', 'other 2', 'other 3']);
+});

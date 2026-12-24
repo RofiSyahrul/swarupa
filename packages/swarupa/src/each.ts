@@ -1,0 +1,98 @@
+import { type Context, createContext } from './define.ts';
+import { nameOf } from './name.ts';
+import { createScope, onCleanup, type Scope } from './scope.ts';
+import { effect, type Signal, signal, untracked } from './signals.ts';
+
+interface Row<T> {
+  element: HTMLElement;
+  item: Signal<T>;
+  scope: Scope;
+}
+
+/** The markup of a row, from the `<template>` that is a child of the list. */
+function readList(list: HTMLElement) {
+  const template = list.querySelector<HTMLTemplateElement>(':scope > template');
+  const markup = template?.content.firstElementChild;
+  if (template && markup) return { template, markup };
+  throw new Error(`The list ${nameOf(list)} has no <template> with one element`);
+}
+
+/** Put `element` after `previous`. A row that is already in the list keeps the focus. */
+function placeAfter(previous: Element, element: HTMLElement) {
+  const list = previous.parentElement;
+  // Some browsers do not have moveBefore(). The browser does not permit it for a new element.
+  if (list && element.parentElement === list && 'moveBefore' in list) {
+    list.moveBefore(element, previous.nextSibling);
+  } else {
+    previous.after(element);
+  }
+}
+
+/**
+ * Keep one row in `list` for each item. A row with the same key keeps its element. `setup` runs one
+ * time for each row, with the context of the row and a signal that has its item.
+ */
+export function each<T>(
+  list: HTMLElement,
+  items: () => readonly T[],
+  key: (item: T) => string | number,
+  setup: (row: Context, item: { readonly value: T }) => void,
+): void {
+  const { template, markup } = readList(list);
+  const rows = new Map<string, Row<T>>();
+
+  const newElement = (id: string) => {
+    const element = markup.cloneNode(true) as HTMLElement;
+    element.dataset.key = id;
+    return element;
+  };
+
+  const addRow = (id: string, value: T, element: HTMLElement) => {
+    const row = { element, item: signal(value), scope: createScope() };
+    rows.set(id, row);
+    try {
+      row.scope.run(() => setup(createContext(element), row.item));
+    } catch (error) {
+      reportError(error);
+      row.scope.dispose();
+    }
+  };
+
+  const update = (next: Map<string, T>) => {
+    // The rows on the page can come from the server, or from an earlier setup of the component.
+    const elements = new Map<string, HTMLElement>();
+    for (const element of list.querySelectorAll<HTMLElement>(':scope > [data-key]')) {
+      const id = element.dataset.key ?? '';
+      if (next.has(id) && !elements.has(id)) {
+        elements.set(id, element);
+        continue;
+      }
+      rows.get(id)?.scope.dispose();
+      rows.delete(id);
+      element.remove();
+    }
+
+    let previous: Element = template;
+    for (const [id, value] of next) {
+      const row = rows.get(id);
+      const element = row?.element ?? elements.get(id) ?? newElement(id);
+      if (previous.nextElementSibling !== element) placeAfter(previous, element);
+      previous = element;
+      if (row) row.item.value = value;
+      else addRow(id, value, element);
+    }
+  };
+
+  effect(() => {
+    const next = new Map<string, T>();
+    for (const item of items()) {
+      const id = String(key(item));
+      if (next.has(id)) throw new Error(`The list ${nameOf(list)} has the key "${id}" two times`);
+      next.set(id, item);
+    }
+    untracked(() => update(next));
+  });
+  onCleanup(() => {
+    for (const { scope } of rows.values()) scope.dispose();
+  });
+}
