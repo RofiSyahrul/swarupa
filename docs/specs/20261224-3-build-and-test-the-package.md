@@ -31,9 +31,10 @@ Node does not run TypeScript in `node_modules`, so the source cannot be the pack
 1. Pack both packages. This also builds them.
 2. Run `publint` and `attw` on the packed files.
 3. Copy the test project to a temporary folder, and install the packed files.
-4. Run its typecheck and its build. Open the result in Chromium and use the component.
-5. Open a plain HTML page that loads the installed `swarupa.min.js` from a local server.
-6. Run ESLint, Oxlint, Biome and the command `swarupa-lint` on correct and incorrect files.
+4. Bundle only `on()` from the installed package. The code of the other functions must be gone.
+5. Run its typecheck and its build. Open the result in Chromium and use the component.
+6. Open a plain HTML page that loads the installed `swarupa.min.js` from a local server.
+7. Run ESLint, Oxlint, Biome and the command `swarupa-lint` on correct and incorrect files.
 
 ```html
 <script type="module">

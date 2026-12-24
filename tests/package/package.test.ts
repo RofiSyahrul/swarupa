@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { type Browser, chromium } from 'playwright';
+import { build } from 'rolldown';
 import { checkSize } from '../../scripts/size-check/rules.ts';
 import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
 
@@ -57,6 +58,18 @@ describe('the packed files', () => {
     }
     const { ok, message } = checkSize(gzipSync(code).length);
     assert.ok(ok, message);
+  });
+
+  test('a bundler removes the functions that a page does not use', async () => {
+    const entry = join(outside.root, 'only-on.js');
+    writeFileSync(entry, "export { on } from 'swarupa';\n");
+    const { output } = await build({ input: entry, write: false });
+    assert.ok(output[0].code.includes('addEventListener'));
+    // The full file proves that define(), signal() and onVisible() have these texts.
+    for (const text of ['customElements', 'Endless loop', 'IntersectionObserver']) {
+      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
+      assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
+    }
   });
 
   test('both CDN fields point to the minified file', () => {
