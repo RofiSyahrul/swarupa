@@ -1,6 +1,6 @@
 # The site has a brand and an approved visual design
 
-**Status:** planned. **Issue:** #15
+**Status:** implemented. **Issue:** #15
 **ADRs:** [0001](../adr/0001-enhance-server-html.md), [0012](../adr/0012-docs-in-markdown.md)
 
 The site had no design, and the project had no logo. This issue sets the brand, the CSS variables and the mockups of four pages. The issues that build the site start from these files.
@@ -25,8 +25,10 @@ The site had no design, and the project had no logo. This issue sets the brand, 
 
 ## Design
 
-- `docs/design/` has `landing.html`, `guide.html`, `api.html`, `demo.html`, `states.html`, `site.css`, `tokens.css` and `fonts/`.
+- `docs/design/` has `landing.html`, `guide.html`, `api.html`, `demo.html`, `states.html`, `site.css`, `tokens.css`, `theme.js`, `mockup.js` and `fonts/`.
 - `states.html` shows the buttons, links and fields in each state, with the error of a field.
+- Menus look different from links in a text: the main menu, the section menu and "On this page" have dark or gray text without an underline.
+- Between 861 and 1080 pixels, "On this page" is not visible, because the text needs the width.
 - The mockups open directly from the disk, without a build. They thus have small scripts of their own, and do not load the library.
 - The code in the mockups uses the public API of `packages/swarupa/src/index.ts`. Some functions come later: `fromAttr()` (#7), `bind()` (#8), `provide()` and `inject()` (#9).
 - The code shows the style. It is not documentation, because #10 can change the API.
@@ -41,7 +43,7 @@ The site had no design, and the project had no logo. This issue sets the brand, 
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| There are mockups for phone and desktop, in light and dark. | Open the four pages at 390 and 1360 pixels in both modes: 16 images. No page scrolls horizontally from 320 pixels up. | |
-| The colors, fonts and distances are CSS variables. | A test finds no color and no font name outside `tokens.css`. In `site.css`, each margin, padding and gap uses a variable or 0. | |
-| The text has enough contrast for WCAG 2.2 AA. | A test calculates each pair: 4.5:1 for text, 3:1 for edges of controls. An accessibility check of each page finds no contrast error. | |
-| There is a logo as SVG, with a favicon, and a brand guide with its rules. | The files in `docs/brand/` open, and the colors in `docs/brand.md` are equal to `tokens.css`. | |
+| There are mockups for phone and desktop, in light and dark. | Open the four pages at 390 and 1360 pixels in both modes: 16 images. No page scrolls horizontally from 320 pixels up. | 16 images in Chromium. 1,308 checks in Chromium, Firefox and WebKit at 320, 390, 768, 1024 and 1360 pixels: 0 failed. A wrong width and a wrong color made 57 checks fail. |
+| The colors, fonts and distances are CSS variables. | A test finds no color and no font name outside `tokens.css`. In `site.css`, each margin, padding and gap uses a variable or 0. | `rules.test.ts` in `scripts/design-check/`: "the CSS of the site takes its colors, fonts and distances from the variables". |
+| The text has enough contrast for WCAG 2.2 AA. | A test calculates each pair: 4.5:1 for text, 3:1 for edges of controls. An accessibility check of each page finds no contrast error. | "the text of the site has the contrast of WCAG 2.2 AA" and "the edges of the controls have the contrast of WCAG 2.2 AA". axe finds 0 violations on all pages, in both modes and three browsers. |
+| There is a logo as SVG, with a favicon, and a brand guide with its rules. | The files in `docs/brand/` open, and the colors in `docs/brand.md` are equal to `tokens.css`. | "the brand guide has the same colors as the CSS variables" and "the logo files have only the colors of the CSS variables, black and white". The mockups load the favicon without an error. |
