@@ -1,6 +1,6 @@
 # An error that stops a batch does not lose the other components
 
-**Status:** planned. **Issue:** #31
+**Status:** implemented. **Issue:** #31
 **ADRs:** [0002](../adr/0002-setup-in-a-microtask.md)
 
 When `reportError()` throws an error, it stops a batch of components. The components after it then never start or stop. Now they run in the next batch, as effects do. In a browser, `reportError()` does not throw, so this is a problem of tests.
@@ -23,5 +23,5 @@ When `reportError()` throws an error, it stops a batch of components. The compon
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| After an error stops a batch, the next batch starts and stops the components that still wait. | `flush.test.ts`: an error in a setup, then the other components start in document order, together with a new one. An error in a cleanup, then the other components stop and start. Each component runs one time. One test uses a microtask for the next batch, not `flush()`. | |
-| A test proves this with a `reportError()` that throws. | The new tests fail without the change, and pass with it. | |
+| After an error stops a batch, the next batch starts and stops the components that still wait. | `flush.test.ts`: an error in a setup, then the other components start in document order, together with a new one. An error in a cleanup, then the other components stop and start. Each component runs one time. One test uses a microtask for the next batch, not `flush()`. | The last 3 tests in `flush.test.ts` pass. In Chromium 161, Firefox 162 and WebKit 27.2, the other component answered a click, and the other cleanup ran. With the build of `main`, neither occurred. |
+| A test proves this with a `reportError()` that throws. | The new tests fail without the change, and pass with it. | With the `queue.ts` of `main`, the 3 new tests failed and the other 15 passed. With the change, all 18 pass. |
