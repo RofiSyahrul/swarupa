@@ -255,3 +255,93 @@ test('flush in the error handler of the page does not start a new component befo
   assert.match(log[0] ?? '', REFUSED);
   assert.deepEqual(log.slice(1), ['waiting', 'added']);
 });
+
+/** `reportError()` throws, as in Node without a `reportError()`. */
+function throwReportedErrors() {
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+}
+
+test('the components after an error in a setup start in the next batch, in document order', () => {
+  const log: string[] = [];
+  define('early-card', () => {
+    log.push('early');
+  });
+  define('stopping-card', () => {
+    log.push('stopping');
+    throw new Error('broken setup');
+  });
+  define('patient-card', ({ host }) => {
+    log.push(host.id);
+  });
+  const list = page(
+    '<div><early-card></early-card><stopping-card></stopping-card><patient-card id="last"></patient-card></div>',
+  );
+  throwReportedErrors();
+  assert.throws(flush, /broken setup/);
+  assert.deepEqual(log, ['early', 'stopping']);
+
+  list.lastElementChild?.insertAdjacentHTML(
+    'beforebegin',
+    '<patient-card id="added"></patient-card>',
+  );
+  flush();
+  flush();
+  assert.deepEqual(log, ['early', 'stopping', 'added', 'last']);
+});
+
+test('the components after an error in a cleanup stop and start in the next batch', () => {
+  const log: string[] = [];
+  define('leaving-card', ({ host }) => {
+    onCleanup(() => {
+      log.push(`stop ${host.id}`);
+      if (host.id === 'broken') throw new Error('broken cleanup');
+    });
+  });
+  define('coming-card', () => {
+    log.push('start');
+  });
+  page(
+    '<div><leaving-card id="first"></leaving-card><leaving-card id="broken"></leaving-card><leaving-card id="last"></leaving-card></div>',
+  );
+  flush();
+
+  page('<coming-card></coming-card>');
+  throwReportedErrors();
+  assert.throws(flush, /broken cleanup/);
+  assert.deepEqual(log, ['stop first', 'stop broken']);
+
+  flush();
+  flush();
+  assert.deepEqual(log, ['stop first', 'stop broken', 'stop last', 'start']);
+});
+
+test('the next batch after an error in a microtask runs without flush', async (t) => {
+  const log: string[] = [];
+  const thrown: string[] = [];
+  // Node stops the test when a microtask throws an error. A browser only reports it.
+  const { queueMicrotask } = globalThis;
+  t.after(() => {
+    globalThis.queueMicrotask = queueMicrotask;
+  });
+  globalThis.queueMicrotask = (run) =>
+    queueMicrotask(() => {
+      try {
+        run();
+      } catch (error) {
+        thrown.push(String(error));
+      }
+    });
+  define('crashing-card', () => {
+    throw new Error('broken setup');
+  });
+  define('next-card', () => {
+    log.push('start');
+  });
+  throwReportedErrors();
+  page('<div><crashing-card></crashing-card><next-card></next-card></div>');
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(thrown, ['Error: broken setup']);
+  assert.deepEqual(log, ['start']);
+});

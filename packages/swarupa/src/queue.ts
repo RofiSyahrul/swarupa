@@ -30,13 +30,19 @@ export function runQueue() {
   const jobs = [...queue];
   queue = new Set();
 
-  runAsWork(() => {
-    for (const job of jobs) {
-      if (!job.host.isConnected) job.stop();
-    }
-    for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
-      // The setup of an earlier component can remove this one.
-      if (job.host.isConnected) job.start();
-    }
-  });
+  try {
+    runAsWork(() => {
+      for (const job of jobs) {
+        if (!job.host.isConnected) job.stop();
+      }
+      for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
+        // The setup of an earlier component can remove this one.
+        if (job.host.isConnected) job.start();
+      }
+    });
+  } catch (error) {
+    // The full batch waits for the next one. A job that is already done does nothing there.
+    jobs.forEach(enqueue);
+    throw error;
+  }
 }
