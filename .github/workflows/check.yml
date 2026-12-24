@@ -35,6 +35,8 @@ jobs:
       # The first parent is `main`. In a pull request, GitHub tests a merge commit.
       - name: Compare the size with main
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        # The comparison only informs. `pnpm check` has the limit.
+        continue-on-error: true
         run: |
           git worktree add --detach "$RUNNER_TEMP/main" HEAD^1
           node scripts/size-check/main.ts --base "$RUNNER_TEMP/main" >> "$GITHUB_STEP_SUMMARY"

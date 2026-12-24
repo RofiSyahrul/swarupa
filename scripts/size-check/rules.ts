@@ -15,7 +15,7 @@ export function compareSizes({ base, current }: { base: number; current: number 
   return [
     '| Code | Size, minified, with gzip |',
     '|---|---|',
-    `| \`main\` | ${format(base)} bytes |`,
+    `| \`main\` before this change | ${format(base)} bytes |`,
     `| This change | ${format(current)} bytes (${difference}) |`,
   ].join('\n');
 }

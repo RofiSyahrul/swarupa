@@ -20,7 +20,7 @@ test('the comparison shows both sizes and how much the library grew', () => {
     [
       '| Code | Size, minified, with gzip |',
       '|---|---|',
-      '| `main` | 2,991 bytes |',
+      '| `main` before this change | 2,991 bytes |',
       '| This change | 3,042 bytes (+51) |',
     ].join('\n'),
   );

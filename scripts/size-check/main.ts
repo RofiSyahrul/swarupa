@@ -1,6 +1,6 @@
 /**
  * Check the size of the full browser code of `swarupa`: one bundle, minified, with gzip.
- * With `--base`, compare it with the code in another folder. The output is a Markdown table.
+ * With `--base`, compare it with the code of `main` in another folder. The output is a Markdown table.
  * Usage: node scripts/size-check/main.ts [--base <folder>]
  */
 import { join, resolve } from 'node:path';
@@ -20,6 +20,9 @@ async function measure(folder: string): Promise<number> {
 }
 
 const { base } = parseArgs({ options: { base: { type: 'string' } } }).values;
+if (base === '') {
+  throw new Error('--base needs a folder');
+}
 const current = await measure(join(import.meta.dirname, '..', '..'));
 if (base === undefined) {
   const { ok, message } = checkSize(current);

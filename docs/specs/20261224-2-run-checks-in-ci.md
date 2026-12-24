@@ -7,17 +7,17 @@ Nothing checks a pull request. A GitHub Actions workflow now runs `pnpm check` o
 
 ## Decisions
 
-1. **One job, `check`, runs `pnpm check` and then the size comparison.** CI and a local computer use the same command, and #24 needs only one required check.
-2. **The comparison is a table in the job summary, not a comment.** The workflow stays read-only, and it works for pull requests from forks and Dependabot.
-3. **The size script of the pull request bundles both source trees.** The difference comes only from the code of the library. An update of rolldown shows no difference, but the limit still applies.
+1. **One job, `check`, runs `pnpm check` and then the size comparison.** CI and a local computer then use the same command. #24 needs only one required check.
+2. **The comparison is a table in the job summary, not a comment.** The workflow stays read-only. It also works for pull requests from forks and Dependabot.
+3. **The size script of the pull request bundles both source trees.** The difference comes only from the code of the library. An update of rolldown shows no difference. The limit still applies.
 4. **The comparison uses the first parent of the commit that CI tests.** For a pull request, this is the current `main`. For a push to `main`, it is the commit before it.
-5. **Growth below the limit does not fail the check.** ADR 0008 sets only the limit.
+5. **The comparison never fails the check.** ADR 0008 sets only the limit, and `pnpm check` has it.
 6. **The comparison also runs when `pnpm check` fails.** The difference is most useful when the size is above the limit.
 7. **CI uses Node 24 only.** It is the minimum version in `engines`. The library itself runs in browsers.
 8. **A new push cancels the older run of the same pull request.** A run on `main` always finishes.
 9. **Dependabot makes the updates, not Renovate.** It needs only a file, and no app with write access.
 10. **Updates come once a week, 7 days or more after a release.** The wait lowers the risk of a compromised package. Security updates do not wait.
-11. **One pull request updates all actions, and one has the minor and patch updates of dependencies.** Each major update has its own pull request.
+11. **One pull request updates all actions.** Another one has the minor and patch updates of dependencies. Each major update has its own pull request.
 12. **Two repo settings change.** GitHub rejects an action without a full commit hash. Dependabot alerts and security updates are on.
 13. **The runs on `main` and of Dependabot get their final proof after the merge.** Before the merge, a temporary `push` trigger on the branch proves that path. After the merge, a comment on #2 records both real runs.
 
@@ -27,7 +27,7 @@ Nothing checks a pull request. A GitHub Actions workflow now runs `pnpm check` o
 
 | Code | Size, minified, with gzip |
 |---|---|
-| `main` | 2,991 bytes |
+| `main` before this change | 2,991 bytes |
 | This change | 3,042 bytes (+51) |
 
 The files are `.github/workflows/check.yml` and `.github/dependabot.yml`.
