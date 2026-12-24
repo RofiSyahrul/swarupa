@@ -1,3 +1,4 @@
+import { runAsWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
 export interface Job {
@@ -29,11 +30,13 @@ export function runQueue() {
   const jobs = [...queue];
   queue = new Set();
 
-  for (const job of jobs) {
-    if (!job.host.isConnected) job.stop();
-  }
-  for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
-    // The setup of an earlier component can remove this one.
-    if (job.host.isConnected) job.start();
-  }
+  runAsWork(() => {
+    for (const job of jobs) {
+      if (!job.host.isConnected) job.stop();
+    }
+    for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
+      // The setup of an earlier component can remove this one.
+      if (job.host.isConnected) job.start();
+    }
+  });
 }

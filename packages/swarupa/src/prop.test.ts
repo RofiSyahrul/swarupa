@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { text } from './bindings.ts';
 import { define } from './define.ts';
+import { flush } from './flush.ts';
 import { prop } from './prop.ts';
 import { effect } from './signals.ts';
 import { page } from './testing/dom.ts';
-import { flush } from './testing/index.ts';
 
 interface DayCount extends HTMLElement {
   value: number;

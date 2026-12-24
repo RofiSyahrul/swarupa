@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { createScope, onCleanup } from './scope.ts';
-import { computed, effect, runEffects, signal } from './signals.ts';
+import { computed, effect, runEffects, signal, untracked } from './signals.ts';
 
 test('an effect runs immediately, and again in a microtask when a signal that it read changes', async () => {
   const count = signal(1);
@@ -823,4 +823,74 @@ test('an effect does not run after its own cleanup stops it', async () => {
   count.value = 2;
   await Promise.resolve();
   assert.deepEqual(seen, [1]);
+});
+
+test('untracked gives the result, and the effect does not follow the signals in it', async () => {
+  const draft = signal('a');
+  const user = signal('Ada');
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(`${untracked(() => user.value)} ${draft.value}`);
+  });
+
+  user.value = 'Bo';
+  await Promise.resolve();
+  assert.deepEqual(seen, ['Ada a'], 'the untracked signal does not start the effect');
+  draft.value = 'b';
+  await Promise.resolve();
+  assert.deepEqual(seen, ['Ada a', 'Bo b'], 'the effect follows the read after untracked');
+});
+
+test('a computed value does not follow the signals in untracked', () => {
+  const price = signal(2);
+  const count = signal(3);
+  const total = computed(() => price.value * untracked(() => count.value));
+  assert.equal(total.value, 6);
+  count.value = 4;
+  assert.equal(total.value, 6);
+  price.value = 5;
+  assert.equal(total.value, 20);
+});
+
+test('an error in untracked goes to its caller, and the effect continues to follow signals', async () => {
+  const count = signal(1);
+  const failure = new Error('broken read');
+  const seen: unknown[] = [];
+  effect(() => {
+    try {
+      untracked(() => {
+        throw failure;
+      });
+    } catch (error) {
+      seen.push(error);
+    }
+    seen.push(count.value);
+  });
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, [failure, 1, failure, 2]);
+});
+
+test('the work in untracked still belongs to the effect around it', async () => {
+  const outer = signal('a');
+  const inner = signal(1);
+  const log: string[] = [];
+  const stop = effect(() => {
+    const name = outer.value;
+    untracked(() => {
+      onCleanup(() => log.push(`cleanup ${name}`));
+      effect(() => {
+        log.push(`${name}${inner.value}`);
+      });
+    });
+  });
+  outer.value = 'b';
+  await Promise.resolve();
+  inner.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(log, ['a1', 'cleanup a', 'b1', 'b2'], 'the inner effect of run a stopped');
+  stop();
+  inner.value = 3;
+  await Promise.resolve();
+  assert.deepEqual(log, ['a1', 'cleanup a', 'b1', 'b2', 'cleanup b']);
 });

@@ -3,10 +3,10 @@ import { beforeEach, test } from 'node:test';
 import { text, toggleClass } from './bindings.ts';
 import { define } from './define.ts';
 import { each } from './each.ts';
+import { flush } from './flush.ts';
 import { createScope, onCleanup } from './scope.ts';
 import { effect, signal } from './signals.ts';
 import { page } from './testing/dom.ts';
-import { flush } from './testing/index.ts';
 
 interface Task {
   id: string;
