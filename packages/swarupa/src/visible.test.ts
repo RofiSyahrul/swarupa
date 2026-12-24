@@ -103,3 +103,8 @@ test('the function runs in the scope of the caller, so its cleanup runs with tha
   scope.dispose();
   assert.deepEqual(log, ['visible', 'cleanup']);
 });
+
+test('an element at the bottom edge of the screen counts', () => {
+  onVisible(page('<p>Text</p>'), () => {});
+  assert.equal(options?.rootMargin, undefined, 'a margin can hide the last lines of the page');
+});

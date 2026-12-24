@@ -35,7 +35,7 @@ export function onVisible(element: Element, fn: Fn): Fn {
     },
     // One visible pixel is sufficient. An element taller than the screen can never reach a ratio
     // such as 0.15, so it would stay invisible.
-    { threshold: 0, rootMargin: '0px 0px -40px 0px' },
+    { threshold: 0 },
   );
   // Each call has its own function, so a cancel does not remove the same `fn` of another call.
   const run = inThisScope(fn);
