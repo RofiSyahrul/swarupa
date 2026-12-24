@@ -16,3 +16,12 @@ test('readJson throws an error that names the missing data', () => {
     message: 'Missing embedded JSON "week"',
   });
 });
+
+test('readJson throws an error that names the data that is not JSON', () => {
+  const root = page(
+    '<section><script type="application/json" data-json="week">{"total"</script></section>',
+  );
+  assert.throws(() => readJson(root, 'week'), {
+    message: 'The embedded JSON "week" is not correct',
+  });
+});
