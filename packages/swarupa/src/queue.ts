@@ -3,6 +3,7 @@ import type { Fn } from './types.ts';
 
 export interface Job {
   host: HTMLElement;
+  // The queue can call each function again. When the work is already done, it must do nothing.
   start: Fn;
   stop: Fn;
 }
@@ -30,13 +31,19 @@ export function runQueue() {
   const jobs = [...queue];
   queue = new Set();
 
-  runAsWork(() => {
-    for (const job of jobs) {
-      if (!job.host.isConnected) job.stop();
-    }
-    for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
-      // The setup of an earlier component can remove this one.
-      if (job.host.isConnected) job.start();
-    }
-  });
+  try {
+    runAsWork(() => {
+      for (const job of jobs) {
+        if (!job.host.isConnected) job.stop();
+      }
+      for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
+        // The setup of an earlier component can remove this one.
+        if (job.host.isConnected) job.start();
+      }
+    });
+  } catch (error) {
+    // The full batch waits for the next one.
+    jobs.forEach(enqueue);
+    throw error;
+  }
 }
