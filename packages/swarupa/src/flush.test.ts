@@ -526,9 +526,7 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
 }
 
 test('after an error handler that throws at the limit, other signals still change', () => {
-  globalThis.reportError = (error) => {
-    throw error;
-  };
+  throwReportedErrors();
   const count = signal(0);
   effect(() => {
     // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
@@ -681,3 +679,19 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     assert.deepEqual(reported, []);
   });
 }
+
+test('a component that cannot start does not come back when the error handler throws', () => {
+  let setups = 0;
+  define('stubborn-card', ({ host }) => {
+    setups += 1;
+    // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+    if (setups < 1000) host.append(document.createElement('stubborn-card'));
+  });
+  page('<stubborn-card></stubborn-card>');
+  throwReportedErrors();
+  assert.throws(flush, /<stubborn-card><\/stubborn-card> came on the page after 100 batches/);
+  const setupsBefore = setups;
+  assert.ok(setupsBefore < 1000);
+  flush();
+  assert.equal(setups, setupsBefore);
+});
