@@ -28,8 +28,10 @@ The code is in `benchmarks/signals/`. #12 can add its own folder next to it.
 | File | Content |
 |---|---|
 | `main.ts` | Reads the options, starts the processes, prints the table and writes the file. |
-| `measure.ts` | Measures one case of one engine in its own process. |
+| `processes.ts` | Starts `measure.ts` in a new process, and reads its result. |
+| `measure.ts` | Measures one case of one engine. |
 | `cases.ts` | The 13 cases. |
+| `engine.ts`, `engines.ts` | The functions that an adapter must have, and the list of the adapters. |
 | `engines/<name>.ts` | The adapter of one engine. |
 | `results.ts` | The median, and the check of the results. |
 
@@ -40,6 +42,7 @@ The code is in `benchmarks/signals/`. #12 can add its own folder next to it.
   "versions": { "swarupa": "0.0.0", "alien-signals": "3.2.1" },
   "runtime": { "node": "24.22.2", "v8": "<version>" },
   "computer": { "cpu": "<model>", "cores": 10, "memoryGB": 32, "os": "<name and version>" },
+  "processes": 5,
   "rounds": 100,
   "cases": [{ "name": "<case>", "engines": { "swarupa": { "ms": 0.24, "medians": [0.24] } } }]
 }

@@ -10,6 +10,8 @@
       // The package test starts the other two as commands.
       "ignoreDependencies": ["swarupa-lint", "publint", "@arethetypeswrong/cli"]
     },
+    // The benchmark starts this file in a new process.
+    "benchmarks": { "entry": ["signals/measure.ts"] },
     // The tests start these linters as commands.
     "packages/swarupa-lint": { "ignoreDependencies": ["@biomejs/biome", "oxlint"] }
   }
