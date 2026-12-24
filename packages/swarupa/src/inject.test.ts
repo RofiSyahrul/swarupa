@@ -209,6 +209,7 @@ test('when the setup of the parent throws an error, the next parent wins and no 
   page(
     '<safe-parent data-name="safe"><broken-parent><orphan-child></orphan-child></broken-parent></safe-parent>',
   );
+  defineParent('safe-parent');
   await nextTask();
   define('broken-parent', ({ host }) => {
     provide(host, nameToken, () => 'broken');
@@ -216,9 +217,23 @@ test('when the setup of the parent throws an error, the next parent wins and no 
   });
   await nextTask();
   assert.equal(reported.length, 1);
-  defineParent('safe-parent');
-  await nextTask();
-  assert.deepEqual(seen, [undefined, 'safe']);
+  assert.deepEqual(seen, ['safe']);
+});
+
+test('when a parent stops providing, the next parent outside wins', () => {
+  const outer = page('<div><section><p></p></section></div>');
+  const inner = outer.firstElementChild as HTMLElement;
+  const provides = signal(true);
+  provide(outer, nameToken, () => 'outer');
+  const stop = effect(() => {
+    if (provides.value) provide(inner, nameToken, () => 'inner');
+  });
+  const name = inject(inner.firstElementChild as HTMLElement, nameToken);
+  assert.equal(name.value, 'inner');
+  provides.value = false;
+  flush();
+  assert.equal(name.value, 'outer');
+  stop();
 });
 
 test('when a parent stops providing and there is no other, the value is undefined', () => {

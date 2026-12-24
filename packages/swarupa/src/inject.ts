@@ -18,6 +18,7 @@ interface Shared<T = unknown> {
 
 /** The shared values of each element. The browser can free an element with its values. */
 const provided = new WeakMap<Element, Map<unknown, Shared>>();
+
 /**
  * Share the result of `fn` with the components inside `host`, until the current scope goes away.
  * They get it with `inject()` and the same token.
