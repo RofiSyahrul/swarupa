@@ -142,14 +142,18 @@ export const cases: Record<string, Case> = {
   'Chain of 1,000 computed values': (engine, see) => {
     const { signal, computed, readSignal, readComputed, start } = engine;
     const source = signal(0);
-    start((addEffect) => {
-      let last = computed(() => readSignal(source) + 1);
+    const chain: unknown[] = [];
+    start(() => {
+      chain.push(computed(() => readSignal(source) + 1));
       for (let i = 1; i < SOME; i++) {
-        const previous = last;
-        last = computed(() => readComputed(previous) + 1);
+        const previous = chain[i - 1];
+        chain.push(computed(() => readComputed(previous) + 1));
       }
-      addEffect(() => readComputed(last), see);
     });
+    // From the start of the chain, so that the first read is not 1,000 calls deep. After start(),
+    // because the group of alien-signals follows each value that it reads.
+    for (const one of chain) readComputed(one);
+    start((addEffect) => addEffect(() => readComputed(chain.at(-1)), see));
     return countUp(engine, source);
   },
   'Diamond with 10 levels, 100 changes': (engine, see) => {

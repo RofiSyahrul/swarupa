@@ -15,6 +15,12 @@ for (const engine of Object.keys(engines)) {
     assert.equal(runs, 10_000);
   });
 
+  test(`${engine} calculates a chain of 1,000 computed values`, () => {
+    // The effect sees 1,000, 1,001, 1,002 and 1,003.
+    const { sum, runs } = measureInProcess(engine, 'Chain of 1,000 computed values', 3);
+    assert.deepEqual({ sum, runs }, { sum: 4006, runs: 4 });
+  });
+
   test(`${engine} runs no effect after it stops`, () => {
     // Each round starts 10,000 effects, stops them, then changes their signal.
     const { runs } = measureInProcess(engine, 'Stop 10,000 effects', 3);
