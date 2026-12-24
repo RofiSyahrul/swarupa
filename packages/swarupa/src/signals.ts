@@ -102,7 +102,7 @@ class Effect implements Reader {
   }
 
   notify(link: Link) {
-    noteChange(link);
+    noteChange(this, link);
     if (!this.queued) enqueueEffect(this);
   }
 
@@ -140,7 +140,7 @@ class Computed<T> extends Source<T> implements Reader {
 
   notify(link: Link) {
     this.#stale = true;
-    noteChange(link);
+    noteChange(this, link);
     if (this.#notified) return;
     // Before the message, because a value that read itself is its own reader.
     this.#notified = true;
@@ -161,6 +161,7 @@ class Computed<T> extends Source<T> implements Reader {
       try {
         if (hasChanged(this)) {
           this.#failure = null;
+          undoLastRun(this);
           this.#result = runReader(this, this.#fn);
         }
       } catch (error) {
@@ -248,8 +249,8 @@ function notifyReaders(source: Source) {
 }
 
 /** A source changed. If the current run of its reader read it already, that run used the old value. */
-function noteChange({ reader, run }: Link) {
-  if (reader.cursor && run === reader.run) reader.mustRun = true;
+function noteChange(reader: Reader, link: Link) {
+  if (reader.cursor && link.run === reader.run) reader.mustRun = true;
 }
 
 /** Is a source different from what `reader` got? Asks in the sequence of the reads. */
@@ -281,9 +282,8 @@ function undoLastRun(reader: Reader) {
   if (reader.cleanups?.length) untracked(() => undoWork(reader));
 }
 
-/** Undo the last run of `reader`, then call `fn`. The reader follows only the sources that `fn` reads. */
+/** Call `fn` for `reader`, after undoLastRun(). The reader follows only the sources that `fn` reads. */
 function runReader<T>(reader: Reader, fn: () => T): T {
-  undoLastRun(reader);
   // Not in a shared function with untracked(): each call here makes long chains less deep.
   const prevReader = currentReader;
   reader.run = ++runs;
