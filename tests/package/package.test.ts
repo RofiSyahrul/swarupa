@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
@@ -8,7 +8,7 @@ import { build } from 'rolldown';
 import { checkSize } from '../../scripts/size-check/rules.ts';
 import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
 
-const PACKAGES = ['swarupa', 'swarupa-lint'];
+const PACKAGES = ['swarupa', 'swarupa-testing', 'swarupa-lint'];
 const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
 const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
 
@@ -20,6 +20,8 @@ after(() => outside?.remove());
 
 const readInstalled = (name: string, file: string) =>
   readFileSync(join(outside.root, 'node_modules', name, file), 'utf8');
+
+const readManifest = (name: string) => JSON.parse(readInstalled(name, 'package.json'));
 
 describe('the packed files', () => {
   for (const name of PACKAGES) {
@@ -73,9 +75,14 @@ describe('the packed files', () => {
   });
 
   test('both CDN fields point to the minified file', () => {
-    const { jsdelivr, unpkg } = JSON.parse(readInstalled('swarupa', 'package.json'));
+    const { jsdelivr, unpkg } = readManifest('swarupa');
     assert.deepEqual([unpkg, jsdelivr], ['./dist/swarupa.min.js', './dist/swarupa.min.js']);
   });
+});
+
+test('all packages have the same version', () => {
+  const versions = PACKAGES.map((name) => readManifest(name).version);
+  assert.deepEqual(versions, Array(PACKAGES.length).fill(readManifest('swarupa').version));
 });
 
 describe('the component in a browser', () => {
@@ -215,4 +222,53 @@ describe('the packed swarupa-lint', () => {
       assert.match(result?.output.replace(/\s+/g, ' ') ?? '', message);
     });
   }
+});
+
+// After the typecheck, because the first tests here show that the project does not have happy-dom yet.
+describe('the packed swarupa-testing', () => {
+  test('swarupa is a peer dependency, and its code is not in the build', () => {
+    const { dependencies, peerDependencies, version } = readManifest('swarupa-testing');
+    assert.equal(dependencies, undefined);
+    assert.equal(peerDependencies.swarupa, `^${version}`);
+    const code = readInstalled('swarupa-testing', 'dist/index.js');
+    assert.match(code, /import \{ flush \} from "swarupa"/);
+    assert.ok(readInstalled('swarupa', 'dist/index.js').includes('customElements'));
+    assert.ok(!code.includes('customElements'), 'the code of swarupa is in the build');
+  });
+
+  describe('without happy-dom', () => {
+    before(() => {
+      const folder = join(outside.root, 'node_modules', '@happy-dom');
+      assert.equal(existsSync(folder), false, 'the project has happy-dom');
+    });
+
+    test('Node loads the main entry', () => {
+      const args = ['--input-type=module', '--eval', "import 'swarupa-testing';"];
+      const { ok, output } = run(outside.root, process.execPath, args);
+      assert.ok(ok, output);
+    });
+
+    test('mount, json and cleanup work in a browser', async () => {
+      const input = join(outside.root, 'src', 'mounted-panel.ts');
+      const { output } = await build({ input, write: false });
+      const browser = await chromium.launch();
+      try {
+        const page = await browser.newPage();
+        await page.addScriptTag({ type: 'module', content: output[0].code });
+        const results = await page.evaluate(() => (globalThis as { results?: unknown }).results);
+        assert.deepEqual(results, [true, 'false', { height: 120 }, 'true', false, 'true']);
+      } finally {
+        await browser.close();
+      }
+    });
+  });
+
+  test('the tests of a project pass in Node with a setup file', () => {
+    const name = '@happy-dom/global-registrator';
+    outside.install(`${name}@${readManifest('swarupa-testing').devDependencies[name]}`);
+    const args = ['--import', './setup-tests.js', '--test'];
+    const { ok, output } = run(outside.root, process.execPath, args);
+    assert.ok(ok, output);
+    assert.match(output, /pass 2\n/);
+  });
 });

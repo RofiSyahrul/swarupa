@@ -42,7 +42,7 @@ define('save-button', ({ host, get }) => {
 
 There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
 
-Node has no `reportError()`, so a test setup must define it.
+Node has no `reportError()`. For tests, [`swarupa-testing`](../swarupa-testing/README.md) adds it.
 
 ## How it works
 
@@ -104,6 +104,7 @@ One broken component must not stop the others.
 2. The scope runs the cleanups that the setup added before the error.
 3. The HTML from the server stays on the page, and the queue continues with the next component.
 4. The component counts as active. It thus does not try again when it only moves. It tries again when it leaves and returns in a later task.
+5. If `reportError()` throws an error, as in some tests, the batch stops. The other components go into the next one.
 
 ### Listeners
 

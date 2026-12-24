@@ -1,0 +1,38 @@
+{
+  "name": "swarupa-testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Helpers to test components that use Swarupa.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.js",
+      "./node": "./dist/node.js"
+    }
+  },
+  "scripts": {
+    "prepack": "pnpm --workspace-root build",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "peerDependencies": {
+    "@happy-dom/global-registrator": ">=21",
+    "swarupa": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@happy-dom/global-registrator": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "swarupa": "workspace:*"
+  }
+}

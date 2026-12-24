@@ -18,7 +18,7 @@
     "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
     "test:browser": "pnpm build && playwright test",
     "test:package": "node --test 'tests/**/*.test.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
