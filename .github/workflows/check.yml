@@ -3,7 +3,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [main, 2-run-checks-in-ci]
+    branches: [main]
 
 permissions:
   contents: read
@@ -39,4 +39,4 @@ jobs:
         continue-on-error: true
         run: |
           git worktree add --detach "$RUNNER_TEMP/main" HEAD^1
-          node scripts/size-check/main.ts --base "$RUNNER_TEMP/main" | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/size-check/main.ts --base "$RUNNER_TEMP/main" >> "$GITHUB_STEP_SUMMARY"
