@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type Context, define } from './define.ts';
+import { fromAttr } from './from-attr.ts';
 import { prop } from './prop.ts';
 import { signal, untracked } from './signals.ts';
 import './testing/dom.ts';
@@ -71,4 +72,17 @@ test('untracked has the type of the result of its function', () => {
   same<typeof value, string | null>(true);
   // @ts-expect-error The function gets no argument.
   untracked((count: number) => count);
+});
+
+test('fromAttr accepts each element, and code cannot write its signal', () => {
+  const check = (element: Element, svg: SVGElement) => {
+    const title = fromAttr(element, 'title');
+    same<typeof title.value, string | null>(true);
+    // @ts-expect-error The signal is read-only.
+    title.value = 'One';
+    fromAttr(svg, 'viewBox');
+    // @ts-expect-error The document has no attributes.
+    fromAttr(document, 'title');
+  };
+  assert.ok(check);
 });

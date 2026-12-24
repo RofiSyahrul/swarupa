@@ -29,6 +29,7 @@ define('save-button', ({ host, get }) => {
 | `onVisible(element, fn)` | Runs `fn` one time in the current scope, when the element comes into view. Returns a function that cancels it. |
 | `signal(initial)` | Makes a value that remembers which effects read it. Read and write it with `.value`. |
 | `computed(fn)` | A read-only value that comes from other signals. Calculates only when code reads it, and keeps the result until a signal changes. |
+| `fromAttr(element, name)` | A read-only signal with the text of an attribute, or `null` without the attribute. It follows changes by other code. Stops with the current scope. |
 | `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
 | `untracked(fn)` | Calls `fn` and returns its result. The current effect or computed value does not follow the signals that `fn` reads. |
 | `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. Throws an error in a setup, an effect, a computed value or a cleanup. |
@@ -226,6 +227,28 @@ declare global {
   }
 }
 ```
+
+### Attributes
+
+`fromAttr()` in `src/from-attr.ts` makes a signal that follows an attribute, on each element.
+
+```ts
+const open = fromAttr(get('details'), 'open');
+effect(() => {
+  host.classList.toggle('is-open', open.value !== null);
+});
+```
+
+1. The value is the text of the attribute. An `open` attribute without a value gives `''`, so compare with `null`.
+2. A `MutationObserver` reads the attribute again after each change. Each call has its own observer, because an observer cannot stop for only one element.
+3. The observer watches all attributes. HTML ignores the case of a name such as `tabIndex`, but the filter of the observer does not.
+4. The function returns a computed value, so code cannot write it.
+5. When the scope goes away, the observer stops and the signal keeps its last value. A new setup makes a new signal.
+
+**Limits:**
+
+- The browser reports a change in a microtask. `flush()` does not wait for it, so the signal has the old value until then.
+- Do not set the attribute to a new value each time in an effect that follows it. This is an endless loop without an error.
 
 ### Lists
 
