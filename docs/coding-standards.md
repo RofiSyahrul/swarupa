@@ -5,15 +5,15 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 ## Files and imports
 
 - Use kebab-case for each file and folder. Biome checks this. Fixed names such as `SKILL.md` are exceptions.
-- A relative import goes up at most two parents.
+- A relative import goes up at most two parents, and does not leave its package. Biome checks this.
 - Node runs the TypeScript files directly. Use `import type` for types, `.ts` in imports, and erasable syntax only.
 
 ## Code
 
-- Mark a private class member with `#`. It is private at runtime, and the minifier makes its name short. A class field without `#` is for functions outside the class.
-- Use an object map for three or more results that depend on one key. Two results can be an `if` or a ternary.
+- Mark a private class member with `#`. It is private at runtime, and the minifier makes its name short. Biome checks this. A class field without `#` is for functions outside the class.
+- Use an object map for three or more results that depend on one key. Two results can be an `if` or a ternary. Biome rejects each `switch`.
 - Put a static regex in a constant at the top of the file. Biome checks this. Tests can keep a regex in an assertion.
-- Delete code, exports, files and dependencies that nothing uses.
+- Delete code, exports, files and dependencies that nothing uses. knip checks this.
 - Write a comment only for a reason that the code cannot show.
 
 ## The library

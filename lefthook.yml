@@ -1,0 +1,12 @@
+# All parts of `pnpm check`, on the full repo. A filter on file names can miss a problem.
+output:
+  - summary
+  - failure
+
+pre-commit:
+  parallel: true
+  jobs:
+    - run: pnpm lint
+    - run: pnpm typecheck
+    - run: pnpm test
+    - run: pnpm size
