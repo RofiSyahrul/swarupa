@@ -63,3 +63,17 @@ test('delegate works without a scope, and the function that it returns removes t
   await user.click(button);
   assert.equal(calls, 1);
 });
+
+test('two scopes can listen with the same handler', () => {
+  const target = page('<p></p>');
+  let calls = 0;
+  const handler = () => {
+    calls += 1;
+  };
+  const [first, second] = [createScope(), createScope()];
+  first.run(() => on(target, 'save', handler));
+  second.run(() => on(target, 'save', handler));
+  first.dispose();
+  target.dispatchEvent(new Event('save'));
+  assert.equal(calls, 1);
+});

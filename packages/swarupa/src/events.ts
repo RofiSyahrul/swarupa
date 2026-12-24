@@ -8,8 +8,10 @@ export function on<Target extends EventTarget, Type extends string>(
   handler: (event: EventOf<Target, Type>) => void,
   options?: AddEventListenerOptions,
 ): Fn {
-  target.addEventListener(type, handler as EventListener, options);
-  const cleanup = () => target.removeEventListener(type, handler as EventListener, options);
+  // Each call has its own listener. The browser adds the same function only one time.
+  const listener = (event: Event) => handler(event as EventOf<Target, Type>);
+  target.addEventListener(type, listener, options);
+  const cleanup = () => target.removeEventListener(type, listener, options);
   onCleanup(cleanup);
   return cleanup;
 }
