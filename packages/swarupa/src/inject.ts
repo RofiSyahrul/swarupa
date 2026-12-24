@@ -1,6 +1,6 @@
 import { nameOf } from './name.ts';
-import { enqueue } from './queue.ts';
-import { onCleanup } from './scope.ts';
+import { afterBatch, requestBatch } from './queue.ts';
+import { createScope, onCleanup } from './scope.ts';
 import { computed, signal } from './signals.ts';
 
 declare const typeOfValue: unique symbol;
@@ -18,21 +18,6 @@ interface Shared<T = unknown> {
 
 /** The shared values of each element. The browser can free an element with its values. */
 const provided = new WeakMap<Element, Map<unknown, Shared>>();
-/** For each inject(): search the nearest parent again, if its host is in `changed`. */
-const searches = new Set<(changed: Element) => void>();
-
-/** Another parent can now be the nearest one for the hosts in `changed`. */
-export function searchAgain(changed: Element) {
-  for (const search of searches) {
-    try {
-      search(changed);
-    } catch (error) {
-      // An endless loop. The queue must not get this error, because it then repeats the batch.
-      reportError(error);
-    }
-  }
-}
-
 /**
  * Share the result of `fn` with the components inside `host`, until the current scope goes away.
  * They get it with `inject()` and the same token.
@@ -41,13 +26,18 @@ export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() =>
   const ofHost = provided.get(host) ?? new Map<unknown, Shared>();
   if (ofHost.has(token)) throw new Error(`${nameOf(host)} provides ${String(token)} two times`);
   provided.set(host, ofHost);
-  ofHost.set(token, computed(fn));
-  searchAgain(host);
+  const scope = createScope();
+  scope.run(() => ofHost.set(token, computed(fn)));
+  requestBatch();
   onCleanup(() => {
     ofHost.delete(token);
-    // Later, and only if the host is still on the page. If not, the children also go away, and their
-    // cleanups can use the value.
-    enqueue({ host, start: () => searchAgain(host), stop() {} });
+    // Not now: the cleanups of the children can still use the value.
+    const stop = () => {
+      afterBatch.delete(stop);
+      scope.dispose();
+    };
+    afterBatch.add(stop);
+    requestBatch();
   });
 }
 
@@ -64,10 +54,11 @@ export function inject<T>(host: HTMLElement, token: Token<T>): { readonly value:
     return undefined;
   };
   const nearest = signal(find());
-  const search = (changed: Element) => {
-    if (changed.contains(host)) nearest.value = find();
+  // A host that left the page keeps its last parent.
+  const search = () => {
+    if (host.isConnected) nearest.value = find();
   };
-  searches.add(search);
-  onCleanup(() => searches.delete(search));
+  afterBatch.add(search);
+  onCleanup(() => afterBatch.delete(search));
   return computed(() => nearest.value?.value);
 }

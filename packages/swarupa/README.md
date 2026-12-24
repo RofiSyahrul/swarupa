@@ -106,7 +106,7 @@ The queue does not look at the events. It looks at the position of the element w
 
 | In the microtask | Not active | Active |
 |---|---|---|
-| On the page | Run the setup | Do nothing. The element only moved. |
+| On the page | Run the setup | Keep the state. The element only moved. |
 | Not on the page | Do nothing | Run the cleanups |
 
 Each component has one job, and the queue is a `Set`. A moved element is thus in the queue one time.
@@ -289,15 +289,16 @@ define('theme-label', ({ host, get }) => {
 
 1. `provide()` keeps a computed value for the element and the token in a `WeakMap`. The children thus follow the signals that `fn` reads.
 2. `inject()` goes up from the parent element of `host`, and stops at the first element with a value for the token. A component can thus read the value of its parent and provide a different one.
-3. A child can start before its parent. `inject()` thus keeps the nearest parent in a signal, and searches again when an element around its host provides a value or stops.
-4. A component that moves in one task keeps its state. The queue sees it in the next batch, and each `inject()` in the component searches again. Without a parent, the value is `undefined`.
-5. A parent that stops tells its children in the next batch, and only if it is still on the page. If not, its children also go away, and their cleanups can still use the value.
+3. A child can start before its parent, or move to another one. `inject()` thus keeps the nearest parent in a signal, and searches again at the end of each batch of the queue. `provide()` starts a batch when it begins and when it stops.
+4. The search is one pass after all setups. An effect thus never gets the value of a parent whose setup threw an error. Without a parent, the value is `undefined`.
+5. A host that left the page does not search. The value of its parent stops only at the end of the batch, so all cleanups in the batch can use it.
 6. The same token two times on one element is an error.
 
 **Limits:**
 
 - Outside a scope, nothing stops the two functions. An `inject()` there keeps its host in memory.
-- The search starts again only when a component moves. If other code moves a plain element inside a component, `inject()` for that element keeps its old parent.
+- Only a component tells the queue about a move. If other code moves a plain element, `inject()` for that element searches in the next batch, which can come much later.
+- Each batch of the queue searches one time for each `inject()` on the page.
 - Two copies of the library on one page do not share values.
 
 ### Lists

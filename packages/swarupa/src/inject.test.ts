@@ -198,20 +198,27 @@ test('a row follows a move of its component', () => {
   assert.equal(signals[0]?.value, 'two');
 });
 
-test('when the setup of the parent throws an error, the next parent wins', () => {
-  const signals = defineChild('orphan-child');
-  defineParent('safe-parent');
+test('when the setup of the parent throws an error, the next parent wins and no effect sees its value', async () => {
+  const seen: (string | undefined)[] = [];
+  define('orphan-child', ({ host }) => {
+    const name = inject(host, nameToken);
+    effect(() => {
+      seen.push(name.value);
+    });
+  });
   page(
     '<safe-parent data-name="safe"><broken-parent><orphan-child></orphan-child></broken-parent></safe-parent>',
   );
-  flush();
+  await nextTask();
   define('broken-parent', ({ host }) => {
     provide(host, nameToken, () => 'broken');
     throw new Error('No');
   });
-  flush();
+  await nextTask();
   assert.equal(reported.length, 1);
-  assert.equal(signals[0]?.value, 'safe');
+  defineParent('safe-parent');
+  await nextTask();
+  assert.deepEqual(seen, [undefined, 'safe']);
 });
 
 test('when a parent stops providing and there is no other, the value is undefined', () => {
@@ -250,6 +257,44 @@ test('a child that leaves the page with its parent can use the value in its clea
   flush();
   assert.equal(names.size, 0);
   assert.ok(seen.length === 1 && seen[0] === names, 'the effect runs one time');
+});
+
+test('each cleanup of a child gets the same object, also when the parent makes it in its function', () => {
+  const list: Token<object> = Symbol('list');
+  const seen: unknown[] = [];
+  let calls = 0;
+  define('making-parent', ({ host }) => {
+    provide(host, list, () => ({ call: ++calls }));
+  });
+  define('using-child', ({ host }) => {
+    onCleanup(() => seen.push(parent.value));
+    const parent = inject(host, list);
+    seen.push(parent.value);
+    onCleanup(() => seen.push(parent.value));
+  });
+  const root = page('<making-parent><using-child></using-child></making-parent>');
+  flush();
+  root.remove();
+  flush();
+  assert.deepEqual(seen, [{ call: 1 }, { call: 1 }, { call: 1 }]);
+});
+
+test('a provided value stops following its signals after its parent leaves the page', () => {
+  const name = signal('Ada');
+  let calls = 0;
+  define('stopping-parent', ({ host }) => {
+    provide(host, nameToken, () => {
+      onCleanup(() => calls++);
+      return name.value;
+    });
+  });
+  const signals = defineChild('stopping-reader');
+  const root = page('<stopping-parent><stopping-reader></stopping-reader></stopping-parent>');
+  flush();
+  assert.equal(signals[0]?.value, 'Ada');
+  root.remove();
+  flush();
+  assert.equal(calls, 1);
 });
 
 test('a child in a row that goes away can use the value of the row in its cleanup', async () => {
@@ -296,14 +341,17 @@ test('a child that returns in a later task gets a new signal', () => {
   assert.deepEqual(values(), ['one', 'two']);
 });
 
-test('an effect that moves its component again and again stops with an error', async () => {
+test('an effect that moves its component again and again stops with one error', async () => {
   defineParent('loop-parent');
   let runs = 0;
+  let name: { readonly value: string | undefined } | undefined;
   define('loop-child', ({ host }) => {
-    const name = inject(host, nameToken);
+    const other = inject(host, nameToken);
+    const current = inject(host, nameToken);
+    name = current;
     effect(() => {
       runs++;
-      const next = name.value === 'one' ? 'two' : 'one';
+      const next = current.value === 'one' && other.value ? 'two' : 'one';
       if (runs < 1000) document.querySelector(`[data-name="${next}"]`)?.append(host);
     });
   });
@@ -315,5 +363,37 @@ test('an effect that moves its component again and again stops with an error', a
   await nextTask();
   assert.equal(reported.length, 1);
   assert.match(String(reported[0]), /Endless loop: this change came/);
+  assert.ok(runs < 100);
+
+  // The next batch of components corrects the value.
+  const parent = document.querySelector('loop-child')?.parentElement;
+  defineChild('loop-end');
+  document.body.append(document.createElement('loop-end'));
+  runs = 1000;
+  await nextTask();
+  assert.equal(name?.value, parent?.dataset.name);
+});
+
+test('a loop of moves also stops when the error handler throws', () => {
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+  defineParent('throw-parent');
+  let runs = 0;
+  define('throw-child', ({ host }) => {
+    const name = inject(host, nameToken);
+    effect(() => {
+      runs++;
+      const next = name.value === 'one' ? 'two' : 'one';
+      if (runs < 1000) document.querySelector(`[data-name="${next}"]`)?.append(host);
+    });
+  });
+  page(`
+    <main>
+      <throw-parent data-name="one"><throw-child></throw-child></throw-parent>
+      <throw-parent data-name="two"></throw-parent>
+    </main>`);
+  assert.throws(flush, /Endless loop/);
+  flush();
   assert.ok(runs < 100);
 });
