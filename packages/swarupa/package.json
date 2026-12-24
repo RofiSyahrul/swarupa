@@ -1,0 +1,22 @@
+{
+  "name": "swarupa",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny UI framework for HTML that the server renders.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "node --test 'src/**/*.test.ts'",
+    "test:watch": "node --test --watch 'src/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/user-event": "^14.6.15"
+  }
+}

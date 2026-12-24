@@ -1,5 +1,7 @@
 # The test helpers are a separate package
 
+> **Superseded in part by [ADR 0014](0014-lint-package.md):** the rule about versions is for three packages.
+
 `swarupa-testing` has the helpers for component tests, such as `mount()`. It uses only the public API of `swarupa`. Test code and its optional dependencies thus stay out of the library.
 
 - `swarupa` is a peer dependency. A second copy of the library has its own queue, and `flush()` would then do nothing, without an error.

@@ -1,0 +1,255 @@
+# Swarupa
+
+A tiny UI framework for HTML that the server renders. The name is Sanskrit for "one's own form". The HTML keeps its form, and the script adds only the behavior.
+
+```ts
+import { define, on } from 'swarupa';
+
+define('save-button', ({ host, get }) => {
+  on(get('button'), 'click', () => host.classList.add('saved'));
+});
+```
+
+```html
+<save-button><button>Save</button></save-button>
+```
+
+## API
+
+| Export | Purpose |
+|---|---|
+| `define(tag, setup)` | Registers a component. `setup` gets the context: `host` and the three functions below. |
+| `host` | The element of the component. |
+| `get(selector)` | The only element that matches the CSS selector. Throws an error if there is none, or more than one. |
+| `query(selector)` | The only element that matches, or `null`. Throws an error if there is more than one. |
+| `queryAll(selector)` | An array of all elements that match, in document order. |
+| `on(target, type, handler, options?)` | Listens to an element, the document, the window or a media query. Returns a function that removes the listener. |
+| `delegate(root, type, selector, handler)` | Listens on `root` for events in elements that match `selector`: `root` itself, or an element at any depth in it. `handler` gets the event and the match. Returns a function that removes the listener. |
+| `onCleanup(fn)` | Runs `fn` when the current scope goes away. Outside a scope it does nothing. |
+| `onVisible(element, fn)` | Runs `fn` one time in the current scope, when the element comes into view. Returns a function that cancels it. |
+| `signal(initial)` | Makes a value that remembers which effects read it. Read and write it with `.value`. |
+| `computed(fn)` | A read-only value that comes from other signals. Calculates only when code reads it, and keeps the result until a signal changes. |
+| `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
+| `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
+| `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
+| `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
+| `style(element, name, fn)` | Keeps a style or a CSS variable equal to the result. Write the name as in CSS: `background-color`. |
+| `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
+| `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
+| `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
+
+Tests import `flush()` from `swarupa/testing`. It runs the setups, cleanups and effects immediately, until none waits. Node has no `reportError()`, so a test setup must define it.
+
+## How it works
+
+### Scopes
+
+A scope remembers how to undo work. `src/scope.ts` has all the code.
+
+An **owner** is an object that can have a list of cleanups: a scope, an effect or a computed value.
+
+1. `createScope()` makes an owner. The browser can free the list together with the owner.
+2. `scope.run(fn)` makes this owner the current one, then calls `fn`.
+3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none.
+4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
+5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so the last work is undone first.
+6. If a cleanup throws an error, `undoWork()` gives the error to `reportError()` and continues.
+
+### Components and the queue
+
+`src/define.ts` connects a setup function to an element. `src/queue.ts` decides when the setup runs.
+
+1. The browser tells an element when it comes on the page and when it leaves. Each time, the element adds a job to one queue that all components share.
+2. The first job in an empty queue starts a microtask. The other jobs join the same batch.
+3. The microtask starts after the current code, before the browser paints. It takes the list and empties the queue. A component that a setup adds thus goes into a new batch.
+4. Elements that are not on the page now stop: their scope runs its cleanups.
+5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
+6. Before each start, the queue checks again that the element is on the page. The setup of a parent can remove a child.
+
+**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first.
+
+### Moved elements
+
+A page navigation can remove an element and put it back. The browser reports this as two events, but the component must keep its state.
+
+The queue does not look at the events. It looks at the position of the element when the microtask runs:
+
+| In the microtask | Not active | Active |
+|---|---|---|
+| On the page | Run the setup | Do nothing. The element only moved. |
+| Not on the page | Do nothing | Run the cleanups |
+
+Each component has one job, and the queue is a `Set`. A moved element is thus in the queue one time.
+
+If the element returns in a later task, its cleanups ran already. The setup then runs again.
+
+### Setup errors
+
+One broken component must not stop the others.
+
+1. If a setup throws an error, the component gives the error to `reportError()`. The browser shows it in the console.
+2. The scope runs the cleanups that the setup added before the error.
+3. The HTML from the server stays on the page, and the queue continues with the next component.
+4. The component counts as active. It thus does not try again when it only moves. It tries again when it leaves and returns in a later task.
+
+### Listeners
+
+`src/events.ts` has the two functions.
+
+1. `on()` adds a listener, and gives its removal to `onCleanup()`. The listener goes away with the component.
+2. It uses the same `options` to add and to remove. For a browser, a `capture` listener and a normal listener are different.
+3. It also returns the removal function. Code outside a component has no scope, so it must call this function itself.
+4. `delegate()` uses one `on()` listener for many children. It also works for children that come later.
+5. `closest()` finds the nearest match, from the target of the event up through its parents. It does not stop at the root, so `delegate()` rejects a match that the root does not contain.
+
+### Queries
+
+`createContext()` in `src/define.ts` makes the three functions that find elements in a component. The names and the results are the same as in Testing Library:
+
+| Function | No match | One match | Two or more |
+|---|---|---|---|
+| `get()` | Error | The element | Error |
+| `query()` | `null` | The element | Error |
+| `queryAll()` | `[]` | An array | An array |
+
+1. The argument is a CSS selector. The functions search in the component only. In the setup of a row, they search in that row only.
+2. One match is the rule, because a selector such as `button` can also find an element of a nested component. The error shows the selector and the number of matches. Then write a longer selector: `.bar button`.
+3. Each call searches again. It thus also finds an element that came after the setup.
+4. Use the simplest clear selector: a tag, then a class, then a `data-*` attribute for repeated parts.
+5. The selector gives the TypeScript type. `get('.bar button')` is an `HTMLButtonElement`. A selector without a tag at its end gives an `HTMLElement`. `src/types.ts` reads the tag from the selector.
+
+**Limit:** a selector can match one incorrect element. `text()` finds this error only if the element has child elements. Test the result on the page.
+
+### Elements that come into view
+
+`onVisible()` in `src/visible.ts` uses one `IntersectionObserver` for all elements, because each observer has a cost.
+
+1. A `WeakMap` keeps the functions for each element. The browser can free an element that is not in use.
+2. When the element comes into view, its functions run and the observation stops.
+3. A function that throws an error does not stop the others. The error goes to `reportError()`.
+4. `fn` runs in the scope of the caller. `onCleanup()` in `fn` thus works.
+5. When a scope goes away, only its function is removed. The observation stops when the element has no functions left.
+
+### Signals and effects
+
+A signal is a value that remembers its readers. An effect is a function that runs again when a signal changes. `src/signals.ts` has all the code.
+
+A **source** is a value that code can follow: a signal or a computed value. A **reader** follows sources: an effect or a computed value.
+
+1. `effect(fn)` makes an object for the effect. Each run makes this object the current reader, calls `fn`, then puts the previous reader back. This is the same method as in a scope.
+2. The getter of `.value` connects the source with the current reader. A read outside a reader connects nothing.
+3. The setter of `.value` stops if the value is the same (`Object.is`). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share.
+4. The first waiting effect starts a microtask. Many changes before the microtask thus start an effect only one time.
+5. The microtask empties the waiting list, then checks each effect. An effect runs only if a source is different from what its last run read. A source that throws an error always counts as different. A change that an effect makes goes into a new batch. An effect that still waits in this batch uses the change in this batch. If an error stops the batch, the other effects go into the next one.
+6. An effect stops when its scope goes away. It leaves all its sources, so the browser can free it.
+7. Each effect is an owner, and `fn` runs with it. The effect undoes this work before each run and when it stops. Use `onCleanup()` in an effect to undo the work of the last run. An effect in an effect stops in the same way.
+8. If a run throws an error, the effect gives the error to `reportError()`. The caller and the other effects continue. The effect keeps the sources that it read before the error, so the next change starts it again.
+9. A batch can start another batch. After 100 of these in a row, the next change by an effect throws an error, because an endless loop blocks the page. The signal keeps its value, so no reader has an old one. The stack trace shows the line of the change. The count goes back to 0 when no effect waits.
+
+### Shared methods
+
+Signals, computed values and effects are classes in `src/signals.ts`. The classes are internal: `signal()`, `computed()` and `effect()` make the objects.
+
+1. A function that returns an object with functions makes new functions for each object. All objects of a class share one set of methods. With 10,000 signals, this is the largest difference in speed.
+2. Each class sets all its fields when it makes an object. The objects then have the same fields in the same sequence, and the browser can read them faster.
+3. A run makes no new function, except to undo work. `runReader()` sets the current reader and the current owner, calls `fn`, and puts the previous ones back.
+
+### Links
+
+A link connects one source with one reader. It also keeps the value that the reader got.
+
+1. Each link is in two linked lists: the sources of the reader, and the readers of the source. To remove a link, the code does not search a list.
+2. The list of sources has the sequence of the reads. In a run, a cursor goes through this list.
+3. At each read, the run looks at the link after the cursor. If the link has the correct source, the run uses it again. Most runs read the same sources in the same sequence, so they make no new links.
+4. If there is no such link, the run adds a new one at the cursor. A repeated read usually adds none.
+5. After the run, the reader removes all links after the cursor. It thus follows only the sources that its last run read.
+6. `fn` can change a source that it read already. The effect then always runs again, because a part of the run used the old value.
+
+The check before a run uses the same list. `hasChanged()` compares each source with the value in its link, in the sequence of the reads. It stops at the first difference. A later source can depend on an earlier one, for example in `if (user.value) show(user.value.name)`.
+
+A signal can change and get its old value again before the microtask. Its effects then do not run.
+
+### Computed values
+
+`computed()` in `src/signals.ts` makes a value that comes from other sources. It is a reader and also a source.
+
+1. A change does not calculate. It only marks the result as `stale` and tells the readers. The message goes down the full chain before an effect runs, so an effect never gets an old result.
+2. A read of a stale value does the same check as an effect. After the first calculation, it calls `fn` only if one of its sources is different, or if `fn` changed a source itself. The other reads get the kept result.
+3. If the new result is the same as the old one, the readers see no difference and do not run.
+4. A computed value tells its readers one time, until code reads it again. In a **diamond**, two or more paths lead to the same computed value. Without this rule, the work multiplies at each level.
+5. If `fn` throws an error, the reader gets the error. The computed value keeps the error in the same way as a result, until a source changes. A computed value that reads itself is also an error.
+6. A computed value is an owner, as an effect is. `onCleanup()` in `fn` runs before the next calculation, and when the computed value stops.
+7. When the scope around it goes away, a computed value leaves its sources. A signal that lives longer thus does not keep the component in memory. After that, no signal tells it about a change, so it calculates at each read.
+
+**Limits:**
+
+- A chain can have about 1,000 computed values. A longer one can be too deep for the call stack of the browser.
+- Do not change a source in `fn`. The computed value does not calculate again after this change, so its result can be old. Use an effect.
+
+### Bindings and properties
+
+A binding connects one part of the page to signals. `src/bindings.ts` has `text()`, `attr()`, `style()` and `toggleClass()`.
+
+1. Each binding is one effect. It thus follows the signals that `fn` reads, and stops with the component.
+2. `text()` and `attr()` compare the result with the page first. They write only a different value. `style()` compares with its last value, because a browser can round a number. Its first run can thus write a value from the server again.
+3. `text()` throws an error if the element has child elements when it starts. New text deletes child elements. The selector is probably incorrect.
+4. A binding is a separate export, not a part of the setup context. The bundler removes the bindings that a page does not use.
+
+`prop()` in `src/prop.ts` lets other code change a component: `element.value = 67`.
+
+1. It makes a signal, then defines a getter and a setter on the element. They read and write the signal.
+2. The setup waits for a microtask, so a parent can set the property before it exists. `prop()` finds this value and keeps it.
+3. The component can leave the page and return. The new setup gets the same signal from a `WeakMap`. It thus has the last value, and an effect of other code still follows the property.
+4. The TypeScript type of the element must have the property. The component adds this type to `HTMLElementTagNameMap`, so `get('count-up').value` in other code has the correct type:
+
+```ts
+interface CountUpElement extends HTMLElement {
+  value: number;
+}
+declare global {
+  interface HTMLElementTagNameMap {
+    'count-up': CountUpElement;
+  }
+}
+```
+
+### Lists
+
+`each()` in `src/each.ts` keeps the rows of a list equal to an array. The server writes the rows and one `<template>` with the markup of a row. A list without a `<template>` is an error.
+
+```html
+<ul class="tasks">
+  <template><li><span class="name"></span></li></template>
+  <li data-key="drill"><span class="name">Drill</span></li>
+</ul>
+```
+
+```ts
+each(get('.tasks'), () => tasks.value, (task) => task.id, ({ get }, task) => {
+  text(get('.name'), () => task.value.name);
+});
+```
+
+1. `each()` is one effect that reads the items. It runs again when they change.
+2. The key connects an item with a row. Two items with the same key are an error, because `each()` cannot know which row is which.
+3. Each row from the server needs a `data-key` with its key. `each()` adds it to new rows. It removes the rows whose key is not in the items. This comes first, so the other rows do not move without a reason.
+4. For each item, it uses the row with the same key. If there is none, it copies the template. It also uses the rows from the server, so the first run writes nothing when they are correct.
+5. A row has a signal with its item. A change of the item goes into this signal, and the bindings write only the parts that differ. The setup does not run again.
+6. A row has its own scope. It stops when the row goes away, and when the component goes away.
+7. The setup of a row gets the same context as a component, but `host` is the row. `get('.name')` thus finds the element in this row only.
+8. The setup runs without a current reader. A signal that it reads outside a binding does not start the list again.
+9. If the setup of a row throws an error, the error goes to `reportError()` and the other rows continue. The row stays on the page as it is.
+
+A row can contain a list with its own `<template>`.
+
+A row that moves keeps the keyboard focus, because `each()` uses the browser function `moveBefore()`.
+
+**Limits:**
+
+- The rows come directly after the `<template>`. Put it first in the list.
+- Some browsers do not have `moveBefore()`, for example Safari 26. There, a row that moves loses the focus.
+- When the first row becomes the last one, `each()` moves all the others.
+
+## Speed
+
+`pnpm bench` measures the signals in Node and compares them with `@preact/signals-core`. The times are different on each computer, so compare the two columns. No check uses these times.

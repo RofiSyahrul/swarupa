@@ -1,0 +1,363 @@
+import { type Owner, onCleanup, runWith, undoWork } from './scope.ts';
+import type { Fn } from './types.ts';
+
+/** A value that remembers its readers. Read and write it with `value`. */
+export interface Signal<T> {
+  value: T;
+}
+
+/** Connects one source with one reader. It is in the list of each of them. */
+interface Link {
+  source: Source;
+  reader: Reader;
+  /** The value that the reader got. */
+  seen: unknown;
+  /** The run of the reader that got it. */
+  run: number;
+  nextSource: Link | undefined;
+  prevReader: Link | undefined;
+  nextReader: Link | undefined;
+}
+
+/** Reads sources, and must know when one of them changes. It is the owner of the work of its last run. */
+interface Reader extends Owner {
+  /** The source of `link` changed. */
+  notify(link: Link): void;
+  stopped: boolean;
+  /** The next check does not compare: before the first run, or after a change during a run. */
+  mustRun: boolean;
+  /** The number of the last run. All readers share one count. */
+  run: number;
+  firstSource: Link | undefined;
+  /** The link of the last read in the current run. There is none between two runs. */
+  cursor: Link | undefined;
+}
+
+const MAX_CHAINED_BATCHES = 100;
+/** The seen value of a source that threw. It is different from each real value. */
+const FAILED = {};
+
+let currentReader: Reader | null = null;
+let queuedEffects: Effect[] = [];
+let chainedBatches = 0;
+let runs = 0;
+
+// The classes are internal. All objects of a class share its methods. Each class sets all its
+// fields, so its objects have the same shape. A field without `#` is for the functions below.
+
+/** A value that readers can follow. */
+abstract class Source<T = unknown> {
+  /** The last run that read this source. */
+  readBy = 0;
+  firstReader: Link | undefined = undefined;
+  lastReader: Link | undefined = undefined;
+  /** The value now. It does not add a reader. */
+  abstract peek(): T;
+}
+
+class SignalSource<T> extends Source<T> {
+  #current: T;
+
+  constructor(initial: T) {
+    super();
+    this.#current = initial;
+  }
+
+  peek() {
+    return this.#current;
+  }
+
+  get value() {
+    addLink(this, this.#current);
+    return this.#current;
+  }
+
+  set value(next) {
+    if (Object.is(this.#current, next)) {
+      return;
+    }
+    // Before the change, so that no reader keeps an old value.
+    if (chainedBatches >= MAX_CHAINED_BATCHES) {
+      throw new Error(
+        `Endless loop: this change started effects ${MAX_CHAINED_BATCHES} times in a row. Does an effect change a signal that it also reads?`,
+      );
+    }
+    this.#current = next;
+    notifyReaders(this);
+  }
+}
+
+class Effect implements Reader {
+  cleanups: Fn[] | undefined = undefined;
+  stopped = false;
+  mustRun = true;
+  run = 0;
+  firstSource: Link | undefined = undefined;
+  cursor: Link | undefined = undefined;
+  queued = false;
+  readonly #fn: Fn;
+
+  constructor(fn: Fn) {
+    this.#fn = fn;
+  }
+
+  notify(link: Link) {
+    noteChange(this, link);
+    if (!this.queued) enqueueEffect(this);
+  }
+
+  start() {
+    try {
+      undoLastRun(this);
+      // A cleanup can stop its own effect.
+      if (!this.stopped) runReader(this, this.#fn);
+    } catch (error) {
+      reportError(error);
+    }
+  }
+}
+
+class Computed<T> extends Source<T> implements Reader {
+  cleanups: Fn[] | undefined = undefined;
+  stopped = false;
+  mustRun = true;
+  run = 0;
+  firstSource: Link | undefined = undefined;
+  cursor: Link | undefined = undefined;
+  readonly #fn: () => T;
+  #result: T | undefined = undefined;
+  #failure: { error: unknown } | null = null;
+  #calculating = false;
+  /** A source changed, so the result can be old. */
+  #stale = true;
+  /** The readers know that this value is stale. */
+  #notified = false;
+
+  constructor(fn: () => T) {
+    super();
+    this.#fn = fn;
+  }
+
+  notify(link: Link) {
+    this.#stale = true;
+    noteChange(this, link);
+    if (this.#notified) return;
+    // Before the message, because a value that read itself is its own reader.
+    this.#notified = true;
+    try {
+      notifyReaders(this);
+    } catch (error) {
+      // An error on its way must not hide the next change.
+      this.#notified = false;
+      throw error;
+    }
+  }
+
+  peek() {
+    if (this.#calculating) throw new Error('A computed value reads itself');
+    // No signal tells a stopped value about a change.
+    if (this.#stale || this.stopped) {
+      this.#calculating = true;
+      try {
+        if (hasChanged(this)) {
+          this.#failure = null;
+          undoLastRun(this);
+          this.#result = runReader(this, this.#fn);
+        }
+      } catch (error) {
+        this.#failure = { error };
+      } finally {
+        this.#calculating = false;
+        this.#stale = false;
+        // At the end, because `fn` can change its own source.
+        this.#notified = false;
+      }
+    }
+    if (this.#failure) throw this.#failure.error;
+    return this.#result as T;
+  }
+
+  get value() {
+    let seen: unknown = FAILED;
+    try {
+      const value = this.peek();
+      seen = value;
+      return value;
+    } finally {
+      // Also after an error, so that the reader runs again when this value works.
+      addLink(this, seen);
+    }
+  }
+}
+
+/** Connect `source` with the current reader. Uses the link of the last run if it has the same place. */
+function addLink(source: Source, seen: unknown) {
+  const reader = currentReader;
+  if (!reader || reader.stopped) return;
+  const { cursor, run } = reader;
+  // This run read the source before. A run of another reader between two reads can hide that, and
+  // then the reader gets one more link.
+  if (source.readBy === run || cursor?.source === source) return;
+  source.readBy = run;
+
+  const next = cursor ? cursor.nextSource : reader.firstSource;
+  if (next?.source === source) {
+    next.seen = seen;
+    next.run = run;
+    reader.cursor = next;
+    return;
+  }
+
+  const last = source.lastReader;
+  const link: Link = {
+    source,
+    reader,
+    seen,
+    run,
+    nextSource: next,
+    prevReader: last,
+    nextReader: undefined,
+  };
+  if (last) last.nextReader = link;
+  else source.firstReader = link;
+  source.lastReader = link;
+  if (cursor) cursor.nextSource = link;
+  else reader.firstSource = link;
+  reader.cursor = link;
+}
+
+/** Remove the links after the cursor: the last run did not use them. Without a cursor, remove all. */
+function removeOldLinks(reader: Reader) {
+  const { cursor } = reader;
+  let link = cursor ? cursor.nextSource : reader.firstSource;
+  if (cursor) cursor.nextSource = undefined;
+  else reader.firstSource = undefined;
+
+  for (; link; link = link.nextSource) {
+    const { source, prevReader, nextReader } = link;
+    if (prevReader) prevReader.nextReader = nextReader;
+    else source.firstReader = nextReader;
+    if (nextReader) nextReader.prevReader = prevReader;
+    else source.lastReader = prevReader;
+  }
+}
+
+function notifyReaders(source: Source) {
+  for (let link = source.firstReader; link; link = link.nextReader) {
+    link.reader.notify(link);
+  }
+}
+
+/** A source changed. If the current run of its reader read it already, that run used the old value. */
+function noteChange(reader: Reader, link: Link) {
+  if (reader.cursor && link.run === reader.run) reader.mustRun = true;
+}
+
+/** Is a source different from what `reader` got? Asks in the sequence of the reads. */
+function hasChanged(reader: Reader): boolean {
+  // No signal tells a stopped reader about a change.
+  if (reader.stopped || reader.mustRun) return true;
+  try {
+    for (let link = reader.firstSource; link; link = link.nextSource) {
+      if (!Object.is(link.source.peek(), link.seen)) return true;
+    }
+  } catch {
+    return true;
+  }
+  return false;
+}
+
+/** Call `fn` without a reader, so that the current effect does not follow the signals it reads. */
+export function untracked<T>(fn: () => T): T {
+  const prevReader = currentReader;
+  currentReader = null;
+  try {
+    return fn();
+  } finally {
+    currentReader = prevReader;
+  }
+}
+
+function undoLastRun(reader: Reader) {
+  if (reader.cleanups?.length) untracked(() => undoWork(reader));
+}
+
+/** Call `fn` for `reader`, after undoLastRun(). The reader follows only the sources that `fn` reads. */
+function runReader<T>(reader: Reader, fn: () => T): T {
+  // Not in a shared function with untracked(): each call here makes long chains less deep.
+  const prevReader = currentReader;
+  reader.run = ++runs;
+  reader.mustRun = false;
+  currentReader = reader;
+  try {
+    return runWith(reader, fn);
+  } finally {
+    currentReader = prevReader;
+    removeOldLinks(reader);
+    reader.cursor = undefined;
+    // `fn` can stop its own reader, then start more work.
+    if (reader.stopped) undoLastRun(reader);
+  }
+}
+
+function stopReader(reader: Reader) {
+  undoLastRun(reader);
+  reader.cursor = undefined;
+  removeOldLinks(reader);
+  reader.stopped = true;
+}
+
+/** Also after a batch: an effect can start other effects, which wait for a new batch. */
+export const hasWaitingEffects = (): boolean => queuedEffects.length > 0;
+
+function enqueueEffect(effect: Effect) {
+  effect.queued = true;
+  if (!hasWaitingEffects()) {
+    queueMicrotask(runEffects);
+  }
+  queuedEffects.push(effect);
+}
+
+export function runEffects() {
+  const batch = queuedEffects;
+  queuedEffects = [];
+  let done = 0;
+  try {
+    // An index is faster here than for…of with a counter.
+    while (done < batch.length) {
+      const effect = batch[done++] as Effect;
+      effect.queued = false;
+      // The check calculates computed values, and these can stop the effect.
+      if (hasChanged(effect) && !effect.stopped) effect.start();
+    }
+  } finally {
+    // If an error stopped the batch, the other effects wait for the next one.
+    batch.slice(done).forEach(enqueueEffect);
+  }
+  if (hasWaitingEffects()) {
+    chainedBatches++;
+  } else {
+    chainedBatches = 0;
+  }
+}
+
+/** Make a signal. An effect that reads its `value` runs again when the value changes. */
+export function signal<T>(initial: T): Signal<T> {
+  return new SignalSource(initial);
+}
+
+/** Run `fn` now, and again when a signal that it read changes. Returns a function that stops it. */
+export function effect(fn: Fn): Fn {
+  const self = new Effect(fn);
+  const stop = () => stopReader(self);
+  onCleanup(stop);
+  self.start();
+  return stop;
+}
+
+/** A read-only value that comes from other signals. */
+export function computed<T>(fn: () => T): { readonly value: T } {
+  const self = new Computed(fn);
+  onCleanup(() => stopReader(self));
+  return self;
+}

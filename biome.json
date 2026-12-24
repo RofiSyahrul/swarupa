@@ -2,6 +2,12 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**", "!**/*.md", "!pnpm-lock.yaml"] },
+  "plugins": [
+    "./biome-plugins/no-switch.grit",
+    "./biome-plugins/no-underscore-members.grit",
+    "./biome-plugins/use-hash-private.grit",
+    { "path": "swarupa-lint/useDefine", "includes": ["packages/swarupa/src/**/*.test.ts"] }
+  ],
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": {
     "formatter": { "quoteStyle": "single", "semicolons": "always", "trailingCommas": "all" }
@@ -16,13 +22,64 @@
           "options": { "filenameCases": ["kebab-case"], "requireAscii": true }
         },
         "useImportType": "error",
-        "noNonNullAssertion": "warn"
+        "noNonNullAssertion": "warn",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["../../../**"],
+                "message": "A relative import goes up at most two parents."
+              }
+            ]
+          }
+        }
       },
       "performance": { "useTopLevelRegex": "error" },
       "correctness": { "noUnusedPrivateClassMembers": "error" }
     }
   },
   "overrides": [
+    {
+      "includes": ["packages/*/*", "benchmarks/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "A package must work in other projects. Do not import a file outside its folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/*/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../../**"],
+                    "message": "A package must work in other projects. Do not import a file outside its folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "includes": ["**/*.test.ts"],
       "linter": { "rules": { "performance": { "useTopLevelRegex": "off" } } }

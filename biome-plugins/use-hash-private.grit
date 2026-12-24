@@ -1,0 +1,9 @@
+language js(typescript)
+
+TsAccessibilityModifier() as $modifier where {
+  $modifier <: or {
+    `private`,
+    `protected`
+  },
+  register_diagnostic(span=$modifier, message="Mark a private class member with #, not with private or protected. It is private at runtime, and the minifier makes its name short.", severity="error")
+}
