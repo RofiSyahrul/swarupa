@@ -776,3 +776,21 @@ test('the effects after an error that stops a batch run in the next batch', asyn
   await new Promise((resolve) => setTimeout(resolve));
   assert.deepEqual(seen.sort(), ['double 4', 'double 6', 'other 2', 'other 3']);
 });
+
+test('an effect that changes a signal before it reads it is not an endless loop', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const items = signal([1, 2, 3]);
+  const odd = signal<number[]>([]);
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    odd.value = items.value.filter((item) => item % 2 === 1);
+    void odd.value.length;
+  });
+  items.value = [3, 4, 5];
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(reported, []);
+  assert.deepEqual(odd.value, [3, 5]);
+  assert.equal(runs, 2);
+});

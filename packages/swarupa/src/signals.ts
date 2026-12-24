@@ -12,6 +12,8 @@ interface Link {
   reader: Reader;
   /** The value that the reader got. */
   seen: unknown;
+  /** The run of the reader that got it. */
+  run: number;
   nextSource: Link | undefined;
   prevReader: Link | undefined;
   nextReader: Link | undefined;
@@ -19,7 +21,8 @@ interface Link {
 
 /** Reads sources, and must know when one of them changes. It is the owner of the work of its last run. */
 interface Reader extends Owner {
-  notify(): void;
+  /** The source of `link` changed. */
+  notify(link: Link): void;
   stopped: boolean;
   /** The next check does not compare: before the first run, or after a change during a run. */
   mustRun: boolean;
@@ -98,8 +101,8 @@ class Effect implements Reader {
     this.#fn = fn;
   }
 
-  notify() {
-    noteChange(this);
+  notify(link: Link) {
+    noteChange(link);
     if (!this.queued) enqueueEffect(this);
   }
 
@@ -133,9 +136,9 @@ class Computed<T> extends Source<T> implements Reader {
     this.#fn = fn;
   }
 
-  notify() {
+  notify(link: Link) {
     this.#stale = true;
-    noteChange(this);
+    noteChange(link);
     if (this.#notified) return;
     notifyReaders(this);
     // After the message, so that an error on its way does not hide the next change.
@@ -191,6 +194,7 @@ function addLink(source: Source, seen: unknown) {
   const next = cursor ? cursor.nextSource : reader.firstSource;
   if (next?.source === source) {
     next.seen = seen;
+    next.run = run;
     reader.cursor = next;
     return;
   }
@@ -200,6 +204,7 @@ function addLink(source: Source, seen: unknown) {
     source,
     reader,
     seen,
+    run,
     nextSource: next,
     prevReader: last,
     nextReader: undefined,
@@ -230,13 +235,13 @@ function removeOldLinks(reader: Reader) {
 
 function notifyReaders(source: Source) {
   for (let link = source.firstReader; link; link = link.nextReader) {
-    link.reader.notify();
+    link.reader.notify(link);
   }
 }
 
-/** A source changed. If a run of `reader` read it already, that run used the old value. */
-function noteChange(reader: Reader) {
-  if (reader.cursor) reader.mustRun = true;
+/** A source changed. If the current run of its reader read it already, that run used the old value. */
+function noteChange({ reader, run }: Link) {
+  if (reader.cursor && run === reader.run) reader.mustRun = true;
 }
 
 /** Is a source different from what `reader` got? Asks in the sequence of the reads. */
