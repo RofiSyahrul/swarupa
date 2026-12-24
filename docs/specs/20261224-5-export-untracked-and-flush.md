@@ -1,6 +1,6 @@
 # A component can read without following, and run the waiting work now
 
-**Status:** planned. **Issue:** #5
+**Status:** implemented. **Issue:** #5
 **ADRs:** [0004](../adr/0004-own-signals.md), [0010](../adr/0010-separate-testing-package.md)
 
 A component could not read a signal without following it. Only tests could run the waiting work immediately, through `swarupa/testing`. Now `untracked()` and `flush()` are in the public API, and `swarupa/testing` is gone.
@@ -37,14 +37,17 @@ The message of the error is: `flush() cannot run in a setup, an effect, a comput
 
 - The review of the names and the error texts → #10
 - The API pages of both functions → #18
+- A batch that loses its waiting components when `reportError()` throws → #31
+- An endless loop between an effect and a setup → #32
 - `batch()` → not planned
 - `flush()` in a setup or an effect, without an error → not planned
+- `flush()` in an `onVisible()` callback without `IntersectionObserver`: there, the callback runs in the setup → not planned
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `untracked(fn)` returns the result of `fn`, and the current reader does not follow the signals in it. | `signals.test.ts`: the result, an effect and a computed value that do not run again, an error in `fn`, and a cleanup in `fn`. `types.test.ts`: the type of the result. | |
-| `flush()` runs all waiting setups, cleanups and effects, until none waits. | `flush.test.ts`: setups, cleanups, effects, an effect that starts an effect, and an effect that adds a component. In a browser, a click handler measures the page after `flush()`. | |
-| A call of `flush()` in an effect or a setup has a defined and tested behavior. | `flush.test.ts`: the error in a setup, the setup of a row, the first and a later run of an effect, a computed value, a cleanup and `untracked()`. The other work continues, and a later `flush()` works. | |
-| `swarupa/testing` does not exist anymore. | An import of `swarupa/testing` fails. `git grep` finds the name only in specs. `pnpm bench` prints its table. | |
+| `untracked(fn)` returns the result of `fn`, and the current reader does not follow the signals in it. | `signals.test.ts`: the result, an effect and a computed value that do not run again, an error in `fn`, and a cleanup in `fn`. `types.test.ts`: the type of the result. | The 4 tests with "untracked" in `signals.test.ts` and 1 in `types.test.ts` pass. In Chromium 161, Firefox 162 and WebKit 27.2, a change of the untracked signal did not run the effect. |
+| `flush()` runs all waiting setups, cleanups and effects, until none waits. | `flush.test.ts`: setups, cleanups, effects, an effect that starts an effect, and an effect that adds a component. In a browser, a click handler measures the page after `flush()`. | The first 4 tests in `flush.test.ts` pass. In the same browsers, a click handler measured 120 px after `flush()`, and 0 px without it. |
+| A call of `flush()` in an effect or a setup has a defined and tested behavior. | `flush.test.ts`: the error in a setup, the setup of a row, the first and a later run of an effect, a computed value, a cleanup and `untracked()`. The other work continues, and a later `flush()` works. | The tests "flush in …" in `flush.test.ts` and `visible.test.ts` pass. In the same browsers, a focus from an effect gave one page error with the message, and the other effect ran. |
+| `swarupa/testing` does not exist anymore. | An import of `swarupa/testing` fails. `git grep` finds the name only in specs. `pnpm bench` prints its table. | The import failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`. `git grep` found the name in 2 files, both specs. `pnpm bench` printed 6 cases. |
