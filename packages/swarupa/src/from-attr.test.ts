@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { within } from '@testing-library/dom';
 import { define } from './define.ts';
 import { flush } from './flush.ts';
 import { fromAttr } from './from-attr.ts';
@@ -82,7 +83,7 @@ test('fromAttr follows the host, a child and an SVG element', async () => {
   assert.deepEqual(values(), ['s', 'false', '0 0 1 1']);
 
   host.setAttribute('data-size', 'm');
-  host.querySelector('button')?.setAttribute('aria-expanded', 'true');
+  within(host).getByRole('button', { name: 'Menu' }).setAttribute('aria-expanded', 'true');
   host.querySelector('svg')?.setAttribute('viewBox', '0 0 2 2');
   await nextTask();
   assert.deepEqual(values(), ['m', 'true', '0 0 2 2']);
@@ -108,6 +109,7 @@ test('fromAttr stops with its scope, and a new setup reads the attribute again',
 
   document.body.append(host);
   flush();
+  assert.deepEqual(values(), ['Two', 'Three']);
   host.setAttribute('title', 'Four');
   await nextTask();
   assert.deepEqual(values(), ['Two', 'Four']);

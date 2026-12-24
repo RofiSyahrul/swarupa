@@ -242,8 +242,9 @@ effect(() => {
 1. The value is the text of the attribute. An `open` attribute without a value gives `''`, so compare with `null`.
 2. A `MutationObserver` reads the attribute again after each change. Each call has its own observer, because an observer cannot stop for only one element.
 3. The observer watches all attributes. HTML ignores the case of a name such as `tabIndex`, but the filter of the observer does not.
-4. The function returns a computed value, so code cannot write it.
+4. The function returns an object that has only a getter, so code cannot write it.
 5. When the scope goes away, the observer stops and the signal keeps its last value. A new setup makes a new signal.
+6. Outside a scope, nothing stops the observer. It then lives as long as the element.
 
 **Limits:**
 

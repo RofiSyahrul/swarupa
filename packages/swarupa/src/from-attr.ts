@@ -1,5 +1,5 @@
 import { onCleanup } from './scope.ts';
-import { computed, signal } from './signals.ts';
+import { signal } from './signals.ts';
 
 /**
  * A read-only signal with the text of an attribute, or null without the attribute. After a change
@@ -13,6 +13,10 @@ export function fromAttr(element: Element, name: string): { readonly value: stri
   // Without `attributeFilter`: HTML ignores the case of a name, but the filter does not.
   observer.observe(element, { attributes: true });
   onCleanup(() => observer.disconnect());
-  // A computed value is read-only.
-  return computed(() => current.value);
+  // Without a setter, so that code cannot write it.
+  return {
+    get value() {
+      return current.value;
+    },
+  };
 }

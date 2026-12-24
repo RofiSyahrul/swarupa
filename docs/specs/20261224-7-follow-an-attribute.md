@@ -29,7 +29,7 @@ define('menu-panel', ({ get }) => {
 });
 ```
 
-Each call has its own `MutationObserver`, because an observer cannot stop for only one element. A signal has the value, and a computed value makes it read-only.
+Each call has its own `MutationObserver`, because an observer cannot stop for only one element. A signal has the value, and an object with only a getter makes it read-only.
 
 ## Out of scope
 
