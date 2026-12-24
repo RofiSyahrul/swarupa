@@ -5,7 +5,7 @@ import { bind } from './bind.ts';
 import { define } from './define.ts';
 import { flush } from './flush.ts';
 import { prop } from './prop.ts';
-import { signal } from './signals.ts';
+import { effect, signal } from './signals.ts';
 import { page, setupUser } from './testing/dom.ts';
 
 const inputOf = (html: string) => page(html) as HTMLInputElement;
@@ -171,4 +171,34 @@ test('bind stops with its scope', async () => {
   input.value = 'Ada L';
   input.dispatchEvent(new Event('input', { bubbles: true }));
   assert.equal(name.value, 'Grace');
+});
+
+test('the input shows the signal when an earlier effect changes the signal back', async () => {
+  const input = inputOf('<input>');
+  const name = signal('Ada');
+  const stop = effect(() => {
+    name.value = name.value.slice(0, 3);
+  });
+  bind(input, 'value', name);
+  await setupUser().type(input, 'm');
+  assert.equal(name.value, 'Ada');
+  assert.equal(input.value, 'Ada');
+  stop();
+});
+
+test('an effect that clicks a checkbox does not follow its signal', () => {
+  const checkbox = inputOf('<input type="checkbox">');
+  const done = signal(false);
+  bind(checkbox, 'checked', done);
+  let runs = 0;
+  const stop = effect(() => {
+    runs++;
+    checkbox.click();
+  });
+  assert.equal(done.value, true);
+  done.value = false;
+  flush();
+  assert.equal(runs, 1);
+  assert.equal(checkbox.checked, false);
+  stop();
 });

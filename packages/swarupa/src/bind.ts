@@ -1,6 +1,7 @@
 import { on } from './events.ts';
+import { nextTask } from './next-task.ts';
 import { createScope, onCleanup } from './scope.ts';
-import { effect, type Signal } from './signals.ts';
+import { signal as createSignal, effect, type Signal, untracked } from './signals.ts';
 import type { Fn } from './types.ts';
 
 type FormField = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -24,24 +25,33 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
     if (!Object.is(element[property], last)) element[property] = last;
   };
 
-  const read = () => {
-    signal.value = element[property];
-    // A setter can give a different value. The cursor moves if the input shows it immediately.
-    last = signal.value;
-  };
+  /** The number of reads. The effect follows it, because another effect can undo a read. */
+  const reads = createSignal(0);
+
+  // Not tracked, because an effect can send the event.
+  const read = () =>
+    untracked(() => {
+      signal.value = element[property];
+      // A setter can give a different value. The cursor moves if the input shows it immediately.
+      last = signal.value;
+      reads.value++;
+    });
 
   const onReset = (event: Event) => {
     if (event.target !== element.form) return;
+    const before = untracked(() => signal.value);
     // The browser resets the input after the event and its microtasks.
-    setTimeout(() => {
+    nextTask(() => {
       if (stopped || event.defaultPrevented) return;
-      read();
+      // The signal wins if code changed it after the event.
+      if (Object.is(signal.value, before)) read();
       write();
     });
   };
 
   scope.run(() => {
     effect(() => {
+      reads.value;
       const next = signal.value;
       if (Object.is(next, last)) return;
       last = next;
@@ -51,13 +61,16 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
     on(element, 'change', write);
     // On the root, because the component can move to another form without a new setup.
     on(element.getRootNode(), 'reset', onReset, { capture: true });
-    // The browser selects another option when the options change, and sends no event.
-    const observer = new MutationObserver(write);
-    observer.observe(element, { childList: true, subtree: true });
     onCleanup(() => {
       stopped = true;
-      observer.disconnect();
     });
+
+    if (element instanceof HTMLSelectElement) {
+      // The browser selects another option when the options change, and sends no event.
+      const observer = new MutationObserver(write);
+      observer.observe(element, { childList: true, subtree: true });
+      onCleanup(() => observer.disconnect());
+    }
   });
   onCleanup(scope.dispose);
   return scope.dispose;

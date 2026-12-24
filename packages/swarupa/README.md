@@ -278,14 +278,15 @@ bind(input, 'value', name);
 1. The signal wins at the start. Start it from the input, as in the example. `signal('')` deletes a text that the user typed before the script ran.
 2. The `input` event writes the property into the signal. An effect writes a change of the signal into the property.
 3. The signal can be an object with a `value` getter and setter. If the setter changes the value, the input shows the result at the `change` event. The cursor thus stays while the user types.
-4. A form reset changes the input after its event. `bind()` reads the input in the next task. It listens on the root of the page, because a component can move to another form.
+4. A form reset changes the input after its event. `bind()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bind()` listens on the root of the page, because a component can move to another form.
 5. A `MutationObserver` follows the options of a select. `bind()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
 6. If the browser refuses a value, the signal keeps it. An example is 500 in a range with a maximum of 100.
 
 **Limits:**
 
 - `flush()` does not wait for a form reset or for new options.
-- `bind()` does not follow code that writes the property of the input. Write the signal.
+- `bind()` does not follow code that writes the property of the input. Write the signal. Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
+- Call `bind()` when the input is on the page. Without that, or after a move into another shadow root, it does not see a form reset.
 - `bind()` does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs.
 
 ### Lists

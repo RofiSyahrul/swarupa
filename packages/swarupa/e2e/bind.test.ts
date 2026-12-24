@@ -106,6 +106,29 @@ test('a canceled reset does not hide a reset directly before it', async ({ page,
   await expect(output).toHaveText('Ada');
 });
 
+test('the signal wins when code changes it during a reset', async ({ page, open }) => {
+  await open(`<form>
+    <label>Name <input value="Ada"></label>
+    <button type="reset">Reset</button>
+  </form> <output></output>`);
+  await page.evaluate(() => {
+    const { bind, on, signal, text } = swarupa;
+    const name = signal('Grace');
+    bind(document.querySelector('input') as HTMLInputElement, 'value', name);
+    on(document.querySelector('form') as HTMLFormElement, 'reset', () => {
+      name.value = 'Alan';
+    });
+    text(document.querySelector('output') as HTMLOutputElement, () => name.value);
+  });
+  const input = page.getByRole('textbox', { name: 'Name' });
+  await expect(input).toHaveValue('Grace');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  // The read after the reset is then complete.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  await expect(input).toHaveValue('Alan');
+  await expect(page.getByRole('status')).toHaveText('Alan');
+});
+
 test('a reset works after the component moved to another form', async ({ page, open }) => {
   await open(`<form id="first"><name-field><input aria-label="Name" value="Ada"></name-field></form>
     <form id="second"><button type="reset">Reset</button></form> <output></output>`);
@@ -168,4 +191,46 @@ test('a select follows its options, and the signal wins', async ({ page, open })
 
   await select.selectOption('l');
   await expect(output).toHaveText('l');
+});
+
+test('a textarea, a number and a checkbox stay equal to their signals', async ({ page, open }) => {
+  await open(`<label>Note <textarea></textarea></label>
+    <label>Count <input type="number"></label>
+    <label>Done <input type="checkbox"></label>
+    <output></output> <button>Clear</button>`);
+  await page.evaluate(() => {
+    const { bind, on, signal, text } = swarupa;
+    const [count, done] = document.querySelectorAll('input');
+    const values = { note: signal('One'), count: signal(5), done: signal(true) };
+    bind(document.querySelector('textarea') as HTMLTextAreaElement, 'value', values.note);
+    bind(count as HTMLInputElement, 'valueAsNumber', values.count);
+    bind(done as HTMLInputElement, 'checked', values.done);
+    const output = document.querySelector('output') as HTMLOutputElement;
+    text(output, () => [values.note.value, values.count.value, values.done.value].join());
+    on(document.querySelector('button') as HTMLButtonElement, 'click', () => {
+      values.note.value = '';
+      values.count.value = Number.NaN;
+      values.done.value = true;
+    });
+  });
+  const note = page.getByRole('textbox', { name: 'Note' });
+  const count = page.getByRole('spinbutton', { name: 'Count' });
+  const done = page.getByRole('checkbox', { name: 'Done' });
+  const output = page.getByRole('status');
+  await expect(note).toHaveValue('One');
+  await expect(count).toHaveValue('5');
+  await expect(done).toBeChecked();
+
+  await note.fill('Two');
+  await count.fill('');
+  // The number is not complete after the first key and after the point.
+  await count.pressSequentially('-1.5');
+  await expect(count).toHaveValue('-1.5');
+  await done.uncheck();
+  await expect(output).toHaveText('Two,-1.5,false');
+
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(note).toHaveValue('');
+  await expect(count).toHaveValue('');
+  await expect(done).toBeChecked();
 });

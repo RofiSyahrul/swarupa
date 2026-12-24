@@ -1,4 +1,5 @@
 import { nameOf } from './name.ts';
+import { nextTask } from './next-task.ts';
 import { runAsWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
@@ -31,14 +32,10 @@ export function addBatch(run: Fn) {
 
 /** An endless loop never gets to the next task. */
 function resetInNextTask() {
-  // Not with a timer: browsers make timers slow in a background tab.
-  const { port1, port2 } = new MessageChannel();
-  port1.onmessage = () => {
-    port1.close();
+  nextTask(() => {
     taskBatches = 0;
     refusedComponent = false;
-  };
-  port2.postMessage(0);
+  });
 }
 
 /** Do the work of the batch of `run`, if it waits. The work can add the next batches. */
