@@ -307,16 +307,16 @@ function stopReader(reader: Reader) {
   reader.stopped = true;
 }
 
+/** Also after a batch: an effect can start other effects, which wait for a new batch. */
+export const hasWaitingEffects = (): boolean => queuedEffects.length > 0;
+
 function enqueueEffect(effect: Effect) {
   effect.queued = true;
-  if (queuedEffects.length === 0) {
+  if (!hasWaitingEffects()) {
     queueMicrotask(runEffects);
   }
   queuedEffects.push(effect);
 }
-
-/** For tests: an effect can start other effects, which wait for a new batch. */
-export const hasWaitingEffects = (): boolean => queuedEffects.length > 0;
 
 export function runEffects() {
   const batch = queuedEffects;
@@ -334,7 +334,7 @@ export function runEffects() {
     // If an error stopped the batch, the other effects wait for the next one.
     batch.slice(done).forEach(enqueueEffect);
   }
-  if (queuedEffects.length > 0) {
+  if (hasWaitingEffects()) {
     chainedBatches++;
   } else {
     chainedBatches = 0;

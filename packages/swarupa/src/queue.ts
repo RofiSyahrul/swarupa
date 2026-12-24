@@ -9,8 +9,11 @@ export interface Job {
 // A moved element adds its job two times. The Set keeps one.
 let queue = new Set<Job>();
 
+/** Also after a batch: an effect or a setup can add components, which wait for a new batch. */
+export const hasWaitingJobs = (): boolean => queue.size > 0;
+
 export function enqueue(job: Job) {
-  if (queue.size === 0) {
+  if (!hasWaitingJobs()) {
     queueMicrotask(runQueue);
   }
   queue.add(job);
@@ -20,9 +23,6 @@ function byDocumentOrder(a: Job, b: Job): number {
   const bIsLater = a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING;
   return bIsLater ? -1 : 1;
 }
-
-/** For tests: an effect or a setup can add components, which wait for a new batch. */
-export const hasWaitingJobs = (): boolean => queue.size > 0;
 
 /** Stop the components that left the page, then start the others in document order. */
 export function runQueue() {
