@@ -274,3 +274,40 @@ test('a new row is on the page before its setup, as a row from the server is', (
   );
   assert.deepEqual(connected, [true, true]);
 });
+
+test('the work of a row stops when other code removed its element before its item goes away', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  const log: string[] = [];
+  each(
+    list,
+    () => tasks.value,
+    ({ id }) => id,
+    (_context, item) => {
+      const { id } = item.value;
+      log.push(`${id} starts`);
+      onCleanup(() => log.push(`${id} stops`));
+    },
+  );
+  log.length = 0;
+  rows(list)[0]?.remove();
+  tasks.value = [task('b')];
+  flush();
+  assert.deepEqual(log, ['a stops']);
+  tasks.value = [task('a'), task('b')];
+  flush();
+  assert.deepEqual(log, ['a stops', 'a starts']);
+});
+
+test('a second element with the key of a row goes away, and the row continues', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a')]);
+  showTasks(list, tasks);
+  const [row] = rows(list);
+  assert.ok(row);
+  row.before(row.cloneNode(true));
+  tasks.value = [task('a', 'changed')];
+  flush();
+  assert.deepEqual(texts(list), ['changed']);
+  assert.ok(isSame(rows(list)[0], row));
+});

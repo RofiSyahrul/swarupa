@@ -59,17 +59,20 @@ export function each<T>(
   };
 
   const update = (next: Map<string, T>) => {
+    // Not from the page, because other code can remove the element of a row.
+    for (const [id, { scope }] of rows) {
+      if (next.has(id)) continue;
+      scope.dispose();
+      rows.delete(id);
+    }
     // The rows on the page can come from the server, or from an earlier setup of the component.
     const elements = new Map<string, HTMLElement>();
     for (const element of list.querySelectorAll<HTMLElement>(':scope > [data-key]')) {
       const id = element.dataset.key ?? '';
-      if (next.has(id) && !elements.has(id)) {
-        elements.set(id, element);
-        continue;
-      }
-      rows.get(id)?.scope.dispose();
-      rows.delete(id);
-      element.remove();
+      const row = rows.get(id);
+      const isRow = row ? row.element === element : next.has(id) && !elements.has(id);
+      if (isRow) elements.set(id, element);
+      else element.remove();
     }
 
     let previous: Element = template;
