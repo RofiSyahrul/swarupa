@@ -641,3 +641,43 @@ test('many calls of flush in one task are not an endless loop', async () => {
   await Promise.resolve();
   assert.equal(runs, 20_002);
 });
+
+test('separate changes that each add a component are not an endless loop', async () => {
+  await nextTask();
+  const list = page('<div></div>');
+  const count = signal(0);
+  let setups = 0;
+  define('streamed-card', () => {
+    setups += 1;
+  });
+  effect(() => {
+    if (count.value > 0) list.append(document.createElement('streamed-card'));
+  });
+  for (let change = 0; change < 300; change += 1) {
+    count.value += 1;
+    await Promise.resolve();
+  }
+  await nextTask();
+  assert.equal(setups, 300);
+  assert.deepEqual(reported, []);
+});
+
+for (const [way, runWaitingWork] of Object.entries(WAYS)) {
+  test(`${way}: a chain of 90 effects that each add a component is not an endless loop`, async () => {
+    const list = page('<div></div>');
+    const count = signal(0);
+    let setups = 0;
+    define(`counted-card-${way}`, () => {
+      setups += 1;
+    });
+    effect(() => {
+      if (count.value === 0) return;
+      list.append(document.createElement(`counted-card-${way}`));
+      if (count.value < 90) count.value += 1;
+    });
+    count.value = 1;
+    await runWaitingWork();
+    assert.equal(setups, 90);
+    assert.deepEqual(reported, []);
+  });
+}

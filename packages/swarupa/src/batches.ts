@@ -8,9 +8,10 @@ const MAX_TASK_BATCHES = 10_000;
 /** Far below the limit, so that most pages never need the message. */
 const RESET_FROM = 1000;
 
-/** The functions that run the batches that wait: of the components, and of the effects. */
-const waiting = new Set<Fn>();
-let chainedBatches = 0;
+/** The functions that run the batches that wait, each with its number of batches before it. */
+const waiting = new Map<Fn, number>();
+/** The batches in a row that led to the current one: each started the next. Outside a batch, -1. */
+let chainedBatches = -1;
 /** The batches of this task, without the batches that flush() ran. */
 let taskBatches = 0;
 let refusedComponent = false;
@@ -19,7 +20,7 @@ export const hasWaitingBatches = (): boolean => waiting.size > 0;
 
 /** Call `run` in a microtask. It must give itself to runBatch(). */
 export function addBatch(run: Fn) {
-  waiting.add(run);
+  waiting.set(run, chainedBatches + 1);
   queueMicrotask(() => {
     // flush() can run a batch before its microtask.
     if (!waiting.has(run)) return;
@@ -42,17 +43,16 @@ function resetInNextTask() {
 
 /** Do the work of the batch of `run`, if it waits. The work can add the next batches. */
 export function runBatch(run: Fn, work: Fn) {
-  if (!waiting.delete(run)) return;
+  const batchesBefore = waiting.get(run);
+  if (batchesBefore === undefined) return;
+  waiting.delete(run);
+  chainedBatches = batchesBefore;
   try {
     runAsWork(work);
   } finally {
-    if (hasWaitingBatches()) {
-      chainedBatches++;
-    } else {
-      chainedBatches = 0;
-      // Above the limit of the task, an error handler can add components again and again.
-      if (taskBatches < MAX_TASK_BATCHES) refusedComponent = false;
-    }
+    chainedBatches = -1;
+    // Above the limit of the task, an error handler can add components again and again.
+    if (!hasWaitingBatches() && taskBatches < MAX_TASK_BATCHES) refusedComponent = false;
   }
 }
 

@@ -83,13 +83,13 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 
 ### Endless loops
 
-An effect or a setup can start another batch: it changes a signal, or adds a component. If this never ends, the page does not respond. `src/batches.ts` thus counts the batches in a row, of components and effects together. The count goes back to 0 when no batch waits.
+An effect or a setup can start another batch: it changes a signal, or adds a component. If this never ends, the page does not respond. `src/batches.ts` thus gives each batch a number: the number of the batch that started it, plus one. Components and effects count together. A batch that other code starts, such as an event handler, begins at 0. Many separate changes are thus not a loop.
 
 1. After 100 batches in a row, the next change of a signal throws an error. The signal keeps its value, so no reader has an old one. The stack trace shows the line of the change.
 2. A component that comes on the page after 101 batches does not start. It can start when it comes on the page again.
 3. `reportError()` gets an error with the name of the first component that does not start. The others give no error, because an error handler of the page can add components too.
 4. The second limit is higher, so a loop through a signal and a component gives the error at the change of the signal.
-5. A loop can also go through other code that waits for a microtask, such as a `MutationObserver`. Between two batches, no batch waits then. A second count thus has a limit of 10,000 batches in one task. It goes back to 0 in a new task, which an endless loop never reaches. The batches that `flush()` runs do not count.
+5. A loop can also go through other code that waits for a microtask, such as a `MutationObserver`. Between two batches, no batch waits then. A second count thus has a limit of 10,000 batches in one task. From 1,000 batches, it goes back to 0 in the next task, which an endless loop never reaches. The batches that `flush()` runs do not count.
 6. An active component can always move or stop. Its cleanups run, but a change of a signal in a cleanup is also an error at the limit.
 
 **Limit:** a setup that adds two copies of its own component still blocks the page. The number of components doubles in each batch, so the count never gets to 100. A loop through a function of a `MutationObserver` that calls `flush()` also blocks the page.

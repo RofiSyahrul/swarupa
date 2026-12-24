@@ -7,17 +7,17 @@ An effect and a setup that start each other never stop, and there is no error. T
 
 ## Decisions
 
-1. **Effects and components share one count of batches.** It goes back to 0 only when no effect and no component waits. An empty batch does not count, so `flush()` and microtasks have the same limit.
-2. **The limit stays at 100 batches in a row.** One turn of an effect and a setup is two batches, so that loop stops after about 50 turns. This also limits an effect that changes its own signal and adds a component each time.
+1. **Only batches that start each other count, of effects and components together.** A batch that other code starts begins at 0. A count that goes back to 0 only when nothing waits gives false errors: separate changes that come quickly always have a batch that waits.
+2. **The limit stays at 100 batches in a row.** One turn of an effect and a setup is two batches, so that loop stops after about 50 turns.
 3. **In a loop with a signal, the change of the signal throws the error.** Effects have this behavior already. In a setup, the error goes to `reportError()` and the cleanups of the setup run.
 4. **In a loop without a signal, the next component does not start.** `reportError()` gets one error that names the component. The element stays on the page without behavior, and can start when it comes on the page again.
 5. **A component that leaves the page always stops, also above the limit.** No cleanup is lost.
-6. **The limit for components is one batch higher than for signals.** A loop with both thus always gives the error at the change of the signal.
+6. **The limit for components is one batch higher than for signals.** A loop through both thus gives the error at the change of the signal. A setup that adds its own component and also changes a signal is two loops, and gives three errors.
 7. **The library calls `reportError()` directly at each place.** A shared function makes the bundle larger with gzip: 27 bytes more for a wrapper, and 33 bytes more for a shared `try` and `catch`.
-8. **There is also a limit of 10,000 batches in one task.** Only the browser knows that the function of a `MutationObserver` waits, so in such a loop the first count goes back to 0 each time. An endless loop never reaches the next task, where the second count goes back to 0. A limit of 100 here gives false errors, for example for a stream with many chunks that are ready.
+8. **There is also a limit of 10,000 batches in one task.** Only the browser knows that the function of a `MutationObserver` waits, so in such a loop the first count goes back to 0 each time. An endless loop never reaches the next task, where the second count goes back to 0. This reset starts from 1,000 batches, so the real limit is between about 9,000 and 10,000. A limit of 100 here gives false errors, for example for a stream with many chunks that are ready.
 9. **Batches that `flush()` runs do not count for the limit of one task.** Correct code can call it many times in one task.
 
-Decisions 8 and 9 came during the build, when the issue got the criterion about the `MutationObserver`.
+Two things changed during the build, with the approval of the user. Decisions 8 and 9 came with the new criterion about the `MutationObserver`. The review found the false errors, so decision 1 is new.
 
 ## Design
 
