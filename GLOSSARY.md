@@ -1,0 +1,99 @@
+# Swarupa
+
+The words of the library, its documentation and its benchmarks. Use them in code, issues and docs.
+
+## Components
+
+**Component**:
+A custom element that `define()` registers. Its HTML comes from the server.
+_Avoid_: Widget, island
+
+**Host**:
+The element of a component. In a row, the element of that row.
+_Avoid_: Root
+
+**Setup**:
+The function that adds behavior to a host. It runs when the component comes on the page.
+_Avoid_: Constructor, mount function, initializer
+
+**Scope**:
+The lifetime of a piece of work. When the scope goes away, its cleanups run.
+_Avoid_: Context
+
+**Owner**:
+An object that can have cleanups: a scope, an effect or a computed value.
+
+**Cleanup**:
+A function that undoes work.
+_Avoid_: Destructor, teardown
+
+**Queue**:
+The list of components that must start or stop in the next microtask.
+_Avoid_: Scheduler
+
+**Batch**:
+The components or effects that run together in one microtask.
+
+**Flush**:
+To run all waiting setups, cleanups and effects now.
+_Avoid_: Tick, settle
+
+## Signals
+
+**Signal**:
+A value that remembers its readers.
+_Avoid_: Store, observable, atom, state
+
+**Computed value**:
+A read-only value that comes from other sources.
+_Avoid_: Derived, memo
+
+**Effect**:
+A function that runs again when a source that it read changes.
+_Avoid_: Watcher, reaction
+
+**Source**:
+A value that code can follow: a signal or a computed value.
+_Avoid_: Dependency
+
+**Reader**:
+Code that follows sources: an effect or a computed value.
+_Avoid_: Subscriber, observer
+
+**Link**:
+The connection between one source and one reader.
+
+## Page
+
+**Binding**:
+A connection that keeps one part of the page equal to signals.
+_Avoid_: Directive
+
+**Two-way binding**:
+A binding that also writes the input of the user into the signal. `bind()` makes it.
+
+**Row**:
+One element of a list that `each()` keeps.
+_Avoid_: Item (an item is the data of a row)
+
+**Key**:
+The text that connects an item with its row.
+
+## Project
+
+**Example**:
+A small folder in `examples/` that a documentation page runs and shows. A test runs it too.
+_Avoid_: Snippet
+
+**Demo**:
+A larger page that shows many parts of the library together.
+
+**HTML enhancer**:
+A library that adds behavior to HTML from the server. Swarupa is one.
+
+**Signal engine**:
+A library, or a part of one, that has signals only.
+
+**Spec**:
+The record of the decisions of one issue.
+_Avoid_: Brief, PRD

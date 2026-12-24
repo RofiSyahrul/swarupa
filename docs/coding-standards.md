@@ -1,0 +1,47 @@
+# Coding standards
+
+The rules for code, tests and development text. `pnpm check` checks the rules that name a tool.
+
+## Files and imports
+
+- Use kebab-case for each file and folder. Biome checks this. Fixed names such as `SKILL.md` are exceptions.
+- A relative import goes up at most two parents.
+- Node runs the TypeScript files directly. Use `import type` for types, `.ts` in imports, and erasable syntax only.
+
+## Code
+
+- Mark a private class member with `#`. It is private at runtime, and the minifier makes its name short. A class field without `#` is for functions outside the class.
+- Use an object map for three or more results that depend on one key. Two results can be an `if` or a ternary.
+- Put a static regex in a constant at the top of the file. Biome checks this. Tests can keep a regex in an assertion.
+- Delete code, exports, files and dependencies that nothing uses.
+- Write a comment only for a reason that the code cannot show.
+
+## The library
+
+- Each public export is a separate function. A bundler can then remove the functions that a page does not use.
+- Each public export has a short doc comment and a page in `docs/site/api/`.
+- An error from the library names the component, the selector or the key, and says what is wrong.
+- An error in the code of one component, effect or cleanup goes to `reportError()`. The others continue.
+- Test a public type in `src/types.test.ts` of its package.
+
+## Tests
+
+- Put a test next to its code: `each.ts` and `each.test.ts`. The Node test runner runs it with happy-dom.
+- Test behavior through the public API. Count runs and calculations; do not measure time.
+- Find an element that a user sees by its role and name. Simulate the user with `user-event`.
+- Compare two elements with `assert.ok(a === b)`. When `assert.equal()` fails, it prints the full DOM, which takes minutes.
+- Test focus, form values, moved elements, visibility and layout in real browsers with Playwright, in the folder `e2e/` of the package or app. happy-dom does not have them, or has them differently.
+
+## Writing
+
+These rules apply to specs, ADRs, issues, code comments, commit messages, agent files and `docs/site/`. They come from ASD-STE100 (Simplified Technical English). The landing page and the README introduction can be more free.
+
+1. Write short sentences. An instruction has at most 20 words. A description has at most 25 words.
+2. Put one instruction or one fact in each sentence.
+3. Write instructions as commands: "Run `pnpm check`."
+4. Use the active voice. Say who or what does the action.
+5. Use one word for one meaning. Take the word from `GLOSSARY.md`.
+6. Use simple verb tenses: present, past, simple future.
+7. Write steps in a sequence as a numbered list.
+8. Write without idioms and slang.
+9. Write a decision in full. Do not refer to a question number from a chat.

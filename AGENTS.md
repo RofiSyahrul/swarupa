@@ -1,0 +1,63 @@
+# Swarupa
+
+Swarupa is a tiny UI framework for HTML that the server renders. This public repo holds the library, its documentation site and its benchmarks. The goals are good engineering and use in the maintainer's own projects. There is no promise of support.
+
+## Where things are
+
+Some folders come with a later issue. If a folder or a command is missing, look for the open issue that adds it. If there is none, tell the user.
+
+| Path | Content |
+|---|---|
+| `packages/swarupa/` | The library. Its public API is what `src/index.ts` exports. |
+| `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
+| `apps/docs/` | The documentation site: Astro and Swarupa. |
+| `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
+| `examples/` | The examples that the documentation shows, runs and tests. |
+| `benchmarks/` | The benchmarks and their recorded results. |
+| `docs/adr/` | Decisions that stay true for the full repo. |
+| `docs/specs/` | The decisions of one issue each. |
+
+## Workflow
+
+The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps.
+
+- Run `pnpm check` after each change.
+- Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
+- Add files by path (`git add <paths>`), so that a commit has only the files of its change.
+
+## Limits
+
+An ADR sets each of these limits. To change one, write a new ADR and get the user's approval.
+
+- The full browser code of `swarupa` has less than 5,120 bytes, minified, with gzip ([ADR 0008](docs/adr/0008-size-and-dependencies.md)).
+- `swarupa` has no runtime dependencies ([ADR 0008](docs/adr/0008-size-and-dependencies.md)).
+- The library works in all browsers of Baseline Widely Available, without polyfills ([ADR 0013](docs/adr/0013-browser-support.md)).
+
+## Public repo
+
+Everyone can read this repo, its issues and its history.
+
+- Write only about Swarupa and public projects. Keep employers, clients, private repos and personal data out of files, commits and issues.
+- Commit with the GitHub `noreply` address. The local git config of the maintainer has it.
+- Report a security problem to the user in the chat, not in an issue.
+- Only GitHub Actions deploys the site and stages a release. Do not deploy or publish from a local computer.
+
+## Read before you work
+
+- Before you write code, tests or development text: [`docs/coding-standards.md`](docs/coding-standards.md).
+- Before you name something or write about the design: [`GLOSSARY.md`](GLOSSARY.md).
+- Before you change behavior, the API or a tool: the ADRs of that area in [`docs/adr/`](docs/adr/).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues, through the `gh` CLI. See [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Two category labels and five state labels. See [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Single-context. See [`docs/agents/domain.md`](docs/agents/domain.md).
