@@ -18,6 +18,12 @@ beforeEach(() => {
   globalThis.reportError = (error) => reported.push(String(error));
 });
 
+/** The two ways to run the waiting work. */
+const WAYS = {
+  flush: async () => flush(),
+  microtasks: () => new Promise<void>((resolve) => setTimeout(resolve)),
+};
+
 /** `flush()` gave its error `times` times, and there was no other error. */
 function assertRefused(times: number) {
   assert.equal(reported.length, times);
@@ -336,3 +342,44 @@ test('the next batch after an error in a microtask runs without flush', async (t
   assert.deepEqual(thrown, ['broken setup']);
   assert.deepEqual(log, ['start']);
 });
+
+for (const [way, runWaitingWork] of Object.entries(WAYS)) {
+  test(`${way}: an endless loop of an effect and a setup stops with one error at the change`, async () => {
+    const failures: unknown[] = [];
+    globalThis.reportError = (error) => failures.push(error);
+    const tag = `looping-card-${way}`;
+    const list = page('<div></div>');
+    const count = signal(0);
+    const looping = signal(true);
+    let setups = 0;
+    let cleanups = 0;
+    const changeCount = () => {
+      count.value += 1;
+    };
+    define(tag, () => {
+      setups += 1;
+      onCleanup(() => {
+        cleanups += 1;
+      });
+      // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+      if (looping.value && setups < 1000) changeCount();
+    });
+    effect(() => {
+      if (count.value > 0) list.append(document.createElement(tag));
+    });
+    count.value = 1;
+    await runWaitingWork();
+    assert.ok(setups < 1000, `the guard stops the loop, but ${setups} setups ran`);
+    assert.equal(failures.length, 1);
+    assert.match(String(failures[0]), /^Error: Endless loop: this change came after 100 batches/);
+    assert.match((failures[0] as Error).stack ?? '', /changeCount/, 'it shows the change');
+    assert.equal(cleanups, 1, 'the last setup is cleaned up');
+
+    const setupsBefore = setups;
+    looping.value = false;
+    count.value += 1;
+    await runWaitingWork();
+    assert.equal(setups, setupsBefore + 1, 'the next change works');
+    assert.equal(failures.length, 1);
+  });
+}

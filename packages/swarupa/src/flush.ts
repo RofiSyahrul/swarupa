@@ -1,6 +1,7 @@
-import { hasWaitingJobs, runQueue } from './queue.ts';
+import { hasWaitingBatches } from './batches.ts';
+import { runQueue } from './queue.ts';
 import { isWorking, runWith } from './scope.ts';
-import { hasWaitingEffects, runEffects } from './signals.ts';
+import { runEffects } from './signals.ts';
 
 /**
  * Run all waiting setups, cleanups and effects now, until none waits. Throws an error in a setup, an
@@ -15,6 +16,6 @@ export function flush(): void {
     do {
       runQueue();
       runEffects();
-    } while (hasWaitingJobs() || hasWaitingEffects());
+    } while (hasWaitingBatches());
   });
 }
