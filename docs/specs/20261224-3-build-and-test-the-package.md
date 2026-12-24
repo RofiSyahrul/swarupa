@@ -8,7 +8,7 @@ Node does not run TypeScript in `node_modules`, so the source cannot be the pack
 ## Decisions
 
 1. **The repo uses `src/`, and the package uses `dist/`.** `publishConfig` has the paths of the package, and pnpm uses them when it packs. Tests, Biome and the benchmark thus need no build.
-2. **Only pnpm packs the packages.** `npm pack` ignores these paths and makes a package that does not work.
+2. **Only pnpm packs the packages.** `npm pack` ignores these paths and makes a package that does not work. A `prepack` script builds first, so that a package never has old code.
 3. **One build script has a list of the packages.** #6 adds `swarupa-testing` to this list.
 4. **The minified file is `dist/swarupa.min.js`.** The fields `unpkg` and `jsdelivr` point to it, so that the short CDN address works. It has no export, because a bundler uses the normal entry.
 5. **The minifier makes the minified file hard to read, without a separate obfuscator.** It shortens local names and private members, and removes comments and line breaks. The lightest preset of `javascript-obfuscator` makes 6,108 bytes from 3,109, and the limit is 5,120.
@@ -28,7 +28,7 @@ Node does not run TypeScript in `node_modules`, so the source cannot be the pack
 
 `pnpm build` writes `dist/` of each package. `pnpm test:package` does these steps:
 
-1. Build and pack both packages.
+1. Pack both packages. This also builds them.
 2. Run `publint` and `attw` on the packed files.
 3. Copy the test project to a temporary folder, and install the packed files.
 4. Run its typecheck and its build. Open the result in Chromium and use the component.
