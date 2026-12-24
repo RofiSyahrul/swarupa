@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  // The pages of the mockups load this file. knip does not read HTML.
+  "ignore": ["docs/design/mockup.js"],
   "workspaces": {
     // biome.json loads this package. knip does not read the plugins of Biome.
     ".": { "ignoreDependencies": ["swarupa-lint"] },
