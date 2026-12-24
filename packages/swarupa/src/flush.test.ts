@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { within } from '@testing-library/dom';
 import { define } from './define.ts';
 import { each } from './each.ts';
 import { on } from './events.ts';
 import { flush } from './flush.ts';
 import { onCleanup } from './scope.ts';
 import { computed, effect, signal, untracked } from './signals.ts';
-import { page } from './testing/dom.ts';
+import { page, setupUser } from './testing/dom.ts';
 
 const REFUSED =
   /^Error: flush\(\) cannot run in a setup, an effect, a computed value or a cleanup$/;
@@ -168,8 +169,11 @@ test('flush in a cleanup is an error, also when other code stops the effect', ()
   assert.deepEqual(log, ['first'], 'the other cleanup runs');
 });
 
-test('flush in an event handler is an error only when an effect starts the event', () => {
-  const button = page('<button>Measure</button>');
+test('flush in an event handler is an error only when an effect starts the event', async () => {
+  const user = setupUser();
+  const button = within(page('<div><button>Measure</button></div>')).getByRole('button', {
+    name: 'Measure',
+  });
   const count = signal(0);
   const seen: string[] = [];
   on(button, 'click', () => {
@@ -180,7 +184,7 @@ test('flush in an event handler is an error only when an effect starts the event
       seen.push(String(error));
     }
   });
-  button.click();
+  await user.click(button);
   assert.deepEqual(seen, ['flushed']);
   effect(() => {
     if (count.value > 0) button.click();
@@ -188,11 +192,11 @@ test('flush in an event handler is an error only when an effect starts the event
   count.value = 1;
   flush();
   assert.match(seen[1] ?? '', REFUSED);
-  button.click();
+  await user.click(button);
   assert.equal(seen[2], 'flushed', 'flush works again after the effect');
 });
 
-test('flush in the error handler of the page does not run in the middle of a batch', () => {
+test('flush in the error handler of the page does not run in the middle of a batch', async () => {
   const count = signal(0);
   const seen: string[] = [];
   globalThis.reportError = () => {
@@ -209,7 +213,7 @@ test('flush in the error handler of the page does not run in the middle of a bat
     seen.push(`run ${count.value}`);
   });
   count.value = 1;
-  flush();
+  await Promise.resolve();
   assert.equal(seen.length, 3);
   assert.match(seen[1] ?? '', REFUSED);
   assert.equal(seen[2], 'run 1');
@@ -225,4 +229,29 @@ test('flush ends with one error when an effect starts itself without an end', ()
   flush();
   assert.equal(reported.length, 1);
   assert.match(reported[0] ?? '', /Endless loop/);
+});
+
+test('flush in the error handler of the page does not start a new component before a waiting one', async () => {
+  const log: string[] = [];
+  globalThis.reportError = () => {
+    document.body.append(document.createElement('added-card'));
+    try {
+      flush();
+    } catch (error) {
+      log.push(String(error));
+    }
+  };
+  define('added-card', () => {
+    log.push('added');
+  });
+  define('failing-card', () => {
+    throw new Error('broken setup');
+  });
+  define('waiting-card', () => {
+    log.push('waiting');
+  });
+  page('<div><failing-card></failing-card><waiting-card></waiting-card></div>');
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.match(log[0] ?? '', REFUSED);
+  assert.deepEqual(log.slice(1), ['waiting', 'added']);
 });

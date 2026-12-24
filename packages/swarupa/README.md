@@ -40,7 +40,7 @@ define('save-button', ({ host, get }) => {
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
 | `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
 
-There is no `batch()`. Effects always wait for a microtask, so many changes start an effect only one time.
+There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
 
 Node has no `reportError()`, so a test setup must define it.
 
@@ -79,6 +79,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 1. A call in a setup, an effect, a computed value or a cleanup is an error. The current work is not complete there, so `flush()` cannot do all the waiting work.
 2. The error goes the same way as each other error in that code. The other components and effects continue.
 3. `src/scope.ts` remembers if such work runs. An event handler can thus call `flush()`, but not when an effect starts the event, for example with `element.focus()`.
+4. The waiting work gets no owner from the caller, as in a microtask.
 
 ### Moved elements
 

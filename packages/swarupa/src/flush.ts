@@ -1,5 +1,5 @@
 import { hasWaitingJobs, runQueue } from './queue.ts';
-import { isWorking } from './scope.ts';
+import { isWorking, runWith } from './scope.ts';
 import { hasWaitingEffects, runEffects } from './signals.ts';
 
 /**
@@ -10,8 +10,11 @@ export function flush(): void {
   if (isWorking()) {
     throw new Error('flush() cannot run in a setup, an effect, a computed value or a cleanup');
   }
-  do {
-    runQueue();
-    runEffects();
-  } while (hasWaitingJobs() || hasWaitingEffects());
+  // Without an owner, as in a microtask. The caller can have one: the function of onVisible().
+  runWith(null, () => {
+    do {
+      runQueue();
+      runEffects();
+    } while (hasWaitingJobs() || hasWaitingEffects());
+  });
 }

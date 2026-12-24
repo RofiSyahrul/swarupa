@@ -8,11 +8,11 @@ A component could not read a signal without following it. Only tests could run t
 ## Decisions
 
 1. **`flush()` throws an error while a setup, an effect, a computed value or a cleanup runs.** It promises that no work waits when it returns, and it cannot keep that promise there. An error is better than a wrong measurement, and a later version can permit the call without breaking code.
-2. **The rule includes the setup of a row, the first run of an effect, and a call in `untracked()`.** An event handler also gets the error if an effect or a setup starts its event, for example with `element.focus()`.
+2. **The rule includes the setup of a row, the first run of an effect, and a call in `untracked()`.** An event handler also gets the error if an effect or a setup starts its event, for example with `element.focus()`. The same is true for an error handler of the page that runs in a batch.
 3. **All other code can call `flush()`.** Examples are event handlers, timers, `onVisible()` callbacks and tests.
 4. **The error goes the same way as each other error in that code.** A setup or an effect gives it to `reportError()`, and the other components and effects continue. The reader of a computed value gets it.
 5. **`flush()` has no argument and returns nothing.** Code can change signals on the line before, so `flush(fn)` adds nothing.
-6. **`untracked()` hides only the reader, not the owner.** An `onCleanup()` or an `effect()` in it still belongs to the current owner, so its work is undone.
+6. **`untracked()` hides only the reader, not the owner.** An `onCleanup()` or an `effect()` in it still belongs to the current owner, so the owner undoes its work.
 7. **`swarupa/testing` has no replacement entry.** The benchmark and the tests use the public `flush()`. The private helper `src/testing/dom.ts` stays, as ADR 0010 permits.
 
 ## Design

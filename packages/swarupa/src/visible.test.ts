@@ -128,3 +128,24 @@ test('the function of onVisible can call flush, also in the scope of a component
   scrollTo(element);
   assert.deepEqual(seen, [1, 2, 0]);
 });
+
+test('flush in the function of onVisible does not give its scope to other work', () => {
+  const element = page('<p>Text</p>');
+  const count = signal(1);
+  const log: string[] = [];
+  const scope = createScope();
+  effect(() => {
+    count.value;
+    // A cleanup runs outside its effect, so this one belongs to nothing.
+    onCleanup(() => onCleanup(() => log.push('incorrect owner')));
+  });
+  scope.run(() => {
+    onVisible(element, () => {
+      count.value = 2;
+      flush();
+    });
+  });
+  scrollTo(element);
+  scope.dispose();
+  assert.deepEqual(log, []);
+});

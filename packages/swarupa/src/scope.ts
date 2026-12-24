@@ -31,7 +31,7 @@ export function runAsWork<T>(fn: () => T): T {
   }
 }
 
-/** Call `fn` with `owner` as the current one. It counts as work, if `isWork` is not false. */
+/** Call `fn` with `owner` as the current one. `isWork` says if a call of flush() in it is an error. */
 export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
   // Not with runAsWork(): each call here makes long chains of computed values less deep.
   const outerOwner = currentOwner;
@@ -48,7 +48,10 @@ export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
 
 /** Run all the cleanups of `owner`, the last one first. */
 export function undoWork({ cleanups }: Owner) {
-  runAsWork(() => {
+  // Not with runAsWork(), which needs a new function for each call.
+  const wasWorking = working;
+  working = true;
+  try {
     while (cleanups?.length) {
       try {
         cleanups.pop()?.();
@@ -56,7 +59,9 @@ export function undoWork({ cleanups }: Owner) {
         reportError(error);
       }
     }
-  });
+  } finally {
+    working = wasWorking;
+  }
 }
 
 export function createScope(): Scope {
