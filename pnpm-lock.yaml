@@ -82,6 +82,15 @@ importers:
         specifier: ^1.99.0
         version: 1.99.0
 
+  packages/swarupa-testing:
+    devDependencies:
+      '@happy-dom/global-registrator':
+        specifier: ^21.0.4
+        version: 21.0.4
+      swarupa:
+        specifier: workspace:*
+        version: link:../swarupa
+
 packages:
 
   '@andrewbranch/untar.js@1.0.4':

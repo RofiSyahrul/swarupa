@@ -12,8 +12,11 @@ const TYPES: Record<string, string> = {
   '.js': 'text/javascript',
 };
 
-/** The tests read the output, so it must have no colors. */
-const { FORCE_COLOR: _, ...environment } = process.env;
+/**
+ * The tests read the output, so it must have no colors. With `NODE_TEST_CONTEXT`, Node does not run
+ * the tests of the project, because this is also a test run.
+ */
+const { FORCE_COLOR: _, NODE_TEST_CONTEXT: __, ...environment } = process.env;
 const env = { ...environment, NO_COLOR: '1' };
 
 export interface Result {
@@ -48,6 +51,8 @@ export interface Outside {
   packed: Record<string, string>;
   /** Run a command that the project installed. */
   runBin(command: string, args: string[], folder?: string): Result;
+  /** Install one more package, for example `name@^1.0.0`. */
+  install(name: string): void;
   remove(): void;
 }
 
@@ -75,7 +80,8 @@ export function createOutside(names: string[]): Outside {
     mustRun(root, 'pnpm', ['add', '--save-dev', ...Object.values(packed)]);
     const runBin: Outside['runBin'] = (command, args, folder = '.') =>
       run(join(root, folder), join(root, 'node_modules', '.bin', command), args);
-    return { root, packed, runBin, remove };
+    const install = (name: string) => mustRun(root, 'pnpm', ['add', '--save-dev', name]);
+    return { root, packed, runBin, install, remove };
   } catch (error) {
     remove();
     throw error;

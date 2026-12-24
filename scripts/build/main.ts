@@ -9,17 +9,25 @@ import { browserCode } from './browser-code.ts';
 
 const PACKAGE_NAME = /^[^./]/;
 
+interface Entries {
+  typed: string[];
+  /** Entries that only run, such as a command. */
+  untyped?: string[];
+}
+
 const folderOf = (name: string) => join(import.meta.dirname, '..', '..', 'packages', name);
 
-/** ES modules, with types for `index` only. The dependencies stay imports. */
-function modules(name: string, entries: string[], options: BuildOptions): BuildOptions {
+/** ES modules, with types for the entries that code imports. The dependencies stay imports. */
+function modules(name: string, entries: Entries, options: BuildOptions): BuildOptions {
   const cwd = folderOf(name);
+  const fileOf = (entry: string) => `src/${entry}.ts`;
+  const { typed, untyped = [] } = entries;
   return {
     ...options,
     cwd,
-    input: Object.fromEntries(entries.map((entry) => [entry, `src/${entry}.ts`])),
+    input: Object.fromEntries([...typed, ...untyped].map((entry) => [entry, fileOf(entry)])),
     external: PACKAGE_NAME,
-    plugins: [dts({ cwd, entry: 'src/index.ts', tsconfig: join(cwd, 'tsconfig.json') })],
+    plugins: [dts({ cwd, entry: typed.map(fileOf), tsconfig: join(cwd, 'tsconfig.json') })],
     output: { dir: join(cwd, 'dist'), format: 'esm', cleanDir: true },
   };
 }
@@ -27,12 +35,21 @@ function modules(name: string, entries: string[], options: BuildOptions): BuildO
 const minified = browserCode(folderOf('swarupa'));
 
 const builds: BuildOptions[] = [
-  modules('swarupa', ['index'], { platform: 'browser', transform: { target: 'es2022' } }),
+  modules(
+    'swarupa',
+    { typed: ['index'] },
+    { platform: 'browser', transform: { target: 'es2022' } },
+  ),
   { ...minified, output: { ...minified.output, dir: join(folderOf('swarupa'), 'dist') } },
-  modules('swarupa-lint', ['index', 'command'], {
-    platform: 'node',
-    transform: { target: 'node24' },
-  }),
+  modules('swarupa-testing', { typed: ['index', 'node'] }, { transform: { target: 'es2022' } }),
+  modules(
+    'swarupa-lint',
+    { typed: ['index'], untyped: ['command'] },
+    {
+      platform: 'node',
+      transform: { target: 'node24' },
+    },
+  ),
 ];
 
 // In sequence, because the first build of a package empties its folder.

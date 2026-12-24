@@ -6,7 +6,10 @@
     "./biome-plugins/no-switch.grit",
     "./biome-plugins/no-underscore-members.grit",
     "./biome-plugins/use-hash-private.grit",
-    { "path": "swarupa-lint/useDefine", "includes": ["packages/swarupa/src/**/*.test.ts"] }
+    {
+      "path": "swarupa-lint/useDefine",
+      "includes": ["packages/swarupa/src/**/*.test.ts", "packages/swarupa-testing/src/**/*.test.ts"]
+    }
   ],
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": {

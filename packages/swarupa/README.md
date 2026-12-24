@@ -42,7 +42,7 @@ define('save-button', ({ host, get }) => {
 
 There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
 
-Node has no `reportError()`, so a test setup must define it.
+Node has no `reportError()`. For tests, [`swarupa-testing`](../swarupa-testing/README.md) adds it.
 
 ## How it works
 
