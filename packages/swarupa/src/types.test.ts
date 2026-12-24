@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type Context, define } from './define.ts';
 import { prop } from './prop.ts';
+import { signal, untracked } from './signals.ts';
 import './testing/dom.ts';
 
 interface StarCount extends HTMLElement {
@@ -62,4 +63,12 @@ test('a component can only make a property that its type has', () => {
     // @ts-expect-error The component did not register a type.
     prop(host, 'value', 1);
   });
+});
+
+test('untracked has the type of the result of its function', () => {
+  const name = signal<string | null>('Ada');
+  const value = untracked(() => name.value);
+  same<typeof value, string | null>(true);
+  // @ts-expect-error The function gets no argument.
+  untracked((count: number) => count);
 });

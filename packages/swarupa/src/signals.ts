@@ -267,7 +267,10 @@ function hasChanged(reader: Reader): boolean {
   return false;
 }
 
-/** Call `fn` without a reader, so that the current effect does not follow the signals it reads. */
+/**
+ * Call `fn` and return its result. The current effect or computed value does not follow the signals
+ * that `fn` reads.
+ */
 export function untracked<T>(fn: () => T): T {
   const prevReader = currentReader;
   currentReader = null;
