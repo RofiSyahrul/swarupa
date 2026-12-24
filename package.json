@@ -9,11 +9,12 @@
     "node": ">=24"
   },
   "scripts": {
+    "bench": "pnpm --filter swarupa-benchmarks bench",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "lint": "biome check . && node scripts/docs-check/main.ts",
     "lint:fix": "biome check --write .",
     "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p benchmarks"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

@@ -18,6 +18,15 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
+  benchmarks:
+    dependencies:
+      '@preact/signals-core':
+        specifier: ^1.15.0
+        version: 1.15.0
+      swarupa:
+        specifier: workspace:*
+        version: link:../packages/swarupa
+
   packages/swarupa:
     devDependencies:
       '@happy-dom/global-registrator':
@@ -116,6 +125,9 @@ packages:
   '@happy-dom/global-registrator@21.0.4':
     resolution: {integrity: sha512-Bbr0hW9hhDhBf3Jp0EyDlkCbFgbr0z2jd3BMKYOYW+fOkPM4Nx195GMXyCtRCGEgoNn6i09FabXrSkNFm2ONzg==}
     engines: {node: '>=20.0.0'}
+
+  '@preact/signals-core@1.15.0':
+    resolution: {integrity: sha512-iYhZ8rLdxFjzrBhQol4fKeSgYUJzjVEqeYeIJdT6EbcFSOpbMtA6org/SdJ2mBxVqvRJVdRD67SH+kKGpNTlMg==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -398,6 +410,8 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
+
+  '@preact/signals-core@1.15.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
