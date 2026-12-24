@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { type Browser, chromium } from 'playwright';
+import { type Browser, chromium } from '@playwright/test';
 import { build } from 'rolldown';
 import { checkSize } from '../../scripts/size-check/rules.ts';
 import { createOutside, type Outside, run, runTool, serve } from './outside.ts';

@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["scripts/**/*.ts", "tests/package/*.ts"]
+  "include": ["scripts/**/*.ts", "playwright.config.ts", "tests/package/*.ts"]
 }
