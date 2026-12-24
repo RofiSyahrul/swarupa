@@ -1,0 +1,51 @@
+/** For the tests: `open()` shows HTML in a page that has the library as the global `swarupa`. */
+import { join } from 'node:path';
+import { test as base, expect } from '@playwright/test';
+
+declare global {
+  var swarupa: typeof import('../src/index.ts');
+}
+
+const ORIGIN = 'http://swarupa.test';
+const END = 'The end of the test';
+const library = join(import.meta.dirname, '..', 'dist', 'swarupa.min.js');
+
+const documentOf = (html: string) => `<!doctype html>
+<html lang="en">
+<title>Test</title>
+<script type="module">
+  import * as swarupa from '/swarupa.min.js';
+  globalThis.swarupa = swarupa;
+</script>
+${html}`;
+
+interface Fixtures {
+  /** Open a page with `html`, as the server sends it. */
+  open(html: string): Promise<void>;
+}
+
+/** A test also fails when its page has an error, or when the library reports one. */
+export const test = base.extend<Fixtures>({
+  open: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await use(async (html) => {
+      await page.route(`${ORIGIN}/`, (route) =>
+        route.fulfill({ contentType: 'text/html', body: documentOf(html) }),
+      );
+      await page.route(`${ORIGIN}/swarupa.min.js`, (route) => route.fulfill({ path: library }));
+      await page.goto(`${ORIGIN}/`);
+    });
+    // Firefox reports an error late. All earlier errors come before this one.
+    const last = page.waitForEvent('pageerror', (error) => error.message.includes(END));
+    await page.evaluate((message) => {
+      setTimeout(() => {
+        throw new Error(message);
+      });
+    }, END);
+    await last;
+    expect(errors.filter((message) => !message.includes(END))).toEqual([]);
+  },
+});
+
+export { expect };

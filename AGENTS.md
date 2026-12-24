@@ -28,6 +28,7 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
+- Run `pnpm test:browser` after a change to `packages/swarupa/`. It builds the library first. It needs the browsers from `pnpm exec playwright install`.
 - Pack a package with `pnpm pack`. `npm pack` ignores the paths in `publishConfig`.
 - Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
 - Add files by path (`git add <paths>`), so that a commit has only the files of its change.

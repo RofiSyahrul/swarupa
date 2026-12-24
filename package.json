@@ -16,16 +16,17 @@
     "lint:fix": "biome check --write .",
     "size": "node scripts/size-check/main.ts",
     "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
+    "test:browser": "pnpm build && playwright test",
     "test:package": "node --test 'tests/**/*.test.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
     "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "knip": "^6.57.0",
     "lefthook": "^2.3.3",
-    "playwright": "^1.66.1",
     "publint": "^0.3.25",
     "rolldown": "^1.5.1",
     "rolldown-plugin-dts": "^0.31.3",
