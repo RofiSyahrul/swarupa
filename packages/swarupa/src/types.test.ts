@@ -5,7 +5,7 @@ import { bind } from './bind.ts';
 import { type Context, define } from './define.ts';
 import { fromAttr } from './from-attr.ts';
 import { prop } from './prop.ts';
-import { signal, untracked } from './signals.ts';
+import { computed, signal, untracked } from './signals.ts';
 import './testing/dom.ts';
 
 interface StarCount extends HTMLElement {
@@ -101,6 +101,12 @@ test('bind accepts only a signal with the type of the property', () => {
     bind(get('input'), 'checked', done);
     const stop = bind(get('input'), 'value', { value: '' });
     same<typeof stop, () => void>(true);
+    // TypeScript ignores `readonly` here.
+    bind(
+      get('input'),
+      'value',
+      computed(() => name.value),
+    );
     // @ts-expect-error The value of a number input is a text.
     bind(get('input'), 'value', count);
     // @ts-expect-error valueAsNumber is a number.

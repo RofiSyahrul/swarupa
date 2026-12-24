@@ -25,6 +25,13 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
     if (!Object.is(element[property], last)) element[property] = last;
   };
 
+  const update = () => {
+    const next = signal.value;
+    if (Object.is(next, last)) return;
+    last = next;
+    write();
+  };
+
   /** The number of reads. The effect follows it, because another effect can undo a read. */
   const reads = createSignal(0);
 
@@ -39,7 +46,9 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
 
   const onReset = (event: Event) => {
     if (event.target !== element.form) return;
-    const before = untracked(() => signal.value);
+    // The effect of an earlier change can still wait. It must not run after the reset.
+    untracked(update);
+    const before = last;
     // The browser resets the input after the event and its microtasks.
     nextTask(() => {
       if (stopped || event.defaultPrevented) return;
@@ -52,10 +61,7 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
   scope.run(() => {
     effect(() => {
       reads.value;
-      const next = signal.value;
-      if (Object.is(next, last)) return;
-      last = next;
-      write();
+      update();
     });
     on(element, 'input', read);
     on(element, 'change', write);

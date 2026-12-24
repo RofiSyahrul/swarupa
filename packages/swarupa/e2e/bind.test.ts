@@ -129,6 +129,21 @@ test('the signal wins when code changes it during a reset', async ({ page, open 
   await expect(page.getByRole('status')).toHaveText('Alan');
 });
 
+test('a reset wins over a change directly before it', async ({ page, open }) => {
+  await open('<form><label>Name <input value="Ada"></label></form>');
+  const values = await page.evaluate(async () => {
+    const { bind, signal } = swarupa;
+    const input = document.querySelector('input') as HTMLInputElement;
+    const name = signal('');
+    bind(input, 'value', name);
+    name.value = 'Grace';
+    input.form?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return [input.value, name.value];
+  });
+  expect(values).toEqual(['Ada', 'Ada']);
+});
+
 test('a reset works after the component moved to another form', async ({ page, open }) => {
   await open(`<form id="first"><name-field><input aria-label="Name" value="Ada"></name-field></form>
     <form id="second"><button type="reset">Reset</button></form> <output></output>`);
@@ -191,6 +206,41 @@ test('a select follows its options, and the signal wins', async ({ page, open })
 
   await select.selectOption('l');
   await expect(output).toHaveText('l');
+});
+
+test('a select follows the options of each() until the stop', async ({ page, open }) => {
+  await open(`<label>Size <select><template><option></option></template></select></label>`);
+  await page.evaluate(() => {
+    const { bind, define, each, on, signal, text } = swarupa;
+    define('size-page', ({ host }) => {
+      const select = document.querySelector('select') as HTMLSelectElement;
+      const sizes = signal(['s', 'm']);
+      const stop = bind(select, 'value', signal('m'));
+      each(
+        select,
+        () => sizes.value,
+        (size) => size,
+        ({ host: option }, size) => text(option, () => size.value),
+      );
+      on(host, 'click', () => {
+        sizes.value = ['m', 'l', 's'];
+      });
+      on(host, 'dblclick', () => {
+        stop();
+        sizes.value = ['l', 's'];
+      });
+    });
+    document.body.append(document.createElement('size-page'));
+  });
+  const select = page.getByRole('combobox', { name: 'Size' });
+  await expect(select).toHaveValue('m');
+  const host = page.locator('size-page');
+  await host.dispatchEvent('click');
+  await expect(select.getByRole('option')).toHaveText(['m', 'l', 's']);
+  await expect(select).toHaveValue('m');
+  // After the stop, the browser selects the first option.
+  await host.dispatchEvent('dblclick');
+  await expect(select).toHaveValue('l');
 });
 
 test('a textarea, a number and a checkbox stay equal to their signals', async ({ page, open }) => {

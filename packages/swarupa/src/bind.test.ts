@@ -168,6 +168,7 @@ test('bind stops with its scope', async () => {
   name.value = 'Grace';
   flush();
   assert.equal(input.value, 'Ada');
+  // Not with user-event, because the input is not on the page.
   input.value = 'Ada L';
   input.dispatchEvent(new Event('input', { bubbles: true }));
   assert.equal(name.value, 'Grace');
@@ -201,4 +202,13 @@ test('an effect that clicks a checkbox does not follow its signal', () => {
   assert.equal(runs, 1);
   assert.equal(checkbox.checked, false);
   stop();
+});
+
+test('a direct write to the input does not change the signal', () => {
+  const input = inputOf('<input>');
+  const name = signal('Ada');
+  bind(input, 'value', name);
+  input.value = 'Grace';
+  flush();
+  assert.equal(name.value, 'Ada');
 });
