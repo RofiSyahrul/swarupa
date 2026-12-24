@@ -1,3 +1,4 @@
+import { isEndlessLoop, loopError } from './batches.ts';
 import { nameOf } from './name.ts';
 import { enqueue, type Job } from './queue.ts';
 import { createScope } from './scope.ts';
@@ -63,11 +64,18 @@ export function define<Tag extends string>(
       };
 
       connectedCallback() {
-        enqueue(this.#job);
+        // One batch more than for a signal. A loop with both thus stops at the change of the signal.
+        if (!this.#active && isEndlessLoop(1)) {
+          // Not with `throw`, which gives the error to the setup in some test environments.
+          reportError(loopError(`${nameOf(this)} came on the page`));
+        } else {
+          enqueue(this.#job);
+        }
       }
 
       disconnectedCallback() {
-        enqueue(this.#job);
+        // Without a setup there is nothing to stop. A job here could start the component again.
+        if (this.#active) enqueue(this.#job);
       }
     },
   );

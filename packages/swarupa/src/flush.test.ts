@@ -349,6 +349,8 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     globalThis.reportError = (error) => failures.push(error);
     const tag = `looping-card-${way}`;
     const list = page('<div></div>');
+    // Without the work of the last test, the effect gets to the limit before the setup.
+    await runWaitingWork();
     const count = signal(0);
     const looping = signal(true);
     let setups = 0;
@@ -381,5 +383,102 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     await runWaitingWork();
     assert.equal(setups, setupsBefore + 1, 'the next change works');
     assert.equal(failures.length, 1);
+  });
+
+  test(`${way}: a setup that adds its own component again and again stops with one error`, async () => {
+    const tag = `growing-card-${way}`;
+    let growing = true;
+    let setups = 0;
+    let cleanups = 0;
+    define(tag, ({ host }) => {
+      setups += 1;
+      onCleanup(() => {
+        cleanups += 1;
+      });
+      // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+      if (growing && setups < 1000) host.after(document.createElement(tag));
+    });
+    const list = page(`<div><${tag}></${tag}></div>`);
+    await runWaitingWork();
+    assert.ok(setups < 1000, `the guard stops the loop, but ${setups} setups ran`);
+    assert.equal(reported.length, 1);
+    assert.match(
+      reported[0] ?? '',
+      new RegExp(`^Error: Endless loop: <${tag}></${tag}> came on the page after 100 batches`),
+    );
+    assert.equal(list.children.length, setups + 1, 'the last element stays without a setup');
+
+    growing = false;
+    const setupsBefore = setups;
+    list.append(list.lastElementChild as Element);
+    await runWaitingWork();
+    assert.equal(setups, setupsBefore + 1, 'the last element starts when it comes again');
+    list.replaceChildren();
+    await runWaitingWork();
+    assert.equal(cleanups, setups, 'all cleanups run');
+    assert.equal(reported.length, 1);
+  });
+
+  test(`${way}: above the limit, a component without a setup does not start when it moves`, async () => {
+    const tag = `moving-card-${way}`;
+    let setups = 0;
+    define(tag, ({ host }) => {
+      setups += 1;
+      if (setups >= 1000) return;
+      const next = document.createElement(tag);
+      host.after(next);
+      host.before(next);
+    });
+    page(`<div><${tag}></${tag}></div>`);
+    await runWaitingWork();
+    assert.ok(setups < 1000, `the guard stops the loop, but ${setups} setups ran`);
+    assert.equal(reported.length, 2, 'one error each time that it comes on the page');
+  });
+
+  test(`${way}: above the limit, an active component can move and stop`, async () => {
+    const log: string[] = [];
+    define(`steady-card-${way}`, () => {
+      log.push('setup');
+      onCleanup(() => log.push('cleanup'));
+    });
+    const list = page(
+      `<div><steady-card-${way}></steady-card-${way}><steady-card-${way}></steady-card-${way}></div>`,
+    );
+    const [moved, removed] = list.children as unknown as [Element, Element];
+    await runWaitingWork();
+    let setups = 0;
+    define(`refused-card-${way}`, ({ host }) => {
+      setups += 1;
+      // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+      if (setups < 1000) host.append(document.createElement(`refused-card-${way}`));
+      if (reported.length === 0) return;
+      list.append(moved);
+      removed.remove();
+    });
+    document.body.append(document.createElement(`refused-card-${way}`));
+    await runWaitingWork();
+    assert.equal(reported.length, 1, 'only the new component gives an error');
+    assert.deepEqual(log, ['setup', 'setup', 'cleanup']);
+  });
+
+  test(`${way}: many separate changes, and a short chain of effects and setups, are not an endless loop`, async () => {
+    const tag = `chained-card-${way}`;
+    const list = page('<div></div>');
+    const count = signal(0);
+    let setups = 0;
+    define(tag, () => {
+      setups += 1;
+      if (count.value % 10 !== 0) count.value += 1;
+    });
+    effect(() => {
+      if (count.value > 0) list.append(document.createElement(tag));
+    });
+    for (let change = 0; change < 200; change += 1) {
+      count.value += 1;
+      await runWaitingWork();
+    }
+    assert.deepEqual(reported, []);
+    assert.equal(count.value, 2000);
+    assert.equal(setups, 2000);
   });
 }

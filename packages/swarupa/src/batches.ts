@@ -23,7 +23,9 @@ export function runBatch(run: Fn, work: Fn) {
   chainedBatches = hasWaitingBatches() ? chainedBatches + 1 : 0;
 }
 
-export const isEndlessLoop = (): boolean => chainedBatches >= MAX_CHAINED_BATCHES;
+/** `extraBatches` makes the limit higher. */
+export const isEndlessLoop = (extraBatches = 0): boolean =>
+  chainedBatches >= MAX_CHAINED_BATCHES + extraBatches;
 
 export const loopError = (event: string): Error =>
   new Error(
