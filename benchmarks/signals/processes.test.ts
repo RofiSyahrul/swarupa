@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { engines } from './engines.ts';
 import { measureInProcess } from './processes.ts';
 
-const ENGINES = ['swarupa', '@preact/signals-core', 'alien-signals', '@solidjs/signals'];
-
-for (const engine of ENGINES) {
+for (const engine of Object.keys(engines)) {
   test(`${engine} runs all effects after each change`, () => {
     // 10,000 effects see 0, 1, 2 and 3.
     const { sum, runs } = measureInProcess(engine, '1 change starts 10,000 effects', 3);

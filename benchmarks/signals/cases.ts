@@ -51,10 +51,13 @@ export const cases: Record<string, Case> = {
     let stop = () => {};
     return {
       run: () => {
+        const source = signal(1);
+        let sums: unknown[] = [];
         stop = start(() => {
-          const source = signal(1);
-          for (let i = 0; i < MANY; i++) see(readComputed(computed(() => readSignal(source) + i)));
+          sums = times(MANY, (index) => computed(() => readSignal(source) + index));
         });
+        // After start(), because the group of alien-signals follows each value that it reads.
+        for (const sum of sums) see(readComputed(sum));
       },
       after: () => stop(),
     };
@@ -143,8 +146,6 @@ export const cases: Record<string, Case> = {
       let last = computed(() => readSignal(source) + 1);
       for (let i = 1; i < SOME; i++) {
         const previous = last;
-        // Calculate from the start of the chain, so that the first read is not 1,000 calls deep.
-        readComputed(previous);
         last = computed(() => readComputed(previous) + 1);
       }
       addEffect(() => readComputed(last), see);

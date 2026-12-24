@@ -1,3 +1,5 @@
+> **Superseded in part by [#11](./20261225-11-compare-signal-engines.md):** decision 4 (the signal benchmark is in `benchmarks/signals/`, with three other engines).
+
 # The repo has the library, its tests and its lint rules
 
 **Status:** implemented. **Issue:** #1

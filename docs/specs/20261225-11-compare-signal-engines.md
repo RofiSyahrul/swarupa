@@ -2,6 +2,7 @@
 
 **Status:** planned. **Issue:** #11
 **ADRs:** [0004](../adr/0004-own-signals.md), [0011](../adr/0011-honest-benchmarks.md)
+**Supersedes:** [#1](./20261224-1-import-library.md) decision 4
 
 The benchmark compares the signals only with Preact Signals, and prints only a table. It now also has alien-signals and Solid. It checks the results of all engines, and writes a JSON file.
 
@@ -15,8 +16,8 @@ The benchmark compares the signals only with Preact Signals, and prints only a t
 6. **Equal results are an equal sum of the seen values and an equal number of runs.** The number of runs also finds an engine that does no work.
 7. **Different results stop the command with an error, and it writes no file.** The error names the case and the result of each engine.
 8. **`pnpm bench` writes `.scratch/benchmarks/signals.json`, which Git ignores.** Only `pnpm bench --record` writes `benchmarks/results/signals.json`.
-9. **`--record` is an error when `benchmarks/` or `packages/swarupa/` has uncommitted changes.** The file has the commit of Swarupa, so the commit must have the measured code. Changes in `benchmarks/results/` are permitted.
-10. **`pnpm bench --quick` uses one process and few rounds.** `--quick` with `--record` is an error.
+9. **`--record` is an error when `benchmarks/` or `packages/swarupa/` has uncommitted changes.** The file has the commit of Swarupa, so the commit must have the measured code. A change of `pnpm-lock.yaml` is also an error. The command permits changes in `benchmarks/results/`.
+10. **`pnpm bench --quick` uses one process and few rounds.** It writes `signals-quick.json`, so that it keeps the file of the last full run. `--quick` with `--record` is an error.
 11. **CI runs `pnpm bench --quick` as a step of the job `check`.** It is not a part of `pnpm check`, so that this command stays fast.
 12. **The JSON file has no name of the computer or the user.** The repo is public.
 13. **This issue records no results.** #14 does this with the final API.

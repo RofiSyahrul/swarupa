@@ -2,8 +2,8 @@
 type AddEffect = (compute: () => number, apply: (value: number) => void) => void;
 
 /**
- * The functions that the cases use. `S` is a signal of the engine, and `C` is a computed value. The
- * adapter returns them without a wrapper, so that a case does not measure one.
+ * The functions that the cases use. `S` is a signal of the engine, and `C` is a computed value. An
+ * adapter gives the objects of the engine to the cases, so that it adds no objects of its own.
  */
 export interface Engine<S = unknown, C = unknown> {
   signal(initial: number): S;
@@ -13,7 +13,10 @@ export interface Engine<S = unknown, C = unknown> {
   readComputed(computed: C): number;
   /** Change signals, then run all the effects that wait. */
   change(fn: () => void): void;
-  /** Call `fn`, which adds effects, and run them. Returns a function that stops all of them. */
+  /**
+   * Call `fn`, which adds effects and computed values, and run the effects. `fn` must not read
+   * directly. Returns a function that stops all of them.
+   */
   start(fn: (addEffect: AddEffect) => void): () => void;
 }
 

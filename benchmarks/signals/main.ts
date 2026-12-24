@@ -36,7 +36,7 @@ const git = (...args: string[]) =>
   execFileSync('git', args, { cwd: REPO, encoding: 'utf8' }).trim();
 
 function checkNoChanges() {
-  const paths = ['benchmarks', 'packages/swarupa', ':!benchmarks/results'];
+  const paths = ['benchmarks', 'packages/swarupa', 'pnpm-lock.yaml', ':!benchmarks/results'];
   const changes = git('status', '--porcelain', '--', ...paths);
   if (changes) {
     throw new Error(`Commit these changes before --record, or remove them:\n${changes}`);
@@ -97,9 +97,13 @@ console.table(
   ),
 );
 
+// Each process loads the code again, so a change during the run is in the results.
+if (record) checkNoChanges();
+
+// A quick run keeps the file of the last full run.
 const file = record
   ? join(BENCHMARKS, 'results', 'signals.json')
-  : join(REPO, '.scratch', 'benchmarks', 'signals.json');
+  : join(REPO, '.scratch', 'benchmarks', quick ? 'signals-quick.json' : 'signals.json');
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
 console.log(`✓ All engines calculated the same results: ${relative(REPO, file)}`);

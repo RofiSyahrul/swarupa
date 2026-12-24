@@ -1,3 +1,4 @@
+/** The code that `packages/swarupa/README.md` recommends: `flush()` runs the waiting effects now. */
 import { computed, effect, flush, type Signal, signal } from 'swarupa';
 import { type Engine, startEach } from '../engine.ts';
 
