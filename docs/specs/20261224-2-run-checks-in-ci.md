@@ -1,6 +1,6 @@
 # Each pull request shows the result of all checks
 
-**Status:** planned. **Issue:** #2
+**Status:** implemented. **Issue:** #2
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md)
 
 Nothing checks a pull request. A GitHub Actions workflow now runs `pnpm check` on each pull request and on `main`. It also compares the size of the library with `main`. Dependabot keeps the actions and the dependencies new.
@@ -44,7 +44,7 @@ The files are `.github/workflows/check.yml` and `.github/dependabot.yml`.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A GitHub Actions workflow runs `pnpm check` and the size check on pull requests and on `main`. | The run of the pull request is green. A temporary commit with a defect makes it red. A temporary `push` trigger on the branch starts a run. | |
-| The size check shows the size of the pull request and of `main`. | Unit tests of the table: larger, smaller and equal. The job summary of the pull request has both sizes. | |
-| Each action has a fixed commit hash, and the workflow has read-only permissions by default. | Each `uses` has a full hash, and the setting of the repo requires it. The log of the run shows a token with only `contents: read`. | |
-| Dependabot or Renovate updates the actions and the dependencies. | `dependabot.yml` is valid against its JSON schema. After the merge, the first Dependabot runs for both ecosystems succeed. | |
+| A GitHub Actions workflow runs `pnpm check` and the size check on pull requests and on `main`. | The run of the pull request is green. A temporary commit with a defect makes it red. A temporary `push` trigger on the branch starts a run. | Green on [`pull_request`](https://github.com/RofiSyahrul/swarupa/actions/runs/51606676396) and on [`push`](https://github.com/RofiSyahrul/swarupa/actions/runs/51606672652): 194 tests pass, "swarupa has 2,991 bytes". [Red with a defect](https://github.com/RofiSyahrul/swarupa/actions/runs/51606901763): "swarupa has 9,132 bytes". The run on `main` itself comes after the merge. |
+| The size check shows the size of the pull request and of `main`. | Unit tests of the table: larger, smaller and equal. The job summary of the pull request has both sizes. | `size-check/rules.test.ts`: 3 tests of the table. The red run also printed the table in its log: `main` 2,991 bytes, this change 9,132 bytes (+6,141). GitHub has no API for the summary itself. |
+| Each action has a fixed commit hash, and the workflow has read-only permissions by default. | Each `uses` has a full hash, and the setting of the repo requires it. The log of the run shows a token with only `contents: read`. | The 3 actions have full hashes. The API of the repo shows `sha_pinning_required: true`. The log shows "Contents: read" and "Metadata: read", which GitHub always adds. |
+| Dependabot or Renovate updates the actions and the dependencies. | `dependabot.yml` is valid against its JSON schema. After the merge, the first Dependabot runs for both ecosystems succeed. | `check-jsonschema` accepts `dependabot.yml`. Dependabot alerts and security updates are on. The first runs come after the merge. |
