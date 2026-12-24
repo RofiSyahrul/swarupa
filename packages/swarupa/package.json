@@ -16,7 +16,7 @@
   ],
   "publishConfig": {
     "exports": {
-      ".": "./dist/index.js"
+      ".": "./dist/wrong.js"
     }
   },
   "scripts": {
