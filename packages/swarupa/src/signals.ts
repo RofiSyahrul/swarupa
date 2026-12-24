@@ -108,7 +108,9 @@ class Effect implements Reader {
 
   start() {
     try {
-      runReader(this, this.#fn);
+      undoLastRun(this);
+      // A cleanup can stop its own effect.
+      if (!this.stopped) runReader(this, this.#fn);
     } catch (error) {
       reportError(error);
     }

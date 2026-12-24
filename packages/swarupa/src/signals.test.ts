@@ -812,3 +812,15 @@ test('a computed value that read itself works again after a change', async () =>
   assert.equal(values[0]?.value, 1);
   assert.deepEqual(seen, [0, 1], 'the other readers get the change');
 });
+
+test('an effect does not run after its own cleanup stops it', async () => {
+  const count = signal(1);
+  const seen: number[] = [];
+  const stop = effect(() => {
+    seen.push(count.value);
+    onCleanup(() => stop());
+  });
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, [1]);
+});
