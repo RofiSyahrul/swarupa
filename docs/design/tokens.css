@@ -1,0 +1,73 @@
+/*
+ * The colors, fonts and distances of the site. docs/brand.md explains the colors.
+ * scripts/design-check/ tests the contrast of each pair.
+ */
+@font-face {
+  font-family: "Red Hat Display";
+  src: url("fonts/red-hat-display.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Text";
+  src: url("fonts/red-hat-text.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Mono";
+  src: url("fonts/red-hat-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --color-paper: light-dark(#f7f6f5, #191715);
+  --color-surface: light-dark(#fdfcfb, #22201d);
+  --color-tint: light-dark(#efe7df, #2e2924);
+  --color-ink: light-dark(#1d1a18, #f2efec);
+  --color-muted: light-dark(#625a53, #b0a79f);
+  --color-line: light-dark(#cbbfb3, #4a423b);
+  --color-control: light-dark(#6f6257, #a0958a);
+  --color-accent: light-dark(#86644a, #cda988);
+  --color-accent-strong: light-dark(#694b35, #e2c3a6);
+  --color-on-accent: light-dark(#fdfcfb, #191715);
+  --color-error: light-dark(#a3231b, #ff9d90);
+
+  --font-display: "Red Hat Display", sans-serif;
+  --font-text: "Red Hat Text", sans-serif;
+  --font-code: "Red Hat Mono", monospace;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-title: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 1.4rem + 5.6vw, 5.5rem);
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  --radius: 4px;
+  --target: 44px;
+}
+
+/* The color mode button sets this attribute. Without it, the page follows the system. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

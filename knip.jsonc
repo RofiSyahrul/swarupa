@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  // The pages of the mockups load these files. knip does not read HTML.
+  "ignore": ["docs/design/mockup.js", "docs/design/theme.js"],
   "workspaces": {
     ".": {
       // A test copies this project to a different folder and uses it there.

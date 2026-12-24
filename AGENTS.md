@@ -14,6 +14,8 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa. |
+| `docs/brand.md` | The logo, the colors, the fonts and their rules. |
+| `docs/design/` | The mockups of the site, and the CSS variables that the site uses. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |
 | `benchmarks/` | The benchmarks and their recorded results. |
