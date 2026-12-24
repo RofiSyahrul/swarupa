@@ -16,7 +16,7 @@
     "lint:fix": "biome check --write .",
     "size": "node scripts/size-check/main.ts",
     "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
-    "test:package": "pnpm build && node --test 'tests/**/*.test.ts'",
+    "test:package": "node --test 'tests/**/*.test.ts'",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
   },
   "devDependencies": {

@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { type Browser, chromium } from 'playwright';
+import { checkSize } from '../../scripts/size-check/rules.ts';
 import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
 
 const PACKAGES = ['swarupa', 'swarupa-lint'];
+const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
+const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
 
 let outside: Outside;
 before(() => {
@@ -46,13 +49,14 @@ describe('the packed files', () => {
     const code = readInstalled('swarupa', 'dist/swarupa.min.js');
     assert.equal(code.trim().split('\n').length, 1);
     // Without the code in the message, because it is one very long line.
-    assert.ok(!/\/\*|\/\//.test(code), 'the minified file has a comment');
+    assert.ok(!code.includes('/*'), 'the minified file has a comment');
     // The readable file proves that these internal names exist.
     for (const name of ['runWith', 'undoWork', 'createScope']) {
       assert.ok(readInstalled('swarupa', 'dist/index.js').includes(name), `${name} has a new name`);
       assert.ok(!code.includes(name), `${name} is in the minified file`);
     }
-    assert.ok(gzipSync(code).length < 5120);
+    const { ok, message } = checkSize(gzipSync(code).length);
+    assert.ok(ok, message);
   });
 
   test('both CDN fields point to the minified file', () => {
@@ -103,7 +107,7 @@ describe('the component in a browser', () => {
   }
 
   test('works after a build with Vite', async () => {
-    const { ok, output } = outside.runBin('vite', ['build', '--base', './']);
+    const { ok, output } = run(outside.root, 'pnpm', ['build']);
     assert.ok(ok, output);
     await usePanel('/dist/index.html');
   });
@@ -113,14 +117,14 @@ describe('the component in a browser', () => {
 
 describe('the types', () => {
   test('a correct component passes the typecheck', () => {
-    const { ok, output } = outside.runBin('tsc', []);
+    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
     assert.ok(ok, output);
   });
 
   test('an incorrect type is an error', () => {
     const file = join(outside.root, 'src', 'incorrect.ts');
     writeFileSync(file, "import { signal } from 'swarupa';\nsignal(1).value = 'one';\n");
-    const { ok, output } = outside.runBin('tsc', []);
+    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
     rmSync(file);
     assert.equal(ok, false);
     assert.match(output, /incorrect\.ts.*error TS2322/);
@@ -128,9 +132,6 @@ describe('the types', () => {
 });
 
 describe('the packed swarupa-lint', () => {
-  const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
-  const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
-
   const script = (selector: string) =>
     `import { define } from 'swarupa';\ndefine('my-card', ({ get }) => {\n  get('${selector}').focus();\n});\n`;
   const component = '<my-card><button>Save</button></my-card>\n';

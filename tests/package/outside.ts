@@ -8,10 +8,13 @@ import { extname, join, sep } from 'node:path';
 const repo = join(import.meta.dirname, '..', '..');
 
 const TYPES: Record<string, string> = {
-  '.css': 'text/css',
   '.html': 'text/html',
   '.js': 'text/javascript',
 };
+
+/** The tests read the output, so it must have no colors. */
+const { FORCE_COLOR: _, ...environment } = process.env;
+const env = { ...environment, NO_COLOR: '1' };
 
 export interface Result {
   ok: boolean;
@@ -20,8 +23,12 @@ export interface Result {
 
 /** Run a command. The output has both streams, because each tool writes its problems to a different one. */
 export function run(cwd: string, command: string, args: string[]): Result {
-  const { error, status, stderr, stdout } = spawnSync(command, args, { cwd, encoding: 'utf8' });
-  if (error) throw error;
+  const options = { cwd, encoding: 'utf8', env, timeout: 120_000 } as const;
+  const { error, status, stderr, stdout } = spawnSync(command, args, options);
+  if (error)
+    throw new Error(`${command} ${args.join(' ')} did not end:\n${stdout}${stderr}`, {
+      cause: error,
+    });
   return { ok: status === 0, output: `${stdout}${stderr}` };
 }
 
@@ -52,7 +59,7 @@ function pack(name: string, folder: string): string {
   return join(folder, file);
 }
 
-/** Pack the packages, copy the template to a temporary folder, and install the packed files there. */
+/** Pack the packages, copy the test project to a temporary folder, and install the packed files there. */
 export function createOutside(names: string[]): Outside {
   const temporary = mkdtempSync(join(tmpdir(), 'swarupa-package-'));
   const remove = () => rmSync(temporary, { recursive: true, force: true });

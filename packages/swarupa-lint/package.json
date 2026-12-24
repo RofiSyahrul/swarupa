@@ -34,6 +34,7 @@
     }
   },
   "scripts": {
+    "prepack": "pnpm --workspace-root build",
     "test": "node --test 'src/**/*.test.ts'"
   },
   "dependencies": {

@@ -20,6 +20,7 @@
     }
   },
   "scripts": {
+    "prepack": "pnpm --workspace-root build",
     "test": "node --test 'src/**/*.test.ts'",
     "test:watch": "node --test --watch 'src/**/*.test.ts'"
   },
