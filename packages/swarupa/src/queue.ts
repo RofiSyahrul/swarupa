@@ -1,4 +1,4 @@
-import { runAsWork } from './scope.ts';
+import { addBatch, runBatch } from './batches.ts';
 import type { Fn } from './types.ts';
 
 export interface Job {
@@ -11,13 +11,8 @@ export interface Job {
 // A moved element adds its job two times. The Set keeps one.
 let queue = new Set<Job>();
 
-/** Also after a batch: an effect or a setup can add components, which wait for a new batch. */
-export const hasWaitingJobs = (): boolean => queue.size > 0;
-
 export function enqueue(job: Job) {
-  if (!hasWaitingJobs()) {
-    queueMicrotask(runQueue);
-  }
+  if (queue.size === 0) addBatch(runQueue);
   queue.add(job);
 }
 
@@ -28,11 +23,10 @@ function byDocumentOrder(a: Job, b: Job): number {
 
 /** Stop the components that left the page, then start the others in document order. */
 export function runQueue() {
-  const jobs = [...queue];
-  queue = new Set();
-
-  try {
-    runAsWork(() => {
+  runBatch(runQueue, () => {
+    const jobs = [...queue];
+    queue = new Set();
+    try {
       for (const job of jobs) {
         if (!job.host.isConnected) job.stop();
       }
@@ -40,10 +34,10 @@ export function runQueue() {
         // The setup of an earlier component can remove this one.
         if (job.host.isConnected) job.start();
       }
-    });
-  } catch (error) {
-    // The full batch waits for the next one.
-    jobs.forEach(enqueue);
-    throw error;
-  }
+    } catch (error) {
+      // The full batch waits for the next one.
+      jobs.forEach(enqueue);
+      throw error;
+    }
+  });
 }

@@ -1,4 +1,5 @@
-import { type Owner, onCleanup, runAsWork, runWith, undoWork } from './scope.ts';
+import { addBatch, checkChange, runBatch } from './batches.ts';
+import { type Owner, onCleanup, runWith, undoWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
 /** A value that remembers its readers. Read and write it with `value`. */
@@ -33,13 +34,11 @@ interface Reader extends Owner {
   cursor: Link | undefined;
 }
 
-const MAX_CHAINED_BATCHES = 100;
 /** The seen value of a source that threw. It is different from each real value. */
 const FAILED = {};
 
 let currentReader: Reader | null = null;
 let queuedEffects: Effect[] = [];
-let chainedBatches = 0;
 let runs = 0;
 
 // The classes are internal. All objects of a class share its methods. Each class sets all its
@@ -77,11 +76,7 @@ class SignalSource<T> extends Source<T> {
       return;
     }
     // Before the change, so that no reader keeps an old value.
-    if (chainedBatches >= MAX_CHAINED_BATCHES) {
-      throw new Error(
-        `Endless loop: this change started effects ${MAX_CHAINED_BATCHES} times in a row. Does an effect change a signal that it also reads?`,
-      );
-    }
+    checkChange();
     this.#current = next;
     notifyReaders(this);
   }
@@ -310,23 +305,18 @@ function stopReader(reader: Reader) {
   reader.stopped = true;
 }
 
-/** Also after a batch: an effect can start other effects, which wait for a new batch. */
-export const hasWaitingEffects = (): boolean => queuedEffects.length > 0;
-
 function enqueueEffect(effect: Effect) {
   effect.queued = true;
-  if (!hasWaitingEffects()) {
-    queueMicrotask(runEffects);
-  }
+  if (queuedEffects.length === 0) addBatch(runEffects);
   queuedEffects.push(effect);
 }
 
 export function runEffects() {
-  const batch = queuedEffects;
-  queuedEffects = [];
-  let done = 0;
-  try {
-    runAsWork(() => {
+  runBatch(runEffects, () => {
+    const batch = queuedEffects;
+    queuedEffects = [];
+    let done = 0;
+    try {
       // An index is faster here than for…of with a counter.
       while (done < batch.length) {
         const effect = batch[done++] as Effect;
@@ -334,16 +324,11 @@ export function runEffects() {
         // The check calculates computed values, and these can stop the effect.
         if (hasChanged(effect) && !effect.stopped) effect.start();
       }
-    });
-  } finally {
-    // If an error stopped the batch, the other effects wait for the next one.
-    batch.slice(done).forEach(enqueueEffect);
-  }
-  if (hasWaitingEffects()) {
-    chainedBatches++;
-  } else {
-    chainedBatches = 0;
-  }
+    } finally {
+      // If an error stopped the batch, the other effects wait for the next one.
+      batch.slice(done).forEach(enqueueEffect);
+    }
+  });
 }
 
 /** Make a signal. An effect that reads its `value` runs again when the value changes. */
