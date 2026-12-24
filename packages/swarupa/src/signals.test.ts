@@ -794,3 +794,21 @@ test('an effect that changes a signal before it reads it is not an endless loop'
   assert.deepEqual(odd.value, [3, 5]);
   assert.equal(runs, 2);
 });
+
+test('a computed value that read itself works again after a change', async () => {
+  const count = signal(0);
+  const values: { readonly value: number }[] = [];
+  const first = computed(() => (count.value === 0 ? (values[0]?.value ?? 0) : count.value));
+  values.push(computed(() => first.value));
+  assert.throws(() => first.value, /reads itself/);
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+
+  count.value = 1;
+  await Promise.resolve();
+  assert.equal(first.value, 1);
+  assert.equal(values[0]?.value, 1);
+  assert.deepEqual(seen, [0, 1], 'the other readers get the change');
+});

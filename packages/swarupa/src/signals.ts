@@ -140,9 +140,15 @@ class Computed<T> extends Source<T> implements Reader {
     this.#stale = true;
     noteChange(link);
     if (this.#notified) return;
-    notifyReaders(this);
-    // After the message, so that an error on its way does not hide the next change.
+    // Before the message, because a value that read itself is its own reader.
     this.#notified = true;
+    try {
+      notifyReaders(this);
+    } catch (error) {
+      // An error on its way must not hide the next change.
+      this.#notified = false;
+      throw error;
+    }
   }
 
   peek() {
