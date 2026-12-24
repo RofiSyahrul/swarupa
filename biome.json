@@ -41,7 +41,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/*/*"],
+      "includes": ["packages/*/*", "benchmarks/*"],
       "linter": {
         "rules": {
           "style": {

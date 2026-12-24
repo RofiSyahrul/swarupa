@@ -11,7 +11,7 @@ The repo had the design, but no code. This change adds the library, its checks a
 2. **This pull request also fixes the bugs that the review finds.** Each fix is a separate commit with a test that failed before. A fix that changes the public API needs the user's approval.
 3. **`swarupa/testing` stays for now.** The tests and the benchmark need `flush()` until it is public.
 4. **The signal benchmark is `benchmarks/signals.ts`, in a private workspace package.** `@preact/signals-core` is a dependency of that package only.
-5. **The style rules are Biome plugins in `biome-plugins/`.** They reject `switch`, `private`, `protected` and names that start with `_`.
+5. **The style rules are Biome plugins in `biome-plugins/`.** They reject `switch`, `private`, `protected` and class members that start with `_`.
 6. **Biome also limits relative imports.** They go up at most two parents, and a package does not import files outside its folder.
 7. **`swarupa-lint` has the rules `use-define` and `selectors`.** ADR 0014 has the entries for each linter.
 8. **The option `markup` of `selectors` is a path pattern.** `{dir}` is the folder of the script. `{name}` is its file name without `.client.ts` or `.ts`, and the same for `.js`.
@@ -56,7 +56,7 @@ A project with Biome adds `"plugins": ["swarupa-lint/useDefine"]` to `biome.json
 - The end of `swarupa/testing` → #5
 - The `selectors` step in `pnpm lint`, with the first components → #16
 - `.html` markup, if the examples need it → #17
-- The documentation pages of `swarupa-lint` → #18
+- The API pages of the library, and the documentation pages of `swarupa-lint` → #18
 - The release workflow with three packages → #23
 - The first version of `swarupa-lint` on npm → #24
 - A comment that ignores an error of the command → not planned
