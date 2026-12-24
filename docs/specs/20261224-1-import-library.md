@@ -14,7 +14,7 @@ The repo had the design, but no code. This change adds the library, its checks a
 5. **The style rules are Biome plugins in `biome-plugins/`.** They reject `switch`, `private`, `protected` and names that start with `_`.
 6. **Biome also limits relative imports.** They go up at most two parents, and a package does not import files outside its folder.
 7. **`swarupa-lint` has the rules `use-define` and `selectors`.** ADR 0014 has the entries for each linter.
-8. **The option `markup` of `selectors` is a path pattern.** `{dir}` is the folder of the script. `{name}` is its file name without `.client.ts` or `.ts`.
+8. **The option `markup` of `selectors` is a path pattern.** `{dir}` is the folder of the script. `{name}` is its file name without `.client.ts` or `.ts`, and the same for `.js`.
 9. **The rules get their files from the user, not from fixed paths.** In ESLint and Oxlint, the linter config selects the scripts. The command reads pairs of `scripts` and `markup`.
 10. **A pattern of the command that finds no script is an error.** A missing markup file is an error in the command and in the plugin. A check without input hides a typing error.
 11. **`selectors` reads only `.astro` markup.** Another file type is an error. The reader finds import aliases in `imports` of the nearest `package.json`.

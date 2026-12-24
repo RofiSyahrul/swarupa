@@ -1,0 +1,32 @@
+{
+  "name": "swarupa-lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lint rules for components that use Swarupa. For ESLint, Oxlint and Biome, and with its own command.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "swarupa-lint": "./src/command.ts"
+  },
+  "exports": {
+    ".": {
+      "biome": "./biome-manifest.json",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@astrojs/compiler-rs": "^0.6.0",
+    "oxc-parser": "^0.164.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "eslint": "^10.17.0",
+    "oxlint": "^1.99.0"
+  }
+}

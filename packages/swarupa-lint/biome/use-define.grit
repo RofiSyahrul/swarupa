@@ -1,0 +1,10 @@
+language js(typescript)
+
+// The same rule as src/use-define.ts. The tests run the same cases against both.
+or {
+  `customElements.define($...)`,
+  `$_.customElements.define($...)`,
+  JsExtendsClause(super_class=$super) where { $super <: r"HTML[A-Za-z]*Element" }
+} as $code where {
+  register_diagnostic(span=$code, message="Make a component with define() from swarupa, not with a class. It cleans up when the component goes away.", severity="error")
+}

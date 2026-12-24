@@ -10,6 +10,8 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 |---|---|
 | `packages/swarupa/` | The library. Its public API is what `src/index.ts` exports. |
 | `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
+| `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
+| `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |

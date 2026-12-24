@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/manifest_schema.json",
+  "version": 1,
+  "plugins": {
+    "rules": [{ "useDefine": "./biome/use-define.grit" }]
+  }
+}
