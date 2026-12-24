@@ -1,6 +1,6 @@
 # The packed packages work in another project and in a plain HTML page
 
-**Status:** planned. **Issue:** #3
+**Status:** implemented. **Issue:** #3
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0009](../adr/0009-esm-and-rolldown.md), [0013](../adr/0013-browser-support.md), [0014](../adr/0014-lint-package.md)
 
 Node does not run TypeScript in `node_modules`, so the source cannot be the package. A build now makes JavaScript and types of `swarupa` and `swarupa-lint`. A test installs the packed files in a project outside the repo and uses them there.
@@ -54,10 +54,10 @@ Node does not run TypeScript in `node_modules`, so the source cannot be the pack
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| rolldown and `rolldown-plugin-dts` build ES modules and types of `swarupa` and `swarupa-lint`. | `pnpm build` writes the files. The packed packages have `dist/`, and no `src/`. | |
-| The package has one minified file for `<script type="module">`. | A test: the file has one line, no comments, and no internal names such as `runWith`. It has less than 5,120 bytes with gzip. | |
-| `publint` and `@arethetypeswrong/cli` find no problem. | Both run on the packed files in `pnpm test:package`. With an incorrect path in `publishConfig`, the command fails. | |
-| A small test project installs the packed file, and its typecheck, build and component work. | In Chromium, a click changes the text. After `flush()`, the click handler measures the new size. An incorrect type in the project fails the typecheck. | |
-| A plain HTML page works with the minified file and without a bundler. | In Chromium, the same component works on the page, without errors in the console. | |
-| The packed `swarupa-lint` works in ESLint, Oxlint and Biome, and as a command. | Each one accepts the correct file, and rejects the incorrect file with the message of the rule. | |
-| CI runs all of this. | The job `package` is green on the pull request. A temporary commit with a defect makes it red. | |
+| rolldown and `rolldown-plugin-dts` build ES modules and types of `swarupa` and `swarupa-lint`. | `pnpm build` writes the files. The packed packages have `dist/`, and no `src/`. | `package.test.ts`: "has JavaScript and types, and no source" passes for both packages. |
+| The package has one minified file for `<script type="module">`. | A test: the file has one line, no comments, and no internal names such as `runWith`. It has less than 5,120 bytes with gzip. | `package.test.ts`: "the minified file is small and hard to read". `pnpm size`: 3,083 bytes. Without `minify`, the test failed. |
+| `publint` and `@arethetypeswrong/cli` find no problem. | Both run on the packed files in `pnpm test:package`. With an incorrect path in `publishConfig`, the command fails. | The 4 tests of both tools pass. With `dist/wrong.js` in `publishConfig`, both tools failed for `swarupa`. |
+| A small test project installs the packed file, and its typecheck, build and component work. | In Chromium, a click changes the text. After `flush()`, the click handler measures the new size. An incorrect type in the project fails the typecheck. | `package.test.ts`: "works after a build with Vite" measures 120 px, and "an incorrect type is an error" gets TS2322. By hand, the component also worked in Firefox 162 and WebKit 27.2. |
+| A plain HTML page works with the minified file and without a bundler. | In Chromium, the same component works on the page, without errors in the console. | `package.test.ts`: "works in a plain HTML page with the minified file". By hand, the page also worked in Firefox 162 and WebKit 27.2, without errors. |
+| The packed `swarupa-lint` works in ESLint, Oxlint and Biome, and as a command. | Each one accepts the correct file, and rejects the incorrect file with the message of the rule. | The 10 tests of "the packed swarupa-lint" pass. Without the dependency `oxc-parser`, the command failed. |
+| CI runs all of this. | The job `package` is green on the pull request. A temporary commit with a defect makes it red. | [Green](https://github.com/RofiSyahrul/swarupa/actions/runs/51613764399): 22 tests pass in `package`. [Red with a wrong path](https://github.com/RofiSyahrul/swarupa/actions/runs/51614338685): 5 tests fail in `package`, and `check` is green. |
