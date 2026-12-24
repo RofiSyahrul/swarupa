@@ -3,7 +3,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 2-run-checks-in-ci]
 
 permissions:
   contents: read
