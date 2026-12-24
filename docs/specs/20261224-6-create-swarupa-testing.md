@@ -23,7 +23,7 @@ Each project that tests a component writes the same helpers again. `swarupa-test
 ## Design
 
 ```js
-// test/setup.js, for `node --import ./test/setup.js --test`
+// setup-tests.js, for `node --import ./setup-tests.js --test`
 import 'swarupa-testing/node';
 import { afterEach } from 'node:test';
 import { cleanup } from 'swarupa-testing';

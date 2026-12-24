@@ -33,7 +33,7 @@ pnpm add --save-dev @happy-dom/global-registrator
 Write one setup file for all tests:
 
 ```js
-// test/setup.js
+// setup-tests.js
 import 'swarupa-testing/node';
 import { afterEach } from 'node:test';
 import { cleanup } from 'swarupa-testing';
@@ -42,7 +42,7 @@ afterEach(cleanup);
 ```
 
 ```sh
-node --import ./test/setup.js --test
+node --import ./setup-tests.js --test
 ```
 
 `swarupa-testing/node` gives Node two things:
