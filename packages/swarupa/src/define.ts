@@ -1,4 +1,5 @@
 import { canStart } from './batches.ts';
+import { searchAgain } from './inject.ts';
 import { nameOf } from './name.ts';
 import { enqueue, type Job } from './queue.ts';
 import { createScope } from './scope.ts';
@@ -47,7 +48,12 @@ export function define<Tag extends string>(
       readonly #job: Job = {
         host: this,
         start: () => {
-          if (this.#active || !canStart(this)) return;
+          if (this.#active) {
+            // The component moved.
+            searchAgain(this);
+            return;
+          }
+          if (!canStart(this)) return;
           this.#active = true;
           try {
             this.#scope.run(() => setup(createContext(this as HTMLElement as ElementOf<Tag>)));

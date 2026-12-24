@@ -39,6 +39,9 @@ define('save-button', ({ host, get }) => {
 | `style(element, name, fn)` | Keeps a style or a CSS variable equal to the result. Write the name as in CSS: `background-color`. |
 | `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
+| `provide(host, token, fn)` | Shares the result of `fn` with the components inside `host`. Stops with the current scope. |
+| `inject(host, token)` | A read-only signal with the value of the nearest parent that provides one for the token, or `undefined`. |
+| `Token<T>` | The type of a token: a symbol that names a shared value. |
 | `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
 
 There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
@@ -71,7 +74,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
 6. Before each start, the queue checks again that the element is on the page. The setup of a parent can remove a child.
 
-**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first.
+**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. [Shared values](#shared-values) work in each sequence.
 
 ### Flush
 
@@ -263,6 +266,39 @@ effect(() => {
 
 - The browser reports a change in a microtask. `flush()` does not wait for it, so the signal has the old value until then.
 - Do not set the attribute to a new value each time in an effect that follows it. This is an endless loop without an error.
+
+### Shared values
+
+`provide()` and `inject()` in `src/inject.ts` give a value to the components inside a host, without a property on each one. The two components use the same token:
+
+```ts
+import { define, inject, provide, signal, text, type Token } from 'swarupa';
+
+const theme: Token<'light' | 'dark'> = Symbol('theme');
+
+define('theme-box', ({ host }) => {
+  const mode = signal<'light' | 'dark'>('dark');
+  provide(host, theme, () => mode.value);
+});
+
+define('theme-label', ({ host, get }) => {
+  const mode = inject(host, theme);
+  text(get('output'), () => mode.value ?? 'none');
+});
+```
+
+1. `provide()` keeps a computed value for the element and the token in a `WeakMap`. The children thus follow the signals that `fn` reads.
+2. `inject()` goes up from the parent element of `host`, and stops at the first element with a value for the token. A component can thus read the value of its parent and provide a different one.
+3. A child can start before its parent. `inject()` thus keeps the nearest parent in a signal, and searches again when an element around its host provides a value or stops.
+4. A component that moves in one task keeps its state. The queue sees it in the next batch, and each `inject()` in the component searches again. Without a parent, the value is `undefined`.
+5. A parent that stops tells its children in the next batch, and only if it is still on the page. If not, its children also go away, and their cleanups can still use the value.
+6. The same token two times on one element is an error.
+
+**Limits:**
+
+- Outside a scope, nothing stops the two functions. An `inject()` there keeps its host in memory.
+- The search starts again only when a component moves. If other code moves a plain element inside a component, `inject()` for that element keeps its old parent.
+- Two copies of the library on one page do not share values.
 
 ### Lists
 

@@ -67,12 +67,13 @@ describe('the packed files', () => {
     writeFileSync(entry, "export { on } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('addEventListener'));
-    // The full file proves that define(), signal(), onVisible() and fromAttr() have these texts.
+    // The full file proves that define(), signal(), onVisible(), fromAttr() and provide() have these texts.
     for (const text of [
       'customElements',
       'Endless loop',
       'IntersectionObserver',
       'MutationObserver',
+      ' provides ',
     ]) {
       assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
