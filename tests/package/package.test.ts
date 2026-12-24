@@ -265,7 +265,7 @@ describe('the packed swarupa-testing', () => {
 
   test('the tests of a project pass in Node with a setup file', () => {
     const name = '@happy-dom/global-registrator';
-    outside.install(`${name}@${readManifest('swarupa-testing').peerDependencies[name]}`);
+    outside.install(`${name}@${readManifest('swarupa-testing').devDependencies[name]}`);
     const args = ['--import', './setup-tests.js', '--test'];
     const { ok, output } = run(outside.root, process.execPath, args);
     assert.ok(ok, output);

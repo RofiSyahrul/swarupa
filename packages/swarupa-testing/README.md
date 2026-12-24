@@ -16,7 +16,7 @@ test('the chart shows the total', () => {
 
 | Export | Purpose |
 |---|---|
-| `mount(html)` | Puts the HTML at the end of the page, starts its components and returns the element. Throws an error if the HTML does not have exactly one element at the top. |
+| `mount(html)` | Puts the HTML at the end of the page, starts its components and returns the element. Throws an error if the HTML does not have exactly one element at the top, or has text next to it. |
 | `cleanup()` | Removes the elements of all `mount()` calls, and stops their components. |
 | `json(name, data)` | Makes the script tag that `readJson(root, name)` reads. Put it in the HTML of `mount()`. |
 
@@ -54,7 +54,7 @@ node --import ./setup-tests.js --test
 
 ## Errors in components
 
-An error in a component does not go to the caller of `mount()`. As in a browser, `reportError()` sends an `error` event to the window. If no listener prevents the event, the test run fails.
+An error in a component does not go to the caller of `mount()`. As in a browser, `reportError()` sends an `error` event to the window. If no listener prevents the event, the test run fails. If the test is not `async`, `node:test` reports the file, not the test.
 
 To test such an error, listen for the event:
 

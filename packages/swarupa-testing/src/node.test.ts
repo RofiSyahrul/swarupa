@@ -6,9 +6,12 @@ import { test } from 'node:test';
 import { define } from 'swarupa';
 import { cleanup, mount } from './index.ts';
 
+/** With `NODE_TEST_CONTEXT`, a test run in the new process does not print its own results. */
+const { NODE_TEST_CONTEXT: _, ...env } = process.env;
+
 /** Run a module in a new process, because its error stops the process. */
 function run(code: string) {
-  const options = { cwd: join(import.meta.dirname, '..'), encoding: 'utf8' } as const;
+  const options = { cwd: join(import.meta.dirname, '..'), encoding: 'utf8', env } as const;
   return spawnSync(process.execPath, ['--input-type=module', '--eval', code], options);
 }
 
@@ -41,6 +44,42 @@ test('an error that no listener prevents stops the process after the current cod
   assert.equal(stdout, 'event\nnext line\n');
   assert.match(stderr, /Error: broken setup/);
   assert.equal(status, 1);
+});
+
+for (const kind of ['', 'async ']) {
+  test(`a component with an error fails the run of ${kind || 'sync '}tests`, () => {
+    const { status, stdout } = run(`
+      import 'swarupa-testing/node';
+      import { test } from 'node:test';
+      import { define } from 'swarupa';
+      import { mount } from 'swarupa-testing';
+      define('broken-card', () => {
+        throw new Error('broken setup');
+      });
+      test('mount', ${kind}() => {
+        mount('<broken-card></broken-card>');
+      });
+    `);
+    assert.match(stdout, /Error: broken setup/);
+    assert.equal(status, 1);
+  });
+}
+
+test('the import does not need happy-dom when a document exists', () => {
+  const { status, stderr } = run(`
+    import assert from 'node:assert/strict';
+    import { registerHooks } from 'node:module';
+    registerHooks({
+      resolve(name, context, next) {
+        if (name.includes('happy-dom')) throw new Error('happy-dom is not installed');
+        return next(name, context);
+      },
+    });
+    globalThis.document = {};
+    await import('swarupa-testing/node');
+    assert.equal(typeof reportError, 'function');
+  `);
+  assert.equal(status, 0, stderr);
 });
 
 test('the import keeps a document and a reportError that exist', () => {

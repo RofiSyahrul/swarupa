@@ -76,5 +76,7 @@ test('mount rejects HTML that does not have exactly one element at the top', () 
   assert.throws(() => mount(''), message(0));
   assert.throws(() => mount('only text'), message(0));
   assert.throws(() => mount('<p></p><p></p>'), message(2));
+  const text = { message: 'mount() found text next to the element: "Total:"' };
+  assert.throws(() => mount('Total: <p></p>'), text);
   assert.equal(document.body.childElementCount, 0, 'the page did not change');
 });
