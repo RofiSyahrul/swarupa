@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { flush } from './flush.ts';
 import { createScope, onCleanup } from './scope.ts';
+import { effect, signal } from './signals.ts';
 import { page } from './testing/dom.ts';
 import { onVisible } from './visible.ts';
 
@@ -107,4 +109,22 @@ test('the function runs in the scope of the caller, so its cleanup runs with tha
 test('an element at the bottom edge of the screen counts', () => {
   onVisible(page('<p>Text</p>'), () => {});
   assert.equal(options?.rootMargin, undefined, 'a margin can hide the last lines of the page');
+});
+
+test('the function of onVisible can call flush, also in the scope of a component', () => {
+  const element = page('<p>Text</p>');
+  const count = signal(1);
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+  createScope().run(() => {
+    onVisible(element, () => {
+      count.value = 2;
+      flush();
+      seen.push(0);
+    });
+  });
+  scrollTo(element);
+  assert.deepEqual(seen, [1, 2, 0]);
 });

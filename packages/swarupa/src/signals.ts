@@ -1,4 +1,4 @@
-import { type Owner, onCleanup, runWith, undoWork } from './scope.ts';
+import { type Owner, onCleanup, runAsWork, runWith, undoWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
 /** A value that remembers its readers. Read and write it with `value`. */
@@ -326,13 +326,15 @@ export function runEffects() {
   queuedEffects = [];
   let done = 0;
   try {
-    // An index is faster here than for…of with a counter.
-    while (done < batch.length) {
-      const effect = batch[done++] as Effect;
-      effect.queued = false;
-      // The check calculates computed values, and these can stop the effect.
-      if (hasChanged(effect) && !effect.stopped) effect.start();
-    }
+    runAsWork(() => {
+      // An index is faster here than for…of with a counter.
+      while (done < batch.length) {
+        const effect = batch[done++] as Effect;
+        effect.queued = false;
+        // The check calculates computed values, and these can stop the effect.
+        if (hasChanged(effect) && !effect.stopped) effect.start();
+      }
+    });
   } finally {
     // If an error stopped the batch, the other effects wait for the next one.
     batch.slice(done).forEach(enqueueEffect);

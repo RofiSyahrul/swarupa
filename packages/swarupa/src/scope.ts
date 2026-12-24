@@ -15,26 +15,48 @@ export interface Scope {
 
 let currentOwner: Owner | null = null;
 
-/** Call `fn` with `owner` as the current one. */
-export function runWith<T>(owner: Owner | null, fn: () => T): T {
+/** Code runs that flush() cannot interrupt. */
+let working = false;
+
+export const isWorking = (): boolean => working;
+
+/** Call `fn`. A call of flush() in it is an error. */
+export function runAsWork<T>(fn: () => T): T {
+  const wasWorking = working;
+  working = true;
+  try {
+    return fn();
+  } finally {
+    working = wasWorking;
+  }
+}
+
+/** Call `fn` with `owner` as the current one. It counts as work, if `isWork` is not false. */
+export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
+  // Not with runAsWork(): each call here makes long chains of computed values less deep.
   const outerOwner = currentOwner;
+  const wasWorking = working;
   currentOwner = owner;
+  working ||= isWork;
   try {
     return fn();
   } finally {
     currentOwner = outerOwner;
+    working = wasWorking;
   }
 }
 
 /** Run all the cleanups of `owner`, the last one first. */
 export function undoWork({ cleanups }: Owner) {
-  while (cleanups?.length) {
-    try {
-      cleanups.pop()?.();
-    } catch (error) {
-      reportError(error);
+  runAsWork(() => {
+    while (cleanups?.length) {
+      try {
+        cleanups.pop()?.();
+      } catch (error) {
+        reportError(error);
+      }
     }
-  }
+  });
 }
 
 export function createScope(): Scope {
@@ -52,8 +74,8 @@ export function onCleanup(fn: Fn): void {
   currentOwner.cleanups.push(fn);
 }
 
-/** Make a function that runs `fn` later, in the scope that is current now. */
+/** Make a function that runs `fn` later, in the scope that is current now. `fn` can call flush(). */
 export function inThisScope(fn: Fn): Fn {
   const owner = currentOwner;
-  return () => runWith(owner, fn);
+  return () => runWith(owner, fn, false);
 }
