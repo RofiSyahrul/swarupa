@@ -1,6 +1,6 @@
 # An endless loop through a setup stops with an error
 
-**Status:** planned. **Issue:** #32
+**Status:** implemented. **Issue:** #32
 **ADRs:** [0002](../adr/0002-setup-in-a-microtask.md), [0004](../adr/0004-own-signals.md)
 
 An effect and a setup that start each other never stop, and there is no error. The same is true for a setup that adds its own component. Now both loops stop, and the error shows the code that causes the loop.
@@ -37,13 +37,14 @@ The number is 10000 for the limit of one task.
 - More than 10,000 separate changes in one task, where each one waits for its microtask, without an error → not planned
 - A loop through a function of a `MutationObserver` that calls `flush()` → not planned
 - The name of the attribute in the error of a loop through `fromAttr()` → #7
+- A changeset: the tool does not exist yet → #23
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A loop through an effect and a setup stops with one error, with `flush()` and in microtasks. | `flush.test.ts`: the loop with `flush()` and in microtasks, one error with the line in the setup, and a later change that works. In three browsers, the page responds after the loop. | |
-| A loop through an effect and a `MutationObserver` that writes a signal stops with one error. | `flush.test.ts`: the loop stops with one error, and works again in a new task. Two groups of 6,000 separate changes in two tasks, and 20,000 calls of `flush()` in one task, are not an error. In three browsers, the page gets one error and responds. | |
-| A setup that adds its own component again and again has a defined and tested behavior. | `flush.test.ts`: one error that names the component, with `flush()` and in microtasks. The cleanups run when the components leave the page, and the last element starts when it comes on the page again. In three browsers, the page gets one error. | |
-| Many separate changes, and a short chain of effects and setups, are not an error. | `flush.test.ts`: 200 separate changes that each start an effect and a setup, and a chain of 10 turns, with `flush()` and in microtasks. | |
-| The size has less than 5,120 bytes. | `pnpm size`. | |
+| A loop through an effect and a setup stops with one error, with `flush()` and in microtasks. | `flush.test.ts`: the loop with `flush()` and in microtasks, one error with the line in the setup, and a later change that works. In three browsers, the page responds after the loop. | The tests "an endless loop of an effect and a setup …" pass. In Chromium 161, Firefox 162 and WebKit 27.2, the loop stopped after 51 setups with one page error, its stack had the function with the change, and the next click worked. With the code of `main`, 3,000 setups ran, which was the limit of the script. |
+| A loop through an effect and a `MutationObserver` that writes a signal stops with one error. | `flush.test.ts`: the loop stops with one error, and works again in a new task. Two groups of 6,000 separate changes in two tasks, and 20,000 calls of `flush()` in one task, are not an error. In three browsers, the page gets one error and responds. | The tests with `MutationObserver`, "in each task" and "calls of flush" pass. In the same browsers, the effect stopped after 10,001 runs, in less than 50 ms, with one page error. With `main`, 50,000 runs occurred, which was the limit of the script. |
+| A setup that adds its own component again and again has a defined and tested behavior. | `flush.test.ts`: one error that names the component, with `flush()` and in microtasks. The cleanups run when the components leave the page, and the last element starts when it comes on the page again. In three browsers, the page gets one error. | The tests "a setup that adds …", "above the limit …" and "a component that removes itself …" pass. In the same browsers, the loop stopped after 102 setups with one page error that names `<x-card>`. All cleanups ran, and a new component started. |
+| Many separate changes, and a short chain of effects and setups, are not an error. | `flush.test.ts`: 200 separate changes that each start an effect and a setup, and a chain of 10 turns, with `flush()` and in microtasks. | The tests "many separate changes …", "separate changes that each add a component …" and "a chain of 90 effects …" pass. In the same browsers, 300 chunks of a stream gave no error. |
+| The size has less than 5,120 bytes. | `pnpm size`. | 3,342 bytes. `main` has 3,094 bytes. |
