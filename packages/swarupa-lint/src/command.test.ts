@@ -78,7 +78,15 @@ test('the command does not check node_modules', () => {
 });
 
 test('incorrect settings are an error that shows the correct form', () => {
-  const fields = [undefined, {}, { selectors: [] }, { selectors: [{ scripts: 'a' }] }, 'a'];
+  const onlyNot = { selectors: [{ ...pair, scripts: ['!src/a.ts'] }] };
+  const fields = [
+    undefined,
+    {},
+    { selectors: [] },
+    { selectors: [{ scripts: 'a' }] },
+    'a',
+    onlyNot,
+  ];
   for (const field of fields) {
     const { status, stderr } = check({}, field);
     assert.equal(status, 1);

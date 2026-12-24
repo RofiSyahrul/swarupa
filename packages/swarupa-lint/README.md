@@ -83,6 +83,7 @@ It checks each tag, class, id and attribute name in the selectors of `get()`, `q
 **Limits:**
 
 - The rule reads only `.astro` markup.
+- It checks the setup of `define()` and `each()`. It does not check another function that gets the context from a setup.
 - It does not check the position of an element. `get()` reports that in the browser.
 - It cannot find a name that comes from a variable, for example `class:list={[tone]}`, or that a script adds. Use a different selector for that element.
 - It cannot find an import through `paths` in `tsconfig.json`. This is an error, because the markup is then not complete.

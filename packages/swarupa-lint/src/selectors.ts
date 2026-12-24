@@ -3,8 +3,8 @@ import type {
   Argument,
   ArrowFunctionExpression,
   CallExpression,
-  Function as FunctionNode,
-  ObjectPattern,
+  Function as NamedFunction,
+  ParamPattern,
   Program,
 } from 'oxc-parser';
 import { type Markup, readMarkup } from './markup.ts';
@@ -55,15 +55,27 @@ function importsOf({ body }: Program): Map<string, string> {
   return imports;
 }
 
-/** The name of a lookup function, or `context` for a full context. */
-type Meaning = string;
-const CONTEXT: Meaning = 'context';
+type FunctionNode = NamedFunction | ArrowFunctionExpression;
 
-function addLookups(names: Map<string, Meaning>, { properties }: ObjectPattern) {
-  for (const property of properties) {
-    if (property.type !== 'Property' || property.key.type !== 'Identifier') continue;
-    const { key, value } = property;
-    if (value.type === 'Identifier' && LOOKUPS.has(key.name)) names.set(value.name, key.name);
+/** What a name in the script means. It is undefined for a name of other code. */
+interface Meaning {
+  /** The function that gets the context. The rule checks its calls only if it is a setup. */
+  owner: FunctionNode;
+  /** The name of a lookup function, or null for the context itself. */
+  lookup: string | null;
+}
+type Names = Map<string, Meaning | undefined>;
+
+/** Add the names that `pattern` makes. `owner` gets the context that the pattern receives. */
+function addNames(names: Names, pattern: ParamPattern | null, owner?: FunctionNode) {
+  if (pattern?.type === 'Identifier') {
+    names.set(pattern.name, owner && { owner, lookup: null });
+  }
+  if (pattern?.type !== 'ObjectPattern') return;
+  for (const property of pattern.properties) {
+    if (property.type !== 'Property' || property.value.type !== 'Identifier') continue;
+    const lookup = property.key.type === 'Identifier' ? property.key.name : '';
+    names.set(property.value.name, owner && LOOKUPS.has(lookup) ? { owner, lookup } : undefined);
   }
 }
 
@@ -87,16 +99,23 @@ export const selectors: Rule = {
 
     let markup: Markup;
     let imports = new Map<string, string>();
+    /** The setups, and the names of the setups that are not in the call. */
     const setups = new Set<unknown>();
-    /** What a name means, for each function around the current node. The file is the first. */
-    const scopes = [new Map<string, Meaning>()];
+    const functionNames = new Map<unknown, string>();
+    /** A setup can come after its use, so these checks wait for the end of the script. */
+    const waiting: { owner: FunctionNode; check: () => void }[] = [];
+    /** The names of each function around the current node. The names of the file come first. */
+    const scopes: Names[] = [new Map()];
     const meaningOf = (name: string) => scopes.findLast((names) => names.has(name))?.get(name);
 
-    const enterFunction = (node: FunctionNode | ArrowFunctionExpression) => {
-      const names = new Map<string, Meaning>();
-      const [first] = node.params;
-      if (first?.type === 'ObjectPattern') addLookups(names, first);
-      if (first?.type === 'Identifier' && setups.has(node)) names.set(first.name, CONTEXT);
+    const enterFunction = (node: FunctionNode) => {
+      if (node.type !== 'ArrowFunctionExpression' && node.id) {
+        functionNames.set(node, node.id.name);
+      }
+      const names: Names = new Map();
+      const [first, ...others] = node.params as ParamPattern[];
+      for (const param of others) addNames(names, param);
+      addNames(names, first ?? null, node);
       scopes.push(names);
     };
     const leaveFunction = () => {
@@ -126,6 +145,11 @@ export const selectors: Rule = {
         markup = readMarkup(path);
         for (const message of markup.problems) context.report({ node, message });
       },
+      'Program:exit'() {
+        for (const { owner, check } of waiting) {
+          if (setups.has(owner) || setups.has(functionNames.get(owner))) check();
+        }
+      },
       FunctionDeclaration: enterFunction,
       FunctionExpression: enterFunction,
       ArrowFunctionExpression: enterFunction,
@@ -133,24 +157,28 @@ export const selectors: Rule = {
       'FunctionExpression:exit': leaveFunction,
       'ArrowFunctionExpression:exit': leaveFunction,
       VariableDeclarator({ id, init }) {
-        if (id.type !== 'ObjectPattern' || init?.type !== 'Identifier') return;
-        if (meaningOf(init.name) === CONTEXT) addLookups(scopes.at(-1) as Map<string, Meaning>, id);
+        if (id.type === 'Identifier' && init) functionNames.set(init, id.name);
+        const source = init?.type === 'Identifier' ? meaningOf(init.name) : undefined;
+        const owner = source?.lookup === null ? source.owner : undefined;
+        addNames(scopes.at(-1) as Names, id, owner);
       },
       CallExpression(node) {
         const { callee } = node;
         if (callee.type === 'Identifier') {
           const imported = imports.get(callee.name) ?? '';
           const setup = node.arguments[SETUPS[imported] ?? -1];
-          if (setup) setups.add(setup);
+          if (setup) setups.add(setup.type === 'Identifier' ? setup.name : setup);
           if (imported === 'delegate') check('delegate', node, DELEGATE_SELECTOR);
-          const lookup = meaningOf(callee.name);
-          if (lookup && lookup !== CONTEXT) check(lookup, node, 0);
+          const { owner, lookup } = meaningOf(callee.name) ?? {};
+          if (owner && lookup) waiting.push({ owner, check: () => check(lookup, node, 0) });
           return;
         }
         if (callee.type !== 'MemberExpression' || callee.object.type !== 'Identifier') return;
         if (callee.property.type !== 'Identifier' || callee.computed) return;
         const { name } = callee.property;
-        if (LOOKUPS.has(name) && meaningOf(callee.object.name) === CONTEXT) check(name, node, 0);
+        const { owner, lookup } = meaningOf(callee.object.name) ?? {};
+        if (!owner || lookup !== null || !LOOKUPS.has(name)) return;
+        waiting.push({ owner, check: () => check(name, node, 0) });
       },
     };
   },

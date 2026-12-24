@@ -20,7 +20,9 @@ const cwd = process.cwd();
 
 const isPatterns = (value: unknown): value is Pair['scripts'] =>
   typeof value === 'string' ||
-  (Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string'));
+  (Array.isArray(value) &&
+    value.every((item) => typeof item === 'string') &&
+    value.some((item) => !item.startsWith('!')));
 
 const isPair = (value: Partial<Pair> | null): value is Pair =>
   isPatterns(value?.scripts) && typeof value?.markup === 'string';

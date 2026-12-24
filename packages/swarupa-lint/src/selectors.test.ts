@@ -124,6 +124,11 @@ const html = '<i class="gone">';
     markup: '<ul><li></li></ul>',
     errors: [`4: ${noMatch('li:is(.gone, li)', '.gone')}`],
   },
+  'reads names that start with "-", and the part of a name before an escape': {
+    setup: "get('.-mt-2.md\\\\:flex.w-1\\\\.5xl'); get('.--gone');",
+    markup: '<p class="-mt-2 md:flex w-1.5xl"></p>',
+    errors: [`3: ${noMatch('.--gone', '.--gone')}`],
+  },
   'checks the functions of a row, and not a get() of another object': {
     script: `import { define, each } from 'swarupa';
 define('word-goal', (goal) => {
@@ -136,14 +141,18 @@ define('word-goal', (goal) => {
     markup: '<ul></ul>',
     errors: [`4: ${noMatch('.gone', '.gone')}`],
   },
-  'checks a function that gets the context of the setup': {
-    script: `import { define } from 'swarupa';
-function show({ query }) {
-  query('.gone');
+  'checks a setup that has a name': {
+    script: `import { define, each } from 'swarupa';
+define('word-goal', show);
+function show(goal) {
+  goal.get('.gone');
+  each(goal.get('p'), items, key, setupRow);
 }
-define('word-goal', show);`,
+const setupRow = ({ query }) => {
+  query('.lost');
+};`,
     markup: '<p></p>',
-    errors: [`3: ${noMatch('.gone', '.gone')}`],
+    errors: [`4: ${noMatch('.gone', '.gone')}`, `8: ${noMatch('.lost', '.lost')}`],
   },
   'follows other names for the functions': {
     script: `import { define, delegate as listen } from 'swarupa';
@@ -159,7 +168,14 @@ define('word-goal', (context) => {
     script: `import { delegate, get } from 'other-library';
 get('.gone');
 delegate(document, 'click', '.gone', open);
-fetchAll(({ data }) => data);`,
+function load({ get }) {
+  return get(url);
+}
+define('word-goal', (goal) => {
+  const { get } = store;
+  get(key);
+  items.map((goal) => goal.get(key));
+});`,
     markup: '<p></p>',
     errors: [],
   },
