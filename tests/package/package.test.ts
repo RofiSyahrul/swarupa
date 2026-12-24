@@ -1,0 +1,218 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { gzipSync } from 'node:zlib';
+import { type Browser, chromium } from 'playwright';
+import { build } from 'rolldown';
+import { checkSize } from '../../scripts/size-check/rules.ts';
+import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
+
+const PACKAGES = ['swarupa', 'swarupa-lint'];
+const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
+const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
+
+let outside: Outside;
+before(() => {
+  outside = createOutside(PACKAGES);
+});
+after(() => outside?.remove());
+
+const readInstalled = (name: string, file: string) =>
+  readFileSync(join(outside.root, 'node_modules', name, file), 'utf8');
+
+describe('the packed files', () => {
+  for (const name of PACKAGES) {
+    test(`${name} has JavaScript and types, and no source`, () => {
+      const { output } = run(outside.root, 'tar', ['-tzf', outside.packed[name] ?? '']);
+      const files = output.trim().split('\n');
+      for (const file of ['dist/index.js', 'dist/index.d.ts', 'LICENSE', 'README.md']) {
+        assert.ok(files.includes(`package/${file}`), `${file} is missing`);
+      }
+      assert.deepEqual(
+        files.filter((file) => file.startsWith('package/src/')),
+        [],
+      );
+    });
+
+    test(`publint finds no problem in ${name}`, () => {
+      const { ok, output } = runTool('publint', ['--strict', outside.packed[name] ?? '']);
+      assert.ok(ok, output);
+    });
+
+    test(`attw finds no problem in ${name}`, () => {
+      const { ok, output } = runTool('attw', ['--profile', 'esm-only', outside.packed[name] ?? '']);
+      assert.ok(ok, output);
+    });
+  }
+
+  test('the minified file is small and hard to read', () => {
+    const code = readInstalled('swarupa', 'dist/swarupa.min.js');
+    assert.equal(code.trim().split('\n').length, 1);
+    // Without the code in the message, because it is one very long line.
+    assert.ok(!code.includes('/*'), 'the minified file has a comment');
+    // The readable file proves that these internal names exist.
+    for (const name of ['runWith', 'undoWork', 'createScope']) {
+      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(name), `${name} has a new name`);
+      assert.ok(!code.includes(name), `${name} is in the minified file`);
+    }
+    const { ok, message } = checkSize(gzipSync(code).length);
+    assert.ok(ok, message);
+  });
+
+  test('a bundler removes the functions that a page does not use', async () => {
+    const entry = join(outside.root, 'only-on.js');
+    writeFileSync(entry, "export { on } from 'swarupa';\n");
+    const { output } = await build({ input: entry, write: false });
+    assert.ok(output[0].code.includes('addEventListener'));
+    // The full file proves that define(), signal() and onVisible() have these texts.
+    for (const text of ['customElements', 'Endless loop', 'IntersectionObserver']) {
+      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
+      assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
+    }
+  });
+
+  test('both CDN fields point to the minified file', () => {
+    const { jsdelivr, unpkg } = JSON.parse(readInstalled('swarupa', 'package.json'));
+    assert.deepEqual([unpkg, jsdelivr], ['./dist/swarupa.min.js', './dist/swarupa.min.js']);
+  });
+});
+
+describe('the component in a browser', () => {
+  let browser: Browser;
+  let site: Awaited<ReturnType<typeof serve>>;
+  before(async () => {
+    browser = await chromium.launch();
+    site = await serve(outside.root);
+  });
+  after(async () => {
+    await browser?.close();
+    site?.server.close();
+  });
+
+  /** Open the panel and close it. The click handler measures the panel after `flush()`. */
+  async function usePanel(path: string) {
+    const page = await browser.newPage();
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    await page.goto(`${site.url}${path}`);
+    const button = page.getByRole('button', { name: 'Details' });
+    const height = page.getByRole('status');
+    await height
+      .getByText('0 px', { exact: true })
+      .waitFor({ timeout: 5000 })
+      .catch(() => {});
+    assert.deepEqual(problems, []);
+
+    await button.click();
+    assert.equal(await height.textContent(), '120 px');
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.ok(await page.getByText('The panel').isVisible());
+
+    await button.click();
+    assert.equal(await height.textContent(), '0 px');
+    assert.ok(await page.getByText('The panel').isHidden());
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+
+  test('works after a build with Vite', async () => {
+    const { ok, output } = run(outside.root, 'pnpm', ['build']);
+    assert.ok(ok, output);
+    await usePanel('/dist/index.html');
+  });
+
+  test('works in a plain HTML page with the minified file', () => usePanel('/plain.html'));
+});
+
+describe('the types', () => {
+  test('a correct component passes the typecheck', () => {
+    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
+    assert.ok(ok, output);
+  });
+
+  test('an incorrect type is an error', () => {
+    const file = join(outside.root, 'src', 'incorrect.ts');
+    writeFileSync(file, "import { signal } from 'swarupa';\nsignal(1).value = 'one';\n");
+    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
+    rmSync(file);
+    assert.equal(ok, false);
+    assert.match(output, /incorrect\.ts.*error TS2322/);
+  });
+});
+
+describe('the packed swarupa-lint', () => {
+  const script = (selector: string) =>
+    `import { define } from 'swarupa';\ndefine('my-card', ({ get }) => {\n  get('${selector}').focus();\n});\n`;
+  const component = '<my-card><button>Save</button></my-card>\n';
+  const rules = {
+    'swarupa/use-define': 'error',
+    'swarupa/selectors': ['error', { markup: '{dir}/{name}.astro' }],
+  };
+  const files: Record<string, string> = {
+    'correct/card.client.js': script('button'),
+    'correct/card.astro': component,
+    'selector/card.client.js': script('.missing'),
+    'selector/card.astro': component,
+    'class/card.client.js': 'export class Card extends HTMLElement {}\n',
+    'class/card.astro': component,
+    'eslint.config.js': `import swarupa from 'swarupa-lint';\nexport default [{ files: ['**/*.client.js'], plugins: { swarupa }, rules: ${JSON.stringify(rules)} }];\n`,
+    '.oxlintrc.json': JSON.stringify({
+      jsPlugins: ['swarupa-lint'],
+      categories: { correctness: 'off' },
+      overrides: [{ files: ['**/*.client.js'], rules }],
+    }),
+    'biome.json': JSON.stringify({
+      linter: { rules: { preset: 'none' } },
+      plugins: ['swarupa-lint/useDefine'],
+    }),
+  };
+  const settings = {
+    'swarupa-lint': {
+      selectors: [{ scripts: '**/*.client.js', markup: '{dir}/{name}.astro' }],
+    },
+  };
+
+  before(() => {
+    for (const [file, content] of Object.entries(files)) {
+      mkdirSync(join(outside.root, 'lint', file, '..'), { recursive: true });
+      writeFileSync(join(outside.root, 'lint', file), content);
+    }
+    for (const folder of ['correct', 'selector', 'class']) {
+      const content = JSON.stringify({ type: 'module', ...settings });
+      writeFileSync(join(outside.root, 'lint', folder, 'package.json'), content);
+    }
+  });
+
+  const linters: Record<string, (folder: string) => ReturnType<typeof run>> = {
+    ESLint: (folder) => outside.runBin('eslint', [folder], 'lint'),
+    Oxlint: (folder) => outside.runBin('oxlint', [folder], 'lint'),
+    Biome: (folder) => outside.runBin('biome', ['lint', folder], 'lint'),
+    'the command': (folder) => outside.runBin('swarupa-lint', [], join('lint', folder)),
+  };
+  const incorrect = [
+    { name: 'ESLint', folder: 'class', message: USE_DEFINE },
+    { name: 'ESLint', folder: 'selector', message: SELECTORS },
+    { name: 'Oxlint', folder: 'class', message: USE_DEFINE },
+    { name: 'Oxlint', folder: 'selector', message: SELECTORS },
+    { name: 'Biome', folder: 'class', message: USE_DEFINE },
+    { name: 'the command', folder: 'selector', message: SELECTORS },
+  ];
+
+  for (const [name, lint] of Object.entries(linters)) {
+    test(`${name} accepts a correct component`, () => {
+      const { ok, output } = lint('correct');
+      assert.ok(ok, output);
+    });
+  }
+  for (const { name, folder, message } of incorrect) {
+    test(`${name} rejects an incorrect component: ${folder}`, () => {
+      const result = linters[name]?.(folder);
+      assert.equal(result?.ok, false);
+      assert.match(result?.output.replace(/\s+/g, ' ') ?? '', message);
+    });
+  }
+});

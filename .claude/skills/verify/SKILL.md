@@ -28,7 +28,7 @@ Put screenshots, traces and logs in `.scratch/verify/<issue>/`. Git ignores this
 
 | Kind | Paths | Evidence |
 |---|---|---|
-| Library | `packages/` | The browser tests pass in Chromium, Firefox and WebKit. The size check passes; give the size before and after. The packed package installs and works in the small test project. |
+| Library | `packages/` | The browser tests pass in Chromium, Firefox and WebKit. The size check passes; give the size before and after. `pnpm test:package` passes: the packed packages install and work in the small test project. |
 | Site | `apps/docs/`, `docs/site/`, `examples/` | On the built site, each changed page works at 390 and 1440 px, in light and dark. There are no console errors, failed requests, horizontal scrolling or accessibility violations. Look at the screenshots. |
 | Benchmark | `benchmarks/` | A full run ends. The results of all libraries are equal at the end of each case, and no number is impossible. Recorded results change only through `/benchmark`. |
 | Tooling | `scripts/`, `.github/`, config files | The command runs one time on correct input and one time on incorrect input. A workflow has a green run on the branch. |

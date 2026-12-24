@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Without a bundler</title>
+    <link rel="icon" href="data:," />
+    <script type="module">
+      import { attr, define, flush, on, signal, text } from '/cdn/swarupa';
+
+      define('info-panel', ({ get }) => {
+        const open = signal(false);
+        const height = signal(0);
+        const button = get('button');
+        const panel = get('.panel');
+
+        attr(button, 'aria-expanded', () => String(open.value));
+        attr(panel, 'hidden', () => !open.value);
+        text(get('output'), () => `${height.value} px`);
+        on(button, 'click', () => {
+          open.value = !open.value;
+          flush();
+          height.value = panel.offsetHeight;
+        });
+      });
+    </script>
+  </head>
+  <body>
+    <info-panel>
+      <button type="button" aria-expanded="false">Details</button>
+      <div class="panel" hidden style="height: 120px">The panel</div>
+      <output></output>
+    </info-panel>
+  </body>
+</html>

@@ -9,7 +9,18 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "unpkg": "./dist/swarupa.min.js",
+  "jsdelivr": "./dist/swarupa.min.js",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.js"
+    }
+  },
   "scripts": {
+    "prepack": "pnpm --workspace-root build",
     "test": "node --test 'src/**/*.test.ts'",
     "test:watch": "node --test --watch 'src/**/*.test.ts'"
   },

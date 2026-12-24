@@ -1,8 +1,13 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
-    // biome.json loads this package. knip does not read the plugins of Biome.
-    ".": { "ignoreDependencies": ["swarupa-lint"] },
+    ".": {
+      // A test copies this project to a different folder and uses it there.
+      "ignore": ["tests/package/project/**"],
+      // biome.json loads `swarupa-lint`, and knip does not read the plugins of Biome.
+      // The package test starts the other two as commands.
+      "ignoreDependencies": ["swarupa-lint", "publint", "@arethetypeswrong/cli"]
+    },
     // The tests start these linters as commands.
     "packages/swarupa-lint": { "ignoreDependencies": ["@biomejs/biome", "oxlint"] }
   }
