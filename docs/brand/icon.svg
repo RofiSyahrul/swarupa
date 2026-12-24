@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="swarupa">
-  <style>.letter{fill:#86644a}.hyphen,.name{fill:#1d1a18}</style>
+  <style>.letter{fill:#86644a}.hyphen{fill:#1d1a18}</style>
   <rect width="512" height="512" fill="#f7f6f5"/>
   <g transform="translate(76 76) scale(3.6)"><path id="s" class="letter" d="M40 19H22A18 18 0 0 0 22 55H24A7 7 0 0 1 24 69H4V81H24A19 19 0 0 0 24 43H22A6 6 0 0 1 22 31H40z"/>
   <path id="hyphen" class="hyphen" d="M47 43H66V55H47z"/>

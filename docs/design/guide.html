@@ -8,6 +8,7 @@
     <link rel="icon" href="../brand/favicon.svg" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
     <script src="mockup.js" defer></script>
   </head>
   <body>
@@ -83,7 +84,7 @@
           <h1>Events</h1>
           <p class="lead">
             Use <code>on()</code> to listen to an event. Swarupa removes the listener when the
-            component goes away.
+            component leaves the page.
           </p>
           <h2 id="click">Listen to a click</h2>
           <p>
@@ -97,12 +98,34 @@
             >
             <div class="example-bar">
               <div class="tabs" role="tablist" aria-label="Files">
-                <button type="button" role="tab" aria-selected="true">save-button.ts</button
-                ><button type="button" role="tab" aria-selected="false">index.html</button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-ts"
+                  aria-controls="panel-ts"
+                  aria-selected="true"
+                >
+                  save-button.ts</button
+                ><button
+                  type="button"
+                  role="tab"
+                  id="tab-html"
+                  aria-controls="panel-html"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  index.html
+                </button>
               </div>
               <a href="https://github.com/RofiSyahrul/swarupa">Open the folder</a>
             </div>
-            <section class="code" tabindex="0" aria-label="save-button.ts">
+            <section
+              class="code"
+              id="panel-ts"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-ts"
+            >
               <pre><code>import { define, on } from <span class="code-accent">'swarupa'</span>;
 
 define(<span class="code-accent">'save-button'</span>, ({ host, get }) =&gt; {
@@ -110,6 +133,18 @@ define(<span class="code-accent">'save-button'</span>, ({ host, get }) =&gt; {
     host.classList.add(<span class="code-accent">'saved'</span>);
   });
 });</code></pre>
+            </section>
+            <section
+              class="code"
+              id="panel-html"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-html"
+              hidden
+            >
+              <pre><code><span class="code-accent">&lt;save-button&gt;</span>
+  <span class="code-accent">&lt;button&gt;</span>Save<span class="code-accent">&lt;/button&gt;</span>
+<span class="code-accent">&lt;/save-button&gt;</span></code></pre>
             </section>
           </div>
           <h2 id="listener">What happens to the listener</h2>

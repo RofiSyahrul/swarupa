@@ -4,11 +4,26 @@ const COLOR_TOKEN = /--color-([a-z-]+):\s*light-dark\(\s*(#[0-9a-f]{6}),\s*(#[0-
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 const DECLARATION = /(?<=[{;])\s*([a-z-]+)\s*:\s*([^;{}]+)(?=[;}])/g;
 const DISTANCE = /^(?:margin|padding|gap|row-gap|column-gap)(?:-|$)/;
+const COLORED =
+  /^(?:color|fill|stroke|background|box-shadow|text-shadow|outline|border(?:-(?:top|right|bottom|left|block|inline))?|.+-color)$/;
+const FONT = /^font(?:-family)?$/;
 const VARIABLE = /var\(--[a-z0-9-]+\)/g;
-const LENGTH = /\d(?:px|r?em|ch|v[wh]|%)/;
-const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(/i;
-const FONT_FAMILY = /^font(?:-family)?$/;
-const QUOTED = /["']/;
+const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)a?\(/i;
+const NUMBER_WITH_UNIT = /\d(?:[a-z]+|%)/i;
+const NUMBERS_WITH_UNITS = /[\d.]+(?:[a-z]+|%)/gi;
+const WORD = /[a-z][a-z-]*/gi;
+
+/** The words that a property with a color can have, and that are not a color. */
+const NEUTRAL_WORDS = new Set([
+  'currentcolor',
+  'dashed',
+  'dotted',
+  'inherit',
+  'inset',
+  'none',
+  'solid',
+  'transparent',
+]);
 
 export interface Color {
   light: string;
@@ -39,16 +54,20 @@ export function contrast(first: string, second: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
+function hasOwnValue(property: string, value: string): boolean {
+  const rest = value.replace(VARIABLE, '');
+  const words = rest.replace(NUMBERS_WITH_UNITS, '').match(WORD) ?? [];
+  return (
+    COLOR.test(rest) ||
+    (COLORED.test(property) && words.some((word) => !NEUTRAL_WORDS.has(word.toLowerCase()))) ||
+    (FONT.test(property) && words.some((word) => word !== 'inherit')) ||
+    (DISTANCE.test(property) && NUMBER_WITH_UNIT.test(rest))
+  );
+}
+
 /** The declarations in `css` that have their own color, font name or distance, not a variable. */
 export function findOwnValues(css: string): string[] {
   return [...css.replace(COMMENT, '').matchAll(DECLARATION)]
-    .filter(([, property = '', value = '']) => {
-      const rest = value.replace(VARIABLE, '');
-      return (
-        COLOR.test(rest) ||
-        (FONT_FAMILY.test(property) && QUOTED.test(rest)) ||
-        (DISTANCE.test(property) && LENGTH.test(rest))
-      );
-    })
+    .filter(([, property = '', value = '']) => hasOwnValue(property, value))
     .map(([, property, value = '']) => `${property}: ${value.trim()}`);
 }

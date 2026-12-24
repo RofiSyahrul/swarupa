@@ -1,16 +1,8 @@
-/* Hallmark · macrostructure: Component Playground · genre: modern-minimal · tone: technical
- * theme: custom, from docs/brand.md · nav: N13 · footer: Ft2 · contrast: pass */
-
 /* biome-ignore-all lint/style/noDescendingSpecificity: each part of a page styles its own elements. */
 
 /* Base */
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
-  overflow-x: clip;
 }
 
 body {
@@ -167,7 +159,7 @@ a.button.main:hover,
   background: var(--color-surface);
 }
 
-.input:hover:enabled,
+.input:hover:enabled:not([aria-invalid="true"]),
 .input.is-hover {
   border-color: var(--color-ink);
 }
@@ -253,7 +245,7 @@ a.button.main:hover,
 .icon-button,
 .menu-button {
   height: var(--target);
-  border: 1px solid var(--color-control);
+  border: 1px solid var(--color-accent);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
@@ -261,7 +253,7 @@ a.button.main:hover,
 .search:hover,
 .icon-button:hover,
 .menu-button:hover {
-  border-color: var(--color-ink);
+  background: var(--color-tint);
 }
 
 .search {
@@ -595,10 +587,6 @@ a.button.main:hover,
   fill: var(--color-control);
 }
 
-[aria-sort] .sort-button {
-  color: var(--color-ink);
-}
-
 [aria-sort] .sort-button svg {
   fill: var(--color-accent);
 }
@@ -777,10 +765,12 @@ article > .note {
   padding: 0;
   border: 0;
   background: none;
+  color: var(--color-accent-strong);
   font-family: var(--font-code);
 }
 
 .tabs [aria-selected="true"] {
+  color: var(--color-ink);
   box-shadow: inset 0 -4px var(--color-accent);
   font-weight: 500;
 }
@@ -912,8 +902,6 @@ article > .note {
   .search {
     min-width: 0;
     padding-inline: var(--space-xs);
-    border-color: transparent;
-    background: none;
     color: var(--color-ink);
   }
 
@@ -950,7 +938,13 @@ article > .note {
     color: var(--color-accent-strong);
   }
 
-  .main-nav a[aria-current]::before {
+  .section-nav a[aria-current] {
+    background: none;
+    color: var(--color-accent-strong);
+  }
+
+  .main-nav a[aria-current]::before,
+  .section-nav a[aria-current]::before {
     display: inline-block;
     width: 12px;
     height: 6px;
@@ -1028,6 +1022,15 @@ article > .note {
 }
 
 @media (max-width: 360px) {
+  .site-header {
+    gap: var(--space-2xs);
+  }
+
+  .search,
+  .menu-button {
+    padding-inline: var(--space-2xs);
+  }
+
   .logo svg {
     height: 20px;
   }

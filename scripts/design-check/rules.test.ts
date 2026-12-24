@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { contrast, findOwnValues, readColors } from './rules.ts';
 
+const GUIDE_ROW = /`--color-([a-z-]+)` \| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})`/g;
+const HEX = /#[0-9a-f]{3,8}\b/gi;
+
 const docs = join(import.meta.dirname, '..', '..', 'docs');
 const read = (path: string) => readFileSync(join(docs, path), 'utf8');
-const colors = readColors(read('design/tokens.css'));
+const tokens = read('design/tokens.css');
+const colors = readColors(tokens);
 
 /** Each color with the backgrounds that it is on. */
 const TEXT = {
@@ -65,11 +69,32 @@ test('a value of its own is a color, a font name or a distance', () => {
   ]);
 });
 
+test('named colors, color functions, fonts without quotes and all units are values of their own', () => {
+  const css = `
+    a { color: white; background: black; border: 1px solid red; outline-color: color-mix(in srgb, red, blue) }
+    b { font-family: Arial, sans-serif; font: 600 1rem Arial; padding: 2vmin; gap: 1lh; margin: 3pt }`;
+  assert.equal(findOwnValues(css).length, 9);
+});
+
 test('variables, zero and the sizes of boxes are correct', () => {
   const css = `
     a:hover { color: var(--color-ink); padding: 0 var(--space-sm); width: 24px }
-    @media (max-width: 760px) { b { margin-inline: auto; margin-left: calc(var(--space-sm) * -1) } }`;
+    @media (max-width: 760px) { b { margin-inline: auto; margin-left: calc(var(--space-sm) * -1) } }
+    c { border: 1px solid var(--color-line); background: none; color: inherit; border-color: transparent }
+    d { font: 600 var(--text-sm) / 1.4 var(--font-text); box-shadow: inset 0 -3px var(--color-accent) }`;
   assert.deepEqual(findOwnValues(css), []);
+});
+
+test('each color variable has a light and a dark value that the checks can read', () => {
+  assert.equal(colors.size, tokens.match(/^\s*--color-/gm)?.length);
+});
+
+test('each color is in a contrast check, except the lines that only decorate', () => {
+  const checked = new Set([TEXT, EDGES].flatMap((pairs) => Object.entries(pairs).flat(2)));
+  assert.deepEqual(
+    [...colors.keys()].filter((name) => !checked.has(name)),
+    ['line'],
+  );
 });
 
 test('the text of the site has the contrast of WCAG 2.2 AA', () => {
@@ -85,12 +110,21 @@ test('the CSS of the site takes its colors, fonts and distances from the variabl
 });
 
 test('the brand guide has the same colors as the CSS variables', () => {
-  const rows = read('brand.md').matchAll(
-    /`--color-([a-z-]+)` \| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})`/g,
-  );
+  const rows = read('brand.md').matchAll(GUIDE_ROW);
   const guide = new Map(
     [...rows].map(([, name = '', light = '', dark = '']) => [name, { light, dark }]),
   );
   assert.ok(guide.size > 0, 'brand.md has no table of the colors');
   assert.deepEqual(guide, colors);
+});
+
+test('the logo files have only the colors of the CSS variables, black and white', () => {
+  const known = new Set([...colors.values()].flatMap(({ light, dark }) => [light, dark]));
+  const files = readdirSync(join(docs, 'brand')).filter((file) => file.endsWith('.svg'));
+  assert.ok(files.length > 0, 'docs/brand has no SVG files');
+  for (const file of files) {
+    const allowed = file.endsWith('-black.svg') || file.endsWith('-white.svg');
+    const other = (read(`brand/${file}`).match(HEX) ?? []).filter((color) => !known.has(color));
+    assert.ok(allowed || other.length === 0, `${file} has ${other.join(', ')}`);
+  }
 });

@@ -6,14 +6,6 @@
   const root = document.documentElement;
   const find = (selector) => document.querySelector(selector);
 
-  function readTheme() {
-    try {
-      return localStorage.getItem('theme');
-    } catch {
-      return null;
-    }
-  }
-
   function saveTheme(theme) {
     try {
       localStorage.setItem('theme', theme);
@@ -21,9 +13,6 @@
       // The browser can block the storage. The mode then lasts until the page closes.
     }
   }
-
-  const theme = readTheme();
-  if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
 
   find('.icon-button').addEventListener('click', () => {
     const isDark = root.dataset.theme
@@ -100,6 +89,28 @@
         body.append(...rows);
       });
     }
+  }
+
+  for (const list of document.querySelectorAll('[role=tablist]')) {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    const select = (selected) => {
+      for (const tab of tabs) {
+        tab.setAttribute('aria-selected', String(tab === selected));
+        tab.tabIndex = tab === selected ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== selected;
+      }
+    };
+    list.addEventListener('click', (event) => {
+      const tab = event.target.closest('[role=tab]');
+      if (tab) select(tab);
+    });
+    list.addEventListener('keydown', (event) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step) return;
+      const next = tabs.at((tabs.indexOf(event.target) + step) % tabs.length);
+      select(next);
+      next.focus();
+    });
   }
 
   find('save-button')?.addEventListener('click', (event) => {

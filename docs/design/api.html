@@ -8,6 +8,7 @@
     <link rel="icon" href="../brand/favicon.svg" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
     <script src="mockup.js" defer></script>
   </head>
   <body>
@@ -131,12 +132,34 @@
             >
             <div class="example-bar">
               <div class="tabs" role="tablist" aria-label="Files">
-                <button type="button" role="tab" aria-selected="true">name-field.ts</button
-                ><button type="button" role="tab" aria-selected="false">index.html</button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-ts"
+                  aria-controls="panel-ts"
+                  aria-selected="true"
+                >
+                  name-field.ts</button
+                ><button
+                  type="button"
+                  role="tab"
+                  id="tab-html"
+                  aria-controls="panel-html"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  index.html
+                </button>
               </div>
               <a href="https://github.com/RofiSyahrul/swarupa">Open the folder</a>
             </div>
-            <section class="code" tabindex="0" aria-label="name-field.ts">
+            <section
+              class="code"
+              id="panel-ts"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-ts"
+            >
               <pre><code>import { bind, define, signal, text } from <span class="code-accent">'swarupa'</span>;
 
 define(<span class="code-accent">'name-field'</span>, ({ get }) =&gt; {
@@ -146,6 +169,20 @@ define(<span class="code-accent">'name-field'</span>, ({ get }) =&gt; {
   bind(input, <span class="code-accent">'value'</span>, name);
   text(get(<span class="code-accent">'output'</span>), () =&gt; name.value);
 });</code></pre>
+            </section>
+            <section
+              class="code"
+              id="panel-html"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-html"
+              hidden
+            >
+              <pre><code><span class="code-accent">&lt;name-field&gt;</span>
+  <span class="code-accent">&lt;label</span> for="name"<span class="code-accent">&gt;</span>Name<span class="code-accent">&lt;/label&gt;</span>
+  <span class="code-accent">&lt;input</span> id="name" value="Ada"<span class="code-accent">&gt;</span>
+  <span class="code-accent">&lt;output</span> for="name"<span class="code-accent">&gt;</span>Ada<span class="code-accent">&lt;/output&gt;</span>
+<span class="code-accent">&lt;/name-field&gt;</span></code></pre>
             </section>
           </div>
           <div class="note">
