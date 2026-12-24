@@ -83,12 +83,13 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 
 ### Endless loops
 
-An effect or a setup can start another batch: it changes a signal, or adds a component. If this never ends, the page stops to respond. `src/batches.ts` thus counts the batches in a row, of components and effects together. The count goes back to 0 when no batch waits.
+An effect or a setup can start another batch: it changes a signal, or adds a component. If this never ends, the page does not respond. `src/batches.ts` thus counts the batches in a row, of components and effects together. The count goes back to 0 when no batch waits.
 
 1. After 100 batches in a row, the next change of a signal throws an error. The signal keeps its value, so no reader has an old one. The stack trace shows the line of the change.
-2. After 101 batches, a new component that comes on the page does not start. `reportError()` gets an error with its name. The element can start when it comes on the page again.
-3. The second limit is higher, so a loop with a signal and a component always stops at the signal.
-4. An active component can always move or stop, so its cleanups always run.
+2. A component that comes on the page after 101 batches does not start. It can start when it comes on the page again.
+3. `reportError()` gets an error with the name of the first component that does not start. The others give no error, because an error handler of the page can add components too.
+4. The second limit is higher, so a loop through a signal and a component gives the error at the change of the signal.
+5. An active component can always move or stop. Its cleanups run, but a change of a signal in a cleanup is also an error at the limit.
 
 **Limit:** a setup that adds two copies of its own component still blocks the page. The number of components doubles in each batch, so the count never gets to 100.
 

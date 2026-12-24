@@ -20,7 +20,7 @@ An effect and a setup that start each other never stop, and there is no error. T
 The two messages are:
 
 - `Endless loop: this change came after 100 batches in a row. Does an effect or a setup start itself again?`
-- `Endless loop: <self-card> came on the page after 100 batches in a row. Does an effect or a setup start itself again?`
+- `Endless loop: <self-card></self-card> came on the page after 100 batches in a row. Does an effect or a setup start itself again?`
 
 ## Out of scope
 

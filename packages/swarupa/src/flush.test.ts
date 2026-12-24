@@ -18,7 +18,6 @@ beforeEach(() => {
   globalThis.reportError = (error) => reported.push(String(error));
 });
 
-/** The two ways to run the waiting work. */
 const WAYS = {
   flush: async () => flush(),
   microtasks: () => new Promise<void>((resolve) => setTimeout(resolve)),
@@ -432,7 +431,7 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     page(`<div><${tag}></${tag}></div>`);
     await runWaitingWork();
     assert.ok(setups < 1000, `the guard stops the loop, but ${setups} setups ran`);
-    assert.equal(reported.length, 2, 'one error each time that it comes on the page');
+    assert.equal(reported.length, 1);
   });
 
   test(`${way}: above the limit, an active component can move and stop`, async () => {
@@ -446,14 +445,16 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     );
     const [moved, removed] = list.children as unknown as [Element, Element];
     await runWaitingWork();
+    globalThis.reportError = (error) => {
+      reported.push(String(error));
+      list.append(moved);
+      removed.remove();
+    };
     let setups = 0;
     define(`refused-card-${way}`, ({ host }) => {
       setups += 1;
       // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
       if (setups < 1000) host.append(document.createElement(`refused-card-${way}`));
-      if (reported.length === 0) return;
-      list.append(moved);
-      removed.remove();
     });
     document.body.append(document.createElement(`refused-card-${way}`));
     await runWaitingWork();
@@ -481,4 +482,61 @@ for (const [way, runWaitingWork] of Object.entries(WAYS)) {
     assert.equal(count.value, 2000);
     assert.equal(setups, 2000);
   });
+
+  test(`${way}: a component that removes itself, and comes back in its cleanup, stops with one error`, async () => {
+    const tag = `returning-card-${way}`;
+    const list = page(`<div><${tag}></${tag}></div>`);
+    let setups = 0;
+    define(tag, ({ host }) => {
+      setups += 1;
+      // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+      if (setups >= 1000) return;
+      onCleanup(() => list.append(host));
+      host.remove();
+    });
+    await runWaitingWork();
+    assert.ok(setups < 1000, `the guard stops the loop, but ${setups} setups ran`);
+    assert.equal(reported.length, 1);
+  });
+
+  test(`${way}: an error handler that adds a component does not make the loop continue`, async () => {
+    let toasts = 0;
+    globalThis.reportError = () => {
+      toasts += 1;
+      // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+      if (toasts < 1000) document.body.append(document.createElement(`toast-card-${way}`));
+    };
+    let toastSetups = 0;
+    define(`toast-card-${way}`, () => {
+      toastSetups += 1;
+    });
+    let setups = 0;
+    define(`noisy-card-${way}`, ({ host }) => {
+      setups += 1;
+      if (setups < 1000) host.append(document.createElement(`noisy-card-${way}`));
+    });
+    page(`<noisy-card-${way}></noisy-card-${way}>`);
+    await runWaitingWork();
+    assert.equal(toasts, 1);
+
+    document.body.append(document.createElement(`toast-card-${way}`));
+    await runWaitingWork();
+    assert.equal(toastSetups, 1, 'a later component starts');
+  });
 }
+
+test('after an error handler that throws at the limit, other signals still change', () => {
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+  const count = signal(0);
+  effect(() => {
+    // The limit of 1,000 is for the test only. Without it, a missing guard blocks the test.
+    if (count.value > 0 && count.value < 1000) count.value += 1;
+  });
+  count.value = 1;
+  assert.throws(flush, /Endless loop/);
+  const other = signal(0);
+  other.value = 1;
+  assert.equal(other.value, 1);
+});

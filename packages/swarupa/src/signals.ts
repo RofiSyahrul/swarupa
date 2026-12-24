@@ -1,4 +1,4 @@
-import { addBatch, isEndlessLoop, loopError, runBatch } from './batches.ts';
+import { addBatch, checkChange, runBatch } from './batches.ts';
 import { type Owner, onCleanup, runWith, undoWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
@@ -76,7 +76,7 @@ class SignalSource<T> extends Source<T> {
       return;
     }
     // Before the change, so that no reader keeps an old value.
-    if (isEndlessLoop()) throw loopError('this change came');
+    checkChange();
     this.#current = next;
     notifyReaders(this);
   }
