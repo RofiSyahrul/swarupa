@@ -1,6 +1,6 @@
 # The repo has the library, its tests and its lint rules
 
-**Status:** planned. **Issue:** #1
+**Status:** implemented. **Issue:** #1
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0010](../adr/0010-separate-testing-package.md), [0014](../adr/0014-lint-package.md)
 
 The repo had the design, but no code. This change adds the library, its checks and the package `swarupa-lint`. `pnpm check` and a commit hook run all checks.
@@ -66,12 +66,12 @@ A project with Biome adds `"plugins": ["swarupa-lint/useDefine"]` to `biome.json
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `packages/swarupa/src` has the library with its tests, and all tests pass. | `pnpm test`. The source has 101 tests, and none is missing. | |
-| The signal benchmark is in `benchmarks/`, not in the package. | `pnpm bench` ends with a table. The package has no `bench` folder and no Preact. | |
-| The lint rules for private members, `switch` and imports run in `pnpm lint`. knip finds dead code. | Put one defect of each kind in a file. `pnpm lint` fails for each one. | |
-| `swarupa-lint` has `use-define` and `selectors` for ESLint and Oxlint, `use-define` for Biome, and a command for `selectors`. | Tests run each real linter and the command on a small project, with correct and incorrect files. | |
-| The command fails when a pattern finds no script, or when the markup is missing. | Tests of the command. | |
-| `use-define` runs in `pnpm lint` on the tests of the library. | Put a class component in a test file. `pnpm lint` fails. | |
-| Lefthook runs the checks before each commit. | A commit with a defect fails, and the same commit without it passes. | |
-| A check fails when the full browser code has 5,120 bytes or more, minified, with gzip. It shows the size. | Unit tests at 5,119 and 5,120 bytes. `pnpm size` shows the size. | |
-| The import is new commits with new messages. No text names the project that the code comes from. | Search the files, the commits and the pull request for its name. | |
+| `packages/swarupa/src` has the library with its tests, and all tests pass. | `pnpm test`. The source has 101 tests, and none is missing. | `pnpm test`: 191 tests pass. The import commit has the 101 tests of the source. By hand, the minified bundle worked in Chromium 161, Firefox 162 and WebKit 27.2: start, click, property, move, list and focus. |
+| The signal benchmark is in `benchmarks/`, not in the package. | `pnpm bench` ends with a table. The package has no `bench` folder and no Preact. | `pnpm bench` printed the table of 6 cases. `packages/swarupa` has no `bench` folder, and its `package.json` has no Preact. |
+| The lint rules for private members, `switch` and imports run in `pnpm lint`. knip finds dead code. | Put one defect of each kind in a file. `pnpm lint` fails for each one. | `pnpm lint` failed for `switch`, `private`, `_a`, an import of `../../y.ts` from a package, and an unused file. |
+| `swarupa-lint` has `use-define` and `selectors` for ESLint and Oxlint, `use-define` for Biome, and a command for `selectors`. | Tests run each real linter and the command on a small project, with correct and incorrect files. | `use-define.test.ts`: 8 files in each of the 3 linters. `selectors.test.ts`: 19 cases in ESLint, in Oxlint and with the command. |
+| The command fails when a pattern finds no script, or when the markup is missing. | Tests of the command. | `command.test.ts`: "a pattern that finds no script is an error". `selectors.test.ts`: "a missing markup file is an error". |
+| `use-define` runs in `pnpm lint` on the tests of the library. | Put a class component in a test file. `pnpm lint` fails. | `class A extends HTMLElement {}` in a test file of the library: `pnpm lint` failed with "Make a component with define()". |
+| Lefthook runs the checks before each commit. | A commit with a defect fails, and the same commit without it passes. | A commit with a `switch` stopped: "1 failed, 3 passed". The commit without it passed all 4 jobs. |
+| A check fails when the full browser code has 5,120 bytes or more, minified, with gzip. It shows the size. | Unit tests at 5,119 and 5,120 bytes. `pnpm size` shows the size. | `size-check/rules.test.ts` at 5,119 and 5,120 bytes. `pnpm size`: "swarupa has 2,970 bytes, minified, with gzip. It must have less than 5,120.". The import had 2,902. With a limit of 2,900, the command failed. |
+| The import is new commits with new messages. No text names the project that the code comes from. | Search the files, the commits and the pull request for its name. | A search of the files, the full diff and the commit messages found nothing. |
