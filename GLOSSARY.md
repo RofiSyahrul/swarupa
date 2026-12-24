@@ -38,6 +38,10 @@ The components or effects that run together in one microtask.
 To run all waiting setups, cleanups and effects now.
 _Avoid_: Tick, settle
 
+**Mount**:
+To put HTML on the page in a test, and start its components. `mount()` in `swarupa-testing` does this.
+_Avoid_: Render
+
 ## Signals
 
 **Signal**:
