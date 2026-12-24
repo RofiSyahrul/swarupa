@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { attr, style, text, toggleClass } from './bindings.ts';
+import { flush } from './flush.ts';
 import { signal } from './signals.ts';
 import { page } from './testing/dom.ts';
-import { flush } from './testing/index.ts';
 
 test('text keeps the text equal to the result', () => {
   const element = page('<p>70</p>');

@@ -31,6 +31,7 @@ define('save-button', ({ host, get }) => {
 | `computed(fn)` | A read-only value that comes from other signals. Calculates only when code reads it, and keeps the result until a signal changes. |
 | `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
 | `untracked(fn)` | Calls `fn` and returns its result. The current effect or computed value does not follow the signals that `fn` reads. |
+| `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. |
 | `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
 | `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
 | `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
@@ -39,7 +40,9 @@ define('save-button', ({ host, get }) => {
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
 | `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
 
-Tests import `flush()` from `swarupa/testing`. It runs the setups, cleanups and effects immediately, until none waits. Node has no `reportError()`, so a test setup must define it.
+There is no `batch()`. Effects always wait for a microtask, so many changes start an effect only one time.
+
+Node has no `reportError()`, so a test setup must define it.
 
 ## How it works
 

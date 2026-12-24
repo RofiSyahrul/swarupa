@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { define } from '../define.ts';
-import { onCleanup } from '../scope.ts';
-import { effect, signal } from '../signals.ts';
-import { page } from './dom.ts';
-import { flush } from './index.ts';
+import { define } from './define.ts';
+import { flush } from './flush.ts';
+import { onCleanup } from './scope.ts';
+import { effect, signal } from './signals.ts';
+import { page } from './testing/dom.ts';
 
 test('flush runs the waiting setups and cleanups immediately, and only one time', async () => {
   const log: string[] = [];

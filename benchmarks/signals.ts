@@ -19,8 +19,7 @@ const MANY = 10_000;
 
 const loaders: Record<string, () => Promise<Library>> = {
   swarupa: async () => {
-    const { computed, effect, signal } = await import('swarupa');
-    const { flush } = await import('swarupa/testing');
+    const { computed, effect, flush, signal } = await import('swarupa');
     const change = (fn: () => void) => {
       fn();
       flush();
