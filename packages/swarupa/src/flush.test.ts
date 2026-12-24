@@ -540,3 +540,104 @@ test('after an error handler that throws at the limit, other signals still chang
   other.value = 1;
   assert.equal(other.value, 1);
 });
+
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+
+test('an endless loop of an effect and a MutationObserver stops with one error', async () => {
+  await nextTask();
+  const element = page('<p data-count="0"></p>');
+  const count = signal(0);
+  const observer = new MutationObserver(() => {
+    try {
+      count.value = Number(element.dataset.count);
+    } catch (error) {
+      // The browser does this for an error in an observer.
+      reportError(error);
+    }
+  });
+  observer.observe(element, { attributes: true });
+  let looping = true;
+  let runs = 0;
+  effect(() => {
+    runs += 1;
+    // The limit of 20,000 is for the test only. Without it, a missing guard blocks the test.
+    if (looping && runs < 20_000) element.dataset.count = String(count.value + 1);
+  });
+  await nextTask();
+  assert.ok(runs < 20_000, `the guard stops the loop, but the effect ran ${runs} times`);
+  assert.equal(reported.length, 1);
+  assert.match(reported[0] ?? '', /Endless loop: this change came after 10000 batches/);
+
+  await nextTask();
+  looping = false;
+  const runsBefore = runs;
+  element.dataset.count = '-1';
+  await nextTask();
+  assert.equal(runs, runsBefore + 1, 'the effect works in a new task');
+  assert.equal(reported.length, 1);
+  observer.disconnect();
+});
+
+test('a setup that adds its component in a microtask, without an end, stops with one error', async () => {
+  await nextTask();
+  globalThis.reportError = (error) => {
+    reported.push(String(error));
+    if (reported.length < 1000) queueMicrotask(() => document.body.append(newCard()));
+  };
+  const newCard = () => document.createElement('replaced-card');
+  let growing = true;
+  let setups = 0;
+  define('replaced-card', ({ host }) => {
+    setups += 1;
+    // The limit of 20,000 is for the test only. Without it, a missing guard blocks the test.
+    if (growing && setups < 20_000) queueMicrotask(() => host.replaceWith(newCard()));
+  });
+  page('<replaced-card></replaced-card>');
+  await nextTask();
+  assert.ok(setups < 20_000, `the guard stops the loop, but ${setups} setups ran`);
+  assert.equal(reported.length, 1, 'also when the error handler adds a component later');
+  assert.match(reported[0] ?? '', /<replaced-card><\/replaced-card> came on the page after 10000/);
+
+  await nextTask();
+  growing = false;
+  const setupsBefore = setups;
+  page('<replaced-card></replaced-card>');
+  await nextTask();
+  assert.equal(setups, setupsBefore + 1, 'a component starts in a new task');
+});
+
+test('many separate changes in each task are not an endless loop', async () => {
+  await nextTask();
+  const count = signal(0);
+  let runs = 0;
+  effect(() => {
+    count.value;
+    runs += 1;
+  });
+  for (let task = 0; task < 2; task += 1) {
+    for (let change = 0; change < 6000; change += 1) {
+      count.value += 1;
+      await Promise.resolve();
+    }
+    await nextTask();
+  }
+  assert.equal(runs, 12_001);
+});
+
+test('many calls of flush in one task are not an endless loop', async () => {
+  await nextTask();
+  const count = signal(0);
+  let runs = 0;
+  effect(() => {
+    count.value;
+    runs += 1;
+  });
+  for (let change = 0; change < 20_000; change += 1) {
+    count.value += 1;
+    flush();
+  }
+  await Promise.resolve();
+  count.value += 1;
+  await Promise.resolve();
+  assert.equal(runs, 20_002);
+});
