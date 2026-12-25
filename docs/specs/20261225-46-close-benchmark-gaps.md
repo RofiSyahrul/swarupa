@@ -1,6 +1,6 @@
 # `/benchmark` works for the first and for later results
 
-**Status:** planned. **Issue:** #46
+**Status:** implemented. **Issue:** #46
 **ADRs:** [0011](../adr/0011-honest-benchmarks.md)
 
 The skill `/benchmark` did not cover the first results, a missing page or a benchmark that fails. The recorded commit could also disappear from `main`. Now the skill covers these cases, and a command compares two result files.
@@ -29,8 +29,8 @@ The user skipped both gates for this issue. The agent made all these decisions.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The skill says what to do when no recorded results exist, and when the page does not exist. | Read the steps 4 and 6 of the skill. The plan of a new subagent has both cases. | |
-| The recorded commit is in `main` after the merge, or the results identify the code in another way. | Tests in a temporary repo: a commit on `origin/main` passes, and a commit of a branch is an error. By hand: `pnpm bench --record` on this branch stops. | |
-| The skill says what to do when only one benchmark recorded its results. | Read step 5 of the skill. The plan of a new subagent has this case. | |
-| A command compares two result files with the limits of the skill. | Tests of `pnpm bench:compare` with small files. By hand: it compares two full runs of each benchmark. | |
-| A new subagent writes a plan from the skill without a question about these points. | A new subagent plans the first run, a later run and a run where one benchmark fails. | |
+| The skill says what to do when no recorded results exist, and when the page does not exist. | Read the steps 4 and 6 of the skill. The plan of a new subagent has both cases. | Steps 4 and 6 say it. The plan for the first run skipped the comparison, and put the text about each loss in the pull request. |
+| The recorded commit is in `main` after the merge, or the results identify the code in another way. | Tests in a temporary repo: a commit on `origin/main` passes, and a commit of a branch is an error. By hand: `pnpm bench --record` on this branch stops. | `code.test.ts`: 7 tests. On this branch, `--record` stopped with "HEAD is not on origin/main". In a clone where `origin/main` was `HEAD`, a full run of `signals` wrote the file with that commit. |
+| The skill says what to do when only one benchmark recorded its results. | Read step 5 of the skill. The plan of a new subagent has this case. | Step 5 says it. The plans for a crash, a defect and a failure of `signals` had the correct action. |
+| A command compares two result files with the limits of the skill. | Tests of `pnpm bench:compare` with small files. By hand: it compares two full runs of each benchmark. | `compare.test.ts`: 17 tests. Two full runs on a busy computer: 18 of 52 medians of `signals` and 11 of 44 medians of `enhancers` differed. The table named each one. |
+| A new subagent writes a plan from the skill without a question about these points. | A new subagent plans the first run, a later run and a run where one benchmark fails. | The first subagent asked what to do after a crash without a cause. After the correction, a second one planned six cases without a question. |
