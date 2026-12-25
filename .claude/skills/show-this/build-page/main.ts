@@ -1,6 +1,7 @@
 /**
  * Build a page of the skill `show-this` from its source, and check it in Chromium.
- * It writes the page only if the check passes. It always writes the screenshots.
+ * It writes the page only if the check passes, and deletes an older version if not.
+ * It always writes the screenshots.
  * Usage: node .claude/skills/show-this/build-page/main.ts <main worktree>/.scratch/show-this/source/<name>.html
  */
 import { execFileSync } from 'node:child_process';
@@ -11,7 +12,9 @@ import { chromium } from '@playwright/test';
 import { addBrand, findMainWorktree, isPageName } from './rules.ts';
 
 const DESIGN = join(import.meta.dirname, '..', '..', '..', '..', 'docs', 'design');
-const WIDTHS = [390, 1440];
+const PHONE = 390;
+const WIDTHS = [PHONE, 1440];
+const OWN_DATA = /^(?:data|blob):/;
 const MODES = ['light', 'dark'] as const;
 
 const worktrees = execFileSync('git', ['worktree', 'list', '--porcelain'], {
@@ -46,20 +49,26 @@ async function findProblems(file: string, name: string): Promise<Set<string>> {
       for (const colorScheme of MODES) {
         const page = await browser.newPage({
           viewport: { width, height: 900 },
+          // A phone uses a wider layout for a page without the viewport tag.
+          isMobile: width === PHONE,
           colorScheme,
           offline: true,
         });
         page.on('request', (request) => {
-          if (request.url() !== url && !request.url().startsWith('data:')) {
+          if (request.url() !== url && !OWN_DATA.test(request.url())) {
             problems.add(`the page loads ${request.url()}`);
           }
         });
+        page.on('websocket', (socket) => problems.add(`the page loads ${socket.url()}`));
         page.on('pageerror', (error) => problems.add(`the page has an error: ${error.message}`));
         await page.goto(url);
         // Strings, because the types of this script do not have the DOM.
+        await page.evaluate(
+          `for (const element of document.querySelectorAll('[loading=lazy]')) element.loading = 'eager'`,
+        );
         await page.evaluate('document.fonts.ready.then(() => {})');
         const extra = await page.evaluate<number>(
-          'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+          `document.documentElement.scrollWidth - ${width}`,
         );
         if (extra > 0) problems.add(`at ${width} px, the page is ${extra} px too wide`);
         const screenshot = join(folder, 'screenshots', `${name}-${width}-${colorScheme}.png`);
@@ -81,6 +90,9 @@ const html = addBrand(
   (path) => readFileSync(join(DESIGN, path)),
 );
 
+const page = join(folder, `${name}.html`);
+// Without this, `/dev` can publish an old page after a failed build.
+rmSync(page, { force: true });
 mkdirSync(join(folder, 'screenshots'), { recursive: true });
 const draftFolder = mkdtempSync(join(folder, 'draft-'));
 try {
@@ -91,7 +103,6 @@ try {
   if (problems.size > 0) {
     process.exitCode = 1;
   } else {
-    const page = join(folder, `${name}.html`);
     renameSync(draft, page);
     console.log(`✓ ${page}`);
   }

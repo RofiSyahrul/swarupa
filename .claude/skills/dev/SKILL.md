@@ -44,8 +44,8 @@ After gate 2, continue to the pull request without more approvals. The section "
 
 Make and publish the page (steps 10 and 12) for each pull request, unless the user says to skip it.
 
-10. **Make the page.** Load `show-this` for an HTML page about the pull request. Its name is the name of the spec. *Done when:* you looked at the screenshots, and they are correct.
-11. **Open the pull request.** Push the branch, then run `gh pr create --assignee @me`. This assigns it to the person who runs `/dev`. The title is a Conventional Commit. The body has:
+10. **Make the page.** Push the branch first, because the page has links to its commit. Load `show-this` for an HTML page about the pull request. Its name is the name of the spec. *Done when:* you looked at the screenshots, and they are correct.
+11. **Open the pull request.** Run `gh pr create --assignee @me`. This assigns it to the person who runs `/dev`. The title is a Conventional Commit. The body has:
     - `Closes #<n>` for each issue;
     - what changes for a user of the library;
     - a link to the spec;
@@ -56,8 +56,9 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
 
 **After each later push** to the pull request:
 
-1. Correct the source of the page if the change makes it wrong. Update the commit SHA in its links, and build it again.
-2. Publish it again with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one.
+1. Correct the source of the page if the change makes it wrong. Update the commit SHA in its links.
+2. Build the page again.
+3. Publish it again with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one.
 
 ## Stops
 
