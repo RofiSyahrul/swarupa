@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
 
-/** Writes the contents to files, and compares these files. */
 function compare(t: TestContext, ...contents: unknown[]) {
   const folder = mkdtempSync(join(tmpdir(), 'swarupa-compare-'));
   t.after(() => rmSync(folder, { recursive: true }));
@@ -19,15 +18,21 @@ function compare(t: TestContext, ...contents: unknown[]) {
   });
 }
 
+let runs = 0;
+/** Each run has its own date. */
+const nextDate = () => new Date(runs++).toISOString();
+
 const signals = (ms: number, more: object = {}) => ({
-  date: new Date().toISOString(),
+  date: nextDate(),
   commit: 'abc',
   ...more,
   cases: [{ name: 'Diamond', engines: { swarupa: { ms, medians: [ms] } } }],
 });
 
-const enhancers = (script: number, total: number, bytes: number) => ({
+const enhancers = (script: number, total: number, bytes: number, more: object = {}) => ({
+  date: nextDate(),
   commit: 'abc',
+  ...more,
   cases: [
     { name: 'Start', unit: 'ms', libraries: { swarupa: { script, total, rounds: [] } } },
     { name: 'Memory', unit: 'bytes', libraries: { swarupa: { bytes, rounds: [] } } },
@@ -77,6 +82,40 @@ test('the possible causes are the changes in the code, the versions and the comp
   assert.match(stdout, /versions\.solid: 2\.0\.6 → 2\.1\.0/);
   assert.match(stdout, /computer\.cpu: M2 → nothing/);
   assert.doesNotMatch(stdout, /preact|date/);
+});
+
+test('a change of exactly 10% agrees', (t) => {
+  assert.match(compare(t, signals(1), signals(1.1)).stdout, /✓ All 1 medians agree/);
+});
+
+test('a median that was zero has no percentage', (t) => {
+  const { stdout } = compare(t, signals(0), signals(1));
+  assert.match(stdout, /Diamond.*0\.000.*1\.000.*from zero/);
+});
+
+test('a new package does not change the versions of the others', (t) => {
+  const { stdout } = compare(
+    t,
+    enhancers(1, 1, 1, { packages: { lit: ['lit@3.0.0', 'lit-html@3.0.0'] } }),
+    enhancers(1, 1, 1, { packages: { lit: ['@lit/x@1.0.0', 'lit@3.0.0', 'lit-html@3.1.0'] } }),
+  );
+  assert.match(stdout, /packages\.lit\.@lit\/x: nothing → 1\.0\.0/);
+  assert.match(stdout, /packages\.lit\.lit-html: 3\.0\.0 → 3\.1\.0/);
+  assert.doesNotMatch(stdout, /lit\.lit:/);
+});
+
+test('two files of the same run are an error', (t) => {
+  const one = signals(1);
+  const { status, stderr } = compare(t, one, one);
+  assert.equal(status, 1);
+  assert.match(stderr, /0\.json and .*1\.json are from the same run/);
+});
+
+test('a median without a number is an error with the case and the library', (t) => {
+  // JSON.stringify() writes NaN as null.
+  const { status, stderr } = compare(t, signals(1), signals(Number.NaN));
+  assert.equal(status, 1);
+  assert.match(stderr, /1\.json has no number for "Diamond", swarupa, ms/);
 });
 
 test('two different benchmarks are an error', (t) => {

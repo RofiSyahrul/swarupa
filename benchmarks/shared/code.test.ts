@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
-import { checkCode } from './code.ts';
+import { checkCode, currentCommit } from './code.ts';
 
 // Git sets these for a hook, and each command would then use the repo of the hook.
 for (const name of Object.keys(process.env)) {
@@ -49,13 +49,22 @@ test('a commit that only a branch has is an error', (t) => {
   const { repo, write, commit } = makeRepo(t);
   write('benchmarks');
   commit();
-  assert.throws(() => checkCode(repo), /not on origin\/main/);
+  assert.throws(() => checkCode(repo), /not on origin\/main[\s\S]*git fetch origin/);
+});
+
+test('a different commit than at the start of the run is an error', (t) => {
+  const { repo, git, write, commit } = makeRepo(t);
+  const start = currentCommit(repo);
+  write('benchmarks');
+  commit();
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.throws(() => checkCode(repo, start), /changed during the run/);
 });
 
 test('a repo without origin/main is an error with the message of Git', (t) => {
   const { repo, git } = makeRepo(t);
   git('update-ref', '-d', 'refs/remotes/origin/main');
-  assert.throws(() => checkCode(repo), /not on origin\/main[\s\S]*fatal/);
+  assert.throws(() => checkCode(repo), /origin\/main[\s\S]*fatal/);
 });
 
 test('a change without a commit in the measured code is an error with its path', (t) => {

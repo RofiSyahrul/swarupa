@@ -41,9 +41,13 @@ export const describeRun = () => ({
 });
 
 /** Writes `<name>.json`, and returns its path in the repo. */
-export function writeResults(name: string, results: object, { quick, record }: Options): string {
+export function writeResults(
+  name: string,
+  results: { commit: string; [key: string]: unknown },
+  { quick, record }: Options,
+): string {
   // The benchmark can load the code more than one time, so a change during the run is in the results.
-  if (record) checkCode(REPO);
+  if (record) checkCode(REPO, results.commit);
   // A quick run keeps the file of the last full run.
   const file = record
     ? join(BENCHMARKS, 'results', `${name}.json`)
