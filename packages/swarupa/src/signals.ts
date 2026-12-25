@@ -168,7 +168,8 @@ class Computed<T> extends Source<T> implements Reader {
     if (this.#stale || this.stopped) {
       this.#calculating = true;
       try {
-        if (hasChanged(this)) {
+        // Not in hasChanged(), because more code there makes the other readers slower.
+        if (this.stopped || hasChanged(this)) {
           this.#failure = null;
           undoLastRun(this);
           this.#result = runReader(this, this.#fn);
@@ -283,11 +284,10 @@ function isDifferent({ source, seen, run }: Link, reader: Reader): boolean {
 
 /** Is a source different from what `reader` got? Asks in the sequence of the reads. */
 function hasChanged(reader: Reader): boolean {
-  // No signal tells a stopped reader about a change.
-  if (reader.stopped || reader.nextCheck === true) return true;
-  // Without the sequence, because the comparison of a signal calculates nothing. A computed value
-  // can stop the reader or change a signal, so it must come before the signals after it.
-  if (reader.nextCheck && isDifferent(reader.nextCheck, reader)) return true;
+  const { nextCheck } = reader;
+  // A link comes before the sequence, because the comparison of a signal calculates nothing. A
+  // computed value can stop the reader or change a signal, so it keeps its place in the sequence.
+  if (nextCheck && (nextCheck === true || isDifferent(nextCheck, reader))) return true;
   try {
     for (let link = reader.firstSource; link; link = link.nextSource) {
       if (!Object.is(link.source.peek(), link.seen)) return true;
