@@ -1,9 +1,9 @@
 # A developer can give embedded JSON any name
 
-**Status:** planned. **Issue:** #65
+**Status:** implemented. **Issue:** #65
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0013](../adr/0013-browser-support.md)
 
-`getJson()` put the name in a CSS selector without escapes. A double quote in the name gave the error of the browser, and a name with a backslash was not found. Now `getJson()` reads the data of each name that HTML can have.
+`getJson()` put the name in a CSS selector without escapes. For a name with a double quote, the browser threw its own error. `getJson()` did not find a name with a backslash. Now `getJson()` reads the data of each name that HTML can have.
 
 The user skipped both gates. The user did not approve these decisions one by one.
 
@@ -24,6 +24,6 @@ The user skipped both gates. The user did not approve these decisions one by one
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `getJson()` returns the data for a name with a double quote, and for a name with a backslash. | `get-json.test.ts` reads both names. `json.test.ts` reads the tags that `json()` makes. The browser test reads both names in the three browsers. | |
-| A missing name with a double quote gives the error of the library. | `get-json.test.ts` and the browser test compare the full text. | |
-| The size has less than 5,120 bytes. | `pnpm size` before and after. | |
+| `getJson()` returns the data for a name with a double quote, and for a name with a backslash. | `get-json.test.ts` reads both names. `json.test.ts` reads the tags that `json()` makes. The browser test reads both names in the three browsers. | The tests "getJson reads the data of a name …" and "json keeps a name with special characters" pass. The browser test passes in Chromium 161, Firefox 162 and WebKit 27.2. With the source of `main`, it failed in all three. With `CSS.escape()`, it failed in Firefox and WebKit. |
+| A missing name with a double quote gives the error of the library. | `get-json.test.ts` and the browser test compare the full text. | "getJson gives its own error for a missing name with a quote" passes in the same browsers, and failed with the source of `main`. The unit test passes too. |
+| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,971 bytes before, and 3,989 bytes after. `pnpm test:package` passes with the packed packages. |
