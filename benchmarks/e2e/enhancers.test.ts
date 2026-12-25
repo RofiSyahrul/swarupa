@@ -32,7 +32,6 @@ for (const [library, names] of [
   ['asleep', [...START, ...COUNTERS, ...MEMORY]],
   ['idle', [...ROWS, REMOVE]],
   ['late', [...START, ...ROWS, REMOVE]],
-  ['leaking', [REMOVE]],
   ['shadow', [...ROWS, REMOVE]],
 ] as const) {
   for (const name of names) {
@@ -45,6 +44,18 @@ for (const [library, names] of [
       );
     });
   }
+}
+
+// The listeners of `silent` change nothing on the page.
+for (const library of ['leaking', 'silent']) {
+  test(`the listeners that "${library}" leaves on the document are an error`, async () => {
+    await assert.rejects(
+      runCases({ libraries: testLibrary(library), rounds: 1, names: [REMOVE] }),
+      {
+        message: `${library}, "${REMOVE}": After the case, the page has 1000 listeners for "add-all", expected 0`,
+      },
+    );
+  });
 }
 
 for (const [time, name] of [

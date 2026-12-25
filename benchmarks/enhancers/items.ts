@@ -12,5 +12,3 @@ export function findItems(): Element[] {
 
 export const findPart = (item: Element, selector: 'button' | 'output' | '.name') =>
   rootOf(item).querySelector<HTMLElement>(selector);
-
-export const textOf = (item: Element): string => rootOf(item).textContent ?? '';
