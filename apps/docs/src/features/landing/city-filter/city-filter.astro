@@ -57,6 +57,12 @@ const { city = '' } = Astro.props;
     list-style: "";
   }
 
+  /* The filter hides rows, also without JavaScript. */
+  ul:not(:has(li:not([hidden])))::before {
+    color: var(--color-muted);
+    content: "No city has this name.";
+  }
+
   li {
     padding-block: var(--space-xs);
     border-top: 1px solid var(--color-line);

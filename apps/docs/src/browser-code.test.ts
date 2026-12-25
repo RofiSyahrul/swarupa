@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -42,6 +42,7 @@ test('the markup has no other script, except the one that applies the theme', ()
       file,
     );
   }
-  assert.ok(!existsSync(join(import.meta.dirname, '../public')), 'no tool minifies public/');
+  // No tool minifies a script there.
+  assert.deepEqual(filesOf('../public/**/*.js'), []);
   assert.doesNotMatch(read(THEME_SCRIPT), IMPORT);
 });

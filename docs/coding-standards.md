@@ -36,7 +36,8 @@ These rules are for each folder in `apps/`.
 - Keep code in the folder of the only component or feature that uses it. When a second feature needs it, move a component to `src/components/`, and other code to `src/lib/`.
 - `src/pages/` has only routes. `src/shell/` has what each page has. `src/features/<name>/` has the rest. A feature can have more than one page.
 - Imports go in one direction: `pages`, `features`, `shell`, then `components` and `lib`. A feature does not import another feature. Biome checks this.
-- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names.
+- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too.
+- Import the variables, fonts and logos with `@design/…` and `@brand/…`. `tsconfig.json` defines these names, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use them.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.

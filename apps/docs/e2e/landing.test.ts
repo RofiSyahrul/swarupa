@@ -46,6 +46,20 @@ test('a keyboard can scroll the list of cities', async ({ page }) => {
   }).toPass();
 });
 
+test('a new filter shows its first result, and says when there is none', async ({ page }) => {
+  await open(page, '/');
+  const list = page.getByRole('list', { name: 'Cities' });
+  await list.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await page.getByLabel('City', { exact: true }).fill('a');
+  await expect(list.getByText('Accra')).toBeInViewport();
+  const message = () => list.evaluate((element) => getComputedStyle(element, '::before').content);
+  expect(await message()).toBe('none');
+  await page.getByLabel('City', { exact: true }).fill('zzz');
+  await expect.poll(message).toBe('"No city has this name."');
+});
+
 test('the browser code has no names of cities', async ({ page }) => {
   const scripts: Promise<string>[] = [];
   page.on('response', (response) => {

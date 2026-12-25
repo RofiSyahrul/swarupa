@@ -284,6 +284,7 @@ test.describe('a navigation', () => {
         () =>
           new Promise<string>((resolve) => {
             let names = '';
+            let isReady = false;
             let isStarted = false;
             const start = document.startViewTransition;
             document.startViewTransition = (...parameters) => {
@@ -292,13 +293,14 @@ test.describe('a navigation', () => {
               // The animations exist from this moment.
               transition.ready
                 .then(() => {
+                  isReady = true;
                   names = document
                     .getAnimations()
                     .map(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement ?? '')
                     .join(' ');
                 })
                 .catch(() => {});
-              transition.finished.finally(() => resolve(names));
+              transition.finished.finally(() => resolve(isReady ? names : 'failed'));
               return transition;
             };
             // Without a transition, the new page is complete at this event.
@@ -319,7 +321,7 @@ test.describe('a navigation', () => {
     expect(moved).toContain('page-title');
     expect(moved).toContain('current-page');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await movedParts()).not.toContain('view-transition');
+    expect(await movedParts()).toBe('');
   });
 
   test('the first Tab key goes to the link that skips the header', async ({
