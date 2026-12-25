@@ -24,7 +24,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 
 ## Workflow
 
-The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps.
+The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. It waits for the approval of the decisions and of the spec, unless the user says "skip gates". The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps.
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.

@@ -4,8 +4,8 @@ A spec is the record of the decisions of one issue, in [`docs/specs/`](../specs/
 
 ## Life of a spec
 
-1. `/dev` writes the spec after the user approves the decisions. Its status is `planned`. The user approves the spec before the build starts.
-2. A decision can change during the build, with the user's approval. Edit it, and say what changed. Keep the number of each decision.
+1. `/dev` writes the spec after the user approves the decisions. Its status is `planned`. The user approves the spec before the build starts. The user can skip these approvals for one run of `/dev`. The spec then says so.
+2. A decision can change during the build, with the user's approval. If the user skipped gate 1, only a decision that the user approved needs this. Edit it, and say what changed. Keep the number of each decision.
 3. After the verification, `/dev` writes the evidence in "Checks" and sets the status to `implemented`.
 4. After the merge, the spec is history. A later change gets a new spec.
 
