@@ -3,8 +3,8 @@ import { beforeEach, test } from 'node:test';
 import { define } from './define.ts';
 import { each } from './each.ts';
 import { flush } from './flush.ts';
-import { inject, provide, type Token } from './inject.ts';
 import { onCleanup } from './scope.ts';
+import { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 import { effect, signal } from './signals.ts';
 import { page, throwReportedErrors } from './testing/dom.ts';
 
@@ -18,17 +18,17 @@ const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
 const nameToken: Token<string> = Symbol('name');
 
-/** Define `tag`: it provides the text of its attribute `data-name`. */
+/** Define `tag`: it shares the text of its attribute `data-name`. */
 const defineParent = (tag: string) =>
   define(tag, ({ host }) => {
-    provide(host, nameToken, () => host.dataset.name ?? '');
+    shareWithChildren(host, nameToken, () => host.dataset.name ?? '');
   });
 
 /** Define `tag` and return the signals that its setups got. */
 function defineChild(tag: string) {
   const signals: { readonly value: string | undefined }[] = [];
   define(tag, ({ host }) => {
-    signals.push(inject(host, nameToken));
+    signals.push(readFromParent(host, nameToken));
   });
   return signals;
 }
@@ -37,7 +37,7 @@ test('a child gets the value of its parent in its setup', () => {
   const seen: (string | undefined)[] = [];
   defineParent('first-parent');
   define('first-child', ({ host }) => {
-    seen.push(inject(host, nameToken).value);
+    seen.push(readFromParent(host, nameToken).value);
   });
   page('<first-parent data-name="Ada"><p><first-child></first-child></p></first-parent>');
   flush();
@@ -59,7 +59,7 @@ test('the value is undefined without a parent, and code cannot write the signal'
 test('the child follows the signals that the function of the parent reads', () => {
   const name = signal('Ada');
   define('changing-parent', ({ host }) => {
-    provide(host, nameToken, () => name.value);
+    shareWithChildren(host, nameToken, () => name.value);
   });
   const signals = defineChild('changing-child');
   page('<changing-parent><changing-child></changing-child></changing-parent>');
@@ -71,7 +71,7 @@ test('the child follows the signals that the function of the parent reads', () =
 test('a child that starts before its parent gets the value later, and runs its effect one time', async () => {
   const seen: (string | undefined)[] = [];
   define('early-child', ({ host }) => {
-    const name = inject(host, nameToken);
+    const name = readFromParent(host, nameToken);
     effect(() => {
       seen.push(name.value);
     });
@@ -106,24 +106,24 @@ test('two tokens with the same text are two shared values', () => {
   const other: Token<string> = Symbol('name');
   const seen: (string | undefined)[] = [];
   define('two-tokens', ({ host }) => {
-    provide(host, nameToken, () => 'one');
-    provide(host, other, () => 'two');
+    shareWithChildren(host, nameToken, () => 'one');
+    shareWithChildren(host, other, () => 'two');
   });
   define('other-token', ({ host }) => {
-    provide(host, other, () => 'three');
+    shareWithChildren(host, other, () => 'three');
   });
   define('token-reader', ({ host }) => {
-    seen.push(inject(host, nameToken).value, inject(host, other).value);
+    seen.push(readFromParent(host, nameToken).value, readFromParent(host, other).value);
   });
   page('<two-tokens><other-token><token-reader></token-reader></other-token></two-tokens>');
   flush();
   assert.deepEqual(seen, ['one', 'three']);
 });
 
-test('a component can read the value of its parent and provide a different one', () => {
+test('a component can read the value of its parent and share a different one', () => {
   define('name-path', ({ host }) => {
-    const outer = inject(host, nameToken);
-    provide(host, nameToken, () => `${outer.value ?? ''}/${host.dataset.name}`);
+    const outer = readFromParent(host, nameToken);
+    shareWithChildren(host, nameToken, () => `${outer.value ?? ''}/${host.dataset.name}`);
   });
   const signals = defineChild('path-reader');
   page(
@@ -133,17 +133,17 @@ test('a component can read the value of its parent and provide a different one',
   assert.equal(signals[0]?.value, '/a/b');
 });
 
-test('code outside a component can provide a value for the full page', () => {
+test('code outside a component can share a value for the full page', () => {
   const pageToken: Token<number> = Symbol('page');
-  provide(document.body, pageToken, () => 1);
-  assert.equal(inject(page('<p></p>'), pageToken).value, 1);
+  shareWithChildren(document.body, pageToken, () => 1);
+  assert.equal(readFromParent(page('<p></p>'), pageToken).value, 1);
 });
 
 test('the same token two times on one element is an error', () => {
   const element = page('<p title="One"></p>');
-  provide(element, nameToken, () => 'one');
-  assert.throws(() => provide(element, nameToken, () => 'two'), {
-    message: '<p title="One"></p> provides Symbol(name) two times',
+  shareWithChildren(element, nameToken, () => 'one');
+  assert.throws(() => shareWithChildren(element, nameToken, () => 'two'), {
+    message: '<p title="One"></p> shares Symbol(name) two times',
   });
 });
 
@@ -179,7 +179,7 @@ test('a row follows a move of its component', () => {
       () => ['a'],
       (item) => item,
       ({ host }) => {
-        signals.push(inject(host, nameToken));
+        signals.push(readFromParent(host, nameToken));
       },
     );
   });
@@ -201,7 +201,7 @@ test('a row follows a move of its component', () => {
 test('when the setup of the parent throws an error, the next parent wins and no effect sees its value', async () => {
   const seen: (string | undefined)[] = [];
   define('orphan-child', ({ host }) => {
-    const name = inject(host, nameToken);
+    const name = readFromParent(host, nameToken);
     effect(() => {
       seen.push(name.value);
     });
@@ -212,7 +212,7 @@ test('when the setup of the parent throws an error, the next parent wins and no 
   defineParent('safe-parent');
   await nextTask();
   define('broken-parent', ({ host }) => {
-    provide(host, nameToken, () => 'broken');
+    shareWithChildren(host, nameToken, () => 'broken');
     throw new Error('No');
   });
   await nextTask();
@@ -220,31 +220,31 @@ test('when the setup of the parent throws an error, the next parent wins and no 
   assert.deepEqual(seen, ['safe']);
 });
 
-test('when a parent stops providing, the next parent outside wins', () => {
+test('when a parent stops sharing, the next parent outside wins', () => {
   const outer = page('<div><section><p></p></section></div>');
   const inner = outer.firstElementChild as HTMLElement;
-  const provides = signal(true);
-  provide(outer, nameToken, () => 'outer');
+  const shares = signal(true);
+  shareWithChildren(outer, nameToken, () => 'outer');
   const stop = effect(() => {
-    if (provides.value) provide(inner, nameToken, () => 'inner');
+    if (shares.value) shareWithChildren(inner, nameToken, () => 'inner');
   });
-  const name = inject(inner.firstElementChild as HTMLElement, nameToken);
+  const name = readFromParent(inner.firstElementChild as HTMLElement, nameToken);
   assert.equal(name.value, 'inner');
-  provides.value = false;
+  shares.value = false;
   flush();
   assert.equal(name.value, 'outer');
   stop();
 });
 
-test('when a parent stops providing and there is no other, the value is undefined', () => {
+test('when a parent stops sharing and there is no other, the value is undefined', () => {
   const element = page('<div><p></p></div>');
-  const provides = signal(true);
+  const shares = signal(true);
   const stop = effect(() => {
-    if (provides.value) provide(element, nameToken, () => 'Ada');
+    if (shares.value) shareWithChildren(element, nameToken, () => 'Ada');
   });
-  const name = inject(element.firstElementChild as HTMLElement, nameToken);
+  const name = readFromParent(element.firstElementChild as HTMLElement, nameToken);
   assert.equal(name.value, 'Ada');
-  provides.value = false;
+  shares.value = false;
   flush();
   assert.equal(name.value, undefined);
   stop();
@@ -255,10 +255,10 @@ test('a child that leaves the page with its parent can use the value in its clea
   const names = new Set<string>();
   const seen: unknown[] = [];
   define('set-parent', ({ host }) => {
-    provide(host, list, () => names);
+    shareWithChildren(host, list, () => names);
   });
   define('set-child', ({ host }) => {
-    const parent = inject(host, list);
+    const parent = readFromParent(host, list);
     effect(() => {
       seen.push(parent.value);
     });
@@ -279,11 +279,11 @@ test('each cleanup of a child gets the same object, also when the parent makes i
   const seen: unknown[] = [];
   let calls = 0;
   define('making-parent', ({ host }) => {
-    provide(host, list, () => ({ call: ++calls }));
+    shareWithChildren(host, list, () => ({ call: ++calls }));
   });
   define('using-child', ({ host }) => {
     onCleanup(() => seen.push(parent.value));
-    const parent = inject(host, list);
+    const parent = readFromParent(host, list);
     seen.push(parent.value);
     onCleanup(() => seen.push(parent.value));
   });
@@ -294,11 +294,11 @@ test('each cleanup of a child gets the same object, also when the parent makes i
   assert.deepEqual(seen, [{ call: 1 }, { call: 1 }, { call: 1 }]);
 });
 
-test('a provided value stops following its signals after its parent leaves the page', () => {
+test('a shared value stops following its signals after its parent leaves the page', () => {
   const name = signal('Ada');
   let calls = 0;
   define('stopping-parent', ({ host }) => {
-    provide(host, nameToken, () => {
+    shareWithChildren(host, nameToken, () => {
       onCleanup(() => calls++);
       return name.value;
     });
@@ -316,7 +316,7 @@ test('a child in a row that goes away can use the value of the row in its cleanu
   const items = signal(['a']);
   const seen: (string | undefined)[] = [];
   define('row-child', ({ host }) => {
-    const name = inject(host, nameToken);
+    const name = readFromParent(host, nameToken);
     effect(() => {
       seen.push(name.value);
     });
@@ -327,7 +327,7 @@ test('a child in a row that goes away can use the value of the row in its cleanu
       get('ul'),
       () => items.value,
       (item) => item,
-      ({ host }, item) => provide(host, nameToken, () => item.value),
+      ({ host }, item) => shareWithChildren(host, nameToken, () => item.value),
     );
   });
   page('<row-parent><ul><template><li><row-child></row-child></li></template></ul></row-parent>');
@@ -361,8 +361,8 @@ test('an effect that moves its component again and again stops with one error', 
   let runs = 0;
   let name: { readonly value: string | undefined } | undefined;
   define('loop-child', ({ host }) => {
-    const other = inject(host, nameToken);
-    const current = inject(host, nameToken);
+    const other = readFromParent(host, nameToken);
+    const current = readFromParent(host, nameToken);
     name = current;
     effect(() => {
       runs++;
@@ -394,7 +394,7 @@ test('a loop of moves also stops when the error handler throws', () => {
   defineParent('throw-parent');
   let runs = 0;
   define('throw-child', ({ host }) => {
-    const name = inject(host, nameToken);
+    const name = readFromParent(host, nameToken);
     effect(() => {
       runs++;
       const next = name.value === 'one' ? 'two' : 'one';

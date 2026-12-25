@@ -16,6 +16,10 @@ _Avoid_: Root
 The function that adds behavior to a host. It runs when the component comes on the page.
 _Avoid_: Constructor, mount function, initializer
 
+**Setup context**:
+The object that a setup gets: its host, and the functions that find elements in it.
+_Avoid_: Context alone (it has other meanings in other frameworks)
+
 **Scope**:
 The lifetime of a piece of work. When the scope goes away, its cleanups run.
 _Avoid_: Context
@@ -58,6 +62,9 @@ _Avoid_: Key (a key is for a row)
 A value that remembers its readers.
 _Avoid_: Store, observable, atom, state
 
+**Read-only signal**:
+A signal that code can read but not write. A computed value is one.
+
 **Computed value**:
 A read-only value that comes from other sources.
 _Avoid_: Derived, memo
@@ -84,7 +91,7 @@ A connection that keeps one part of the page equal to signals.
 _Avoid_: Directive
 
 **Two-way binding**:
-A binding that also writes the input of the user into the signal. `bind()` makes it.
+A binding that also writes the input of the user into the signal. `bindInput()` makes it.
 
 **Row**:
 One element of a list that `each()` keeps.

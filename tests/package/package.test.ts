@@ -67,7 +67,7 @@ describe('the packed files', () => {
     writeFileSync(entry, "export { on } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('addEventListener'));
-    // The full file proves that define(), signal(), onVisible(), fromAttr() and bind()
+    // The full file proves that define(), signal(), onVisible(), readAttr() and bindInput()
     // have these texts.
     for (const text of [
       'customElements',
@@ -81,13 +81,13 @@ describe('the packed files', () => {
     }
   });
 
-  test('a page with define() does not get the code of inject()', async () => {
+  test('a page with define() does not get the code of readFromParent()', async () => {
     const entry = join(outside.root, 'only-define.js');
     writeFileSync(entry, "export { define } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('customElements'));
-    // provide() has the first text, and inject() has the second one.
-    for (const text of [' provides ', 'parentElement']) {
+    // shareWithChildren() has the first text, and readFromParent() has the second one.
+    for (const text of ['} shares $', 'parentElement']) {
       assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only define()`);
     }

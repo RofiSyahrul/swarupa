@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createProject, removeProject, runCommand } from './testing/project.ts';
 
 const SCRIPT =
-  "import { define } from 'swarupa';\ndefine('my-card', ({ get }: Context) => {\n  get('p');\n});";
+  "import { define } from 'swarupa';\ndefine('my-card', ({ get }: SetupContext) => {\n  get('p');\n});";
 const pair = { scripts: 'src/**/*.ts', markup: '{dir}/{name}.astro' };
 
 /** Run the command in a project with these files and this field in `package.json`. */
@@ -49,7 +49,7 @@ test('each pair has its own scripts and markup, and "!" leaves out scripts', () 
     'src/card.ts': SCRIPT,
     'src/card.test.ts': "get('.gone');",
     'src/card.astro': '<p></p>',
-    'examples/save/script.js': SCRIPT.replace(': Context', ''),
+    'examples/save/script.js': SCRIPT.replace(': SetupContext', ''),
     'examples/save/page.astro': '<p></p>',
   };
   const selectors = [

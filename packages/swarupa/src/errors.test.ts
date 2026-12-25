@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bind } from './bind.ts';
+import { bindInput } from './bind-input.ts';
 import { define } from './define.ts';
 import { each } from './each.ts';
 import { flush } from './flush.ts';
-import { inject, provide, type Token } from './inject.ts';
 import { onCleanup } from './scope.ts';
+import { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 import { effect, signal } from './signals.ts';
 import { page, throwReportedErrors } from './testing/dom.ts';
 
@@ -150,10 +150,10 @@ test('all rows stop after an error in the cleanup of a row, also when reportErro
   assert.deepEqual(log, ['one', 'two', 'three']);
 });
 
-test('bind() stops after an error in its first run, also when reportError() throws', () => {
+test('bindInput() stops after an error in its first run, also when reportError() throws', () => {
   const path = signal('one.txt');
   define('file-card', ({ get }) => {
-    bind(get('input'), 'value', path);
+    bindInput(get('input'), 'value', path);
   });
   page('<file-card><input type="file"></file-card>');
   throwReportedErrors();
@@ -164,13 +164,13 @@ test('bind() stops after an error in its first run, also when reportError() thro
   flush();
 });
 
-test('all provided values stop after an error in one, also when reportError() throws', () => {
+test('all shared values stop after an error in one, also when reportError() throws', () => {
   const log: string[] = [];
   const tokens: Token<string>[] = ['first', 'second', 'third'].map(Symbol);
   define('giving-card', ({ host }) => {
     for (const token of tokens) {
       const name = String(token);
-      provide(host, token, () => {
+      shareWithChildren(host, token, () => {
         onCleanup(() => {
           log.push(name);
           throw new Error(`broken ${name}`);
@@ -180,7 +180,7 @@ test('all provided values stop after an error in one, also when reportError() th
     }
   });
   define('taking-card', ({ host }) => {
-    for (const token of tokens) assert.equal(inject(host, token).value, String(token));
+    for (const token of tokens) assert.equal(readFromParent(host, token).value, String(token));
   });
   const element = page('<giving-card><taking-card></taking-card></giving-card>');
   flush();
@@ -190,11 +190,11 @@ test('all provided values stop after an error in one, also when reportError() th
   assert.deepEqual(log, ['Symbol(third)', 'Symbol(second)', 'Symbol(first)']);
 });
 
-test('the provided values stop after an error in a cleanup, also when reportError() throws', () => {
+test('the shared values stop after an error in a cleanup, also when reportError() throws', () => {
   const log: string[] = [];
   const token: Token<string> = Symbol('name');
   define('failing-giver', ({ host }) => {
-    provide(host, token, () => {
+    shareWithChildren(host, token, () => {
       onCleanup(() => log.push('value'));
       return 'name';
     });
@@ -203,7 +203,7 @@ test('the provided values stop after an error in a cleanup, also when reportErro
     });
   });
   define('failing-taker', ({ host }) => {
-    assert.equal(inject(host, token).value, 'name');
+    assert.equal(readFromParent(host, token).value, 'name');
   });
   const element = page('<failing-giver><failing-taker></failing-taker></failing-giver>');
   flush();

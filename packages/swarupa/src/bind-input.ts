@@ -11,7 +11,7 @@ type FieldProperty = 'value' | 'valueAsNumber' | 'checked';
  * Keep a property of an input equal to `signal`, in both directions. The signal wins at the start.
  * Returns a function that stops it.
  */
-export function bind<Field extends FormField, Name extends keyof Field & FieldProperty>(
+export function bindInput<Field extends FormField, Name extends keyof Field & FieldProperty>(
   element: Field,
   property: Name,
   signal: Signal<Field[Name]>,

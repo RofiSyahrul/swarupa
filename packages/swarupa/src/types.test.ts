@@ -1,12 +1,33 @@
 /** The typecheck is the test: each `@ts-expect-error` fails if the next line has no type error. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bind } from './bind.ts';
-import { type Context, define } from './define.ts';
-import { fromAttr } from './from-attr.ts';
-import { inject, provide, type Token } from './inject.ts';
-import { prop } from './prop.ts';
-import { computed, signal, untracked } from './signals.ts';
+import {
+  bindAttr,
+  bindClass,
+  bindInput,
+  bindStyle,
+  bindText,
+  computed,
+  define,
+  delegate,
+  each,
+  effect,
+  exposeProp,
+  flush,
+  getJson,
+  on,
+  onCleanup,
+  onVisible,
+  type ReadonlySignal,
+  readAttr,
+  readFromParent,
+  type SetupContext,
+  type Signal,
+  shareWithChildren,
+  signal,
+  type Token,
+  untracked,
+} from './index.ts';
 import './testing/dom.ts';
 
 interface StarCount extends HTMLElement {
@@ -18,12 +39,13 @@ declare global {
   }
 }
 
-/** The two types are the same, in both directions. */
-type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+/** The two types are identical. `any` and a missing `readonly` make a difference. */
+type Same<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : never;
 const same = <A, B>(_same: Same<A, B>) => {};
 
 test('the selector gives the element type', () => {
-  const check = ({ get, query, queryAll }: Context, name: 'a' | 'b') => {
+  const check = ({ get, query, queryAll }: SetupContext, name: 'a' | 'b') => {
     const button = get('button');
     same<typeof button, HTMLButtonElement>(true);
     const nested = query('.bar > button.open:not(.old, .new)');
@@ -39,7 +61,7 @@ test('the selector gives the element type', () => {
 });
 
 test('a selector without one clear tag at its end gives an HTMLElement', () => {
-  const check = ({ get }: Context, selector: string) => {
+  const check = ({ get }: SetupContext, selector: string) => {
     const panel = get('.panel');
     same<typeof panel, HTMLElement>(true);
     const list = get('a, button');
@@ -54,18 +76,172 @@ test('a selector without one clear tag at its end gives an HTMLElement', () => {
   assert.ok(check);
 });
 
+test('the context of a setup has the host with the type of its tag', () => {
+  const check = () => {
+    define('star-count', (context) => {
+      same<typeof context, SetupContext<StarCount>>(true);
+      same<typeof context.host, StarCount>(true);
+    });
+    define('plain-count', (context) => same<typeof context, SetupContext>(true));
+    // @ts-expect-error A component has a setup.
+    define('empty-count');
+  };
+  assert.ok(check);
+});
+
 test('a component can only make a property that its type has', () => {
   define('star-count', ({ host }) => {
-    prop(host, 'value', 1).value.toFixed();
+    exposeProp(host, 'value', 1).value.toFixed();
     // @ts-expect-error The property has a different name.
-    prop(host, 'valeu', 1);
+    exposeProp(host, 'valeu', 1);
     // @ts-expect-error The property is a number.
-    prop(host, 'value', '1');
+    exposeProp(host, 'value', '1');
   });
   define('plain-count', ({ host }) => {
     // @ts-expect-error The component did not register a type.
-    prop(host, 'value', 1);
+    exposeProp(host, 'value', 1);
   });
+});
+
+test('code can write a signal, and only read a computed value', () => {
+  const check = () => {
+    const count = signal(1);
+    same<typeof count, Signal<number>>(true);
+    count.value = 2;
+    // @ts-expect-error The signal is a number.
+    count.value = '2';
+    const double = computed(() => count.value * 2);
+    same<typeof double, ReadonlySignal<number>>(true);
+    // @ts-expect-error The value is read-only.
+    double.value = 4;
+    const readable: ReadonlySignal<number> = count;
+    // @ts-expect-error A signal of the type ReadonlySignal is read-only.
+    readable.value = 3;
+  };
+  assert.ok(check);
+});
+
+test('effect, onCleanup, onVisible and flush have the type of their result', () => {
+  const check = (element: Element) => {
+    const stop = effect(() => {});
+    same<typeof stop, () => void>(true);
+    // @ts-expect-error The function gets no argument.
+    effect((count: number) => count);
+    const nothing = onCleanup(stop);
+    same<typeof nothing, void>(true);
+    // @ts-expect-error A cleanup is a function.
+    onCleanup(null);
+    const cancel = onVisible(element, () => {});
+    same<typeof cancel, () => void>(true);
+    // @ts-expect-error The document cannot come into view.
+    onVisible(document, () => {});
+    const done = flush();
+    same<typeof done, void>(true);
+    // @ts-expect-error flush() has no argument.
+    flush(() => {});
+  };
+  assert.ok(check);
+});
+
+test('a binding accepts the values that it can show', () => {
+  const check = (element: Element, svg: SVGElement, math: MathMLElement, host: HTMLElement) => {
+    const stops = [
+      bindText(element, () => 1),
+      bindAttr(element, 'title', () => null),
+      bindClass(element, 'open', () => true),
+      bindStyle(host, '--part', () => 0.5),
+      bindStyle(svg, 'opacity', () => 0.5),
+      bindStyle(math, 'opacity', () => 0.5),
+    ];
+    same<typeof stops, (() => void)[]>(true);
+    // @ts-expect-error A text is not null.
+    bindText(element, () => null);
+    // @ts-expect-error An attribute is not an object.
+    bindAttr(element, 'title', () => ({}));
+    // @ts-expect-error The result is a boolean.
+    bindClass(element, 'open', () => 'yes');
+    // @ts-expect-error A style is not a boolean.
+    bindStyle(host, 'opacity', () => true);
+    // @ts-expect-error Not each element has styles.
+    bindStyle(element, 'opacity', () => 1);
+  };
+  assert.ok(check);
+});
+
+test('each gives the row its context and a read-only signal with the item', () => {
+  const check = (list: HTMLElement) => {
+    const items: readonly { id: number }[] = [];
+    const result = each(
+      list,
+      () => items,
+      ({ id }) => id,
+      (row, item) => {
+        same<typeof row, SetupContext>(true);
+        same<typeof item, ReadonlySignal<{ id: number }>>(true);
+        // @ts-expect-error The signal is read-only.
+        item.value = { id: 1 };
+      },
+    );
+    same<typeof result, void>(true);
+    each(
+      list,
+      () => items,
+      // @ts-expect-error A key is a text or a number.
+      (item) => item,
+      () => {},
+    );
+  };
+  assert.ok(check);
+});
+
+test('the target and the name give the type of the event', () => {
+  const check = (button: HTMLButtonElement, svg: SVGSVGElement, math: MathMLElement) => {
+    const stop = on(button, 'click', (event) => same<typeof event, PointerEvent>(true));
+    same<typeof stop, () => void>(true);
+    on(svg, 'click', (event) => same<typeof event, PointerEvent>(true));
+    on(math, 'keydown', (event) => same<typeof event, KeyboardEvent>(true));
+    on(window, 'storage', (event) => same<typeof event, StorageEvent>(true));
+    on(document, 'visibilitychange', (event) => same<typeof event, Event>(true));
+    on(matchMedia('print'), 'change', (event) => same<typeof event, MediaQueryListEvent>(true));
+    on(button, 'my-event', (event) => same<typeof event, Event>(true));
+    // @ts-expect-error A click has no key.
+    on(button, 'click', (event) => event.key);
+  };
+  assert.ok(check);
+});
+
+test('delegate gives the match the type of its selector', () => {
+  const check = (host: HTMLElement, svg: SVGSVGElement, math: MathMLElement, selector: string) => {
+    const stop = delegate(host, 'keydown', '.bar button.open', (event, match) => {
+      same<typeof event, KeyboardEvent>(true);
+      same<typeof match, HTMLButtonElement>(true);
+    });
+    same<typeof stop, () => void>(true);
+    delegate(document, 'click', 'svg', (_event, match) => same<typeof match, SVGSVGElement>(true));
+    delegate(svg, 'click', 'path', (event, match) => {
+      same<typeof event, PointerEvent>(true);
+      same<typeof match, SVGPathElement>(true);
+    });
+    delegate(math, 'click', 'mi', (event) => same<typeof event, PointerEvent>(true));
+    delegate(host, 'click', '[data-day]', (_event, match) => same<typeof match, HTMLElement>(true));
+    delegate(host, 'click', selector, (_event, match) => same<typeof match, HTMLElement>(true));
+    // @ts-expect-error A plain element does not have the types of the events.
+    delegate(host as Element, 'click', 'button', () => {});
+    // @ts-expect-error The window has no elements.
+    delegate(window, 'click', 'button', () => {});
+  };
+  assert.ok(check);
+});
+
+test('getJson has the type that the component names', () => {
+  const check = (host: HTMLElement) => {
+    const week = getJson<{ total: number }>(host, 'week');
+    same<typeof week, { total: number }>(true);
+    getJson(document, 'week');
+    // @ts-expect-error The name is a text.
+    getJson(host, 1);
+  };
+  assert.ok(check);
 });
 
 test('untracked has the type of the result of its function', () => {
@@ -76,73 +252,73 @@ test('untracked has the type of the result of its function', () => {
   untracked((count: number) => count);
 });
 
-test('fromAttr accepts each element, and code cannot write its signal', () => {
+test('readAttr accepts each element, and code cannot write its signal', () => {
   const check = (element: Element, svg: SVGElement) => {
-    const title = fromAttr(element, 'title');
-    same<typeof title.value, string | null>(true);
+    const title = readAttr(element, 'title');
+    same<typeof title, ReadonlySignal<string | null>>(true);
     // @ts-expect-error The signal is read-only.
     title.value = 'One';
-    fromAttr(svg, 'viewBox');
+    readAttr(svg, 'viewBox');
     // @ts-expect-error The document has no attributes.
-    fromAttr(document, 'title');
+    readAttr(document, 'title');
   };
   assert.ok(check);
 });
 
-test('bind accepts only a signal with the type of the property', () => {
-  const check = ({ get }: Context) => {
+test('bindInput accepts only a signal with the type of the property', () => {
+  const check = ({ get }: SetupContext) => {
     const name = signal('');
     const count = signal(0);
     const done = signal(false);
     const size = signal<'s' | 'm'>('s');
-    bind(get('input.name'), 'value', name);
-    bind(get('textarea'), 'value', name);
-    bind(get('select'), 'value', size);
-    bind(get('input'), 'valueAsNumber', count);
-    bind(get('input'), 'checked', done);
-    const stop = bind(get('input'), 'value', { value: '' });
+    bindInput(get('input.name'), 'value', name);
+    bindInput(get('textarea'), 'value', name);
+    bindInput(get('select'), 'value', size);
+    bindInput(get('input'), 'valueAsNumber', count);
+    bindInput(get('input'), 'checked', done);
+    const stop = bindInput(get('input'), 'value', { value: '' });
     same<typeof stop, () => void>(true);
     // TypeScript ignores `readonly` here.
-    bind(
+    bindInput(
       get('input'),
       'value',
       computed(() => name.value),
     );
     // @ts-expect-error The value of a number input is a text.
-    bind(get('input'), 'value', count);
+    bindInput(get('input'), 'value', count);
     // @ts-expect-error valueAsNumber is a number.
-    bind(get('input'), 'valueAsNumber', name);
+    bindInput(get('input'), 'valueAsNumber', name);
     // @ts-expect-error checked is a boolean.
-    bind(get('input'), 'checked', name);
+    bindInput(get('input'), 'checked', name);
     // @ts-expect-error A select has no valueAsNumber.
-    bind(get('select'), 'valueAsNumber', count);
+    bindInput(get('select'), 'valueAsNumber', count);
     // @ts-expect-error A textarea has no checked.
-    bind(get('textarea'), 'checked', done);
-    // @ts-expect-error bind() does not support this property.
-    bind(get('input'), 'placeholder', name);
+    bindInput(get('textarea'), 'checked', done);
+    // @ts-expect-error bindInput() does not support this property.
+    bindInput(get('input'), 'placeholder', name);
     // @ts-expect-error A class does not give the type of an input.
-    bind(get('.name'), 'value', name);
+    bindInput(get('.name'), 'value', name);
   };
   assert.ok(check);
 });
 
-test('a token connects the type of the provided value with the type of the signal', () => {
+test('a token connects the type of the shared value with the type of the signal', () => {
   const theme: Token<'light' | 'dark'> = Symbol('theme');
   const check = (host: HTMLElement) => {
-    provide(host, theme, () => 'dark');
+    shareWithChildren(host, theme, () => 'dark');
     // @ts-expect-error The token does not permit this text.
-    provide(host, theme, () => 'blue');
+    shareWithChildren(host, theme, () => 'blue');
     // @ts-expect-error The second argument is a function.
-    provide(host, theme, 'dark');
-    const mode = inject(host, theme);
-    same<typeof mode.value, 'light' | 'dark' | undefined>(true);
+    shareWithChildren(host, theme, 'dark');
+    const mode = readFromParent(host, theme);
+    same<typeof mode, ReadonlySignal<'light' | 'dark' | undefined>>(true);
     // @ts-expect-error The signal is read-only.
     mode.value = 'light';
     // @ts-expect-error A text is not a token.
-    inject(host, 'theme');
+    readFromParent(host, 'theme');
     // @ts-expect-error The token is for a different type.
     const size: Token<number> = theme;
-    // @ts-expect-error A parent could then provide a text that the child does not expect.
+    // @ts-expect-error A parent could then share a text that the child does not expect.
     const any: Token<string> = theme;
     return [size, any];
   };

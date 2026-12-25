@@ -19,10 +19,10 @@ const LIST = `
 
 /** The user moves a row up with Alt+ArrowUp in its field. `key-count` counts the `keydown` events in its row. */
 const defineList = () => {
-  const { define, each, on, signal, text } = swarupa;
+  const { bindText, define, each, on, signal } = swarupa;
   define('key-count', ({ host }) => {
     const count = signal(0);
-    text(host, () => count.value);
+    bindText(host, () => count.value);
     on(host.parentElement as HTMLElement, 'keydown', () => {
       count.value++;
     });

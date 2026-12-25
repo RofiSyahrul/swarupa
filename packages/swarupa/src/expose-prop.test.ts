@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { text } from './bindings.ts';
+import { bindText } from './bindings.ts';
 import { define } from './define.ts';
+import { exposeProp } from './expose-prop.ts';
 import { flush } from './flush.ts';
-import { prop } from './prop.ts';
 import { effect } from './signals.ts';
 import { page } from './testing/dom.ts';
 
@@ -17,11 +17,11 @@ declare global {
 }
 
 define('day-count', ({ host }) => {
-  const value = prop(host, 'value', Number(host.dataset.value));
-  text(host, () => value.value);
+  const value = exposeProp(host, 'value', Number(host.dataset.value));
+  bindText(host, () => value.value);
 });
 
-test('prop makes a property that reads and writes a signal', () => {
+test('exposeProp makes a property that reads and writes a signal', () => {
   const element = page('<day-count data-value="70"></day-count>') as DayCount;
   flush();
   assert.equal(element.value, 70);
@@ -31,7 +31,7 @@ test('prop makes a property that reads and writes a signal', () => {
   assert.equal(element.textContent, '67');
 });
 
-test('prop keeps a value that other code set before the setup', () => {
+test('exposeProp keeps a value that other code set before the setup', () => {
   const element = page('<day-count data-value="70"></day-count>') as DayCount;
   element.value = 67;
   flush();
@@ -41,7 +41,7 @@ test('prop keeps a value that other code set before the setup', () => {
   assert.equal(element.textContent, '66', 'the property also works after the setup');
 });
 
-test('prop keeps the value when the component leaves the page and returns', () => {
+test('exposeProp keeps the value when the component leaves the page and returns', () => {
   const element = page('<day-count data-value="70"></day-count>') as DayCount;
   flush();
   element.value = 67;

@@ -4,7 +4,7 @@ type EventMap<Target> = Target extends Window
   ? WindowEventMap
   : Target extends Document
     ? DocumentEventMap
-    : Target extends HTMLElement
+    : Target extends Element & GlobalEventHandlers
       ? HTMLElementEventMap
       : Target extends MediaQueryList
         ? MediaQueryListEventMap

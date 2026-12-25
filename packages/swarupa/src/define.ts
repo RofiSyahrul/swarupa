@@ -5,7 +5,7 @@ import { createScope } from './scope.ts';
 import type { ElementOf, Match } from './types.ts';
 
 /** What a setup gets: its host, and the functions that find elements in it. */
-export interface Context<Host extends HTMLElement = HTMLElement> {
+export interface SetupContext<Host extends HTMLElement = HTMLElement> {
   host: Host;
   /** The only element that matches. Throws an error if there is none, or more than one. */
   get<S extends string>(selector: S): Match<S>;
@@ -16,7 +16,7 @@ export interface Context<Host extends HTMLElement = HTMLElement> {
 }
 
 /** The functions that find elements in `host`: a component, or a row. */
-export function createContext<Host extends HTMLElement>(host: Host): Context<Host> {
+export function createContext<Host extends HTMLElement>(host: Host): SetupContext<Host> {
   const queryAll = <S extends string>(selector: S) => [
     ...host.querySelectorAll<Match<S>>(selector),
   ];
@@ -39,7 +39,7 @@ export function createContext<Host extends HTMLElement>(host: Host): Context<Hos
  */
 export function define<Tag extends string>(
   tag: Tag,
-  setup: (context: Context<ElementOf<Tag>>) => void,
+  setup: (context: SetupContext<ElementOf<Tag>>) => void,
 ): void {
   customElements.define(
     tag,

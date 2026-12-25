@@ -1,11 +1,11 @@
 import { onCleanup } from './scope.ts';
-import { signal } from './signals.ts';
+import { type ReadonlySignal, signal } from './signals.ts';
 
 /**
  * A read-only signal with the text of an attribute, or null without the attribute. After a change
  * of the attribute, it changes in the next microtask. flush() does not include this change.
  */
-export function fromAttr(element: Element, name: string): { readonly value: string | null } {
+export function readAttr(element: Element, name: string): ReadonlySignal<string | null> {
   const current = signal(element.getAttribute(name));
   const observer = new MutationObserver(() => {
     current.value = element.getAttribute(name);

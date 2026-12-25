@@ -24,26 +24,34 @@ define('save-button', ({ host, get }) => {
 | `query(selector)` | The only element that matches, or `null`. Throws an error if there is more than one. |
 | `queryAll(selector)` | An array of all elements that match, in document order. |
 | `on(target, type, handler, options?)` | Listens to an element, the document, the window or a media query. Returns a function that removes the listener. |
-| `delegate(root, type, selector, handler)` | Listens on `root` for events in elements that match `selector`: `root` itself, or an element at any depth in it. `handler` gets the event and the match. Returns a function that removes the listener. |
+| `delegate(root, type, selector, handler)` | Listens on `root` for events in elements that match `selector`: `root` itself, or an element at any depth in it. `handler` gets the event and the match, with the type of the selector. Returns a function that removes the listener. |
 | `onCleanup(fn)` | Runs `fn` when the current scope goes away. Outside a scope it does nothing. |
 | `onVisible(element, fn)` | Runs `fn` one time in the current scope, when the element comes into view. Returns a function that cancels it. |
 | `signal(initial)` | Makes a value that remembers which effects read it. Read and write it with `.value`. |
 | `computed(fn)` | A read-only value that comes from other signals. Calculates only when code reads it, and keeps the result until a signal changes. |
-| `fromAttr(element, name)` | A read-only signal with the text of an attribute, or `null` without the attribute. It follows changes by other code. Stops with the current scope. |
+| `readAttr(element, name)` | A read-only signal with the text of an attribute, or `null` without the attribute. It follows changes by other code. Stops with the current scope. |
 | `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
 | `untracked(fn)` | Calls `fn` and returns its result. The current effect or computed value does not follow the signals that `fn` reads. |
 | `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. While the browser loads the HTML, components do not start or stop. Throws an error in a setup, an effect, a computed value or a cleanup. |
-| `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
-| `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
-| `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
-| `style(element, name, fn)` | Keeps a style or a CSS variable equal to the result. Write the name as in CSS: `background-color`. |
-| `bind(element, property, signal)` | Keeps `value`, `valueAsNumber` or `checked` of an input equal to a signal, in both directions. The signal wins at the start. Returns a function that stops it. |
+| `bindText(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
+| `bindAttr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
+| `bindClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
+| `bindStyle(element, name, fn)` | Keeps a style or a CSS variable of an HTML, SVG or MathML element equal to the result. Write the name as in CSS: `background-color`. |
+| `bindInput(element, property, signal)` | Keeps `value`, `valueAsNumber` or `checked` of an input equal to a signal, in both directions. The signal wins at the start. Returns a function that stops it. |
 | `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
-| `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
-| `provide(host, token, fn)` | Shares the result of `fn` with the components inside `host`. Stops with the current scope. |
-| `inject(host, token)` | A read-only signal with the value of the nearest parent that provides one for the token, or `undefined`. |
-| `Token<T>` | The type of a token: a symbol that names a shared value. |
-| `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
+| `exposeProp(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
+| `shareWithChildren(host, token, fn)` | Shares the result of `fn` with the components at any depth inside `host`. Stops with the current scope. |
+| `readFromParent(host, token)` | A read-only signal with the value of the nearest parent, at any depth, that shares one for the token, or `undefined`. |
+| `getJson(root, name)` | Returns the data of the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
+
+These types are for TypeScript only:
+
+| Type | Purpose |
+|---|---|
+| `SetupContext<Host>` | What a setup gets: `host`, `get()`, `query()` and `queryAll()`. The setup of a row in `each()` gets it too. |
+| `Signal<T>` | A signal that code can read and write. |
+| `ReadonlySignal<T>` | A signal that code can only read: from `computed()`, `readAttr()` or `readFromParent()`, or the item of a row. |
+| `Token<T>` | A symbol that names a shared value of the type `T`. |
 
 There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
 
@@ -154,7 +162,7 @@ One broken component must not stop the others.
 4. Use the simplest clear selector: a tag, then a class, then a `data-*` attribute for repeated parts.
 5. The selector gives the TypeScript type. `get('.bar button')` is an `HTMLButtonElement`. A selector without a tag at its end gives an `HTMLElement`. `src/types.ts` reads the tag from the selector.
 
-**Limit:** a selector can match one incorrect element. `text()` finds this error only if the element has child elements. Test the result on the page.
+**Limit:** a selector can match one incorrect element. `bindText()` finds this error only if the element has child elements. Test the result on the page.
 
 ### Elements that come into view
 
@@ -224,17 +232,17 @@ A signal can change and get its old value again before the microtask. Its effect
 
 ### Bindings and properties
 
-A binding connects one part of the page to signals. `src/bindings.ts` has `text()`, `attr()`, `style()` and `toggleClass()`.
+A binding connects one part of the page to signals. `src/bindings.ts` has `bindText()`, `bindAttr()`, `bindStyle()` and `bindClass()`.
 
 1. Each binding is one effect. It thus follows the signals that `fn` reads, and stops with the component.
-2. `text()` and `attr()` compare the result with the page first. They write only a different value. `style()` compares with its last value, because a browser can round a number. Its first run can thus write a value from the server again.
-3. `text()` throws an error if the element has child elements when it starts. New text deletes child elements. The selector is probably incorrect.
+2. `bindText()` and `bindAttr()` compare the result with the page first. They write only a different value. `bindStyle()` compares with its last value, because a browser can round a number. Its first run can thus write a value from the server again.
+3. `bindText()` throws an error if the element has child elements when it starts. New text deletes child elements. The selector is probably incorrect.
 4. A binding is a separate export, not a part of the setup context. The bundler removes the bindings that a page does not use.
 
-`prop()` in `src/prop.ts` lets other code change a component: `element.value = 67`.
+`exposeProp()` in `src/expose-prop.ts` lets other code change a component: `element.value = 67`.
 
 1. It makes a signal, then defines a getter and a setter on the element. They read and write the signal.
-2. The setup waits for a microtask, so a parent can set the property before it exists. `prop()` finds this value and keeps it.
+2. The setup waits for a microtask, so a parent can set the property before it exists. `exposeProp()` finds this value and keeps it.
 3. The component can leave the page and return. The new setup gets the same signal from a `WeakMap`. It thus has the last value, and an effect of other code still follows the property.
 4. The TypeScript type of the element must have the property. The component adds this type to `HTMLElementTagNameMap`, so `get('count-up').value` in other code has the correct type:
 
@@ -251,16 +259,16 @@ declare global {
 
 ### Attributes
 
-`fromAttr()` in `src/from-attr.ts` makes a signal that follows an attribute, on each element.
+`readAttr()` in `src/read-attr.ts` makes a signal that follows an attribute, on each element. `bindAttr()` is for the other direction: it writes an attribute.
 
 ```ts
-const open = fromAttr(get('details'), 'open');
+const open = readAttr(get('details'), 'open');
 effect(() => {
   host.classList.toggle('is-open', open.value !== null);
 });
 ```
 
-1. The value is the text of the attribute. An `open` attribute without a value gives `''`, so compare with `null`.
+1. The value is the text of the attribute. An `open` attribute without a value gives `''`, so compare `.value` with `null`. The signal itself is an object, so `if (open)` is always true.
 2. A `MutationObserver` reads the attribute again after each change. Each call has its own observer, because an observer cannot stop for only one element.
 3. The observer watches all attributes. HTML ignores the case of a name such as `tabIndex`, but the filter of the observer does not.
 4. The function returns an object that has only a getter, so code cannot write it.
@@ -274,60 +282,60 @@ effect(() => {
 
 ### Form inputs
 
-`bind()` in `src/bind.ts` connects a property of an input, a textarea or a select with a signal.
+`bindInput()` in `src/bind-input.ts` connects a property of an input, a textarea or a select with a signal.
 
 ```ts
 const input = get('input.name');
 const name = signal(input.value);
-bind(input, 'value', name);
+bindInput(input, 'value', name);
 ```
 
 1. The signal wins at the start. Start it from the input, as in the example. `signal('')` deletes a text that the user typed before the script ran.
 2. The `input` event writes the property into the signal. An effect writes a change of the signal into the property.
 3. The signal can be an object with a `value` getter and setter. If the setter changes the value, the input shows the result at the `change` event. The cursor thus stays while the user types.
-4. A form reset changes the input after its event. `bind()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bind()` listens on the root of the input, because a component can move to another form.
-5. A `MutationObserver` follows the options of a select. `bind()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
+4. A form reset changes the input after its event. `bindInput()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bindInput()` listens on the root of the input, because a component can move to another form.
+5. A `MutationObserver` follows the options of a select. `bindInput()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
 6. If the browser refuses a value, the signal keeps it. An example is 500 in a range with a maximum of 100.
 
 **Limits:**
 
 - `flush()` does not wait for a form reset or for new options.
-- `bind()` does not follow code that writes the property of the input. Write the signal. Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
-- Call `bind()` when the input is on the page. Without that, or after a move into another shadow root, it does not see a form reset.
-- `bind()` does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs.
+- `bindInput()` does not follow code that writes the property of the input. Write the signal. Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
+- Call `bindInput()` when the input is on the page. Without that, or after a move into another shadow root, it does not see a form reset.
+- `bindInput()` does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs.
 
 ### Shared values
 
-`provide()` and `inject()` in `src/inject.ts` give a value to the components inside a host, without a property on each one. The two components use the same token:
+`shareWithChildren()` and `readFromParent()` in `src/shared-values.ts` give a value to the components inside a host, without a property on each one. The two components use the same token:
 
 ```ts
-import { define, inject, provide, signal, text, type Token } from 'swarupa';
+import { bindText, define, readFromParent, shareWithChildren, signal, type Token } from 'swarupa';
 
 const theme: Token<'light' | 'dark'> = Symbol('theme');
 
 define('theme-box', ({ host }) => {
   const mode = signal<'light' | 'dark'>('dark');
-  provide(host, theme, () => mode.value);
+  shareWithChildren(host, theme, () => mode.value);
 });
 
 define('theme-label', ({ host, get }) => {
-  const mode = inject(host, theme);
-  text(get('output'), () => mode.value ?? 'none');
+  const mode = readFromParent(host, theme);
+  bindText(get('output'), () => mode.value ?? 'none');
 });
 ```
 
-1. `provide()` keeps a computed value for the element and the token in a `WeakMap`. The children thus follow the signals that `fn` reads.
-2. `inject()` goes up from the parent element of `host`, and stops at the first element with a value for the token. A component can thus read the value of its parent and provide a different one.
-3. A child can start before its parent, or move to another one. `inject()` thus keeps the nearest parent in a signal, and searches again at the end of each batch of the queue. `provide()` starts a batch when it begins and when it stops.
+1. `shareWithChildren()` keeps a computed value for the element and the token in a `WeakMap`. The children thus follow the signals that `fn` reads.
+2. `readFromParent()` goes up from the parent element of `host`, and stops at the first element with a value for the token. A component can thus read the value of its parent and share a different one.
+3. A child can start before its parent, or move to another one. `readFromParent()` thus keeps the nearest parent in a signal, and searches again at the end of each batch of the queue. `shareWithChildren()` starts a batch when it begins and when it stops.
 4. The search is one pass after all setups. An effect thus never gets the value of a parent whose setup threw an error. Without a parent, the value is `undefined`.
 5. A host that left the page does not search. The value of its parent stops only at the end of the batch, so all cleanups in the batch can use it.
 6. The same token two times on one element is an error.
 
 **Limits:**
 
-- Outside a scope, nothing stops the two functions. An `inject()` there keeps its host in memory.
-- Only a component tells the queue about a move. If other code moves a plain element, `inject()` for that element searches in the next batch, which can come much later.
-- Each batch of the queue searches one time for each `inject()` on the page.
+- Outside a scope, nothing stops the two functions. A `readFromParent()` there keeps its host in memory.
+- Only a component tells the queue about a move. If other code moves a plain element, `readFromParent()` for that element searches in the next batch, which can come much later.
+- Each batch of the queue searches one time for each `readFromParent()` on the page.
 - Two copies of the library on one page do not share values.
 
 ### Lists
@@ -343,7 +351,7 @@ define('theme-label', ({ host, get }) => {
 
 ```ts
 each(get('.tasks'), () => tasks.value, (task) => task.id, ({ get }, task) => {
-  text(get('.name'), () => task.value.name);
+  bindText(get('.name'), () => task.value.name);
 });
 ```
 

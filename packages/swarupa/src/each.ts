@@ -1,7 +1,7 @@
-import { type Context, createContext } from './define.ts';
+import { createContext, type SetupContext } from './define.ts';
 import { nameOf } from './name.ts';
 import { createScope, onCleanup, type Scope, undoWork } from './scope.ts';
-import { effect, type Signal, signal, untracked } from './signals.ts';
+import { effect, type ReadonlySignal, type Signal, signal, untracked } from './signals.ts';
 
 interface Row<T> {
   element: HTMLElement;
@@ -36,7 +36,7 @@ export function each<T>(
   list: HTMLElement,
   items: () => readonly T[],
   key: (item: T) => string | number,
-  setup: (row: Context, item: { readonly value: T }) => void,
+  setup: (row: SetupContext, item: ReadonlySignal<T>) => void,
 ): void {
   const { template, markup } = readList(list);
   const rows = new Map<string, Row<T>>();

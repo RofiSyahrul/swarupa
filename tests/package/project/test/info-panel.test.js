@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readJson } from 'swarupa';
+import { getJson } from 'swarupa';
 import { json, mount } from 'swarupa-testing';
 import '../src/main.ts';
 
@@ -9,7 +9,7 @@ const html = `<info-panel>${json('size', { height: 120 })}<button>Details</butto
 test('mount starts the component', () => {
   const panel = mount(html);
   assert.equal(panel.querySelector('output').textContent, '0 px');
-  assert.deepEqual(readJson(panel, 'size'), { height: 120 });
+  assert.deepEqual(getJson(panel, 'size'), { height: 120 });
 });
 
 test('the setup file removed the component of the first test', () => {

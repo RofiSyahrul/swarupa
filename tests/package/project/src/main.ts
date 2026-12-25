@@ -1,4 +1,4 @@
-import { attr, define, flush, on, signal, text } from 'swarupa';
+import { bindAttr, bindText, define, flush, on, signal } from 'swarupa';
 
 define('info-panel', ({ get }) => {
   const open = signal(false);
@@ -6,9 +6,9 @@ define('info-panel', ({ get }) => {
   const button = get('button');
   const panel = get('.panel');
 
-  attr(button, 'aria-expanded', () => String(open.value));
-  attr(panel, 'hidden', () => !open.value);
-  text(get('output'), () => `${height.value} px`);
+  bindAttr(button, 'aria-expanded', () => String(open.value));
+  bindAttr(panel, 'hidden', () => !open.value);
+  bindText(get('output'), () => `${height.value} px`);
   on(button, 'click', () => {
     open.value = !open.value;
     flush();
