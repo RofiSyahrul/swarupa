@@ -105,8 +105,11 @@ define('site-search', ({ get, queryAll }) => {
     stops[Math.max(0, index + step)]?.focus();
   });
   // The header stays on the page during a navigation, so the dialog must close.
-  delegate(dialog, 'click', 'a', () => dialog.close());
-  on(document, 'astro:before-preparation', () => dialog.close());
+  // Until the swap it is open, because the title of the result moves to the new page.
+  on(document, 'astro:before-swap', () => dialog.close());
+  delegate(dialog, 'click', 'a', (_event, link) => {
+    if (link.pathname === location.pathname) dialog.close();
+  });
   // The dialog has no padding, so only a press outside of its content has the dialog as target.
   // A selection of text can start in the field and end outside.
   let isPressOutside = false;

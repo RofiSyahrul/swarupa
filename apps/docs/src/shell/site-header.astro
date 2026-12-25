@@ -2,6 +2,7 @@
 import Search from './search/search.astro';
 import SiteMenu from './site-menu/site-menu.astro';
 import ThemeButton from './theme-button/theme-button.astro';
+import TitleTransition from './title-transition/title-transition.astro';
 
 interface Props {
   path: string;
@@ -27,6 +28,7 @@ interface Props {
   <Search />
   <ThemeButton />
   <SiteMenu path={Astro.props.path} />
+  <TitleTransition />
 </header>
 
 <style>
@@ -42,7 +44,7 @@ interface Props {
     position: relative;
   }
 
-  svg {
+  .logo > svg {
     display: block;
     width: auto;
     height: 30px;
@@ -71,7 +73,7 @@ interface Props {
       margin-right: auto;
     }
 
-    svg {
+    .logo > svg {
       height: 24px;
     }
   }
@@ -81,7 +83,7 @@ interface Props {
       gap: var(--space-2xs);
     }
 
-    svg {
+    .logo > svg {
       height: 20px;
     }
   }

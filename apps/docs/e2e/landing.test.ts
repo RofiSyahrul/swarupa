@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, open, test } from './site.ts';
 
 test('the example filters its list, and the switch stops its script', async ({ page }) => {
@@ -76,4 +77,52 @@ test('the page shows the script that it runs', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'TypeScript' })).toContainText(
     "define('city-filter'",
   );
+});
+
+test.describe('a part below the first screen', () => {
+  const lastPart = (page: Page) => page.locator('[data-reveal]').last();
+  const opacityOf = (page: Page) =>
+    lastPart(page).evaluate((element) => Number(getComputedStyle(element).opacity));
+
+  test('it rises one time, when the reader scrolls to it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    await expect.poll(() => opacityOf(page)).toBe(0);
+    await lastPart(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => opacityOf(page)).toBe(1);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    expect(await opacityOf(page)).toBe(1);
+  });
+
+  test('it is visible at once for less motion, and on paper', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    await page.waitForTimeout(200);
+    expect(await opacityOf(page)).toBe(1);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect.poll(() => opacityOf(page)).toBe(0);
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    expect(await opacityOf(page)).toBe(1);
+  });
+
+  test('a link to a heading in it goes to the correct position', async ({ page }) => {
+    // On a larger screen, the page ends before the heading is at the top.
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    await expect.poll(() => opacityOf(page)).toBe(0);
+    await page.getByRole('link', { name: 'Compare libraries' }).click();
+    const heading = page.getByRole('heading', { name: 'When to use something else' });
+    await heading.evaluate(async (element) => {
+      const part = element.closest('[data-reveal]');
+      while (part && getComputedStyle(part).opacity !== '1') {
+        await new Promise(requestAnimationFrame);
+      }
+    });
+    const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThan(2);
+  });
 });

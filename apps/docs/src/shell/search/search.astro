@@ -1,16 +1,19 @@
 ---
+import Search from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
 import Button from '#components/button.astro';
 ---
 
 <site-search>
   <button class="open control" type="button" aria-haspopup="dialog">
+    <Search />
     Search <kbd aria-hidden="true">Ctrl K</kbd>
   </button>
   <dialog aria-label="Search">
     <form>
       <div class="bar">
         <label for="search-query">Search the documentation</label>
-        <Button class="close">Close</Button>
+        <Button class="close"><X /><span class="visually-hidden">Close</span></Button>
       </div>
       <input id="search-query" type="search" maxlength="100" autocomplete="off" enterkeyhint="go">
       <p class="message" role="status"></p>
@@ -18,7 +21,7 @@ import Button from '#components/button.astro';
         <template
           ><li>
             {/* biome-ignore lint/a11y/useAnchorContent: The component adds the text. */}
-            <a href="/"><span class="title"></span><span class="excerpt"></span></a>
+            <a href="/"><span class="title" data-title></span><span class="excerpt"></span></a>
           </li></template
         >
       </ul>
@@ -33,14 +36,15 @@ import Button from '#components/button.astro';
 <style>
   .open {
     display: flex;
+    gap: var(--space-xs);
     align-items: center;
-    justify-content: space-between;
     min-width: 240px;
     padding-inline: var(--space-md);
     color: var(--color-muted);
   }
 
   kbd {
+    margin-left: auto;
     font: var(--text-sm) var(--font-code);
   }
 
@@ -53,6 +57,7 @@ import Button from '#components/button.astro';
     border-radius: var(--radius);
     background: var(--color-surface);
     color: inherit;
+    view-transition-name: search;
   }
 
   dialog::backdrop {

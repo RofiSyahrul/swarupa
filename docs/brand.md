@@ -38,6 +38,7 @@ The CSS variables in [`design/tokens.css`](design/tokens.css) are the source of 
 | Sandalwood: letters of the logo, main button, edges of buttons, code | `--color-accent` | `#86644a` | `#cda988` |
 | Links, text of buttons, main button under the pointer | `--color-accent-strong` | `#694b35` | `#e2c3a6` |
 | Text on sandalwood | `--color-on-accent` | `#fdfcfb` | `#191715` |
+| Icon of the theme button: the sun, and the moon | `--color-theme` | `#a35200` | `#a9bdf0` |
 | Errors | `--color-error` | `#a3231b` | `#ff9d90` |
 
 - Use sandalwood for the things that a reader can click, and for small details.
@@ -55,6 +56,14 @@ The CSS variables in [`design/tokens.css`](design/tokens.css) are the source of 
 - Keep the gaps on both sides of the hyphen open.
 - Do not stretch, rotate or outline the logo. Do not add effects.
 - On a photo or a strong color, use the black or the white version.
+
+## Icons
+
+- Take each icon of the site from [Lucide](https://lucide.dev/icons/). Import it by its own path, for example `@lucide/astro/icons/search`. The main file of the package loads all icons.
+- Lucide has no logos of companies. Use a text for a link to another product.
+- An icon has 20 pixels and the line width of Lucide. An icon in a text is as high as the text.
+- Give each icon a text. The text can be only for screen readers if the icon is well known: a cross, a menu, the sun and the moon.
+- The logo and the small sandalwood bars are parts of the brand, not icons.
 
 ## Fonts
 

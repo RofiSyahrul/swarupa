@@ -1,5 +1,9 @@
 ---
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
 import { SECTIONS } from '#lib/doc-pages.ts';
+import { REPO } from '#lib/links.ts';
+import ExternalLink from '../external-link.astro';
 import { currentOf } from './site-menu.ts';
 
 interface Props {
@@ -12,7 +16,9 @@ const { path } = Astro.props;
 
 <site-menu>
   <button class="control" type="button" aria-expanded="false" aria-controls="main-menu">
-    Menu
+    <Menu class="closed" />
+    <X class="opened" />
+    <span class="visually-hidden">Menu</span>
   </button>
   <nav id="main-menu" aria-label="Main">
     {SECTIONS.map((section) => (
@@ -20,7 +26,7 @@ const { path } = Astro.props;
         {section.name}
       </a>
     ))}
-    <a href="https://github.com/RofiSyahrul/swarupa">GitHub</a>
+    <ExternalLink href={REPO}>GitHub</ExternalLink>
   </nav>
 </site-menu>
 
@@ -36,8 +42,14 @@ const { path } = Astro.props;
 
   button {
     display: none;
-    padding-inline: var(--space-sm);
-    font-weight: 600;
+    place-items: center;
+    width: var(--target);
+    padding: 0;
+  }
+
+  button[aria-expanded="false"] > :global(.opened),
+  button[aria-expanded="true"] > :global(.closed) {
+    display: none;
   }
 
   nav {
@@ -46,13 +58,13 @@ const { path } = Astro.props;
     margin-left: auto;
   }
 
-  a {
+  nav > :global(a) {
     color: var(--color-ink);
     line-height: var(--target);
     text-decoration: none;
   }
 
-  a:hover {
+  nav > :global(a):hover {
     text-decoration: underline;
   }
 
@@ -62,7 +74,7 @@ const { path } = Astro.props;
 
   @media (max-width: 860px) {
     button {
-      display: block;
+      display: grid;
     }
 
     nav {
@@ -75,7 +87,7 @@ const { path } = Astro.props;
       display: block;
     }
 
-    a {
+    nav > :global(a) {
       display: block;
       border-top: 1px solid var(--color-line);
     }
@@ -103,12 +115,6 @@ const { path } = Astro.props;
 
     nav {
       display: block;
-    }
-  }
-
-  @media (max-width: 360px) {
-    button {
-      padding-inline: var(--space-2xs);
     }
   }
 </style>

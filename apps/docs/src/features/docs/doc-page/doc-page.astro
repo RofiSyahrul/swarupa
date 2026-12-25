@@ -1,4 +1,6 @@
 ---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type { MarkdownHeading } from 'astro';
 import Button from '#components/button.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
@@ -26,14 +28,16 @@ const { previous, next } = neighborsOf(pages, page.path);
         <nav aria-label="Previous and next page">
           {previous && (
             <Button href={previous.path}>
+              <ArrowLeft />
               <span class="visually-hidden">Previous page: </span>
-              {previous.title}
+              <span data-title>{previous.title}</span>
             </Button>
           )}
           {next && (
             <Button href={next.path} class="next">
               <span class="visually-hidden">Next page: </span>
-              {next.title}
+              <span data-title>{next.title}</span>
+              <ArrowRight />
             </Button>
           )}
         </nav>

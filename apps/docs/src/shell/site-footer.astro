@@ -1,9 +1,14 @@
+---
+import { REPO } from '#lib/links.ts';
+import ExternalLink from './external-link.astro';
+---
+
 <footer transition:persist="site-footer">
   <div class="wrap">
     <p>The name is Sanskrit: “swa” is own, and “rupa” is form.</p>
     <a href="/#limits">Known limits</a>
-    <a href="https://github.com/RofiSyahrul/swarupa">Source code</a>
-    <a href="https://github.com/RofiSyahrul/swarupa/blob/main/LICENSE">MIT license</a>
+    <ExternalLink href={REPO}>Source code</ExternalLink>
+    <ExternalLink href={`${REPO}/blob/main/LICENSE`}>MIT license</ExternalLink>
   </div>
 </footer>
 
@@ -26,7 +31,7 @@
     margin-right: auto;
   }
 
-  a {
+  div > :global(a) {
     color: inherit;
     font-weight: 400;
     text-decoration-thickness: 1px;

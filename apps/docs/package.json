@@ -27,6 +27,7 @@
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/prism": "^4.1.2",
+    "@lucide/astro": "^1.96.0",
     "astro": "^7.5.3",
     "prismjs": "^1.30.0",
     "swarupa": "workspace:*"

@@ -28,6 +28,7 @@ const EDGES = {
   ink: ['paper', 'surface', 'tint'],
   control: ['paper', 'surface', 'tint'],
   accent: ['paper', 'surface', 'tint'],
+  theme: ['surface', 'tint'],
   error: ['paper', 'surface'],
 };
 

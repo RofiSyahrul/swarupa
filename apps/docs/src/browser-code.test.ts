@@ -3,6 +3,8 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+/** The build removes an import of only types. */
+const TYPE_IMPORT = /^import type [^;]+;$/gm;
 const IMPORT = /\b(?:from|import)\s*\(?\s*'([^']+)'/g;
 const SCRIPT = /<script(?!-|[^>]*is:inline)[^>]*>([\s\S]*?)<\/script>/g;
 /** `astro:actions` calls the server. The others are Swarupa and the files of the site. */
@@ -21,7 +23,9 @@ test('each script of the site is a Swarupa component without another library', (
     const code = read(file);
     assert.match(code, /^define\('[a-z]+-[a-z-]+', /m, file);
     assert.doesNotMatch(code, /addEventListener/, file);
-    const others = [...code.matchAll(IMPORT)].filter(([, name = '']) => !PERMITTED.test(name));
+    const others = [...code.replace(TYPE_IMPORT, '').matchAll(IMPORT)].filter(
+      ([, name = '']) => !PERMITTED.test(name),
+    );
     assert.deepEqual(
       others.map(([line]) => line),
       [],

@@ -92,7 +92,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     text-wrap: balance;
   }
 
-  /* Each page has one h1. It moves to the place of the next one. */
+  /* Each page has one h1. It comes from the link that opened the page, or from the last h1. */
   h1 {
     width: fit-content;
     font-size: var(--text-title);
@@ -179,6 +179,14 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     background: var(--color-tint);
   }
 
+  /* All icons come from Lucide. They have one size and one line width. */
+  .lucide {
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
   [hidden] {
     /* biome-ignore lint/complexity/noImportantStyles: `hidden` wins over the display of a class. */
     display: none !important;
@@ -195,6 +203,11 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
 
   main {
     view-transition-name: content;
+  }
+
+  /* The search makes the page behind it dim. The page then goes away in this form, in one piece. */
+  body:has(dialog[open]) :is(#content, #content *) {
+    view-transition-name: none;
   }
 
   main:focus {
@@ -256,12 +269,12 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     animation: appear 160ms ease-out 60ms both;
   }
 
-  /* The mark in the section menu moves, unless only one of the two pages has it. */
-  ::view-transition-old(current-page):only-child {
+  /* A part with a name moves, unless only one of the two pages has it. */
+  ::view-transition-old(*):only-child {
     animation: leave 90ms ease-in both;
   }
 
-  ::view-transition-new(current-page):only-child {
+  ::view-transition-new(*):only-child {
     animation: appear 230ms ease-out 90ms both;
   }
 

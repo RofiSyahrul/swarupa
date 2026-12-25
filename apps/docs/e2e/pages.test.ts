@@ -20,7 +20,8 @@ for (const path of PAGES) {
   for (const colorScheme of ['light', 'dark'] as const) {
     for (const viewport of [PHONE, DESKTOP]) {
       test(`${path} is correct in ${colorScheme} at ${viewport.width} px`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme });
+        // A text that fades in has a weak contrast for a moment.
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         await page.setViewportSize(viewport);
         await open(page, path);
         await expectNoHorizontalScroll(page);
@@ -50,6 +51,11 @@ for (const path of PAGES) {
       const response = await request.get(address, { maxRedirects: 0 });
       expect(response.status(), link).toBe(200);
       if (hash) expect(await response.text(), link).toContain(`id="${hash}"`);
+    }
+
+    for (const link of await page.locator('a[href^="http"]').all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);
     }
 
     const content = (name: string) =>

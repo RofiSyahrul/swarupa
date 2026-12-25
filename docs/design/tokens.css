@@ -36,6 +36,7 @@
   --color-accent: light-dark(#86644a, #cda988);
   --color-accent-strong: light-dark(#694b35, #e2c3a6);
   --color-on-accent: light-dark(#fdfcfb, #191715);
+  --color-theme: light-dark(#a35200, #a9bdf0);
   --color-error: light-dark(#a3231b, #ff9d90);
 
   --font-display: "Red Hat Display", sans-serif;

@@ -13,7 +13,7 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
 ---
 
 <PageShell {...LANDING}>
-  <div class="wrap">
+  <landing-page class="wrap">
     <div class="hero">
       <h1>{LANDING.headline}</h1>
       <div>
@@ -29,13 +29,13 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
     </div>
     <ScriptSwitch html={EXAMPLE_HTML} />
     <section class="split">
-      <div class="split-text">
+      <div class="split-text" data-reveal>
         <h2>A small set of functions</h2>
         <p>Your bundler removes the ones that a page does not use.</p>
       </div>
       <dl>
         {groups.map(({ functions, text }) => (
-          <div>
+          <div data-reveal>
             <dt>
               {functions.map(({ name, path }) =>
                 path ? <a href={path}>{name}</a> : <span>{name}</span>,
@@ -47,20 +47,20 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
       </dl>
     </section>
     <section class="split">
-      <div class="split-text">
+      <div class="split-text" data-reveal>
         <h2 id="limits">When to use something else</h2>
         <p>The benchmarks also show the cases that Swarupa loses.</p>
       </div>
       <ul class="rows">
-        <li>
+        <li data-reveal>
           <strong>The browser makes the page from data.</strong>
           <span>Swarupa has no templates in JavaScript. Use a framework that renders.</span>
         </li>
-        <li>
+        <li data-reveal>
           <strong>You support old browsers.</strong>
           <span>Swarupa works in Baseline Widely Available, without polyfills.</span>
         </li>
-        <li>
+        <li data-reveal>
           <strong>You need a promise of support.</strong>
           <span>
             There is none. The goals are good engineering and use in the projects of the maintainer.
@@ -68,14 +68,22 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
         </li>
       </ul>
     </section>
-    <div class="install">
+    <div class="install" data-reveal>
       <pre tabindex="0"><code>npm install swarupa</code></pre>
       <Button href="/start/getting-started" isMain>Get started</Button>
     </div>
-  </div>
+  </landing-page>
 </PageShell>
 
+<script>
+  import './landing-page.client.ts';
+</script>
+
 <style>
+  landing-page {
+    display: block;
+  }
+
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
@@ -184,6 +192,35 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
   .install pre {
     padding: 0;
     font-size: var(--text-xl);
+  }
+
+  /* The first screen moves at once, without a script. Its text is visible from the start. */
+  .hero p,
+  .actions,
+  landing-page > :global(script-switch) {
+    animation: rise 640ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .actions {
+    animation-delay: 80ms;
+  }
+
+  landing-page > :global(script-switch) {
+    animation-delay: 160ms;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(28px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero p,
+    .actions,
+    landing-page > :global(script-switch) {
+      animation: none;
+    }
   }
 
   @media (max-width: 860px) {

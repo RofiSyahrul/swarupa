@@ -1,0 +1,26 @@
+---
+import ExternalLink from '@lucide/astro/icons/external-link';
+import { NEW_TAB } from '#lib/links.ts';
+
+/** A link to another site. It opens in a new tab, and says so. */
+interface Props {
+  href: string;
+}
+---
+
+<a href={Astro.props.href} target="_blank">
+  <slot /><span class="visually-hidden">{NEW_TAB}</span>&nbsp;<ExternalLink />
+</a>
+
+<style>
+  a {
+    color: inherit;
+  }
+
+  a > :global(.lucide) {
+    display: inline;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+  }
+</style>

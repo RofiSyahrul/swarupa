@@ -187,6 +187,18 @@ test.describe('the menu on a phone', () => {
     await expect(button).toBeFocused();
   });
 
+  test('its icon is a cross only while it is open', async ({ page }) => {
+    await open(page, guide);
+    const button = page.getByRole('button', { name: 'Menu' });
+    const cross = button.locator('.lucide-x');
+    const menu = button.locator('.lucide-menu');
+    await expect(menu).toBeVisible();
+    await expect(cross).toBeHidden();
+    await button.click();
+    await expect(menu).toBeHidden();
+    await expect(cross).toBeVisible();
+  });
+
   test('Escape in the search does not close the menu', async ({ page }) => {
     await open(page, guide);
     await page.getByRole('button', { name: 'Menu' }).click();
@@ -212,9 +224,11 @@ test.describe('the theme button', () => {
     await open(page, '/');
     const button = page.getByRole('button', { name: 'Toggle theme' });
     const status = page.getByRole('banner').getByRole('status');
+    await expect(button).toHaveCSS('color', 'rgb(163, 82, 0)');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(status).toHaveText('Dark theme');
+    await expect(button).toHaveCSS('color', 'rgb(169, 189, 240)');
     expect(await themeOf(page)).toBe('dark');
 
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
@@ -271,6 +285,105 @@ test.describe('a navigation', () => {
     await page.goBack();
     await expect(page).toHaveURL(guide);
     await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test.describe('with the texts of the links', () => {
+    /** The text of the element that has the name of the title, before and after the swap. */
+    const watchTitle = (page: Page) =>
+      page.evaluate(() => {
+        const named = () =>
+          [...document.querySelectorAll<HTMLElement>('a, h1, [data-title]')]
+            .filter(
+              (element) =>
+                element.checkVisibility() &&
+                getComputedStyle(element).viewTransitionName === 'page-title',
+            )
+            .map(
+              (element) =>
+                `${element.closest('a') ? 'link' : 'title'}: ${element.textContent?.trim()}`,
+            );
+        const seen: string[][] = [];
+        Object.assign(window, { seen });
+        const start = document.startViewTransition;
+        document.startViewTransition = (...parameters) => {
+          seen.push(named());
+          const transition = start.apply(document, parameters);
+          transition.ready.then(() => seen.push(named())).catch(() => seen.push(['failed']));
+          // The page removes the names at the same moment.
+          transition.finished.finally(() => setTimeout(() => seen.push(named())));
+          return transition;
+        };
+      });
+    const seenIn = async (page: Page, count: number) => {
+      const read = () => page.evaluate(() => (window as unknown as { seen: string[][] }).seen);
+      await expect.poll(async () => (await read()).length).toBe(count);
+      return read();
+    };
+
+    test.beforeEach(async ({ page, browserName }) => {
+      await open(page, '/');
+      const isSupported = await page.evaluate(() => 'startViewTransition' in document);
+      test.skip(!isSupported, `${browserName} has no view transitions`);
+    });
+
+    test('the text of a link moves to the title, and back again', async ({ page }) => {
+      await watchTitle(page);
+      await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
+      await expect(page).toHaveURL(api);
+      const title = ['title: define()'];
+      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, title]);
+
+      await page.goBack();
+      await expect(page).toHaveURL('/');
+      const landing = ['title: The HTML keeps its form.'];
+      expect((await seenIn(page, 6)).slice(3)).toEqual([title, ['link: define()'], landing]);
+    });
+
+    test('"Get started" and a link in a text move too', async ({ page }) => {
+      await watchTitle(page);
+      await page.getByRole('link', { name: 'Get started' }).first().click();
+      await expect(page).toHaveURL(guide);
+      expect((await seenIn(page, 3))[0]).toEqual(['link: Get started']);
+      await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
+      await expect(page).toHaveURL(api);
+      expect((await seenIn(page, 6))[3]).toEqual(['link: define()']);
+    });
+
+    test('a result of the search moves too', async ({ page }) => {
+      await watchTitle(page);
+      await searchButton(page).click();
+      await page.keyboard.type('save-button');
+      await page.getByRole('dialog').getByRole('link', { name: 'Getting started' }).click();
+      await expect(page).toHaveURL(guide);
+      const title = ['title: Getting started'];
+      expect(await seenIn(page, 3)).toEqual([['link: Getting started'], title, title]);
+      await expect(page.getByRole('dialog')).toBeHidden();
+    });
+
+    test('a navigation that a newer one replaces does not move its link', async ({ page }) => {
+      await watchTitle(page);
+      let release = () => {};
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(`**${api}`, async (route) => {
+        await released;
+        await route.continue().catch(() => {});
+      });
+      await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
+      await page.getByRole('link', { name: 'Get started' }).first().click();
+      release();
+      await expect(page).toHaveURL(guide);
+      const title = ['title: Getting started'];
+      expect(await seenIn(page, 3)).toEqual([['link: Get started'], title, title]);
+    });
+
+    test('a link with another text does not move', async ({ page }) => {
+      await watchTitle(page);
+      await page.getByRole('link', { name: 'Guide', exact: true }).click();
+      await expect(page).toHaveURL(guide);
+      expect((await seenIn(page, 3))[0]).toEqual(['title: The HTML keeps its form.']);
+    });
   });
 
   test('the title moves, and nothing moves for a reader who prefers less motion', async ({
