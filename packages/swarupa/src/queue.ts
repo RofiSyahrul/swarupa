@@ -35,8 +35,10 @@ export function enqueue(job: Job) {
 }
 
 function byDocumentOrder(a: Job, b: Job): number {
-  const bIsLater = a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING;
-  return bIsLater ? -1 : 1;
+  // Not a.compareDocumentPosition(b). Chrome walks back from the argument to find the other one, and
+  // its sort() gives the later one as `a` when the jobs are in order already.
+  const aIsEarlier = b.host.compareDocumentPosition(a.host) & Node.DOCUMENT_POSITION_PRECEDING;
+  return aIsEarlier ? -1 : 1;
 }
 
 /**

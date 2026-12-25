@@ -1,3 +1,5 @@
+> **Superseded in part by [#49](./20261225-49-start-components-faster.md):** "Out of scope", the line about a faster Swarupa (the start of many components is faster).
+
 # The benchmark compares the signals of Swarupa with three other engines
 
 **Status:** implemented. **Issue:** #11
