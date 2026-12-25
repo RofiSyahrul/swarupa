@@ -17,7 +17,7 @@ The user skipped both gates for this issue. The agent made these decisions.
 7. **`/dev` merges `origin/main` when the pull request has a conflict.** GitHub starts no checks for a conflict. A rebase needs a forced push, and the squash merge gives no value to a clean branch.
 8. **A later push does the review, the verification and the evidence again, only for the new commits.** The body, the page and the report then belong to the newest commit.
 9. **The link to the spec has the full commit SHA.** GitHub keeps the commits of a pull request after it deletes the branch.
-10. **The user skips gates with usual words in the request, for one run.** "Skip gate 1" skips one gate. Words without a number skip both. A flag is one more thing to remember.
+10. **Both gates are the default. The user can skip them with usual words, for one run.** An agent that is not sure waits. "Skip gate 1" skips one gate. Words without a number skip both. A flag is one more thing to remember.
 11. **A skipped gate removes the wait, not the work.** The agent selects its recommended option for each open decision. The spec, the body of the pull request and the report show these decisions, because the user sees them there first.
 12. **The other stops stay when gates are skipped.** An ADR, the size limit, a public API break and the scope need the user in each run. Only a new decision inside the scope does not stop a run without gate 1.
 
@@ -34,5 +34,5 @@ The user skipped both gates for this issue. The agent made these decisions.
 | `/dev` says to wait for the CI checks before the report. | The step before the report says it. | |
 | `/dev` says which steps a later push repeats. | The section "After each later push" has the list. | |
 | The link to the spec works after the merge. | Read the spec of #56 at the SHA of its deleted branch. | |
-| `/dev` can skip one gate or both when the user says so, and the other stops stay. | A new subagent writes a plan for a request with both gates skipped, and for one with gate 1 skipped. | |
+| `/dev` waits at both gates by default. It can skip one gate or both when the user says so, and the other stops stay. | A new subagent writes a plan for a request with both gates skipped, for one with gate 1 skipped, and for one without these words. | |
 | A new subagent writes a correct plan for each of these cases. | New subagents get each case and write a plan, without doing the work. | |

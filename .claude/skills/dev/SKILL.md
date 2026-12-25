@@ -13,9 +13,9 @@ The skills that these steps load can be missing on a computer. Then do the step 
 
 If there is no issue number, stop. Tell the user to create the issue first, with `/manage-issues` or `/to-tickets`.
 
-## Skipped gates
+## Gates
 
-The user can skip the gates in the request, for example "without any gates" or "skip gate 2". Words without a number skip both gates. A skip is for this run only.
+By default, wait at both gates. Skip a gate only when the user says so in this run, for example "without any gates" or "skip gate 2". Words without a number skip both gates. If you are not sure that the user means a skip, wait at the gate.
 
 A skipped gate removes the wait, and not the work:
 
