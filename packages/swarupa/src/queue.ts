@@ -23,8 +23,9 @@ export function enqueue(job: Job) {
 }
 
 function byDocumentOrder(a: Job, b: Job): number {
-  const bIsLater = a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING;
-  return bIsLater ? -1 : 1;
+  // Not a.compareDocumentPosition(b), which is slow in Chrome when `a` is the earlier one of many.
+  const aIsEarlier = b.host.compareDocumentPosition(a.host) & Node.DOCUMENT_POSITION_PRECEDING;
+  return aIsEarlier ? -1 : 1;
 }
 
 /** Stop the components that left the page, then start the others in document order. */

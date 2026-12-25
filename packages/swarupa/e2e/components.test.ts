@@ -44,6 +44,33 @@ test('a parent starts before its child, also when the script defines the child f
   expect(order).toEqual(['my-parent', 'my-child', 'my-child']);
 });
 
+test('components that come on the page in a mixed order start in document order', async ({
+  page,
+  open,
+}) => {
+  await open('<main></main>');
+  const order = await page.evaluate(async () => {
+    const ids: string[] = [];
+    for (const tag of ['my-section', 'my-note']) {
+      swarupa.define(tag, ({ host }) => ids.push(host.id));
+    }
+    const main = document.querySelector('main') as HTMLElement;
+    const add = (position: InsertPosition, id: string) =>
+      main.insertAdjacentHTML(
+        position,
+        `<my-section id="${id}"><p><my-note id="${id}.1"></my-note></p><my-note id="${id}.2"></my-note></my-section>`,
+      );
+    add('beforeend', 'c');
+    add('afterbegin', 'b');
+    add('beforeend', 'd');
+    add('beforebegin', 'a');
+    add('afterend', 'e');
+    await Promise.resolve();
+    return ids.join(' ');
+  });
+  expect(order).toBe('a a.1 a.2 b b.1 b.2 c c.1 c.2 d d.1 d.2 e e.1 e.2');
+});
+
 test('a component that comes later starts before the next paint', async ({ page, open }) => {
   await open('<main></main>');
   await page.evaluate(defineKeyCounter);
