@@ -30,8 +30,17 @@ interface Reader extends Owner {
   /** The source of `link` changed. */
   notify(link: Link): void;
   stopped: boolean;
-  /** The next check does not compare: before the first run, or after a change during a run. */
-  mustRun: boolean;
+  /**
+   * How the next check compares the sources. It is one field, because each field makes the start of
+   * an effect slower.
+   * - `true`: it does not compare. Before the first run, or after a change of a source that the
+   *   current run read already.
+   * - `false`: in the sequence of the reads. The last run read a computed value.
+   * - A link: this one first, then in the sequence. Its source changed after the last run, which read
+   *   only signals. Or the source changed in the current run, before the first read.
+   * - `undefined`: in the sequence. The last run read only signals, and no link waits for a check.
+   */
+  nextCheck: boolean | Link | undefined;
   /** The number of the last run. All readers share one count. */
   run: number;
   firstSource: Link | undefined;
@@ -72,8 +81,9 @@ class SignalSource<T> extends Source<T> {
   }
 
   get value() {
-    addLink(this, this.#current);
-    return this.#current;
+    const value = this.#current;
+    addLink(this, value);
+    return value;
   }
 
   set value(next) {
@@ -90,7 +100,7 @@ class SignalSource<T> extends Source<T> {
 class Effect implements Reader {
   cleanups: Fn[] | undefined = undefined;
   stopped = false;
-  mustRun = true;
+  nextCheck: Reader['nextCheck'] = true;
   run = 0;
   firstSource: Link | undefined = undefined;
   cursor: Link | undefined = undefined;
@@ -120,7 +130,7 @@ class Effect implements Reader {
 class Computed<T> extends Source<T> implements Reader {
   cleanups: Fn[] | undefined = undefined;
   stopped = false;
-  mustRun = true;
+  nextCheck: Reader['nextCheck'] = true;
   run = 0;
   firstSource: Link | undefined = undefined;
   cursor: Link | undefined = undefined;
@@ -140,7 +150,8 @@ class Computed<T> extends Source<T> implements Reader {
 
   notify(link: Link) {
     this.#stale = true;
-    noteChange(this, link);
+    // Before the first read of a calculation, the link can be an old one. No later check removes it.
+    if (!this.#calculating || this.cursor) noteChange(this, link);
     if (this.#notified) return;
     // Before the message, because a value that read itself is its own reader.
     this.#notified = true;
@@ -159,7 +170,8 @@ class Computed<T> extends Source<T> implements Reader {
     if (this.#stale || this.stopped) {
       this.#calculating = true;
       try {
-        if (hasChanged(this)) {
+        // Not in hasChanged(), because more code there makes the other readers slower.
+        if (this.stopped || hasChanged(this)) {
           this.#failure = null;
           undoLastRun(this);
           this.#result = runReader(this, this.#fn);
@@ -186,6 +198,9 @@ class Computed<T> extends Source<T> implements Reader {
     } finally {
       // Also after an error, so that the reader runs again when this value works.
       addLink(this, seen);
+      // The next check asks this value in the sequence of the reads.
+      const reader = currentReader;
+      if (reader && reader.nextCheck !== true) reader.nextCheck = false;
     }
   }
 }
@@ -193,20 +208,24 @@ class Computed<T> extends Source<T> implements Reader {
 /** Connect `source` with the current reader. Uses the link of the last run if it has the same place. */
 function addLink(source: Source, seen: unknown) {
   const reader = currentReader;
-  if (!reader || reader.stopped) return;
+  if (!reader) return;
   const { cursor, run } = reader;
-  // This run read the source before. A run of another reader between two reads can hide that, and
-  // then the reader gets one more link.
-  if (source.readBy === run || cursor?.source === source) return;
-  source.readBy = run;
-
   const next = cursor ? cursor.nextSource : reader.firstSource;
-  if (next?.source === source) {
+  // First, because most reads end here. A stopped reader has no links, so `next` is empty. Two links
+  // in sequence never have the same source, so the cursor cannot have this one. V8 is slower with
+  // `next?.source` here.
+  if (next !== undefined && next.source === source) {
+    if (source.readBy === run) return;
+    source.readBy = run;
     next.seen = seen;
     next.run = run;
     reader.cursor = next;
     return;
   }
+  // This run read the source before. A run of another reader between two reads can hide that, and
+  // then the reader gets one more link.
+  if (reader.stopped || source.readBy === run || cursor?.source === source) return;
+  source.readBy = run;
 
   const last = source.lastReader;
   const link: Link = {
@@ -250,13 +269,29 @@ function notifyReaders(source: Source) {
 
 /** A source changed. If the current run of its reader read it already, that run used the old value. */
 function noteChange(reader: Reader, link: Link) {
-  if (reader.cursor && link.run === reader.run) reader.mustRun = true;
+  if (reader.cursor) {
+    if (link.run === reader.run) reader.nextCheck = true;
+  } else if (reader.nextCheck === undefined) reader.nextCheck = link;
 }
 
-/** Is a source different from what `reader` got? Asks in the sequence of the reads. */
+/**
+ * Is the changed source of `link` different from what `reader` got? It is a function of its own,
+ * because more code in hasChanged() makes a chain of computed values slower. It also removes the
+ * link from `nextCheck`, so that the reader can keep the next one.
+ */
+function isDifferent({ source, seen, run }: Link, reader: Reader): boolean {
+  reader.nextCheck = undefined;
+  // First the run. The last run did not use an older link: its source changed during that run, before
+  // the first read. That source can be a computed value, and must not calculate here.
+  return run === reader.run && !Object.is(source.peek(), seen);
+}
+
+/** Is a source different from what `reader` got? Asks the link in `nextCheck` first, then in sequence. */
 function hasChanged(reader: Reader): boolean {
-  // No signal tells a stopped reader about a change.
-  if (reader.stopped || reader.mustRun) return true;
+  const { nextCheck } = reader;
+  // A link comes before the sequence, because the comparison of a signal calculates nothing. A
+  // computed value can stop the reader or change a signal, so it keeps its place in the sequence.
+  if (nextCheck && (nextCheck === true || isDifferent(nextCheck, reader))) return true;
   try {
     for (let link = reader.firstSource; link; link = link.nextSource) {
       if (!Object.is(link.source.peek(), link.seen)) return true;
@@ -290,7 +325,7 @@ function runReader<T>(reader: Reader, fn: () => T): T {
   // Not in a shared function with untracked(): each call here makes long chains less deep.
   const prevReader = currentReader;
   reader.run = ++runs;
-  reader.mustRun = false;
+  reader.nextCheck = undefined;
   currentReader = reader;
   try {
     return runWith(reader, fn);
@@ -311,6 +346,7 @@ function stopReader(reader: Reader) {
     reader.cursor = undefined;
     removeOldLinks(reader);
     reader.stopped = true;
+    reader.nextCheck = undefined;
   }
 }
 
