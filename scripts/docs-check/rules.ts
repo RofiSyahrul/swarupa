@@ -6,7 +6,7 @@ const INLINE_CODE = /`[^`]*`/g;
 const LINK = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const HEADING = /^## (.+?)\s*$/;
-const SPEC_NAME = /^\d{8}-(\d+(?:-\d+)*)-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.md$/;
+const SPEC_NAME = /^\d{8}-(\d+(?:-\d+)*)-[a-z][a-z0-9]*(?:-[a-z0-9]+){1,4}\.md$/;
 const ADR_NAME = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const STATUS = /^\*\*Status:\*\* (?:planned|implemented)\b/m;
 const NUMBERED = /^\d+\. /;
@@ -70,7 +70,7 @@ function section(markdown: string, title: string): string[] | null {
 function specProblems(file: string, markdown: string, docs: Docs): string[] {
   const problems: string[] = [];
   if (!SPEC_NAME.test(posix.basename(file))) {
-    problems.push('the name must be YYYYMMDD-<issue>-<words>.md');
+    problems.push('the name must be YYYYMMDD-<issue>-<words>.md, with 2 to 5 words');
   }
   if (!STATUS.test(markdown)) problems.push('the status must be "planned" or "implemented"');
 

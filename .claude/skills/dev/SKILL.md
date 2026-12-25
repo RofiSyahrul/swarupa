@@ -42,13 +42,23 @@ After gate 2, continue to the pull request without more approvals. The section "
 
 ## Pull request
 
-10. **Open the pull request.** Push the branch, then run `gh pr create`. The title is a Conventional Commit. The body has:
+Make and publish the page (steps 10 and 12) for each pull request, unless the user says to skip it.
+
+10. **Make the page.** Push the branch first, because the page has links to its commit. Load `show-this` for an HTML page about the pull request. Its name is the name of the spec. *Done when:* you looked at the screenshots, and they are correct.
+11. **Open the pull request.** Run `gh pr create --assignee @me`. This assigns it to the person who runs `/dev`. The title is a Conventional Commit. The body has:
     - `Closes #<n>` for each issue;
     - what changes for a user of the library;
     - a link to the spec;
     - the evidence from `/verify`;
     - the review findings that you did not fix, with the reasons.
-11. **Report** in the chat: the pull request, the result of the CI checks, each decision that changed, and each new issue. The user merges.
+12. **Publish the page:** `gh pr-artifact publish <pull request> <path of the page>`. Add the line `Visual summary: [the changes on one page](<link>)` to the body, below the link to the spec. If this fails, continue. The report then has the failure and the path of the local file. If the extension is missing, it also has `gh extension install github/gh-pr-artifact`.
+13. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed, and each new issue. The user merges.
+
+**After each later push** to the pull request:
+
+1. Correct the source of the page if the change makes it wrong. Update the commit SHA in its links.
+2. Build the page again.
+3. Publish it again with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one. For a failure, do as step 12 says.
 
 ## Stops
 

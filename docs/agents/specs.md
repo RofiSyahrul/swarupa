@@ -13,7 +13,7 @@ A spec is the record of the decisions of one issue, in [`docs/specs/`](../specs/
 
 `pnpm lint` checks the name, the sections, the owners and the links.
 
-- **Name:** `YYYYMMDD-<issue>-<words>.md`, with the date when you write the spec, for example `20270104-8-add-bind.md`. For two issues: `20270104-8-9-<words>.md`. Two specs cannot have the same issue.
+- **Name:** `YYYYMMDD-<issue>-<words>.md`, with the date when you write the spec, for example `20270104-8-add-bind.md`. Use 2 to 5 words, because the page of the pull request has the same name. For two issues: `20270104-8-9-<words>.md`. Two specs cannot have the same issue.
 - **Decisions:** a numbered list. Include a choice that later work must respect. Leave out what the code shows clearly.
 - **Out of scope:** each item ends with its owner: `→ #<issue>` or `→ not planned`.
 - **Checks:** one row for each acceptance criterion of the issue.

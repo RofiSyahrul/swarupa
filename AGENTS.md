@@ -49,7 +49,7 @@ Everyone can read this repo, its issues and its history.
 - Write only about Swarupa and public projects. Keep employers, clients, private repos and personal data out of files, commits and issues.
 - Commit with the GitHub `noreply` address. The local git config of the maintainer has it.
 - Report a security problem to the user in the chat, not in an issue.
-- Only GitHub Actions deploys the site and stages a release. Do not deploy or publish from a local computer.
+- Only GitHub Actions deploys the site and stages a release. Do not deploy the site or publish a package from a local computer.
 
 ## Read before you work
 
