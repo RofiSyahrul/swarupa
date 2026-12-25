@@ -1,7 +1,7 @@
 import { nameOf } from './name.ts';
 import { afterBatch, requestBatch } from './queue.ts';
 import { createScope, onCleanup, undoWork } from './scope.ts';
-import { computed, signal } from './signals.ts';
+import { computed, type ReadonlySignal, signal } from './signals.ts';
 import type { Fn } from './types.ts';
 
 declare const typeOfValue: unique symbol;
@@ -54,7 +54,7 @@ export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() =>
  * A read-only signal with the value that the nearest parent of `host` provides for `token`. It is
  * undefined until a parent provides one. A parent can start later than its children.
  */
-export function inject<T>(host: HTMLElement, token: Token<T>): { readonly value: T | undefined } {
+export function inject<T>(host: HTMLElement, token: Token<T>): ReadonlySignal<T | undefined> {
   const find = () => {
     for (let parent = host.parentElement; parent; parent = parent.parentElement) {
       const shared = provided.get(parent)?.get(token);

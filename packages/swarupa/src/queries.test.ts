@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Context, define } from './define.ts';
+import { define, type SetupContext } from './define.ts';
 import { page } from './testing/dom.ts';
 
 /** Define `tag`, show `html` and return the context that the setup of the first `tag` gets. */
-async function contextOf(tag: string, html: string): Promise<Context> {
-  const contexts: Context[] = [];
+async function contextOf(tag: string, html: string): Promise<SetupContext> {
+  const contexts: SetupContext[] = [];
   define(tag, (context) => {
     contexts.push(context);
   });

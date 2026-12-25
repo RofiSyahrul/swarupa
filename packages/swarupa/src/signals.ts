@@ -7,6 +7,11 @@ export interface Signal<T> {
   value: T;
 }
 
+/** A signal that code can only read: for example a computed value, or the item of a row. */
+export interface ReadonlySignal<T> {
+  readonly value: T;
+}
+
 /** Connects one source with one reader. It is in the list of each of them. */
 interface Link {
   source: Source;
@@ -350,7 +355,7 @@ export function effect(fn: Fn): Fn {
 }
 
 /** A read-only value that comes from other signals. */
-export function computed<T>(fn: () => T): { readonly value: T } {
+export function computed<T>(fn: () => T): ReadonlySignal<T> {
   const self = new Computed(fn);
   onCleanup(() => stopReader(self));
   return self;

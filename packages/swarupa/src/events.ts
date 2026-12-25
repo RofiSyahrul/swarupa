@@ -1,5 +1,5 @@
 import { onCleanup } from './scope.ts';
-import type { EventOf, Fn } from './types.ts';
+import type { EventOf, Fn, Match } from './types.ts';
 
 /** Listen to `target` until the current scope goes away. Returns a function that removes the listener. */
 export function on<Target extends EventTarget, Type extends string>(
@@ -20,16 +20,16 @@ export function on<Target extends EventTarget, Type extends string>(
  * Listen on `root` for events in the elements that match `selector`, also in elements that come later.
  * `handler` gets the event and the nearest match. Returns a function that removes the listener.
  */
-export function delegate<Type extends string>(
+export function delegate<Type extends string, Selector extends string>(
   root: Document | HTMLElement,
   type: Type,
-  selector: string,
-  handler: (event: EventOf<HTMLElement, Type>, match: HTMLElement) => void,
+  selector: Selector,
+  handler: (event: EventOf<HTMLElement, Type>, match: Match<Selector>) => void,
 ): Fn {
   return on(root as HTMLElement, type, (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const match = target.closest<HTMLElement>(selector);
+    const match = target.closest<Match<Selector>>(selector);
     if (match && root.contains(match)) {
       handler(event, match);
     }

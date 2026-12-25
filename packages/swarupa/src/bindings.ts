@@ -44,7 +44,11 @@ export function toggleClass(element: Element, name: string, fn: () => boolean): 
 }
 
 /** Keep a style, or a CSS variable, equal to the result of `fn`. Returns a function that stops it. */
-export function style(element: HTMLElement, name: string, fn: () => string | number): Fn {
+export function style(
+  element: HTMLElement | SVGElement,
+  name: string,
+  fn: () => string | number,
+): Fn {
   // A browser can round a number, so the later runs do not compare with the page.
   let last = element.style.getPropertyValue(name);
   return effect(() => {

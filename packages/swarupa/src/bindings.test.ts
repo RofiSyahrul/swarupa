@@ -91,3 +91,13 @@ test('style keeps a style equal to the result, and does not write the same value
   flush();
   assert.equal(element.style.getPropertyValue('--part'), '0.75');
 });
+
+test('style keeps a style of an SVG element equal to the result', () => {
+  const element: Element = page('<svg></svg>');
+  const part = signal(0.5);
+  assert.ok(element instanceof SVGElement);
+  style(element, 'opacity', () => part.value);
+  part.value = 0.75;
+  flush();
+  assert.equal(element.style.getPropertyValue('opacity'), '0.75');
+});

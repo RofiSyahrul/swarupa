@@ -1,9 +1,9 @@
 /** The code that `packages/swarupa/README.md` recommends. */
-import { type Context, define, each, on, type Signal, signal, text } from 'swarupa';
+import { define, each, on, type SetupContext, type Signal, signal, text } from 'swarupa';
 import type { Row } from '../../data.ts';
 import type { Library } from '../../library.ts';
 
-function startCount(get: Context['get']): Signal<number> {
+function startCount(get: SetupContext['get']): Signal<number> {
   const output = get('output');
   const count = signal(Number(output.textContent));
   on(get('button'), 'click', () => count.value++);
