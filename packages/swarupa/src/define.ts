@@ -49,12 +49,7 @@ export function define<Tag extends string>(
         start: () => {
           if (this.#active || !canStart(this)) return;
           this.#active = true;
-          try {
-            this.#scope.run(() => setup(createContext(this as HTMLElement as ElementOf<Tag>)));
-          } catch (error) {
-            reportError(error);
-            this.#scope.dispose();
-          }
+          this.#scope.setUp(() => setup(createContext(this as HTMLElement as ElementOf<Tag>)));
         },
         stop: () => {
           if (!this.#active) return;

@@ -35,7 +35,13 @@ export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() =>
     // Not now: the cleanups of the children can still use the value.
     const stop = () => {
       afterBatch.delete(stop);
-      scope.dispose();
+      try {
+        scope.dispose();
+      } catch (error) {
+        // This error stops the batch. The other values stop in the next one.
+        requestBatch();
+        throw error;
+      }
     };
     afterBatch.add(stop);
     requestBatch();

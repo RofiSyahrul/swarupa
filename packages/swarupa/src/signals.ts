@@ -299,10 +299,14 @@ function runReader<T>(reader: Reader, fn: () => T): T {
 }
 
 function stopReader(reader: Reader) {
-  undoLastRun(reader);
-  reader.cursor = undefined;
-  removeOldLinks(reader);
-  reader.stopped = true;
+  try {
+    undoLastRun(reader);
+  } finally {
+    // Also when reportError() throws.
+    reader.cursor = undefined;
+    removeOldLinks(reader);
+    reader.stopped = true;
+  }
 }
 
 function enqueueEffect(effect: Effect) {

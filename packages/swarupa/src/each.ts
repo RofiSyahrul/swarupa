@@ -1,6 +1,6 @@
 import { type Context, createContext } from './define.ts';
 import { nameOf } from './name.ts';
-import { createScope, onCleanup, type Scope } from './scope.ts';
+import { createScope, onCleanup, type Scope, undoWork } from './scope.ts';
 import { effect, type Signal, signal, untracked } from './signals.ts';
 
 interface Row<T> {
@@ -50,12 +50,7 @@ export function each<T>(
   const addRow = (id: string, value: T, element: HTMLElement) => {
     const row = { element, item: signal(value), scope: createScope() };
     rows.set(id, row);
-    try {
-      row.scope.run(() => setup(createContext(element), row.item));
-    } catch (error) {
-      reportError(error);
-      row.scope.dispose();
-    }
+    row.scope.setUp(() => setup(createContext(element), row.item));
   };
 
   const update = (next: Map<string, T>) => {
@@ -86,16 +81,20 @@ export function each<T>(
     }
   };
 
-  effect(() => {
-    const next = new Map<string, T>();
-    for (const item of items()) {
-      const id = String(key(item));
-      if (next.has(id)) throw new Error(`The list ${nameOf(list)} has the key "${id}" two times`);
-      next.set(id, item);
-    }
-    untracked(() => update(next));
-  });
-  onCleanup(() => {
-    for (const { scope } of rows.values()) scope.dispose();
-  });
+  try {
+    effect(() => {
+      const next = new Map<string, T>();
+      for (const item of items()) {
+        const id = String(key(item));
+        if (next.has(id)) throw new Error(`The list ${nameOf(list)} has the key "${id}" two times`);
+        next.set(id, item);
+      }
+      untracked(() => update(next));
+    });
+  } finally {
+    // Also when the first run throws, because it can have rows already.
+    onCleanup(() =>
+      undoWork({ cleanups: [...rows.values()].map(({ scope }) => scope.dispose).reverse() }),
+    );
+  }
 }
