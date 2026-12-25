@@ -16,6 +16,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm size",
     "lint": "biome check . && node scripts/docs-check/main.ts && pnpm --filter swarupa-docs selectors && knip",
     "lint:fix": "biome check --write .",
+    "preview:docs": "pnpm build && pnpm build:docs && pnpm --filter swarupa-docs preview",
     "size": "node scripts/size-check/main.ts",
     "test": "node --test 'scripts/**/*.test.ts' '.claude/skills/**/*.test.ts' '{packages,apps}/*/src/**/*.test.ts' 'benchmarks/*.test.ts' 'benchmarks/{shared,signals,enhancers}/**/*.test.ts'",
     "test:bench": "node --test 'benchmarks/e2e/**/*.test.ts'",

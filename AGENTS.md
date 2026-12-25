@@ -31,6 +31,7 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 - Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/` or `docs/site/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
 - Run `pnpm test:bench` after a change to `benchmarks/enhancers/`. It needs an installed Chrome.
 - Start the site with `pnpm --filter swarupa-docs dev`.
+- Preview the built site with `pnpm preview:docs`. It builds the library and the site first, then runs the Worker on this computer, at `http://localhost:4521`. It needs no Cloudflare account.
 - Pack a package with `pnpm pack`. `npm pack` ignores the paths in `publishConfig`.
 - Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
 - Add files by path (`git add <paths>`), so that a commit has only the files of its change.
