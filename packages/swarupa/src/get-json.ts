@@ -4,7 +4,10 @@ const nameOfRoot = (root: ParentNode) => (root instanceof Element ? nameOf(root)
 
 /** The data of the JSON that the build put in a <script type="application/json" data-json="<name>"> inside `root`. */
 export function getJson<T>(root: ParentNode, name: string): T {
-  const element = root.querySelector(`script[type="application/json"][data-json="${name}"]`);
+  // A name in the selector needs escapes, and `CSS.escape()` does not work for all names.
+  const element = [...root.querySelectorAll('script[type="application/json"]')].find(
+    (script) => script.getAttribute('data-json') === name,
+  );
   if (!element?.textContent) {
     throw new Error(
       `${nameOfRoot(root)} has no <script type="application/json" data-json="${name}"> with text`,

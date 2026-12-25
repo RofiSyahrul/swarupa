@@ -19,3 +19,26 @@ test('getJson names each kind of root in the error for missing data', async ({ p
     `#document-fragment ${missing}`,
   ]);
 });
+
+test('getJson reads the data of a name with a quote or a backslash', async ({ page, open }) => {
+  await open(`<section>
+    <script type="application/json" data-json="a&quot;b">1</script>
+    <script type="application/json" data-json="a\\b">2</script>
+    <script type="application/json" data-json="a&#13;b">3</script>
+  </section>`);
+  const results = await page.evaluate(() =>
+    ['a"b', 'a\\b', 'a\rb', 'b"a'].map((name) => {
+      try {
+        return swarupa.getJson(document, name);
+      } catch (error) {
+        return (error as Error).message;
+      }
+    }),
+  );
+  expect(results).toEqual([
+    1,
+    2,
+    3,
+    '#document has no <script type="application/json" data-json="b"a"> with text',
+  ]);
+});
