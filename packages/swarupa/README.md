@@ -365,4 +365,6 @@ A row that moves keeps the keyboard focus, because `each()` uses the browser fun
 
 ## Speed
 
-`pnpm bench` measures the signals in Node and compares them with Preact Signals, alien-signals and Solid. It checks that all of them calculate the same results. The times are different on each computer, so compare the columns. Swarupa loses some cases. No check uses these times.
+`pnpm bench signals` measures the signals in Node and compares them with Preact Signals, alien-signals and Solid. It checks that all of them calculate the same results. The times are different on each computer, so compare the columns. Swarupa loses some cases. No check uses these times.
+
+`pnpm bench enhancers` measures components and lists in Chrome, and compares them with plain JavaScript. [The method](../../benchmarks/enhancers/README.md) says what each case measures. Plain JavaScript is faster in most cases.

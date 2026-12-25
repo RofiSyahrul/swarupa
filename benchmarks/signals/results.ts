@@ -4,16 +4,6 @@ export interface Result {
   runs: number;
 }
 
-export function median(times: number[]): number {
-  const sorted = [...times].sort((a, b) => a - b);
-  const middle = sorted.length / 2;
-  const [low = Number.NaN, high = low] = sorted.slice(
-    Math.ceil(middle) - 1,
-    Math.floor(middle) + 1,
-  );
-  return (low + high) / 2;
-}
-
 /** Throws if the engines did not calculate the same, or did nothing. */
 export function checkResults(name: string, results: (Result & { engine: string })[]): void {
   const [first] = results;

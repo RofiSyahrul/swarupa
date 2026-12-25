@@ -32,7 +32,9 @@ jobs:
       - id: install
         run: pnpm install --frozen-lockfile
       - run: pnpm check
-      # Checks that the benchmark works. It does not judge the times.
+      # The benchmark uses the installed Chrome, which this image has.
+      - run: pnpm test:bench
+      # Checks that the benchmarks work. It does not judge the times.
       - run: pnpm bench --quick
       # The first parent is `main`. In a pull request, GitHub tests a merge commit.
       - name: Compare the size with main
