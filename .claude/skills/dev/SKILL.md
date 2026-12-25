@@ -15,14 +15,18 @@ If there is no issue number, stop. Tell the user to create the issue first, with
 
 ## Gates
 
-By default, wait at both gates. Skip a gate only when the user says so in this run, for example "without any gates" or "skip gate 2". Words without a number skip both gates. If you are not sure that the user means a skip, wait at the gate.
+By default, wait at both gates. Skip a gate only when the user says so in this run:
+
+- "Skip gate 2" or "skip the approval of the spec" skips only that gate.
+- "Skip gates" or "without any gates" skips both.
+- If you are not sure which gates the user means, wait at the gate.
 
 A skipped gate removes the wait, and not the work:
 
-- **Gate 1:** do not ask the user about an open decision. Use the option that you recommend. List the decisions in the chat, and continue.
-- **Gate 2:** commit the spec, and continue. A new ADR still needs the approval of the user.
+- **Gate 1:** do not ask the user about an open decision. Use the option that you recommend. List the decisions in the chat, and continue. Do the same for a new decision during the build, and correct the spec. A decision that the user approved, also at gate 2, still needs the user before it changes.
+- **Gate 2:** commit the spec, and continue. If the spec comes with a new ADR, wait for the approval of the ADR before the build.
 
-The spec says which gates the user skipped. The body of the pull request and the report list each decision that the user did not approve. "Start" and "Stops" still apply.
+The spec says which gates the user skipped. "Start" and "Stops" still apply.
 
 ## Start
 
@@ -60,19 +64,20 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
     - `Closes #<n>` for each issue;
     - what changes for a user of the library;
     - a link to the spec with the full commit SHA, `https://github.com/<owner>/<repo>/blob/<sha>/docs/specs/<file>.md`. GitHub deletes the branch after the merge;
+    - each decision that the user did not approve, if the user skipped a gate;
     - the evidence from `/verify`;
     - the review findings that you did not fix, with the reasons.
 12. **Publish the page:** `gh pr-artifact publish <pull request> <path of the page>`. Add the line `Visual summary: [the changes on one page](<link>)` to the body, below the link to the spec. If this fails, continue. The report then has the failure and the path of the local file. If the extension is missing, it also has `gh extension install github/gh-pr-artifact`.
-13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. *Done when:* each check of the newest commit has a result, and each failure is corrected or is a stop.
-14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed, and each new issue. The user merges.
+13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. GitHub needs some seconds to start them, so "no checks reported" is normal at first. Then run `gh pr view <pull request> --json mergeable`. For a failed check or a conflict, read "Failures". *Done when:* each check of the newest commit passes, and `mergeable` is `MERGEABLE`.
+14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed or that the user did not approve, and each new issue. The user merges.
 
 ## After each later push
 
 This applies to each push after step 11: a fix for a CI check, a merge of `origin/main`, or a comment from the user.
 
-1. **Before the push,** do steps 7 to 9 again for the new commits. The spec then has the new evidence. If only text in `docs/specs/` changed, run only `pnpm check`.
+1. **Before the push,** do steps 7 to 9 again. Review only your new changes. For a merge of `origin/main`, these are the corrected conflicts. If only text in `docs/specs/` changed, run only `pnpm check`.
 2. **Push.**
-3. **Correct the body:** the commit SHA in the link to the spec, the evidence, and the findings that you did not fix.
+3. **Correct the body.** Update the commit SHA in the link to the spec, and each part of step 11 that changed. Evidence that exists only after the push, such as a green CI run, goes only in the body.
 4. **Correct the source of the page** if the change makes it wrong. Update the commit SHA in its links, and build it again.
 5. **Publish the page again** with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one. For a failure, do as step 12 says.
 6. **Do steps 13 and 14 again.** The new report says what changed after the last one.
@@ -92,16 +97,18 @@ Read the full error first. "Try again" means two more times, with a short wait. 
 | A CI check | Your change, or a cause that you do not know | Read the log: `gh run view <run> --log-failed`. See the failure on your computer if you can. Correct it, and do "After each later push". |
 | A CI check | The log shows a cause outside the repo, such as the network or the runner | Run it again one time: `gh run rerun <run> --failed`. Then do step 13 again. If it fails again, stop. |
 | A CI check | The same check fails on `main` without your change | File an issue with `/manage-issues`, unless one exists. Then stop. |
-| No CI checks start | The pull request has a conflict with `main` | Merge `origin/main` into the branch, and correct the conflicts. Do "After each later push". |
+| No CI checks after one minute, or `mergeable` is `CONFLICTING` | The pull request has a conflict with `main` | Run `git fetch origin`, and merge `origin/main` into the branch. Correct the conflicts. Do "After each later push". |
+| No CI checks after one minute | `mergeable` is `MERGEABLE` | Look at `gh run list --branch <branch>` and the status of GitHub. If no run starts in ten minutes, stop. |
 
 ## Stops
 
 Stop at each step when one of these becomes true. Say what you found, give the options, and recommend one:
 
-- a new decision is necessary, or a decision does not work. If the user skipped gate 1, use the option that you recommend, correct the spec, and continue;
+- a new decision is necessary, and the user did not skip gate 1;
+- a decision that the user approved does not work;
 - the work contradicts an ADR;
 - the change goes outside the acceptance criteria;
-- the change breaks the public API, and the spec does not say so;
+- the change breaks the public API, and the user did not approve the break;
 - the size limit does not hold;
 - the same check fails after two fixes, on your computer or in CI;
 - you need a login or a fact that you cannot find.
