@@ -9,7 +9,7 @@ The user skipped both gates. The user did not approve these decisions one by one
 
 ## Decisions
 
-1. **`getJson()` compares the attribute `data-json` with the name in JavaScript.** Then no character of the name needs an escape. `CSS.escape()` is the alternative, but with it Firefox and WebKit do not find a name with half of a surrogate pair. Some DOM libraries for tests also do not have it.
+1. **`getJson()` compares the attribute `data-json` with the name in JavaScript.** Then no character of the name needs an escape. `CSS.escape()` is the alternative, but with it Firefox and WebKit do not find a name with half of a surrogate pair.
 2. **If two script tags have the same name, `getJson()` still reads the first one.** This is the behavior of today.
 3. **The error text has the name without escapes.** The developer can then search for the name of the code. For a name with a double quote, the script tag in the text is thus not correct HTML.
 4. **`json()` writes a carriage return in the name as `&#13;`.** The HTML parser changes a plain carriage return into a line feed, so `getJson()` did not find that name.
