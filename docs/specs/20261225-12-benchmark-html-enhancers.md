@@ -1,4 +1,4 @@
-> **Superseded in part by [#13](./20261225-13-add-html-enhancers.md):** decision 10 (the runner also reads open shadow roots, so a new library can need a change of the runner).
+> **Superseded in part by [#13](./20261225-13-add-html-enhancers.md) and [#69](./20261225-69-find-listener-that-stays.md):** decision 10 (the runner also reads open shadow roots, so a new library can need a change of the runner), and decision 8 (the runner counts the listeners, and does not compare the text of a removed counter).
 
 # The benchmark measures HTML enhancers in Chrome
 
