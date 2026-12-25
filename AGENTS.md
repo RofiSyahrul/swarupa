@@ -13,9 +13,9 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
 | `biome-plugins/` | The style rules of this repo only. |
-| `apps/docs/` | The documentation site: Astro and Swarupa. |
+| `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |
-| `docs/design/` | The mockups of the site, and the CSS variables that the site uses. |
+| `docs/design/` | The CSS variables and fonts of the site, and the mockups of the pages that are not complete. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |
 | `benchmarks/` | The benchmarks and their recorded results. |
@@ -28,8 +28,10 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
-- Run `pnpm test:browser` after a change to `packages/swarupa/`. It builds the library first. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/` or `docs/site/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
 - Run `pnpm test:bench` after a change to `benchmarks/enhancers/`. It needs an installed Chrome.
+- Start the site with `pnpm --filter swarupa-docs dev`.
+- Preview the built site with `pnpm preview:docs`. It builds the library and the site first, then runs the Worker on this computer, at `http://localhost:4521`. It needs no Cloudflare account.
 - Pack a package with `pnpm pack`. `npm pack` ignores the paths in `publishConfig`.
 - Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
 - Add files by path (`git add <paths>`), so that a commit has only the files of its change.
@@ -47,7 +49,7 @@ An ADR sets each of these limits. To change one, write a new ADR and get the use
 Everyone can read this repo, its issues and its history.
 
 - Write only about Swarupa and public projects. Keep employers, clients, private repos and personal data out of files, commits and issues.
-- Commit with the GitHub `noreply` address. The local git config of the maintainer has it.
+- Do not commit with a work address. A personal address or the GitHub `noreply` address is correct.
 - Report a security problem to the user in the chat, not in an issue.
 - Only GitHub Actions deploys the site and stages a release. Do not deploy the site or publish a package from a local computer.
 

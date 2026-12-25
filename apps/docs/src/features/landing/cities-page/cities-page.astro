@@ -1,0 +1,41 @@
+---
+import PageShell from '#shell/page-shell/page-shell.astro';
+import CityFilter from '../city-filter/city-filter.astro';
+import { CITIES_PAGE, resultOf } from './cities-page.ts';
+
+interface Props {
+  city: string;
+}
+
+const { city } = Astro.props;
+---
+
+<PageShell {...CITIES_PAGE}>
+  <div class="wrap">
+    <h1>{CITIES_PAGE.title}</h1>
+    <p>{CITIES_PAGE.description}</p>
+    <div class="panel"><CityFilter city={city} /></div>
+    <p>{resultOf(city)}</p>
+    <p><a href="/">Back to the start page</a></p>
+  </div>
+</PageShell>
+
+<style>
+  .wrap {
+    padding-top: var(--space-xl);
+  }
+
+  p {
+    max-width: 66ch;
+    margin-top: var(--space-md);
+    overflow-wrap: anywhere;
+  }
+
+  .panel {
+    max-width: 480px;
+    margin-top: var(--space-lg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+</style>

@@ -1,0 +1,119 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { DESKTOP, expect, open, PAGES, PHONE, test } from './site.ts';
+
+async function expectNoHorizontalScroll(page: Page) {
+  const extra = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
+  expect(extra).toBe(0);
+}
+
+test('the build has the pages of the shell and of the Markdown', () => {
+  expect(PAGES).toEqual(
+    expect.arrayContaining(['/', '/404', '/api/setup/define', '/start/getting-started']),
+  );
+});
+
+for (const path of PAGES) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const viewport of [PHONE, DESKTOP]) {
+      test(`${path} is correct in ${colorScheme} at ${viewport.width} px`, async ({ page }) => {
+        // A text that fades in has a weak contrast for a moment.
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.setViewportSize(viewport);
+        await open(page, path);
+        await expectNoHorizontalScroll(page);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
+      });
+    }
+  }
+
+  test(`${path} does not scroll horizontally on a very small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, path);
+    await expectNoHorizontalScroll(page);
+  });
+
+  test(`${path} has links that work and complete meta data`, async ({ page, request }) => {
+    await open(page, path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+
+    const links = await page
+      .locator('a[href]')
+      .evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
+    const internal = [...new Set(links.filter((link) => link.startsWith('/')))];
+    for (const link of internal) {
+      const [address = '', hash] = link.split('#');
+      expect(address === '/' || !address.endsWith('/'), link).toBe(true);
+      const response = await request.get(address, { maxRedirects: 0 });
+      expect(response.status(), link).toBe(200);
+      if (hash) expect(await response.text(), link).toContain(`id="${hash}"`);
+    }
+
+    for (const link of await page.locator('a[href^="http"]').all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);
+    }
+
+    const content = (name: string) =>
+      page.locator(`meta[name="${name}"], meta[property="${name}"]`).getAttribute('content');
+    const title = await content('og:title');
+    const description = await content('description');
+    expect(title).toBeTruthy();
+    expect(description?.length).toBeGreaterThan(20);
+    expect(await page.title()).toContain(title ?? '');
+    expect(await content('og:description')).toBe(description);
+    expect(await content('twitter:title')).toBe(title);
+    expect(await content('twitter:description')).toBe(description);
+    expect(await content('twitter:card')).toBe('summary_large_image');
+
+    const pathname = path.split('?')[0] ?? '';
+    const address = await content('og:url');
+    expect(new URL(address ?? '').pathname).toBe(pathname);
+    if (pathname === '/404') expect(await content('robots')).toBe('noindex');
+    else expect(await page.locator('link[rel=canonical]').getAttribute('href')).toBe(address);
+
+    const image = await content('og:image');
+    expect(image).toMatch(/^https?:/);
+    expect(await content('twitter:image')).toBe(image);
+    const response = await request.get(new URL(image ?? '').pathname);
+    expect(response.headers()['content-type']).toBe('image/png');
+  });
+}
+
+test('each page has its own title and description', async ({ request }) => {
+  const heads = await Promise.all(
+    PAGES.map(async (path) => {
+      const html = await (await request.get(path, { failOnStatusCode: false })).text();
+      return [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/].map(
+        (pattern) => pattern.exec(html)?.[1],
+      );
+    }),
+  );
+  expect(new Set(heads.map(([title]) => title)).size).toBe(PAGES.length);
+  expect(new Set(heads.map(([, description]) => description)).size).toBe(PAGES.length);
+});
+
+test('the script of the theme is minified', async ({ request }) => {
+  const response = await request.get('/theme.js');
+  expect(response.headers()['content-type']).toContain('text/javascript');
+  expect((await response.text()).trim()).not.toContain('\n');
+});
+
+test('an address that does not exist shows the page for this case', async ({ page, errors }) => {
+  const response = await page.goto('/guide/nothing');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  // The browser reports the status of the page itself.
+  errors.length = 0;
+});
+
+test('an address with a slash at its end goes to the address without it', async ({ page }) => {
+  await page.goto('/start/getting-started/');
+  await expect(page).toHaveURL('/start/getting-started');
+  await page.goto('/cities/?city=an');
+  await expect(page).toHaveURL('/cities?city=an');
+});

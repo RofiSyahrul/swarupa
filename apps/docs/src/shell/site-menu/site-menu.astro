@@ -1,0 +1,120 @@
+---
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import { SECTIONS } from '#lib/doc-pages.ts';
+import { REPO } from '#lib/links.ts';
+import ExternalLink from '../external-link.astro';
+import { currentOf } from './site-menu.ts';
+
+interface Props {
+  /** The address of the open page. `Astro.url` has the name of the file in the build. */
+  path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<site-menu>
+  <button class="control" type="button" aria-expanded="false" aria-controls="main-menu">
+    <Menu class="closed" />
+    <X class="opened" />
+    <span class="visually-hidden">Menu</span>
+  </button>
+  <nav id="main-menu" aria-label="Main">
+    {SECTIONS.map((section) => (
+      <a class="section" href={section.path} aria-current={currentOf(section.path, path)}>
+        {section.name}
+      </a>
+    ))}
+    <ExternalLink href={REPO}>GitHub</ExternalLink>
+  </nav>
+</site-menu>
+
+<script>
+  import './site-menu.client.ts';
+</script>
+
+<style>
+  /* The button and the links are items of the header. */
+  site-menu {
+    display: contents;
+  }
+
+  button {
+    display: none;
+    place-items: center;
+    width: var(--target);
+    padding: 0;
+  }
+
+  button[aria-expanded="false"] > :global(.opened),
+  button[aria-expanded="true"] > :global(.closed) {
+    display: none;
+  }
+
+  nav {
+    display: flex;
+    gap: var(--space-lg);
+    margin-left: auto;
+  }
+
+  nav > :global(a) {
+    color: var(--color-ink);
+    line-height: var(--target);
+    text-decoration: none;
+  }
+
+  nav > :global(a):hover {
+    text-decoration: underline;
+  }
+
+  a[aria-current] {
+    box-shadow: inset 0 -3px var(--color-accent);
+  }
+
+  @media (max-width: 860px) {
+    button {
+      display: grid;
+    }
+
+    nav {
+      display: none;
+      flex-basis: 100%;
+      margin: var(--space-xs) 0 0;
+    }
+
+    button[aria-expanded="true"] + nav {
+      display: block;
+    }
+
+    nav > :global(a) {
+      display: block;
+      border-top: 1px solid var(--color-line);
+    }
+
+    a[aria-current] {
+      box-shadow: none;
+      color: var(--color-accent-strong);
+    }
+
+    a[aria-current]::before {
+      display: inline-block;
+      width: 12px;
+      height: 6px;
+      margin-right: var(--space-xs);
+      background: var(--color-accent);
+      content: "";
+      vertical-align: middle;
+    }
+  }
+
+  @media (max-width: 860px) and (scripting: none) {
+    button {
+      display: none;
+    }
+
+    nav {
+      display: block;
+    }
+  }
+</style>

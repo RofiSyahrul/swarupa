@@ -10,7 +10,8 @@
       "path": "swarupa-lint/useDefine",
       "includes": [
         "packages/swarupa/{src,e2e}/**/*.test.ts",
-        "packages/swarupa-testing/src/**/*.test.ts"
+        "packages/swarupa-testing/src/**/*.test.ts",
+        "apps/*/src/**/*.client.ts"
       ]
     }
   ],
@@ -18,6 +19,7 @@
   "javascript": {
     "formatter": { "quoteStyle": "single", "semicolons": "always", "trailingCommas": "all" }
   },
+  "html": { "experimentalFullSupportEnabled": true },
   "linter": {
     "enabled": true,
     "rules": {
@@ -78,6 +80,103 @@
                   {
                     "group": ["../../**"],
                     "message": "A package must work in other projects. Do not import a file outside its folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/**/*.astro"],
+      "html": { "formatter": { "enabled": true, "indentScriptAndStyle": true } },
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/*/src/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../../*/**", "../../../**"],
+                    "message": "A feature does not import another feature. Put shared code in src/components/ or src/lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/*/src/features/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "A feature does not import another feature. Put shared code in src/components/ or src/lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/*/src/{shell,components,lib}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../../../**", "**/features/**", "**/pages/**"],
+                    "message": "Shared code does not import a feature or a page."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/*/src/{components,lib}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "../../../**",
+                      "**/features/**",
+                      "**/pages/**",
+                      "**/shell/**",
+                      "#shell/**"
+                    ],
+                    "message": "Shared code does not import a page, a feature or the shell."
                   }
                 ]
               }

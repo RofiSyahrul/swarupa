@@ -1,0 +1,71 @@
+---
+import Button from '#components/button.astro';
+import { CITIES } from './cities.ts';
+import { matches } from './city-filter.ts';
+
+interface Props {
+  /** The text that the server filters with. */
+  city?: string;
+}
+
+const { city = '' } = Astro.props;
+---
+
+<city-filter>
+  <form action="/cities">
+    <label for="city">City</label>
+    <div>
+      <input id="city" name="city" value={city} autocomplete="off">
+      <Button type="submit">Search</Button>
+    </div>
+  </form>
+  <ul tabindex="0" aria-label="Cities">
+    {CITIES.map((name) => <li hidden={!matches(name, city)}>{name}</li>)}
+  </ul>
+</city-filter>
+
+<script>
+  import './city-filter.client.ts';
+</script>
+
+<style>
+  city-filter {
+    display: block;
+    padding: var(--space-md);
+    view-transition-name: city-filter;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+  }
+
+  div {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+
+  input {
+    flex: 1;
+  }
+
+  ul {
+    height: 290px;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: "";
+  }
+
+  /* The filter hides rows, also without JavaScript. */
+  ul:not(:has(li:not([hidden])))::before {
+    color: var(--color-muted);
+    content: "No city has this name.";
+  }
+
+  li {
+    padding-block: var(--space-xs);
+    border-top: 1px solid var(--color-line);
+  }
+</style>

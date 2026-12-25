@@ -1,0 +1,11 @@
+---
+import CitiesPage from '../features/landing/cities-page/cities-page.astro';
+import { cityIn } from '../features/landing/cities-page/cities-page.ts';
+
+// The Worker renders this page, so the form of the example works without JavaScript.
+export const prerender = false;
+
+const city = cityIn(Astro.url.searchParams);
+---
+
+<CitiesPage city={city} />

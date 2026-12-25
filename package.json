@@ -12,15 +12,17 @@
     "bench": "pnpm --filter swarupa-benchmarks bench",
     "bench:compare": "node benchmarks/compare.ts",
     "build": "node scripts/build/main.ts",
+    "build:docs": "pnpm --filter swarupa-docs build",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm size",
-    "lint": "biome check . && node scripts/docs-check/main.ts && knip",
+    "lint": "biome check . && node scripts/docs-check/main.ts && pnpm --filter swarupa-docs selectors && knip",
     "lint:fix": "biome check --write .",
+    "preview:docs": "pnpm build && pnpm build:docs && pnpm --filter swarupa-docs preview",
     "size": "node scripts/size-check/main.ts",
-    "test": "node --test 'scripts/**/*.test.ts' '.claude/skills/**/*.test.ts' 'packages/*/src/**/*.test.ts' 'benchmarks/*.test.ts' 'benchmarks/{shared,signals,enhancers}/**/*.test.ts'",
+    "test": "node --test 'scripts/**/*.test.ts' '.claude/skills/**/*.test.ts' '{packages,apps}/*/src/**/*.test.ts' 'benchmarks/*.test.ts' 'benchmarks/{shared,signals,enhancers}/**/*.test.ts'",
     "test:bench": "node --test 'benchmarks/e2e/**/*.test.ts'",
-    "test:browser": "pnpm build && playwright test",
+    "test:browser": "pnpm build && pnpm build:docs && playwright test",
     "test:package": "node --test 'tests/**/*.test.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks && pnpm --filter swarupa-docs typecheck"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
