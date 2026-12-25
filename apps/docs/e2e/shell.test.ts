@@ -242,6 +242,26 @@ test.describe('the theme button', () => {
     expect(await themeOf(page)).toBe('light');
   });
 
+  test('it works until the page closes when the browser blocks the storage', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('The storage is blocked', 'SecurityError');
+        },
+      });
+    });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(page.getByRole('banner').getByRole('status')).toHaveText('Dark theme');
+    await page.getByRole('link', { name: 'Guide', exact: true }).click();
+    await expect(page).toHaveURL(guide);
+    expect(await themeOf(page)).toBe('dark');
+    // Without a saved choice, the page follows the system.
+    await page.reload();
+    expect(await themeOf(page)).toBe('light dark');
+  });
+
   test('without a choice, the page follows the system', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await open(page, '/');
@@ -337,6 +357,33 @@ test.describe('a navigation', () => {
       await expect(page).toHaveURL('/');
       const landing = ['title: The HTML keeps its form.'];
       expect((await seenIn(page, 6)).slice(3)).toEqual([title, ['link: define()'], landing]);
+    });
+
+    test('the forward button of the browser moves the text of the link too', async ({ page }) => {
+      await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
+      await expect(page).toHaveURL(api);
+      await page.goBack();
+      // The address changes before the page.
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('The HTML keeps its form.');
+      await expect(page.getByRole('main').getByRole('link', { name: 'define()' })).toBeInViewport();
+      await watchTitle(page);
+      await page.goForward();
+      await expect(page).toHaveURL(api);
+      const title = ['title: define()'];
+      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, title]);
+    });
+
+    test('the title does not move to a link outside the screen', async ({ page }) => {
+      const link = page.getByRole('main').getByRole('link', { name: 'define()' });
+      await expect(link).not.toBeInViewport();
+      await page.getByRole('link', { name: 'API', exact: true }).click();
+      await expect(page).toHaveURL(api);
+      await watchTitle(page);
+      await page.goBack();
+      await expect(page).toHaveURL('/');
+      const landing = ['title: The HTML keeps its form.'];
+      expect(await seenIn(page, 3)).toEqual([['title: define()'], landing, landing]);
+      await expect(link).not.toBeInViewport();
     });
 
     test('"Get started" and a link in a text move too', async ({ page }) => {
