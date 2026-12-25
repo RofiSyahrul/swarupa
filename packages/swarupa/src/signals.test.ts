@@ -551,6 +551,78 @@ test('an effect does not run when a signal gets its old value again in the same 
   assert.deepEqual(seen, [1, 2]);
 });
 
+test('a computed value does not calculate when a signal gets its old value again', () => {
+  const first = signal(1);
+  const second = signal(10);
+  let calculations = 0;
+  const sum = computed(() => {
+    calculations += 1;
+    return first.value + second.value;
+  });
+  assert.equal(sum.value, 11);
+  second.value = 20;
+  second.value = 10;
+  assert.equal(sum.value, 11);
+  assert.equal(calculations, 1);
+
+  first.value = 2;
+  second.value = 20;
+  second.value = 10;
+  assert.equal(sum.value, 12, 'the last change is not the only one that counts');
+  assert.equal(calculations, 2);
+});
+
+test('an effect does not run when its computed value gives a signal its old value again', async () => {
+  const count = signal(10);
+  const limited = computed(() => {
+    if (count.value > 10) count.value = 10;
+    return count.value;
+  });
+  const seen: string[] = [];
+  effect(() => {
+    seen.push(`${limited.value} ${count.value}`);
+  });
+  count.value = 50;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(seen, ['10 10']);
+});
+
+test('a change after a run counts, also when an earlier change came during the run', async () => {
+  const items = signal(1);
+  const copy = signal(0);
+  const seen: string[] = [];
+  effect(() => {
+    // The effect changes a signal of its last run, and does not read it again.
+    if (items.value > 1) copy.value = items.value;
+    seen.push(items.value > 1 ? `${items.value}` : `${items.value} ${copy.value}`);
+  });
+  items.value = 2;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(seen, ['1 0', '2'], 'the effect does not follow the copy');
+  items.value = 3;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(seen, ['1 0', '2', '3']);
+});
+
+test('an effect calculates only the computed values that its next run needs', async () => {
+  const show = signal(true);
+  const count = signal(1);
+  let calculations = 0;
+  const double = computed(() => {
+    calculations += 1;
+    return count.value * 2;
+  });
+  const seen: (number | string)[] = [];
+  effect(() => {
+    seen.push(show.value ? double.value : 'Hidden');
+  });
+  count.value = 2;
+  show.value = false;
+  await Promise.resolve();
+  assert.deepEqual(seen, [2, 'Hidden']);
+  assert.equal(calculations, 1);
+});
+
 test('an effect follows the signals of its last run when the sequence of the reads changes', async () => {
   const names = ['a', 'b', 'c'] as const;
   const signals = { a: signal(0), b: signal(0), c: signal(0) };
@@ -616,6 +688,22 @@ test('an effect does not run after a computed value that it follows stops it', a
   count.value = 2;
   await Promise.resolve();
   assert.deepEqual(seen, [1]);
+});
+
+test('an effect does not run after a computed value stops it, also when it read the signal later', async () => {
+  const count = signal(1);
+  let stop = () => {};
+  const limited = computed(() => {
+    if (count.value === 2) stop();
+    return 1;
+  });
+  const seen: string[] = [];
+  stop = effect(() => {
+    seen.push(`${limited.value} ${count.value}`);
+  });
+  count.value = 2;
+  await Promise.resolve();
+  assert.deepEqual(seen, ['1 1']);
 });
 
 test('an effect that changes its own signal runs again, also when other code sets the old value', async () => {

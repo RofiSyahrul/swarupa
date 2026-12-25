@@ -37,6 +37,10 @@ interface Reader extends Owner {
   firstSource: Link | undefined;
   /** The link of the last read in the current run. There is none between two runs. */
   cursor: Link | undefined;
+  /** The link of the last source that changed. */
+  changed: Link | undefined;
+  /** The last run read a computed value. */
+  readsComputed: boolean;
 }
 
 /** The seen value of a source that threw. It is different from each real value. */
@@ -94,6 +98,8 @@ class Effect implements Reader {
   run = 0;
   firstSource: Link | undefined = undefined;
   cursor: Link | undefined = undefined;
+  changed: Link | undefined = undefined;
+  readsComputed = false;
   queued = false;
   readonly #fn: Fn;
 
@@ -124,6 +130,8 @@ class Computed<T> extends Source<T> implements Reader {
   run = 0;
   firstSource: Link | undefined = undefined;
   cursor: Link | undefined = undefined;
+  changed: Link | undefined = undefined;
+  readsComputed = false;
   readonly #fn: () => T;
   #result: T | undefined = undefined;
   #failure: { error: unknown } | null = null;
@@ -186,6 +194,7 @@ class Computed<T> extends Source<T> implements Reader {
     } finally {
       // Also after an error, so that the reader runs again when this value works.
       addLink(this, seen);
+      if (currentReader) currentReader.readsComputed = true;
     }
   }
 }
@@ -229,6 +238,8 @@ function addLink(source: Source, seen: unknown) {
 /** Remove the links after the cursor: the last run did not use them. Without a cursor, remove all. */
 function removeOldLinks(reader: Reader) {
   const { cursor } = reader;
+  // It can be one of the links that go away.
+  reader.changed = undefined;
   let link = cursor ? cursor.nextSource : reader.firstSource;
   if (cursor) cursor.nextSource = undefined;
   else reader.firstSource = undefined;
@@ -250,6 +261,7 @@ function notifyReaders(source: Source) {
 
 /** A source changed. If the current run of its reader read it already, that run used the old value. */
 function noteChange(reader: Reader, link: Link) {
+  reader.changed = link;
   if (reader.cursor && link.run === reader.run) reader.mustRun = true;
 }
 
@@ -257,6 +269,12 @@ function noteChange(reader: Reader, link: Link) {
 function hasChanged(reader: Reader): boolean {
   // No signal tells a stopped reader about a change.
   if (reader.stopped || reader.mustRun) return true;
+  const { changed } = reader;
+  // Without the sequence, because the comparison of a signal calculates nothing. A computed value
+  // can stop the reader or change a signal, so it must come before the signals after it.
+  if (changed && !reader.readsComputed && !Object.is(changed.source.peek(), changed.seen)) {
+    return true;
+  }
   try {
     for (let link = reader.firstSource; link; link = link.nextSource) {
       if (!Object.is(link.source.peek(), link.seen)) return true;
@@ -291,6 +309,7 @@ function runReader<T>(reader: Reader, fn: () => T): T {
   const prevReader = currentReader;
   reader.run = ++runs;
   reader.mustRun = false;
+  reader.readsComputed = false;
   currentReader = reader;
   try {
     return runWith(reader, fn);

@@ -211,6 +211,8 @@ A link connects one source with one reader. It also keeps the value that the rea
 
 The check before a run uses the same list. `hasChanged()` compares each source with the value in its link, in the sequence of the reads. It stops at the first difference. A later source can depend on an earlier one, for example in `if (user.value) show(user.value.name)`.
 
+A reader also keeps the link of the last source that changed. If its last run read only signals, `hasChanged()` compares this link first. A reader of 1,000 signals thus needs one comparison, and not 1,000. After a run that read a computed value, only the sequence counts. A computed value can stop the reader, or give a signal its old value again.
+
 A signal can change and get its old value again before the microtask. Its effects then do not run.
 
 ### Computed values
