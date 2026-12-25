@@ -58,7 +58,7 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
 
 1. Correct the source of the page if the change makes it wrong. Update the commit SHA in its links.
 2. Build the page again.
-3. Publish it again with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one.
+3. Publish it again with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one. For a failure, do as step 12 says.
 
 ## Stops
 

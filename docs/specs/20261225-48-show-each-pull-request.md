@@ -10,7 +10,7 @@ A review of a large pull request from its diff and its text takes a long time. T
 2. **The rules for a page are in `page.md`, not in `SKILL.md`.** An agent that answers in the chat does not need them.
 3. **The skill credits `humanlayer/skills`, and has their MIT notice in `LICENSE` next to it.** The idea and the chat forms come from there.
 4. **A script in the skill folder builds the page.** It puts `tokens.css` and the fonts in the file, because an agent cannot type 110 KB of font data.
-5. **The script fails for a page that breaks a rule that a browser can see.** These are: a request to the network, an error in the page, and horizontal scrolling. It makes four screenshots: 390 and 1440 px, in light and dark.
+5. **The script fails for a page that breaks a rule that a browser can see.** These are: a request to the network, an error in the page, and horizontal scrolling. It does not find a request that starts seconds after the load. It makes four screenshots: 390 and 1440 px, in light and dark.
 6. **The script writes the page to `.scratch/show-this/` of the main worktree.** A deleted worktree thus does not delete its page. The source of the page is in `source/`, and the screenshots are in `screenshots/`.
 7. **The script checks the filename.** It is `<YYYYMMDD>-<issue>-<slug>.html`, or `<YYYYMMDD>-<slug>.html` without an issue. The slug has 2 to 5 words. In `/dev`, the name of the page is the name of the spec.
 8. **The same topic keeps its file and its first date.** The agent looks for a file with the same slug before it makes a new one.
@@ -42,21 +42,22 @@ In `/dev`, the page is a new step between "Complete the spec" and "Open the pull
 
 - A check that a page has nothing private, because only a reader can judge this → not planned
 - A page for the pull requests that are already merged → not planned
+- The older gaps of `/dev`, such as a failed push or a failed CI check → #55
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `show-this` exists, and an agent can start it. The description says when. | A new subagent gets a question, and selects the skill from its description. | |
-| It credits `humanlayer/skills`, and has their MIT notice. | `LICENSE` is equal to the file in their repo. `SKILL.md` links to the repo. | |
-| It selects the smallest form. `/dev` and a request for a page get an HTML page. | The plans of the two subagents: a page for `/dev`, a visual in the chat for a quick question. | |
-| A page goes to `.scratch/show-this/` of the main worktree. | `rules.test.ts` finds the main worktree. The page of this pull request comes from another worktree, and is there. | |
-| The filename has the correct form, and the same topic replaces its file. | `rules.test.ts` accepts correct names and rejects incorrect ones. A second build replaces the first file. | |
-| The skill has the rules for a page. | `page.md` has each rule of the issue. The page of this pull request follows them. By hand: the script rejects a page with a network request, an error or horizontal scrolling. | |
-| `/dev` makes the page after the spec and before the pull request. | The plan of the `/dev` subagent has this sequence. | |
+| `show-this` exists, and an agent can start it. The description says when. | A new subagent gets a question, and selects the skill from its description. | A new subagent got "Can you show me what happens between a change of a signal and the run of an effect?" It selected `show-this`, because the user says "show me". |
+| It credits `humanlayer/skills`, and has their MIT notice. | `LICENSE` is equal to the file in their repo. `SKILL.md` links to the repo. | `LICENSE` comes from the GitHub API, and the review compared it: no difference. `SKILL.md` has the section "Credit". |
+| It selects the smallest form. `/dev` and a request for a page get an HTML page. | The plans of the two subagents: a page for `/dev`, a visual in the chat for a quick question. | `/dev`: a page. The quick question: a call tree in the chat, and no file. A comparison "that I can keep open next to my editor": a page. |
+| A page goes to `.scratch/show-this/` of the main worktree. | `rules.test.ts` finds the main worktree. The page of this pull request comes from another worktree, and is there. | `rules.test.ts`: "the main worktree is the first one, also when its path has a space". By hand: the script in this worktree wrote its pages to the main one, and refused a source in `/tmp`. |
+| The filename has the correct form, and the same topic replaces its file. | `rules.test.ts` accepts correct names and rejects incorrect ones. A second build replaces the first file. | `rules.test.ts`: "a page name has a date, an optional issue, and 2 to 5 words". By hand: the script refused `bad.html`, and a second build replaced the page. |
+| The skill has the rules for a page. | `page.md` has each rule of the issue. The page of this pull request follows them. By hand: the script rejects a page with a network request, an error or horizontal scrolling. | The script rejected pages with an image from the network, a late image, a WebSocket, an error, a box of 900 px, and no viewport tag. It accepted a correct page. |
+| `/dev` makes the page after the spec and before the pull request. | The plan of the `/dev` subagent has this sequence. | The plan: check the spec, push, make the page, `gh pr create`, publish, report. |
 | `/dev` publishes the page, and adds the link to the body. | The body of this pull request has a link that opens the page. | |
 | `/dev` publishes again after each push, with the same name. | After a second push, `gh pr-artifact list` shows the same page with the new commit. | |
-| `/dev` does this for each pull request, unless the user says to skip it. | The plan of the `/dev` subagent, and the text of the step. | |
+| `/dev` does this for each pull request, unless the user says to skip it. | The plan of the `/dev` subagent, and the text of the step. | "Make and publish the page (steps 10 and 12) for each pull request, unless the user says to skip it." The plan had the page without a question to the user. |
 | `/dev` assigns the pull request with `--assignee @me`. | This pull request has its assignee. | |
-| After a failed upload, `/dev` continues, and reports the failure and the path. | The subagent gets a failed upload in its request, and its plan continues. | |
-| Two new subagents write correct plans: one from a `/dev` request, one from a question. | Both plans have the correct steps, files and stops. | |
+| After a failed upload, `/dev` continues, and reports the failure and the path. | The subagent gets a failed upload in its request, and its plan continues. | After "HTTP 502", the plan continued to the CI checks and the report, with the error and the path of the file. |
+| Two new subagents write correct plans: one from a `/dev` request, one from a question. | Both plans have the correct steps, files and stops. | Both plans are correct. They found unclear text in `page.md`, which is corrected, and older gaps in `/dev`, which are in #55. |

@@ -8,7 +8,7 @@ A page is one HTML file that a reader understands without the conversation.
 - **Sections:** 2 to 5. Each has one visual and a few sentences, with real names and numbers.
 - **Limits:** the end of the page says what is not done, not checked or not measured.
 - **For a pull request:** the section "Where to look before you merge" comes before the limits. It has each important file with one question that the reviewer must answer. This section and the limits do not count as one of the 2 to 5.
-- **Links to files:** use the full commit SHA, `https://github.com/<owner>/<repo>/blob/<sha>/<path>`. GitHub deletes the branch after the merge.
+- **Links to files:** use the full SHA of a commit that is on GitHub, `https://github.com/<owner>/<repo>/blob/<sha>/<path>`. GitHub deletes the branch after the merge.
 - **Private data:** the page has none, as "Public repo" in [`AGENTS.md`](../../../AGENTS.md) says. This includes the paths of the computer.
 
 Write the text as "Writing" in [`coding-standards.md`](../../../docs/coding-standards.md) says.
@@ -42,5 +42,5 @@ The same topic replaces its page. Outside `/dev`, look in `.scratch/show-this/` 
 
    The script looks for a request to the network, an error and horizontal scrolling. If there is none, it writes the page and four screenshots to `.scratch/show-this/` of the main worktree, and prints their paths. After a failure, it writes only the screenshots. *Done when:* it prints `✓` and the path of the page.
 3. **Look at the four screenshots.** Search for text that is cut or too small, parts on top of each other, and weak contrast. Correct the source. Then do step 2 again. *Done when:* all four are correct.
-4. **Compare each number, name and link** with the code or the output of a command.
+4. **Compare each number, name and link** with the code or the output of a command. After a correction, do steps 2 and 3 again.
 5. **Give the page.** For a question of the user, run `open <path>`. Then give the path in the chat. For another skill, give the path to that skill. Only `/dev` publishes a page.
