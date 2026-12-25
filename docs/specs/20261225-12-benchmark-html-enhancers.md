@@ -1,6 +1,6 @@
 # The benchmark measures HTML enhancers in Chrome
 
-**Status:** planned. **Issue:** #12
+**Status:** implemented. **Issue:** #12
 **ADRs:** [0011](../adr/0011-honest-benchmarks.md)
 
 No common benchmark measures libraries that add behavior to HTML from the server. This one measures Swarupa against plain JavaScript in Chrome. #13 can add the other HTML enhancers without a change of the runner.
@@ -36,14 +36,15 @@ Each library folder exports the same functions: one to start each page, and one 
 - The other HTML enhancers, and the table of sizes → #13
 - The recorded results, and a text that explains each loss → #14
 - The page that shows the results → #20
+- The gaps in the `/benchmark` skill → #46
 - Paint, DOM memory and other browsers → not planned
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The cases are: start many components on ready HTML, update one and many values, add, remove and sort rows, remove the components, and memory use. | A full run writes the 12 cases, with numbers for both libraries. | |
-| Each case checks the page at its end. | Tests with defective libraries: no work, late work and a missing cleanup each give an error with the library and the case. | |
-| The method is in a text: what a case measures, and what it does not. | The README has each case, and names paint, DOM memory and optimized code as not measured. A test compares its case names with the code. | |
-| A new library needs one folder and no change of the runner. | A test gives the runner a folder with one more library, and the runner measures it. | |
-| CI runs a short version, and does not judge the times. | `pnpm bench --quick` is green on the pull request with both benchmarks. No code compares a time with a limit. | |
+| The cases are: start many components on ready HTML, update one and many values, add, remove and sort rows, remove the components, and memory use. | A full run writes the 12 cases, with numbers for both libraries. | A full run in Chrome 159 on an Apple M2 wrote 12 cases with 25 rounds for both libraries, and no number was impossible. Swarupa was slower or used more memory in 11 cases. The largest loss was "Move the first row to the end", 29 times slower. It won "Reverse 1,000 rows", because Chrome runs `moveBefore()` faster than `append()`. `--record` wrote the file with the commit of `HEAD`. This issue did not keep it. |
+| Each case checks the page at its end. | Tests with defective libraries: no work, late work and a missing cleanup each give an error with the library and the case. | `benchmarks/e2e/enhancers.test.ts`: the libraries `asleep`, `idle`, `late`, `leaking` and `noisy` fail with the library and the case. Each case finds at least one of them. With a defect in the Swarupa folder, the command named "Remove every tenth row" and the item, and wrote no file. |
+| The method is in a text: what a case measures, and what it does not. | The README has each case, and names paint, DOM memory and optimized code as not measured. A test compares its case names with the code. | [The README](../../benchmarks/enhancers/README.md) has the section "What it does not measure". `readme.test.ts`: "the method describes each case". |
+| A new library needs one folder and no change of the runner. | A test gives the runner a folder with one more library, and the runner measures it. | `enhancers.test.ts`: "a new library needs only its folder, which can have its own HTML". By hand: a third folder in `libraries/` was a third column in the table, without another change. |
+| CI runs a short version, and does not judge the times. | `pnpm bench --quick` is green on the pull request with both benchmarks. No code compares a time with a limit. |  |
