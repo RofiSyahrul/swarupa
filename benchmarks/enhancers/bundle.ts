@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { build } from 'rolldown';
 
 const ENTRY = 'benchmark-entry';
@@ -17,9 +18,8 @@ function packageOf(file: string): string | undefined {
   return undefined;
 }
 
-/** The code of a page with the library in `folder`, and the packages in it. */
-export async function bundle(folder: string) {
-  const page = join(import.meta.dirname, 'page.ts');
+/** Bundle and minify `source` for production. */
+async function buildCode(source: string) {
   const { output } = await build({
     input: ENTRY,
     write: false,
@@ -30,16 +30,28 @@ export async function bundle(folder: string) {
       {
         name: ENTRY,
         resolveId: (id) => (id === ENTRY ? id : null),
-        load: (id) =>
-          id === ENTRY
-            ? `import * as library from ${JSON.stringify(join(folder, 'index.ts'))};
-               import { createPage } from ${JSON.stringify(page)};
-               globalThis.benchmark = createPage(library);`
-            : null,
+        load: (id) => (id === ENTRY ? source : null),
       },
     ],
   });
-  const [{ code, moduleIds }] = output;
+  return output[0];
+}
+
+const quote = (file: string) => JSON.stringify(file);
+
+/** The code of a page with the library in `folder`, and the packages in it. */
+export async function bundle(folder: string) {
+  const { code, moduleIds } = await buildCode(
+    `import * as library from ${quote(join(folder, 'index.ts'))};
+     import { createPage } from ${quote(join(import.meta.dirname, 'page.ts'))};
+     globalThis.benchmark = createPage(library);`,
+  );
   const packages = new Set(moduleIds.filter(isAbsolute).map(packageOf));
   return { code, packages: [...packages].filter((one) => one !== undefined).sort() };
+}
+
+/** The bytes of the components in `folder` and the library code that they use, with gzip. */
+export async function measureSize(folder: string): Promise<number> {
+  const { code } = await buildCode(`export * from ${quote(join(folder, 'index.ts'))};`);
+  return gzipSync(code).length;
 }

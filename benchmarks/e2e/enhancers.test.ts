@@ -79,12 +79,13 @@ test('a library can have its elements in open shadow roots', async () => {
 // `pnpm bench --quick` runs all cases of the real libraries.
 test('the result has the medians, each round and the packages of each library', async () => {
   const names = ['Update one value, 100 times in sequence', 'Memory of 1,000 rows'];
-  const { results, packages } = await runCases({
+  const { results, packages, sizes } = await runCases({
     libraries: findLibraries(LIBRARIES),
     rounds: 2,
     names,
   });
   assert.deepEqual(packages, { 'plain-javascript': [], swarupa: ['swarupa@0.0.0'] });
+  assert.deepEqual(Object.keys(sizes), Object.keys(packages));
   assert.deepEqual(
     results.map(({ name, unit }) => [name, unit]),
     [

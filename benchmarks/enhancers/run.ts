@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
 import { median, takeTurns } from '../shared/statistics.ts';
-import { bundle } from './bundle.ts';
+import { bundle, measureSize } from './bundle.ts';
 import { type Case, cases } from './cases.ts';
 import { counts, makeRows } from './data.ts';
 import { html as sharedHtml } from './html.ts';
@@ -72,6 +72,7 @@ async function load(folder: string) {
   const html = { ...sharedHtml, ...own.html };
   return {
     ...(await bundle(folder)),
+    size: await measureSize(folder),
     html: { counters: documentOf(html.counters(counts)), rows: documentOf(html.rows(makeRows(0))) },
   };
 }
@@ -161,7 +162,8 @@ export async function runCases({ libraries, rounds, names = Object.keys(cases) }
       results.push({ name, unit: one.unit, libraries: Object.fromEntries(summaries) });
     }
     const packages = Object.fromEntries([...loaded].map(([key, one]) => [key, one.packages]));
-    return { chrome: browser.version(), packages, results };
+    const sizes = Object.fromEntries([...loaded].map(([key, one]) => [key, one.size]));
+    return { chrome: browser.version(), packages, sizes, results };
   } finally {
     await browser.close();
   }
