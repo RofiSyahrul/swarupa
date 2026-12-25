@@ -1,13 +1,12 @@
 /** The runner: it opens a new page in Chrome for each round of each case and library. */
-import { existsSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
 import { median, takeTurns } from '../shared/statistics.ts';
-import { bundle } from './bundle.ts';
+import { bundle, measureSize } from './bundle.ts';
 import { type Case, cases } from './cases.ts';
 import { counts, makeRows } from './data.ts';
-import { html as sharedHtml } from './html.ts';
-import type { Html } from './library.ts';
+import { loadHtml } from './html.ts';
 import type { Page, Times } from './page.ts';
 
 declare global {
@@ -67,11 +66,14 @@ export const findLibraries = (folder: string): Record<string, string> =>
   );
 
 async function load(folder: string) {
-  const file = join(folder, 'html.ts');
-  const own: { html: Html } = existsSync(file) ? await import(file) : { html: {} };
-  const html = { ...sharedHtml, ...own.html };
+  const [html, code, size] = await Promise.all([
+    loadHtml(folder),
+    bundle(folder),
+    measureSize(folder),
+  ]);
   return {
-    ...(await bundle(folder)),
+    ...code,
+    size,
     html: { counters: documentOf(html.counters(counts)), rows: documentOf(html.rows(makeRows(0))) },
   };
 }
@@ -84,6 +86,10 @@ async function measure(browser: Browser, library: Loaded, name: string, one: Cas
   try {
     const page = await context.newPage();
     page.on('pageerror', ({ message }) => errors.push(message));
+    // petite-vue and Stimulus catch an error, and write it to the console.
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
     await page.route(`${ORIGIN}/**`, (route) =>
       route.fulfill(
         new URL(route.request().url()).pathname === '/code.js'
@@ -161,7 +167,8 @@ export async function runCases({ libraries, rounds, names = Object.keys(cases) }
       results.push({ name, unit: one.unit, libraries: Object.fromEntries(summaries) });
     }
     const packages = Object.fromEntries([...loaded].map(([key, one]) => [key, one.packages]));
-    return { chrome: browser.version(), packages, results };
+    const sizes = Object.fromEntries([...loaded].map(([key, one]) => [key, one.size]));
+    return { chrome: browser.version(), packages, sizes, results };
   } finally {
     await browser.close();
   }

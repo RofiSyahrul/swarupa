@@ -1,5 +1,6 @@
 /** The cases. Their functions run in the page. */
 import { counts, makeRows, SIZE } from './data.ts';
+import { findItems, findPart } from './items.ts';
 import type { Library, RowList } from './library.ts';
 
 /** What the page shows for one counter or one row. A counter has no name. */
@@ -60,7 +61,7 @@ const rowCase = (run: (list: RowList) => void, change: (items: Item[]) => Item[]
     const list = library.startRows(rows);
     await waitForTasks();
     const items = rowsOnPage();
-    const buttons = document.querySelectorAll<HTMLElement>('.row button');
+    const buttons = findItems().map((row) => findPart(row, 'button'));
     for (const [index, item] of items.entries()) {
       if (index % 3 !== 0) continue;
       buttons[index]?.click();
@@ -90,10 +91,10 @@ export const cases: Record<string, Case> = {
   'Start a list of 1,000 rows': startRows('ms'),
   'Update one value, 100 times in sequence': counterCase(
     () => {
-      const counters = [...document.querySelectorAll('.counter')].filter((_, i) => i % 10 === 0);
+      const counters = findItems().filter((_, i) => i % 10 === 0);
       const parts = counters.map((counter) => ({
-        button: counter.querySelector('button') as HTMLElement,
-        output: counter.querySelector('output') as HTMLElement,
+        button: findPart(counter, 'button') as HTMLElement,
+        output: findPart(counter, 'output') as HTMLElement,
       }));
       return async () => {
         for (const { button, output } of parts) {

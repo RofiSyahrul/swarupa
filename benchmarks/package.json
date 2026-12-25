@@ -7,13 +7,21 @@
     "bench": "node main.ts"
   },
   "dependencies": {
+    "@github/catalyst": "^1.9.0",
+    "@hotwired/stimulus": "^3.2.2",
+    "@lit-labs/ssr": "^4.1.0",
+    "@lit-labs/ssr-client": "^1.1.8",
     "@preact/signals-core": "^1.15.0",
     "@solidjs/signals": "^2.0.6",
     "alien-signals": "^3.2.1",
+    "alpinejs": "^3.17.6",
+    "lit": "^3.3.3",
+    "petite-vue": "^0.4.1",
     "swarupa": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/alpinejs": "^3.17.0",
     "rolldown": "^1.5.1"
   }
 }
