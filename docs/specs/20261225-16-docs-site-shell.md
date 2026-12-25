@@ -24,6 +24,8 @@ There was no site. `apps/docs` is now an Astro site with a menu, a search and a 
 15. **`docs/coding-standards.md` gets the rules for each app in `apps/`.** See "Design".
 16. **No real screen reader runs in the tests.** Browser tests check the roles, names, states, focus and status texts. The pull request has the steps for a short check with VoiceOver.
 17. **An address has no slash at its end.** `/api/components/define/` redirects to `/api/components/define`. A test rejects an internal link with the slash.
+18. **Each page has complete meta data, and its own social image.** The tags are the title, the description, the canonical address, `og:*` and `twitter:*`. The build draws each image from the title, the description, the logo and the fonts of the site. The user added this decision during the build.
+19. **`SITE_URL` gives the full address of the site to the build.** Social networks need full addresses. `astro:env` does not work in `astro.config.ts`, so the config reads `process.env`. #21 sets the value.
 
 ## Design
 
@@ -34,7 +36,7 @@ The rules for apps:
 - Imports go in one direction: `pages`, `features`, `shell`, then `components` and `lib`. A feature does not import another feature. Biome checks this. The import names are `#shell/*`, `#components/*` and `#lib/*`.
 - Browser code is in `<name>.client.ts`. The logic of the frontmatter is in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Logic gets its data as arguments, so a Node test can run it. No tool checks the types in the markup.
-- An environment variable is in `env.schema` of `astro.config.ts`, and code imports it from `astro:env`. This issue needs none.
+- An environment variable is in `env.schema` of `astro.config.ts`, and code imports it from `astro:env`. Only the config itself reads `process.env`.
 - Each page has its own title and description, one `h1`, landmarks and a link that skips to the content.
 
 ```
@@ -42,10 +44,12 @@ apps/docs/src/
   pages/          index, cities, 404, [...slug]
   actions/        connects the search
   content.config.ts
-  shell/          page-shell, site-header, site-footer, site-menu/, theme-button/, search/
+  components/     button
+  lib/            doc-pages: reads the Markdown pages, for the shell and the features
+  shell/          page-shell/, site-header, site-footer, site-menu/, theme-button/, search/, social-image/
   features/
-    landing/      landing-page, cities-page, city-filter/, script-switch/
-    docs/         doc-page/, section-menu/, page-menu
+    landing/      landing-page/, cities-page/, city-filter/, script-switch/
+    docs/         doc-page/, section-menu/, page-menu, markdown.ts
 ```
 
 ## Out of scope
@@ -59,7 +63,7 @@ apps/docs/src/
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| All interactive parts are Swarupa components. No other UI library is in the browser code. | A test finds each package in the browser code of the build: only `swarupa` and `astro`. A test finds an event listener only in a component or in the script of the theme. | |
+| All interactive parts are Swarupa components. No other UI library is in the browser code. | A test reads each script of the site. Each one calls `define()`, and imports only `swarupa`, `astro:actions` and files of the site. The script of the theme is the one exception. | |
 | `pnpm lint` checks the components with both rules of `swarupa-lint`. | A class component, and a selector that is not in the markup, each make `pnpm lint` fail. | |
 | The pages are readable without JavaScript. | Browser tests without JavaScript: each page shows its text and its menu at 390 and 1440 px, and the form filters `/cities`. | |
 | The search, the menu and the theme button work with a keyboard and a screen reader. | Browser tests use only the keyboard, and check roles, names, states, focus and status texts, also after a navigation. No real screen reader. | |

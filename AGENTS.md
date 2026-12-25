@@ -13,9 +13,9 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
 | `biome-plugins/` | The style rules of this repo only. |
-| `apps/docs/` | The documentation site: Astro and Swarupa. |
+| `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |
-| `docs/design/` | The mockups of the site, and the CSS variables that the site uses. |
+| `docs/design/` | The CSS variables and fonts of the site, and the mockups of the pages that are not complete. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |
 | `benchmarks/` | The benchmarks and their recorded results. |
@@ -28,8 +28,9 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
-- Run `pnpm test:browser` after a change to `packages/swarupa/`. It builds the library first. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/` or `docs/site/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
 - Run `pnpm test:bench` after a change to `benchmarks/enhancers/`. It needs an installed Chrome.
+- Start the site with `pnpm --filter swarupa-docs dev`.
 - Pack a package with `pnpm pack`. `npm pack` ignores the paths in `publishConfig`.
 - Commit as a Conventional Commit with a scope: `feat(swarupa): …`, `docs(site): …`.
 - Add files by path (`git add <paths>`), so that a commit has only the files of its change.
