@@ -6,7 +6,7 @@ test('on, delegate and style work with SVG and MathML elements', async ({ page, 
       <rect role="button" aria-label="Monday" width="50" height="50" />
       <rect role="button" aria-label="Tuesday" x="50" width="50" height="50" />
     </svg>
-    <math><mi>x</mi></math>
+    <math><mi>y</mi></math>
     <output></output>
   </my-chart>`);
   await page.evaluate(() => {
@@ -22,7 +22,14 @@ test('on, delegate and style work with SVG and MathML elements', async ({ page, 
         x.value = event.clientX - svg.getBoundingClientRect().x;
       });
       style(svg, 'opacity', () => (day.value ? 0.5 : 1));
-      style(get('math'), 'opacity', () => (day.value ? 0.25 : 1));
+      const math = get('math') as Element as MathMLElement;
+      style(math, 'opacity', () => (day.value ? 0.25 : 1));
+      delegate(math, 'click', 'mi', (_event, match) => {
+        day.value = match.textContent ?? '';
+      });
+      on(math, 'click', (event) => {
+        x.value = event.detail;
+      });
       text(get('output'), () => `${day.value} ${Math.round(x.value)}`);
     });
   });
@@ -31,4 +38,7 @@ test('on, delegate and style work with SVG and MathML elements', async ({ page, 
   await expect(page.getByRole('status')).toHaveText('Tuesday 75');
   await expect(page.locator('svg')).toHaveCSS('opacity', '0.5');
   await expect(page.locator('math')).toHaveCSS('opacity', '0.25');
+
+  await page.getByText('y', { exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('y 1');
 });

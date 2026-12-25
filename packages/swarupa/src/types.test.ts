@@ -211,7 +211,7 @@ test('the target and the name give the type of the event', () => {
 });
 
 test('delegate gives the match the type of its selector', () => {
-  const check = (host: HTMLElement, svg: SVGSVGElement, selector: string) => {
+  const check = (host: HTMLElement, svg: SVGSVGElement, math: MathMLElement, selector: string) => {
     const stop = delegate(host, 'keydown', '.bar button.open', (event, match) => {
       same<typeof event, KeyboardEvent>(true);
       same<typeof match, HTMLButtonElement>(true);
@@ -222,8 +222,11 @@ test('delegate gives the match the type of its selector', () => {
       same<typeof event, PointerEvent>(true);
       same<typeof match, SVGPathElement>(true);
     });
+    delegate(math, 'click', 'mi', (event) => same<typeof event, PointerEvent>(true));
     delegate(host, 'click', '[data-day]', (_event, match) => same<typeof match, HTMLElement>(true));
     delegate(host, 'click', selector, (_event, match) => same<typeof match, HTMLElement>(true));
+    // @ts-expect-error A plain element does not have the types of the events.
+    delegate(host as Element, 'click', 'button', () => {});
     // @ts-expect-error The window has no elements.
     delegate(window, 'click', 'button', () => {});
   };
