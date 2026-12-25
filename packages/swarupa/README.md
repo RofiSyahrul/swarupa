@@ -62,7 +62,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none.
 4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
 5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so the last work is undone first.
-6. If a cleanup throws an error, `undoWork()` gives the error to `reportError()` and continues.
+6. If a cleanup throws an error, `undoWork()` gives the error to `reportError()` and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
 
 ### Components and the queue
 
@@ -122,7 +122,7 @@ One broken component must not stop the others.
 2. The scope runs the cleanups that the setup added before the error.
 3. The HTML from the server stays on the page, and the queue continues with the next component.
 4. The component counts as active. It thus does not try again when it only moves. It tries again when it leaves and returns in a later task.
-5. If `reportError()` throws an error, as in some tests, the batch stops. The other components go into the next one.
+5. If `reportError()` throws an error, as in some tests, all cleanups of the component still run. Then the batch stops. The other components go into the next one.
 
 ### Listeners
 

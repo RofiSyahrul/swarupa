@@ -58,6 +58,8 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
     });
   };
 
+  // Before the work, because the first run of the effect can throw.
+  onCleanup(scope.dispose);
   scope.run(() => {
     effect(() => {
       reads.value;
@@ -78,6 +80,5 @@ export function bind<Field extends FormField, Name extends keyof Field & FieldPr
       onCleanup(() => observer.disconnect());
     }
   });
-  onCleanup(scope.dispose);
   return scope.dispose;
 }

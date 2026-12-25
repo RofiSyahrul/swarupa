@@ -9,6 +9,8 @@ export interface Owner {
 export interface Scope {
   /** Run `fn` with this scope as the current one. */
   run(fn: Fn): void;
+  /** Run the setup `fn` with this scope. After an error, report it and run all the cleanups. */
+  setUp(fn: Fn): void;
   /** Run all the cleanups, the last one first. */
   dispose(): void;
 }
@@ -46,28 +48,46 @@ export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
   }
 }
 
-/** Run all the cleanups of `owner`, the last one first. */
+/**
+ * Run all the cleanups of `owner`, the last one first. If reportError() throws, the caller gets the
+ * first error at the end.
+ */
 export function undoWork({ cleanups }: Owner) {
   // Not with runAsWork(), which needs a new function for each call.
   const wasWorking = working;
   working = true;
-  try {
-    while (cleanups?.length) {
+  let failure: { error: unknown } | undefined;
+  while (cleanups?.length) {
+    try {
       try {
         cleanups.pop()?.();
       } catch (error) {
         reportError(error);
       }
+    } catch (error) {
+      failure ??= { error };
     }
-  } finally {
-    working = wasWorking;
   }
+  working = wasWorking;
+  if (failure) throw failure.error;
 }
 
 export function createScope(): Scope {
   const owner: Owner = {};
   return {
     run: (fn) => runWith(owner, fn),
+    setUp: (fn) => {
+      try {
+        runWith(owner, fn);
+      } catch (error) {
+        // As the last cleanup, so that undoWork() reports it first and then runs the others.
+        owner.cleanups ??= [];
+        owner.cleanups.push(() => {
+          throw error;
+        });
+        undoWork(owner);
+      }
+    },
     dispose: () => undoWork(owner),
   };
 }

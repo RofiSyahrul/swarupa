@@ -6,7 +6,7 @@ import { flush } from './flush.ts';
 import { inject, provide, type Token } from './inject.ts';
 import { onCleanup } from './scope.ts';
 import { effect, signal } from './signals.ts';
-import { page } from './testing/dom.ts';
+import { page, throwReportedErrors } from './testing/dom.ts';
 
 let reported: unknown[] = [];
 beforeEach(() => {
@@ -390,9 +390,7 @@ test('an effect that moves its component again and again stops with one error', 
 });
 
 test('a loop of moves also stops when the error handler throws', () => {
-  globalThis.reportError = (error) => {
-    throw error;
-  };
+  throwReportedErrors();
   defineParent('throw-parent');
   let runs = 0;
   define('throw-child', ({ host }) => {
