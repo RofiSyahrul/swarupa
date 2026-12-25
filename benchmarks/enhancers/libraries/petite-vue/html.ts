@@ -1,7 +1,7 @@
 /**
  * https://github.com/vuejs/petite-vue#readme has these attributes. `v-for` makes all rows, and does
  * not use rows that are on the page. The `div` is one region for all counters. With 1,000 regions,
- * `unmount()` needs more than 100 times longer.
+ * `unmount()` needs much more time.
  */
 import type { Html } from '../../library.ts';
 

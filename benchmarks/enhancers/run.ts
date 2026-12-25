@@ -66,10 +66,14 @@ export const findLibraries = (folder: string): Record<string, string> =>
   );
 
 async function load(folder: string) {
-  const html = await loadHtml(folder);
+  const [html, code, size] = await Promise.all([
+    loadHtml(folder),
+    bundle(folder),
+    measureSize(folder),
+  ]);
   return {
-    ...(await bundle(folder)),
-    size: await measureSize(folder),
+    ...code,
+    size,
     html: { counters: documentOf(html.counters(counts)), rows: documentOf(html.rows(makeRows(0))) },
   };
 }
@@ -82,6 +86,10 @@ async function measure(browser: Browser, library: Loaded, name: string, one: Cas
   try {
     const page = await context.newPage();
     page.on('pageerror', ({ message }) => errors.push(message));
+    // petite-vue and Stimulus catch an error, and write it to the console.
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
     await page.route(`${ORIGIN}/**`, (route) =>
       route.fulfill(
         new URL(route.request().url()).pathname === '/code.js'

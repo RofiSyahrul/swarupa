@@ -24,12 +24,12 @@ All libraries start from the same elements, classes and text. Each library adds 
 |---|---|
 | `alpine` | The list has only the template of a row. `x-for` always makes new rows, and does not use the rows from the server. |
 | `catalyst` | Each row has an inner element `list-row`, because an action works only in a custom element. |
-| `lit` | The content of each element is in a shadow root, as the documentation of Lit recommends. The server package of Lit writes this HTML. |
-| `petite-vue` | The list has only the template of a row, because `v-for` works as `x-for` does. One `div` is around all counters, because 1,000 separate regions make the removal more than 100 times slower. |
+| `lit` | The content of each element is in a shadow root, as the documentation of Lit recommends. Each row has an inner element `list-row`, which has the class `row`. There is no template, because the code has it. |
+| `petite-vue` | The list has only the template of a row, because `v-for` works as `x-for` does. One `div` is around all counters, because 1,000 separate regions make the removal much slower. |
 
-In these lists of Alpine and petite-vue, a visitor sees no rows until the script runs. "Start a list" and "Memory of 1,000 rows" have the cost of the new rows.
+The lists of Alpine and petite-vue have no rows from the server. Until the script runs, a visitor sees no row with Alpine, and one empty row with petite-vue. "Start a list" and "Memory of 1,000 rows" have the cost of the new rows.
 
-The server package `@lit-labs/ssr` is experimental. Its API can change. Lit without it makes all elements in the browser.
+The server package `@lit-labs/ssr` is experimental. Its API can change. Without it, Lit makes all content in the browser.
 
 `html.test.ts` compares the HTML of each library with the shared HTML.
 
@@ -52,7 +52,7 @@ The server package `@lit-labs/ssr` is experimental. Its API can change. Lit with
 
 ## The size
 
-The size is for the code that a visitor gets for the same work: the components of both pages, and the library code that they use. It is one bundle for each library, minified, with gzip. The code of the runner does not count.
+A visitor gets this code for the same work. It has the components of both pages, and the library code that they use. It is one bundle for each library, minified, with gzip. The code of the runner does not count.
 
 - **Plain JavaScript** shows the size of the components without a library.
 - **This helps small functions.** A bundler removes the functions of Swarupa that no component uses. It cannot remove unused parts of Alpine, Stimulus or petite-vue. A page that uses more functions has a smaller difference.
@@ -67,7 +67,7 @@ The size is for the code that a visitor gets for the same work: the components o
 4. The **script time** ends when the microtasks are complete. The **total time** also has the style and the layout that follow.
 5. The runner compares the page with the expected result.
 6. The runner clicks each button, sends the event, and compares the page again. Counters that left the page must not change.
-7. The runner waits for a later task, because an error can come late.
+7. The runner waits for a later task, because an error can come late. A library can also write its error to the console.
 
 The libraries take turns. The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
 
@@ -87,7 +87,7 @@ A memory case has no clock. It collects the garbage before and after the start, 
 
 `libraries/plain-javascript/` has direct code for each operation. For example, it moves the first row with `list.append(row)`. Most libraries compare two lists instead, because the page gives them only the new list. Plain JavaScript thus does less work in most cases.
 
-Stimulus and Catalyst have no function for lists. Their controllers also change the elements with direct code, so they do less work than Alpine, Lit, petite-vue and Swarupa when a list changes.
+Stimulus and Catalyst have no function for lists. Their controllers also change the elements with direct code. They thus do less work than Alpine, Lit, petite-vue and Swarupa when a list changes.
 
 It is not the fastest possible code. To reverse the rows, it uses one call of `append()`, which works in all browsers. Swarupa uses `moveBefore()` where the browser has it, and Chrome runs this faster.
 
@@ -96,6 +96,6 @@ It is not the fastest possible code. To reverse the rows, it uses one call of `a
 1. Add the package to `dependencies` in `benchmarks/package.json`.
 2. Make a folder in `libraries/`. The runner finds it.
 3. Write its `index.ts` with the functions of `Library` in [`library.ts`](library.ts). Use the code that the documentation of the library recommends. Link to that documentation.
-4. If the library needs other attributes, export its HTML from `html.ts`. Keep the classes `counter`, `row` and `name`, and one `button` and one `output` in each element. An open shadow root can have them.
+4. If the library needs other attributes, export its HTML from `html.ts`. Keep the classes `counter`, `row` and `name`, and one `button` and one `output` in each element. An open shadow root can have them, but without a `slot`.
 5. If the elements are also different, add the exception to `html.test.ts` and to the table above.
 6. Run `pnpm bench enhancers --quick`.

@@ -2,7 +2,6 @@
 import type { Library } from '../../library.ts';
 import * as asleep from '../asleep/index.ts';
 
-/** Returns the function that adds 1. */
 function startCount({ shadowRoot }: Element) {
   const output = shadowRoot?.querySelector('output') as HTMLOutputElement;
   const add = () => {

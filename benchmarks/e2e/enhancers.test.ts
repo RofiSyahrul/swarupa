@@ -58,6 +58,13 @@ for (const [time, name] of [
   });
 }
 
+test('an error that a library writes to the console is an error of the runner', async () => {
+  const names = ['Start 1,000 components'];
+  await assert.rejects(runCases({ libraries: testLibrary('logging'), rounds: 1, names }), {
+    message: `logging, "${names[0]}": The page has an error\nA problem in a component`,
+  });
+});
+
 test('a new library needs only its folder, which can have its own HTML', async () => {
   const names = ['Start 1,000 components', 'Start a list of 1,000 rows'];
   const { results } = await runCases({ libraries: testLibrary('own-html'), rounds: 1, names });

@@ -18,7 +18,6 @@ function packageOf(file: string): string | undefined {
   return undefined;
 }
 
-/** Bundle and minify `source` for production. */
 async function buildCode(source: string) {
   const { output } = await build({
     input: ENTRY,

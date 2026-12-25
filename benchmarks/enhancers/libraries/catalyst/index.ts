@@ -3,6 +3,7 @@
  * https://github.github.io/catalyst/guide/targets have the form without decorators.
  * https://github.github.io/catalyst/guide/lifecycle-hooks has the listener on the document.
  * Catalyst has no function for lists, so the controller changes the elements itself.
+ * The targets are public, as in the documentation.
  */
 import { controller, findTarget, findTargets } from '@github/catalyst';
 import type { Row } from '../../data.ts';

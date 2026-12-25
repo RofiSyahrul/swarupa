@@ -2,7 +2,7 @@
 
 const ITEMS = '.counter, .row';
 
-/** Where the element has its content. */
+/** Where the element has its content. No library here uses a slot, which needs both. */
 const rootOf = (element: Element): ParentNode => element.shadowRoot ?? element;
 
 export function findItems(): Element[] {
