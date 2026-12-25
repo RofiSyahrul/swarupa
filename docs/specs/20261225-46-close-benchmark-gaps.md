@@ -14,10 +14,10 @@ The user skipped both gates for this issue. The agent made all these decisions.
 3. **`pnpm bench:compare <old> <new>` compares two files of the same benchmark.** It is not a part of `pnpm bench`, because pnpm starts that command in `benchmarks/`, where a path from the root is wrong.
 4. **The code has the limits, and the skill does not repeat them.** A median differs if it changed by more than 10% of the old one, and a time also by more than 0.02 ms.
 5. **A median that only one file has also differs.** A new case or library is then not hidden.
-6. **A difference is a normal result, with exit code 0.** Only a wrong file is an error. Slower code is not always a defect, and the agent must explain each difference.
+6. **A difference is a normal result, with exit code 0.** Only a wrong file is an error, also two files of the same run. Slower code is not always a defect, and the agent must explain each difference.
 7. **The command also prints each change of the commit, the versions, the runtime and the computer.** These are the possible causes of a difference.
-8. **Both recorded files have the same commit.** If one benchmark fails, the other file stays, and only the failed one runs again. If the correction needs a commit, both start again.
-9. **Without old results, the skill skips that comparison. Without a page, the pull request has the text about each loss.** The recorded results do not wait for the documentation.
+8. **Both recorded files have the same commit.** If one benchmark fails, the other file stays, and only the failed one runs again. If the correction needs a commit, both start again. A failure without a known cause gets one more run, and then the agent stops.
+9. **Without old results, the skill skips that comparison. Without a page, the pull request has the text about each loss.** The recorded results do not wait for the documentation. Swarupa loses a case when another column has a lower median, also plain JavaScript.
 
 ## Out of scope
 
