@@ -210,8 +210,9 @@ function addLink(source: Source, seen: unknown) {
   const { cursor, run } = reader;
   const next = cursor ? cursor.nextSource : reader.firstSource;
   // First, because most reads end here. A stopped reader has no links, so `next` is empty. Two links
-  // in sequence never have the same source, so the cursor cannot have this one.
-  if (next?.source === source) {
+  // in sequence never have the same source, so the cursor cannot have this one. V8 is slower with
+  // `next?.source` here.
+  if (next !== undefined && next.source === source) {
     if (source.readBy === run) return;
     source.readBy = run;
     next.seen = seen;
