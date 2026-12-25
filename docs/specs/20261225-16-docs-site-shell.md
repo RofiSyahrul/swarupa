@@ -1,6 +1,6 @@
 # A reader can move through the site and search it
 
-**Status:** planned. **Issue:** #16
+**Status:** implemented. **Issue:** #16
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md), [0014](../adr/0014-lint-package.md)
 
 There was no site. `apps/docs` is now an Astro site with a menu, a search and a theme button. Swarupa runs all of them.
@@ -64,8 +64,8 @@ apps/docs/src/
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| All interactive parts are Swarupa components. No other UI library is in the browser code. | A test reads each script of the site. Each one calls `define()`, and imports only `swarupa`, `astro:actions` and files of the site. The script of the theme is the one exception. | |
-| `pnpm lint` checks the components with both rules of `swarupa-lint`. | A class component, and a selector that is not in the markup, each make `pnpm lint` fail. | |
-| The pages are readable without JavaScript. | Browser tests without JavaScript: each page shows its text and its menu at 390 and 1440 px, and the form filters `/cities`. | |
-| The search, the menu and the theme button work with a keyboard and a screen reader. | Browser tests use only the keyboard, and check roles, names, states, focus and status texts, also after a navigation. No real screen reader. | |
-| Browser tests check each page at phone and desktop width, in light and dark, for errors, horizontal scrolling and accessibility. | A test gets the pages from the build. It opens each one at 390 and 1440 px, in both themes and three browsers, with a strict CSP and axe. | |
+| All interactive parts are Swarupa components. No other UI library is in the browser code. | A test reads each script of the site. Each one calls `define()`, and imports only `swarupa`, `astro:actions` and files of the site. The script of the theme is the one exception. | `browser-code.test.ts`: "each script of the site is a Swarupa component without another library" and "the markup has no other script, except the one that applies the theme". |
+| `pnpm lint` checks the components with both rules of `swarupa-lint`. | A class component, and a selector that is not in the markup, each make `pnpm lint` fail. | A class in `zz.client.ts`: "Make a component with define() from swarupa, not with a class". `.massage` in `theme-button.client.ts`: "is not in theme-button.astro". Without the defects: "The selectors of 5 scripts are in the markup". |
+| The pages are readable without JavaScript. | Browser tests without JavaScript: each page shows its text and its menu at 390 and 1440 px, and the form filters `/cities`. | `no-javascript.test.ts` passes in Chromium, Firefox and WebKit. |
+| The search, the menu and the theme button work with a keyboard and a screen reader. | Browser tests use only the keyboard, and check roles, names, states, focus and status texts, also after a navigation. No real screen reader. | `shell.test.ts` and `landing.test.ts` pass in the three browsers. WebKit skips the test of the first Tab key, because Safari moves to links only with a setting of macOS. |
+| Browser tests check each page at phone and desktop width, in light and dark, for errors, horizontal scrolling and accessibility. | A test gets the pages from the build. It opens each one at 390 and 1440 px, in both themes and three browsers, with a strict CSP and axe. | `pages.test.ts` passes: 318 browser tests passed, 3 skipped. A wide footer, a weak color and a missing image each made it fail. |
