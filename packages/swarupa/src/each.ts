@@ -19,13 +19,33 @@ function readList(list: HTMLElement) {
 }
 
 /** Put `element` after `previous`. A row that is already in the list keeps the focus. */
-function placeAfter(previous: Element, element: HTMLElement) {
+function placeAfter(previous: Element, element: Element) {
   const list = previous.parentElement;
   // Some browsers do not have moveBefore(). The browser does not permit it for a new element.
   if (list && element.parentElement === list && 'moveBefore' in list) {
     list.moveBefore(element, previous.nextSibling);
   } else {
     previous.after(element);
+  }
+}
+
+/**
+ * The row that `current` must follow, if all the rows from `ids[index]` to there have their correct
+ * sequence already. New rows are not on the page, so `elements` does not have them.
+ */
+function findPlace(
+  current: Element,
+  ids: readonly string[],
+  index: number,
+  elements: ReadonlyMap<string, Element>,
+) {
+  let last: Element | undefined;
+  for (let i = index; i < ids.length; i++) {
+    const element = elements.get(ids[i] as string);
+    if (!element) continue;
+    if (element === current) return last;
+    if (last && last.nextElementSibling !== element) return;
+    last = element;
   }
 }
 
@@ -81,10 +101,23 @@ export function each<T>(
       else element.remove();
     }
 
+    const ids = [...next.keys()];
+    let index = 0;
+    let staying: Element | undefined;
     let previous: Element = template;
     for (const [id, value] of next) {
       const row = rows.get(id);
       const element = row?.element ?? elements.get(id) ?? newElement(id);
+      const current = previous.nextElementSibling;
+      // If only `current` is in the way, it moves, and not all the rows after it.
+      if (current?.nextElementSibling === element && current !== staying) {
+        const place = findPlace(current, ids, index, elements);
+        // When two neighbors change places, the second one moves up, and the first one keeps the focus.
+        if (place && place !== element) placeAfter(place, current);
+        // Without this, each row that moves up looks for the place again.
+        else staying = current;
+      }
+      index++;
       if (previous.nextElementSibling !== element) placeAfter(previous, element);
       previous = element;
       if (row) row.item.value = value;

@@ -69,6 +69,72 @@ test('each does not move the other rows when it removes one', () => {
   assert.equal(observer.takeRecords().length, 1);
 });
 
+/** Show `before`, change the items to `after`, and return the keys on the page and of the moved rows. */
+function change(before: string, after: string, html = listHtml()) {
+  const list = page(html);
+  const tasks = signal([...before].map((id) => task(id)));
+  showTasks(list, tasks);
+  const observer = new MutationObserver(() => {});
+  observer.observe(list, { childList: true });
+  tasks.value = [...after].map((id) => task(id));
+  flush();
+  const keysOf = (elements: Iterable<unknown>) =>
+    [...elements].map((element) => (element as HTMLElement).dataset.key ?? '-').join('');
+  // A row that moves is in the records two times: the page loses it, then gets it.
+  const moved = observer
+    .takeRecords()
+    .flatMap(({ addedNodes }) => [...addedNodes])
+    .filter((node) => before.includes((node as HTMLElement).dataset.key ?? '-'));
+  return { keys: keysOf(list.querySelectorAll(':scope > :not(template)')), moved: keysOf(moved) };
+}
+
+test('only the first row moves when it becomes the last one', () => {
+  assert.deepEqual(change('abcde', 'bcdea'), { keys: 'bcdea', moved: 'a' });
+});
+
+test('a row that moves down to the middle does not move the others', () => {
+  assert.deepEqual(change('abcde', 'bcade'), { keys: 'bcade', moved: 'a' }, 'to the middle');
+  assert.deepEqual(change('abcde', 'acdbe'), { keys: 'acdbe', moved: 'b' }, 'from the middle');
+});
+
+test('a row that moves up does not move the others', () => {
+  assert.deepEqual(change('abcde', 'eabcd'), { keys: 'eabcd', moved: 'e' }, 'to the start');
+  assert.deepEqual(change('abcde', 'adbce'), { keys: 'adbce', moved: 'd' }, 'up');
+});
+
+test('when two neighbors change places, only the second one moves', () => {
+  assert.deepEqual(change('abcd', 'bacd'), { keys: 'bacd', moved: 'b' });
+});
+
+test('one row moves alone also when other rows come and go', () => {
+  assert.deepEqual(change('abcde', 'bceax'), { keys: 'bceax', moved: 'a' });
+  assert.deepEqual(change('abcde', 'bcexa'), { keys: 'bcexa', moved: 'a' });
+  assert.deepEqual(change('abcde', 'xbcea'), { keys: 'xbcea', moved: 'a' });
+});
+
+test('a reversed list moves each row one time at most', () => {
+  assert.deepEqual(change('abcde', 'edcba'), { keys: 'edcba', moved: 'edcb' });
+});
+
+/** Each sequence of some of `keys`, also the empty one. */
+function sequencesOf(keys: string): string[] {
+  const longer = [...keys].flatMap((key) =>
+    sequencesOf(keys.replace(key, '')).map((rest) => key + rest),
+  );
+  return ['', ...longer];
+}
+
+test('each change of the sequence gives the correct rows, and the elements after them stay there', () => {
+  const html = listHtml('<li class="end"></li>');
+  const sequences = sequencesOf('abcdex');
+  assert.equal(sequences.length, 1957);
+  for (const after of sequences) {
+    const { keys, moved } = change('abcde', after, html);
+    assert.equal(keys, `${after}-`);
+    assert.equal(new Set(moved).size, moved.length, `${after}: no row moves two times`);
+  }
+});
+
 test('each keeps the rows from the server, and writes nothing when they are the same', () => {
   const list = page(listHtml(rowHtml('a') + rowHtml('b')));
   const before = rows(list);
