@@ -30,6 +30,7 @@ function mustWaitForPage(): boolean {
 
 export function enqueue(job: Job) {
   queue.add(job);
+  // Without this check, each component in a long page would start an empty batch.
   if (!mustWaitForPage()) requestBatch();
 }
 
@@ -39,13 +40,13 @@ function byDocumentOrder(a: Job, b: Job): number {
 }
 
 /**
- * Stop the components that left the page, then start the others in document order. While the page
- * loads, all of them wait.
+ * Stop the components that left the page, then start the others in document order. While the browser
+ * loads the HTML, all of them wait.
  */
 export function runQueue() {
   runBatch(runQueue, () => {
     let jobs: Job[] = [];
-    // A shared value can start a batch while the page loads.
+    // A shared value can start a batch while the browser loads the HTML.
     if (!mustWaitForPage()) {
       jobs = [...queue];
       queue = new Set();

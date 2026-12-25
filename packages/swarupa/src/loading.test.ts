@@ -22,7 +22,7 @@ function endLoading() {
   document.dispatchEvent(new Event('readystatechange'));
 }
 
-test('components wait while the page loads, then start one time in document order', async () => {
+test('components wait while the browser loads the HTML, then start one time in document order', async () => {
   const log: string[] = [];
   const setup = ({ host }: { host: HTMLElement }) => {
     log.push(host.localName);
@@ -49,7 +49,7 @@ test('components wait while the page loads, then start one time in document orde
   assert.equal(log.length, 2);
 });
 
-test('a component that leaves while the page loads does not start', async () => {
+test('a component that leaves while the browser loads the HTML does not start', async () => {
   const log: string[] = [];
   define('loading-visit', () => {
     log.push('setup');
@@ -61,7 +61,7 @@ test('a component that leaves while the page loads does not start', async () => 
   assert.deepEqual(log, []);
 });
 
-test('effects and shared values outside a component do not wait for the page', () => {
+test('effects and shared values outside a component do not wait for the HTML', () => {
   const token: Token<string> = Symbol('token');
   const parent = page('<div><p></p></div>');
   const count = signal(1);
@@ -76,7 +76,7 @@ test('effects and shared values outside a component do not wait for the page', (
   assert.deepEqual(seen, ['1 undefined', '2 value']);
 });
 
-test('a component that leaves just before document.open() stops after the page loaded', async () => {
+test('a component that leaves just before document.open() stops after the HTML is complete', async () => {
   const log: string[] = [];
   define('loading-replaced', () => {
     onCleanup(() => log.push('cleanup'));

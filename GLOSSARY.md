@@ -28,7 +28,7 @@ A function that undoes work.
 _Avoid_: Destructor, teardown
 
 **Queue**:
-The list of components that must start or stop in the next microtask.
+The list of components that must start or stop in the next microtask. While the browser loads the HTML, they stay in it.
 _Avoid_: Scheduler
 
 **Batch**:

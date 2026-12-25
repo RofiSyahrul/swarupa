@@ -33,7 +33,10 @@ export function createContext<Host extends HTMLElement>(host: Host): Context<Hos
   return { host, get, query, queryAll };
 }
 
-/** Register a component. `setup` runs in a microtask when an element with this tag comes on the page. */
+/**
+ * Register a component. `setup` runs in a microtask when an element with this tag comes on the page,
+ * but not before the browser read all the HTML of the page.
+ */
 export function define<Tag extends string>(
   tag: Tag,
   setup: (context: Context<ElementOf<Tag>>) => void,

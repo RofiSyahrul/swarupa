@@ -20,9 +20,9 @@ define('slow-counter', ({ host, get }) => {
     count.value++;
   });
 });
-// After the microtask in which the setup of a component on the page can run.
+// This runs after the microtask that can start a component.
 setTimeout(() => {
-  globalThis.stateAfterDefine = document.readyState;
+  globalThis.afterDefine = [document.readyState, document.querySelector('#first')?.innerHTML];
   fetch('/send-second-part', { method: 'POST' });
 });`;
 
@@ -40,7 +40,8 @@ const SECOND_PART = `<button>Add to first</button><output aria-label="First"></o
 
 declare global {
   var started: string[];
-  var stateAfterDefine: DocumentReadyState;
+  /** The state of the page, and the content of the first component. */
+  var afterDefine: [DocumentReadyState, string | undefined];
 }
 
 /** Sends the second part of the page only when the page asks for it. */
@@ -76,7 +77,7 @@ for (const [name, script] of Object.entries(SCRIPTS)) {
     const server = await startServer(script);
     try {
       await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
-      expect(await page.evaluate(() => stateAfterDefine)).toBe('loading');
+      expect(await page.evaluate(() => afterDefine)).toEqual(['loading', '']);
       expect(await page.evaluate(() => started)).toEqual(['first', 'second']);
       for (const id of ['first', 'second']) {
         const output = page.getByRole('status', { name: id });

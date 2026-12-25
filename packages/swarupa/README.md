@@ -32,7 +32,7 @@ define('save-button', ({ host, get }) => {
 | `fromAttr(element, name)` | A read-only signal with the text of an attribute, or `null` without the attribute. It follows changes by other code. Stops with the current scope. |
 | `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
 | `untracked(fn)` | Calls `fn` and returns its result. The current effect or computed value does not follow the signals that `fn` reads. |
-| `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. While the page loads, setups still wait. Throws an error in a setup, an effect, a computed value or a cleanup. |
+| `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. While the browser loads the HTML, components do not start or stop. Throws an error in a setup, an effect, a computed value or a cleanup. |
 | `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
 | `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
 | `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
@@ -69,7 +69,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 `src/define.ts` connects a setup function to an element. `src/queue.ts` decides when the setup runs.
 
 1. The browser tells an element when it comes on the page and when it leaves. Each time, the element adds a job to one queue that all components share.
-2. The first job in an empty queue starts a microtask. The other jobs join the same batch.
+2. The first job in an empty queue starts a microtask. The other jobs join the same batch. While the browser loads the HTML, the microtask comes later, as the text below says.
 3. The microtask starts after the current code, before the browser paints. It takes the list and empties the queue. A component that a setup adds thus goes into a new batch.
 4. Elements that are not on the page now stop: their scope runs its cleanups.
 5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
@@ -83,7 +83,7 @@ While the browser loads the HTML, a component can be on the page without its con
 
 ### Flush
 
-`flush()` in `src/flush.ts` runs the two waiting lists now: first the components, then the effects. It repeats this until both are empty. While the page loads, the components [stay in the queue](#components-and-the-queue).
+`flush()` in `src/flush.ts` runs the two waiting lists now: first the components, then the effects. It repeats this until both are empty. While the browser loads the HTML, it runs only the effects, and the components [stay in the queue](#components-and-the-queue).
 
 1. A call in a setup, an effect, a computed value or a cleanup is an error. The current work is not complete there, so `flush()` cannot do all the waiting work.
 2. The error goes the same way as each other error in that code. The other components and effects continue.
