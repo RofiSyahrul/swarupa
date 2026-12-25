@@ -1,6 +1,6 @@
 # A component that fails undoes all its work
 
-**Status:** planned. **Issue:** #37
+**Status:** implemented. **Issue:** #37
 
 When `reportError()` throws an error, a component that fails keeps some of its work. After an error in a setup, no cleanup runs. After an error in a cleanup, the other cleanups do not run. Now all of them run. In a browser, `reportError()` does not throw, so this is a problem of tests.
 
@@ -25,6 +25,6 @@ The user skipped both gates. The user did not approve these decisions one by one
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| After an error in a setup, all cleanups of that component run. | `errors.test.ts`: the cleanups run in the same `flush()`, also for effects, rows and `bind()`. The caller gets the error of the setup. | |
-| After an error in a cleanup, the other cleanups of that component run. | `errors.test.ts`: the other cleanups run in the same `flush()`, also for effects and rows. The provided values stop in the next batch. The caller gets the first error. | |
-| Tests prove both with a `reportError()` that throws. | The new tests fail without the change, and pass with it. | |
+| After an error in a setup, all cleanups of that component run. | `errors.test.ts`: the cleanups run in the same `flush()`, also for effects, rows and `bind()`. The caller gets the error of the setup. | The tests "… after an error in the setup …" and "bind() stops …" pass. In Chromium 161, Firefox 162 and WebKit 27.2, a listener of the setup did not answer a click. With the build of `main`, it did. |
+| After an error in a cleanup, the other cleanups of that component run. | `errors.test.ts`: the other cleanups run in the same `flush()`, also for effects and rows. The provided values stop in the next batch. The caller gets the first error. | The tests "… after an error in a cleanup …", "… in its cleanup …" and "all provided values stop …" pass. In the same browsers, the cleanups of both rows ran, and the listener did not answer a click. With the build of `main`, no row stopped, and the listener answered. |
+| Tests prove both with a `reportError()` that throws. | The new tests fail without the change, and pass with it. | With the source of `main`, the 9 new tests in `errors.test.ts` failed. With the change, all 357 tests of the repo pass. |
