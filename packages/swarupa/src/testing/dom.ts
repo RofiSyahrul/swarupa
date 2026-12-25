@@ -15,3 +15,10 @@ export function page(html: string): HTMLElement {
  * Without it, user-event uses the global document from import time, before happy-dom makes it.
  */
 export const setupUser = (): UserEvent => userEvent.setup({ document });
+
+/** `reportError()` throws, as in Node without a `reportError()`. */
+export function throwReportedErrors(): void {
+  globalThis.reportError = (error) => {
+    throw error;
+  };
+}

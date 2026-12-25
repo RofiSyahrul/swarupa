@@ -12,13 +12,13 @@ The user skipped both gates. The user did not approve these decisions one by one
 2. **If more than one call of `reportError()` throws, the caller gets the first error.** The first error is usually the cause of the others.
 3. **The error of a setup goes to `reportError()` before the cleanups run.** This is the sequence of today, and a log shows the cause first.
 4. **All the work of the component counts, not only its own calls of `onCleanup()`.** An effect, a row of `each()` or a `bind()` that stays active is also work that nobody undoes.
-5. **A value of `provide()` that still waits after the error stops in the next batch.** Such values stop at the end of a batch, and the error stops that batch.
+5. **A value of `provide()` that still waits after the error stops in the next batch.** Such values stop at the end of a batch, and the error stops that batch. All values that wait stop together. One batch for each value can reach the limit of 100 batches in a row.
 6. **There is no changeset.** #23 adds the tool for changesets.
 
 ## Out of scope
 
 - The tool for changesets → #23
-- An error in the cleanup of one row, when the list changes and the component stays: the other rows that leave stop at the next change → not planned
+- An error in the cleanup of a row, when the component stays on the page → #58
 - `reportError()` can get the same error again from an outer scope, when it throws → not planned
 
 ## Checks

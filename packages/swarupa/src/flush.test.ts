@@ -7,7 +7,7 @@ import { on } from './events.ts';
 import { flush } from './flush.ts';
 import { onCleanup } from './scope.ts';
 import { computed, effect, signal, untracked } from './signals.ts';
-import { page, setupUser } from './testing/dom.ts';
+import { page, setupUser, throwReportedErrors } from './testing/dom.ts';
 
 const REFUSED =
   /^Error: flush\(\) cannot run in a setup, an effect, a computed value or a cleanup$/;
@@ -260,13 +260,6 @@ test('flush in the error handler of the page does not start a new component befo
   assert.match(log[0] ?? '', REFUSED);
   assert.deepEqual(log.slice(1), ['waiting', 'added']);
 });
-
-/** `reportError()` throws, as in Node without a `reportError()`. */
-function throwReportedErrors() {
-  globalThis.reportError = (error) => {
-    throw error;
-  };
-}
 
 test('the components after an error in a setup start in the next batch, in document order', () => {
   const log: string[] = [];

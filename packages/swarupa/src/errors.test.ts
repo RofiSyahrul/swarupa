@@ -7,7 +7,7 @@ import { flush } from './flush.ts';
 import { inject, provide, type Token } from './inject.ts';
 import { onCleanup } from './scope.ts';
 import { effect, signal } from './signals.ts';
-import { page } from './testing/dom.ts';
+import { page, throwReportedErrors } from './testing/dom.ts';
 
 test('a setup that throws is reported and cleaned up, and the next component sets up', async () => {
   const log: string[] = [];
@@ -27,13 +27,6 @@ test('a setup that throws is reported and cleaned up, and the next component set
   assert.deepEqual(reported, [failure]);
   assert.deepEqual(log, ['broken: cleanup', 'good: setup']);
 });
-
-/** `reportError()` throws, as in Node without a `reportError()`. */
-function throwReportedErrors() {
-  globalThis.reportError = (error) => {
-    throw error;
-  };
-}
 
 test('all cleanups run after an error in a setup, also when reportError() throws', () => {
   const log: string[] = [];
@@ -76,6 +69,24 @@ test('all cleanups run after an error in a cleanup, also when reportError() thro
 
   flush();
   assert.deepEqual(log, ['third', 'second', 'first'], 'each cleanup runs one time');
+});
+
+test('an effect stops after an error in the setup, also when reportError() throws', () => {
+  const count = signal(1);
+  const seen: number[] = [];
+  define('halfway-card', () => {
+    effect(() => {
+      seen.push(count.value);
+    });
+    throw new Error('broken setup');
+  });
+  page('<halfway-card></halfway-card>');
+  throwReportedErrors();
+  assert.throws(flush, /broken setup/);
+
+  count.value = 2;
+  flush();
+  assert.deepEqual(seen, [1]);
 });
 
 test('an effect stops after an error in its cleanup, also when reportError() throws', () => {
@@ -175,10 +186,30 @@ test('all provided values stop after an error in one, also when reportError() th
   flush();
   element.remove();
   throwReportedErrors();
-  // Each error stops a batch, and the other values stop in the next one.
-  assert.throws(flush, /broken Symbol\(third\)/);
-  assert.throws(flush, /broken Symbol\(second\)/);
-  assert.throws(flush, /broken Symbol\(first\)/);
-  flush();
+  assert.throws(flush, /broken Symbol\(third\)/, 'the caller gets the first error');
   assert.deepEqual(log, ['Symbol(third)', 'Symbol(second)', 'Symbol(first)']);
+});
+
+test('the provided values stop after an error in a cleanup, also when reportError() throws', () => {
+  const log: string[] = [];
+  const token: Token<string> = Symbol('name');
+  define('failing-giver', ({ host }) => {
+    provide(host, token, () => {
+      onCleanup(() => log.push('value'));
+      return 'name';
+    });
+    onCleanup(() => {
+      throw new Error('broken cleanup');
+    });
+  });
+  define('failing-taker', ({ host }) => {
+    assert.equal(inject(host, token).value, 'name');
+  });
+  const element = page('<failing-giver><failing-taker></failing-taker></failing-giver>');
+  flush();
+  element.remove();
+  throwReportedErrors();
+  assert.throws(flush, /broken cleanup/);
+  flush();
+  assert.deepEqual(log, ['value']);
 });

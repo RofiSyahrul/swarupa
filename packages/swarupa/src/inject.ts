@@ -1,7 +1,8 @@
 import { nameOf } from './name.ts';
 import { afterBatch, requestBatch } from './queue.ts';
-import { createScope, onCleanup } from './scope.ts';
+import { createScope, onCleanup, undoWork } from './scope.ts';
 import { computed, signal } from './signals.ts';
+import type { Fn } from './types.ts';
 
 declare const typeOfValue: unique symbol;
 
@@ -19,6 +20,16 @@ interface Shared<T = unknown> {
 /** The shared values of each element. The browser can free an element with its values. */
 const provided = new WeakMap<Element, Map<unknown, Shared>>();
 
+/** The functions that stop the values whose scope went away. */
+const leaving: Fn[] = [];
+
+/** Stop these values together, so that an error in one does not keep the others. */
+const stopLeaving = () => {
+  afterBatch.delete(stopLeaving);
+  // undoWork() starts at the end and empties the list.
+  undoWork({ cleanups: leaving.reverse() });
+};
+
 /**
  * Share the result of `fn` with the components inside `host`, until the current scope goes away.
  * They get it with `inject()` and the same token.
@@ -33,17 +44,8 @@ export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() =>
   onCleanup(() => {
     ofHost.delete(token);
     // Not now: the cleanups of the children can still use the value.
-    const stop = () => {
-      afterBatch.delete(stop);
-      try {
-        scope.dispose();
-      } catch (error) {
-        // This error stops the batch. The other values stop in the next one.
-        requestBatch();
-        throw error;
-      }
-    };
-    afterBatch.add(stop);
+    leaving.push(scope.dispose);
+    afterBatch.add(stopLeaving);
     requestBatch();
   });
 }
