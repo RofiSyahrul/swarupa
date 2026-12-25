@@ -1,6 +1,6 @@
 /**
- * Compare HTML enhancers with plain JavaScript in Chrome. Prints a table of medians, and writes a
- * JSON file. `README.md` has the method.
+ * Compare HTML enhancers with plain JavaScript in Chrome. Prints the medians and the sizes, and
+ * writes a JSON file. `README.md` has the method.
  * Usage: pnpm bench enhancers [--quick | --record]
  */
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ const options = readOptions();
 const rounds = options.quick ? 1 : 25;
 
 const { date, commit, computer } = describeRun();
-const { chrome, packages, results } = await runCases({
+const { chrome, packages, sizes, results } = await runCases({
   libraries: findLibraries(join(import.meta.dirname, 'libraries')),
   rounds,
 });
@@ -39,10 +39,14 @@ console.log(
 console.table(tableOf('ms'));
 console.log('Median JavaScript memory in KB');
 console.table(tableOf('bytes'));
+console.log(
+  'Size in bytes: the components and the library code that they use, minified, with gzip',
+);
+console.table({ size: sizes });
 
 const file = writeResults(
   'enhancers',
-  { date, commit, packages, runtime: { chrome }, computer, rounds, cases: results },
+  { date, commit, packages, sizes, runtime: { chrome }, computer, rounds, cases: results },
   options,
 );
 console.log(`✓ All libraries passed the check of each case: ${file}`);

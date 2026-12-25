@@ -33,6 +33,7 @@ for (const [library, names] of [
   ['idle', [...ROWS, REMOVE]],
   ['late', [...START, ...ROWS, REMOVE]],
   ['leaking', [REMOVE]],
+  ['shadow', [...ROWS, REMOVE]],
 ] as const) {
   for (const name of names) {
     test(`the library "${library}" fails in "${name}"`, async () => {
@@ -57,6 +58,13 @@ for (const [time, name] of [
   });
 }
 
+test('an error that a library writes to the console is an error of the runner', async () => {
+  const names = ['Start 1,000 components'];
+  await assert.rejects(runCases({ libraries: testLibrary('logging'), rounds: 1, names }), {
+    message: `logging, "${names[0]}": The page has an error\nA problem in a component`,
+  });
+});
+
 test('a new library needs only its folder, which can have its own HTML', async () => {
   const names = ['Start 1,000 components', 'Start a list of 1,000 rows'];
   const { results } = await runCases({ libraries: testLibrary('own-html'), rounds: 1, names });
@@ -66,15 +74,41 @@ test('a new library needs only its folder, which can have its own HTML', async (
   );
 });
 
+test('a library can have its elements in open shadow roots', async () => {
+  const names = [...START, ...COUNTERS];
+  const { results } = await runCases({ libraries: testLibrary('shadow'), rounds: 1, names });
+  assert.deepEqual(
+    results.map(({ name }) => name),
+    names,
+  );
+});
+
+/** The packages in the page of each library. */
+const PACKAGES = {
+  alpine: ['alpinejs'],
+  catalyst: ['@github/catalyst'],
+  lit: ['@lit-labs/ssr-client', '@lit/reactive-element', 'lit-element', 'lit-html', 'lit'],
+  'petite-vue': ['petite-vue'],
+  'plain-javascript': [],
+  stimulus: ['@hotwired/stimulus'],
+  swarupa: ['swarupa'],
+};
+
+const namesOf = (packages: string[]) => packages.map((one) => one.slice(0, one.lastIndexOf('@')));
+
 // `pnpm bench --quick` runs all cases of the real libraries.
 test('the result has the medians, each round and the packages of each library', async () => {
   const names = ['Update one value, 100 times in sequence', 'Memory of 1,000 rows'];
-  const { results, packages } = await runCases({
+  const { results, packages, sizes } = await runCases({
     libraries: findLibraries(LIBRARIES),
     rounds: 2,
     names,
   });
-  assert.deepEqual(packages, { 'plain-javascript': [], swarupa: ['swarupa@0.0.0'] });
+  assert.deepEqual(
+    Object.entries(packages).map(([library, all]) => [library, namesOf(all)]),
+    Object.entries(PACKAGES),
+  );
+  assert.deepEqual(Object.keys(sizes), Object.keys(packages));
   assert.deepEqual(
     results.map(({ name, unit }) => [name, unit]),
     [
@@ -84,7 +118,7 @@ test('the result has the medians, each round and the packages of each library', 
   );
   const keys = [['script', 'total'], ['bytes']];
   for (const [index, { libraries }] of results.entries()) {
-    assert.deepEqual(Object.keys(libraries), ['plain-javascript', 'swarupa']);
+    assert.deepEqual(Object.keys(libraries), Object.keys(PACKAGES));
     for (const { rounds, ...medians } of Object.values(libraries)) {
       assert.equal(rounds.length, 2);
       for (const numbers of [medians, ...rounds]) {
