@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { bind } from './bind.ts';
 import { type Context, define } from './define.ts';
 import { fromAttr } from './from-attr.ts';
+import { inject, provide, type Token } from './inject.ts';
 import { prop } from './prop.ts';
 import { computed, signal, untracked } from './signals.ts';
 import './testing/dom.ts';
@@ -121,6 +122,29 @@ test('bind accepts only a signal with the type of the property', () => {
     bind(get('input'), 'placeholder', name);
     // @ts-expect-error A class does not give the type of an input.
     bind(get('.name'), 'value', name);
+  };
+  assert.ok(check);
+});
+
+test('a token connects the type of the provided value with the type of the signal', () => {
+  const theme: Token<'light' | 'dark'> = Symbol('theme');
+  const check = (host: HTMLElement) => {
+    provide(host, theme, () => 'dark');
+    // @ts-expect-error The token does not permit this text.
+    provide(host, theme, () => 'blue');
+    // @ts-expect-error The second argument is a function.
+    provide(host, theme, 'dark');
+    const mode = inject(host, theme);
+    same<typeof mode.value, 'light' | 'dark' | undefined>(true);
+    // @ts-expect-error The signal is read-only.
+    mode.value = 'light';
+    // @ts-expect-error A text is not a token.
+    inject(host, 'theme');
+    // @ts-expect-error The token is for a different type.
+    const size: Token<number> = theme;
+    // @ts-expect-error A parent could then provide a text that the child does not expect.
+    const any: Token<string> = theme;
+    return [size, any];
   };
   assert.ok(check);
 });

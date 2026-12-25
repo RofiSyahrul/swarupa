@@ -40,6 +40,9 @@ define('save-button', ({ host, get }) => {
 | `bind(element, property, signal)` | Keeps `value`, `valueAsNumber` or `checked` of an input equal to a signal, in both directions. The signal wins at the start. Returns a function that stops it. |
 | `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
+| `provide(host, token, fn)` | Shares the result of `fn` with the components inside `host`. Stops with the current scope. |
+| `inject(host, token)` | A read-only signal with the value of the nearest parent that provides one for the token, or `undefined`. |
+| `Token<T>` | The type of a token: a symbol that names a shared value. |
 | `readJson(root, name)` | Reads the JSON that the build put in `<script type="application/json" data-json="<name>">`. |
 
 There is no `batch()`. A change never starts an effect immediately: the effect waits for a microtask or for `flush()`. Many changes thus start an effect only one time.
@@ -72,7 +75,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
 6. Before each start, the queue checks again that the element is on the page. The setup of a parent can remove a child.
 
-**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first.
+**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. [Shared values](#shared-values) work in each sequence.
 
 ### Flush
 
@@ -104,7 +107,7 @@ The queue does not look at the events. It looks at the position of the element w
 
 | In the microtask | Not active | Active |
 |---|---|---|
-| On the page | Run the setup | Do nothing. The element only moved. |
+| On the page | Run the setup | Keep the state. The element only moved. |
 | Not on the page | Do nothing | Run the cleanups |
 
 Each component has one job, and the queue is a `Set`. A moved element is thus in the queue one time.
@@ -288,6 +291,40 @@ bind(input, 'value', name);
 - `bind()` does not follow code that writes the property of the input. Write the signal. Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
 - Call `bind()` when the input is on the page. Without that, or after a move into another shadow root, it does not see a form reset.
 - `bind()` does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs.
+
+### Shared values
+
+`provide()` and `inject()` in `src/inject.ts` give a value to the components inside a host, without a property on each one. The two components use the same token:
+
+```ts
+import { define, inject, provide, signal, text, type Token } from 'swarupa';
+
+const theme: Token<'light' | 'dark'> = Symbol('theme');
+
+define('theme-box', ({ host }) => {
+  const mode = signal<'light' | 'dark'>('dark');
+  provide(host, theme, () => mode.value);
+});
+
+define('theme-label', ({ host, get }) => {
+  const mode = inject(host, theme);
+  text(get('output'), () => mode.value ?? 'none');
+});
+```
+
+1. `provide()` keeps a computed value for the element and the token in a `WeakMap`. The children thus follow the signals that `fn` reads.
+2. `inject()` goes up from the parent element of `host`, and stops at the first element with a value for the token. A component can thus read the value of its parent and provide a different one.
+3. A child can start before its parent, or move to another one. `inject()` thus keeps the nearest parent in a signal, and searches again at the end of each batch of the queue. `provide()` starts a batch when it begins and when it stops.
+4. The search is one pass after all setups. An effect thus never gets the value of a parent whose setup threw an error. Without a parent, the value is `undefined`.
+5. A host that left the page does not search. The value of its parent stops only at the end of the batch, so all cleanups in the batch can use it.
+6. The same token two times on one element is an error.
+
+**Limits:**
+
+- Outside a scope, nothing stops the two functions. An `inject()` there keeps its host in memory.
+- Only a component tells the queue about a move. If other code moves a plain element, `inject()` for that element searches in the next batch, which can come much later.
+- Each batch of the queue searches one time for each `inject()` on the page.
+- Two copies of the library on one page do not share values.
 
 ### Lists
 

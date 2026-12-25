@@ -42,6 +42,16 @@ _Avoid_: Tick, settle
 To put HTML on the page in a test, and start its components. `mount()` in `swarupa-testing` does this.
 _Avoid_: Render
 
+## Shared values
+
+**Shared value**:
+A value that a component gives to the components inside it.
+_Avoid_: Context, dependency
+
+**Token**:
+The symbol that names a shared value. A parent and a child use the same one.
+_Avoid_: Key (a key is for a row)
+
 ## Signals
 
 **Signal**:

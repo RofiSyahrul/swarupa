@@ -81,6 +81,18 @@ describe('the packed files', () => {
     }
   });
 
+  test('a page with define() does not get the code of inject()', async () => {
+    const entry = join(outside.root, 'only-define.js');
+    writeFileSync(entry, "export { define } from 'swarupa';\n");
+    const { output } = await build({ input: entry, write: false });
+    assert.ok(output[0].code.includes('customElements'));
+    // provide() has the first text, and inject() has the second one.
+    for (const text of [' provides ', 'parentElement']) {
+      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
+      assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only define()`);
+    }
+  });
+
   test('both CDN fields point to the minified file', () => {
     const { jsdelivr, unpkg } = readManifest('swarupa');
     assert.deepEqual([unpkg, jsdelivr], ['./dist/swarupa.min.js', './dist/swarupa.min.js']);

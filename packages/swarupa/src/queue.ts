@@ -11,8 +11,14 @@ export interface Job {
 // A moved element adds its job two times. The Set keeps one.
 let queue = new Set<Job>();
 
+/** The functions that run at the end of each batch, when its components stopped and started. */
+export const afterBatch = new Set<Fn>();
+
+/** Start a batch, also if no component waits. */
+export const requestBatch = () => addBatch(runQueue);
+
 export function enqueue(job: Job) {
-  if (queue.size === 0) addBatch(runQueue);
+  requestBatch();
   queue.add(job);
 }
 
@@ -38,6 +44,12 @@ export function runQueue() {
       // The full batch waits for the next one.
       jobs.forEach(enqueue);
       throw error;
+    }
+    // Not in the first `try`: in an endless loop, the batch must not wait for the next one again.
+    try {
+      for (const fn of afterBatch) fn();
+    } catch (error) {
+      reportError(error);
     }
   });
 }

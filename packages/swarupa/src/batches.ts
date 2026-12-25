@@ -19,8 +19,9 @@ let refusedComponent = false;
 
 export const hasWaitingBatches = (): boolean => waiting.size > 0;
 
-/** Call `run` in a microtask. It must give itself to runBatch(). */
+/** Call `run` in a microtask, if it does not wait already. It must give itself to runBatch(). */
 export function addBatch(run: Fn) {
+  if (waiting.has(run)) return;
   waiting.set(run, chainedBatches + 1);
   queueMicrotask(() => {
     // flush() can run a batch before its microtask.
