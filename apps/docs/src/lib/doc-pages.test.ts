@@ -7,11 +7,11 @@ const entry = (id: string, body: string, order = 10) => ({ id, body, data: { ord
 test('a page gets its address, title and description from the file', () => {
   const [page] = readDocPages([
     entry(
-      'api/components/define',
+      'api/setup/define',
       '\n# `define()`\n\nRegisters a [component](../x.md): a custom\nelement and its **setup**.\n\n## More\n',
     ),
   ]);
-  assert.equal(page?.path, '/api/components/define');
+  assert.equal(page?.path, '/api/setup/define');
   assert.equal(page?.title, 'define()');
   assert.equal(page?.description, 'Registers a component: a custom element and its setup.');
 });
@@ -34,14 +34,14 @@ test('a comment in a code block is not a heading', () => {
 
 test('the pages follow the sequence of the folders, then their order', () => {
   const pages = readDocPages([
-    entry('api/components/on', '# on\n\nText.', 20),
+    entry('api/setup/on', '# on\n\nText.', 20),
     entry('guide/events', '# Events\n\nText.', 5),
-    entry('api/components/define', '# define\n\nText.', 10),
+    entry('api/setup/define', '# define\n\nText.', 10),
     entry('start/first', '# First\n\nText.', 90),
   ]);
   assert.deepEqual(
     pages.map(({ path }) => path),
-    ['/start/first', '/guide/events', '/api/components/define', '/api/components/on'],
+    ['/start/first', '/guide/events', '/api/setup/define', '/api/setup/on'],
   );
 });
 

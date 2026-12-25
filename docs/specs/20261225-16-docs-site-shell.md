@@ -8,22 +8,22 @@ There was no site. `apps/docs` is now an Astro site with a menu, a search and a 
 ## Decisions
 
 1. **The issue ships the landing page, `/cities`, a 404 page and two short Markdown pages.** Each layout then has a real page. #17 adds the running examples, and #18 completes the text. The menu has no link to a page that does not exist.
-2. **The folder of a Markdown file gives its group in the menu.** `docs/site/api/components/define.md` has the address `/api/components/define`. One list has the sequence of the folders, and an unknown folder fails the build.
+2. **The folder of a Markdown file gives its group in the menu.** `docs/site/api/setup/define.md` has the address `/api/setup/define`. One list has the sequence of the folders, and an unknown folder fails the build.
 3. **The frontmatter of a page has only `order`.** The title comes from the `h1`, and the description from the first paragraph, because GitHub shows the same file.
 4. **An Astro Action searches the pages in the Worker.** The browser gets no index. Each word must be in the page, and a match in a title or heading comes first. There is no correction of typing errors.
 5. **The search is a native `<dialog>` with a field and a list of links.** The button, ⌘K or Ctrl+K opens it. The arrow keys move between the field and the links, Enter opens the first one, and Escape closes the dialog. A status says the number of results, or that the search failed.
 6. **The site runs on Cloudflare Workers, not Pages.** The Astro adapter does not support Pages. Only the search and `/cities` use the Worker. All other pages are static.
-7. **The form of the example on the landing page opens `/cities?city=…`, which the Worker renders.** It thus works without JavaScript. The page, the script and the Worker use the same filter function. The landing page shows the source file that it runs.
+7. **The form of the example on the landing page opens `/cities?city=…`, which the Worker renders.** It thus works without JavaScript. The page, the script and the Worker use the same filter function. The landing page shows the source file that it runs. The list has 100 cities. Only the server has it, and the script reads the names from the page.
 8. **`<ClientRouter />` of Astro changes the page without a full load.** It is a part of Astro that loads pages, not a UI library. Swarupa still runs each control.
 9. **The header and the footer persist during a navigation.** Their components start only one time. The menu then marks the new page itself. A navigation closes the menu and the search.
 10. **The title of the page and the mark in the section menu move to their new place.** The old content fades out, then the new content fades in and rises 10 pixels. Nothing moves when the reader prefers less motion.
-11. **The theme button has the name "Toggle theme".** After a click, a hidden status says "Dark theme" or "Light theme". A small script file sets the saved theme before the first paint and after each navigation.
+11. **The theme button has the name "Toggle theme".** After a click, a hidden status says "Dark theme" or "Light theme". A small classic script sets the saved theme before the first paint and after each navigation. The build minifies it, because Astro does this only for modules.
 12. **Without JavaScript, the search button and the theme button are not visible, and the menu is open.** The CSS uses `@media (scripting: none)`.
 13. **The built pages have no inline script and no inline style.** The CSP option of Astro does not support `<ClientRouter />`. #21 can thus set a strict CSP as a normal header. Code samples use Prism, because Shiki writes inline styles.
 14. **The styles are in the `.astro` file of their component, so Astro scopes them.** Only the base styles are global. `docs/design/tokens.css` stays the one source of the variables. `docs/design/site.css` is then only for the mockups that remain, and the last of #17 to #19 deletes it. This issue deletes `landing.html`.
 15. **`docs/coding-standards.md` gets the rules for each app in `apps/`.** See "Design".
-16. **No real screen reader runs in the tests.** Browser tests check the roles, names, states, focus and status texts. The pull request has the steps for a short check with VoiceOver.
-17. **An address has no slash at its end.** `/api/components/define/` redirects to `/api/components/define`. A test rejects an internal link with the slash.
+16. **No real screen reader runs in the tests.** Browser tests check the roles, names, states, focus and status texts. The user decided that this is sufficient.
+17. **An address has no slash at its end.** `/api/setup/define/` redirects to `/api/setup/define`. A test rejects an internal link with the slash.
 18. **Each page has complete meta data, and its own social image.** The tags are the title, the description, the canonical address, `og:*` and `twitter:*`. The 404 page has `noindex` and no canonical address. The build draws each image from the title, the description, the logo and the fonts of the site. The user added this decision during the build.
 19. **`SITE_URL` gives the full address of the site to the build.** Social networks need full addresses. `astro:env` does not work in `astro.config.ts`, so the config reads `process.env`. #21 sets the value.
 
@@ -41,12 +41,12 @@ The rules for apps:
 
 ```
 apps/docs/src/
-  pages/          index, cities, 404, [...slug], social/ (the images)
+  pages/          index, cities, 404, [...slug], social/ (the images), theme.js
   actions/        connects the search
   content.config.ts
   components/     button
   lib/            doc-pages: reads the Markdown pages, for the shell and the features
-  shell/          page-shell/, site-header, site-footer, site-menu/, theme-button/, search/, social-image/
+  shell/          page-shell/, site-header, site-footer, site-menu/, theme-button/, theme-script/, search/, social-image/
   features/
     landing/      landing-page/, cities-page/, city-filter/, script-switch/
     not-found/    not-found-page/

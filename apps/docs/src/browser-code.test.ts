@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -8,11 +8,14 @@ const SCRIPT = /<script(?!-|[^>]*is:inline)[^>]*>([\s\S]*?)<\/script>/g;
 /** `astro:actions` calls the server. The others are Swarupa and the files of the site. */
 const PERMITTED = /^(?:swarupa|astro:actions|\.{1,2}\/|#(?:shell|components|lib)\/)/;
 
+/** The one script that is not a component. It must run before the first paint. */
+const THEME_SCRIPT = join('shell', 'theme-script', 'theme-script.client.ts');
+
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
 const filesOf = (pattern: string) => globSync(pattern, { cwd: import.meta.dirname });
 
 test('each script of the site is a Swarupa component without another library', () => {
-  const scripts = filesOf('**/*.client.ts');
+  const scripts = filesOf('**/*.client.ts').filter((file) => file !== THEME_SCRIPT);
   assert.ok(scripts.length >= 5);
   for (const file of scripts) {
     const code = read(file);
@@ -39,5 +42,6 @@ test('the markup has no other script, except the one that applies the theme', ()
       file,
     );
   }
-  assert.deepEqual(readdirSync(join(import.meta.dirname, '../public')), ['theme.js']);
+  assert.ok(!existsSync(join(import.meta.dirname, '../public')), 'no tool minifies public/');
+  assert.doesNotMatch(read(THEME_SCRIPT), IMPORT);
 });

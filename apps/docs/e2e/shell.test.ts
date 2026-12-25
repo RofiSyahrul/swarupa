@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { DESKTOP, expect, open, PHONE, test } from './site.ts';
 
 const guide = '/start/getting-started';
-const api = '/api/components/define';
+const api = '/api/setup/define';
 const focused = (page: Page) => page.locator(':focus');
 const searchButton = (page: Page) =>
   page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
@@ -280,22 +280,36 @@ test.describe('a navigation', () => {
     /** The names of the parts that move during a navigation from the guide to the API. */
     async function movedParts() {
       await open(page, guide);
-      await page.evaluate(() => {
-        Object.assign(window, { moved: [] });
-        document.addEventListener('astro:after-swap', () => {
-          const watch = () => {
-            const names = document
-              .getAnimations()
-              .map(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement ?? '');
-            (window as unknown as { moved: string[] }).moved.push(...names);
-          };
-          for (const delay of [30, 60, 100, 150]) setTimeout(watch, delay);
-        });
-      });
+      const moved = page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            let names = '';
+            let isStarted = false;
+            const start = document.startViewTransition;
+            document.startViewTransition = (...parameters) => {
+              isStarted = true;
+              const transition = start.apply(document, parameters);
+              // The animations exist from this moment.
+              transition.ready
+                .then(() => {
+                  names = document
+                    .getAnimations()
+                    .map(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement ?? '')
+                    .join(' ');
+                })
+                .catch(() => {});
+              transition.finished.finally(() => resolve(names));
+              return transition;
+            };
+            // Without a transition, the new page is complete at this event.
+            document.addEventListener('astro:page-load', () => {
+              if (!isStarted) resolve(names);
+            });
+          }),
+      );
       await page.getByRole('link', { name: 'API', exact: true }).click();
       await expect(page).toHaveURL(api);
-      await page.waitForTimeout(400);
-      return page.evaluate(() => (window as unknown as { moved: string[] }).moved.join(' '));
+      return moved;
     }
 
     const isSupported = await page.evaluate(() => 'startViewTransition' in document);

@@ -1,4 +1,5 @@
 import type { DocPage } from '#lib/doc-pages.ts';
+import { CITIES } from '../city-filter/cities.ts';
 
 export const LANDING = {
   title: 'Swarupa: a tiny UI framework for HTML that the server renders',
@@ -16,8 +17,8 @@ export const EXAMPLE_HTML = `<city-filter>
     <button>Search</button>
   </form>
   <ul>
-    <li>Bandung</li>
-    <li>Lisbon</li>
+    <li>${CITIES[0]}</li>
+    <li>${CITIES[1]}</li>
     <!-- … -->
   </ul>
 </city-filter>`;

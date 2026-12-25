@@ -75,6 +75,9 @@ importers:
       fontkit:
         specifier: ^3.1.1
         version: 3.1.1
+      rolldown:
+        specifier: ^1.6.0
+        version: 1.6.0
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)

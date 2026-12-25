@@ -5,7 +5,7 @@ import { siteHref } from './markdown.ts';
 const from = 'docs/site/start/getting-started.md';
 
 test('a link to a page has the address of the page on the site', () => {
-  assert.equal(siteHref(from, '../api/components/define.md'), '/api/components/define');
+  assert.equal(siteHref(from, '../api/setup/define.md'), '/api/setup/define');
   assert.equal(siteHref(from, 'how-it-works.md#queue'), '/start/how-it-works#queue');
 });
 

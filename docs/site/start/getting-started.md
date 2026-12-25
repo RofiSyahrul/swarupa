@@ -24,7 +24,7 @@ The server sends the complete HTML. A reader can use the page before the script 
 
 ## Add the behavior
 
-Give the name of the element and a setup function to [`define()`](../api/components/define.md).
+Give the name of the element and a setup function to [`define()`](../api/setup/define.md).
 
 ```ts
 import { define, on } from 'swarupa';

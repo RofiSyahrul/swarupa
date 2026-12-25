@@ -12,8 +12,8 @@
       // The package test starts the other two as commands.
       "ignoreDependencies": ["swarupa-lint", "publint", "@arethetypeswrong/cli"]
     },
-    // Each page loads the script of the theme. The build loads Prism as an external package.
-    "apps/docs": { "entry": ["public/theme.js"], "ignoreDependencies": ["prismjs"] },
+    // The build loads Prism as an external package.
+    "apps/docs": { "ignoreDependencies": ["prismjs"] },
     // The benchmark starts the first two files in a new process, and bundles the others for the page.
     "benchmarks": {
       "entry": [

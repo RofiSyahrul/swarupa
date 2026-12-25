@@ -1,6 +1,7 @@
 ---
 import Button from '#components/button.astro';
-import { CITIES, matches } from './city-filter.ts';
+import { CITIES } from './cities.ts';
+import { matches } from './city-filter.ts';
 
 interface Props {
   /** The text that the server filters with. */
@@ -18,7 +19,7 @@ const { city = '' } = Astro.props;
       <Button type="submit">Search</Button>
     </div>
   </form>
-  <ul>
+  <ul tabindex="0" aria-label="Cities">
     {CITIES.map((name) => <li hidden={!matches(name, city)}>{name}</li>)}
   </ul>
 </city-filter>
@@ -49,9 +50,10 @@ const { city = '' } = Astro.props;
   }
 
   ul {
-    min-height: 210px;
+    height: 290px;
     margin: var(--space-md) 0 0;
     padding: 0;
+    overflow-y: auto;
     list-style: "";
   }
 

@@ -41,7 +41,7 @@ for (const viewport of [PHONE, DESKTOP]) {
       await expect(page.getByLabel('City')).toHaveValue('band');
       await expect(page.getByRole('listitem').filter({ hasText: 'Bandung' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Osaka' })).toBeHidden();
-      await expect(page.getByText('The server found 1 of 5 cities')).toBeVisible();
+      await expect(page.getByText('The server found 1 of 100 cities')).toBeVisible();
     });
   });
 }

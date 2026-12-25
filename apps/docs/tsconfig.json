@@ -5,6 +5,10 @@
     "moduleResolution": "bundler",
     "lib": ["es2024", "dom", "dom.iterable"],
     "types": ["node"],
+    "paths": {
+      "@design/*": ["../../docs/design/*"],
+      "@brand/*": ["../../docs/brand/*"]
+    },
     "strict": true,
     "moduleDetection": "force",
     "noUnusedLocals": true,

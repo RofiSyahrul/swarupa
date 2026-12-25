@@ -8,6 +8,6 @@ test('the link to the open page is "page", and to its section "true"', () => {
 });
 
 test('a link to another section, or on a page without a section, is not current', () => {
-  assert.equal(currentOf('/start/getting-started', '/api/components/define'), undefined);
+  assert.equal(currentOf('/start/getting-started', '/api/setup/define'), undefined);
   assert.equal(currentOf('/start/getting-started', '/'), undefined);
 });

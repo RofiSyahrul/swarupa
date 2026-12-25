@@ -9,6 +9,6 @@ test('the text of the filter has no outer spaces and at most 100 characters', ()
 });
 
 test('the result says how many cities the server found', () => {
-  assert.equal(resultOf(''), 'The server sent all 5 cities.');
-  assert.equal(resultOf('an'), 'The server found 1 of 5 cities for “an”.');
+  assert.equal(resultOf(''), 'The server sent all 100 cities.');
+  assert.equal(resultOf('band'), 'The server found 1 of 100 cities for “band”.');
 });

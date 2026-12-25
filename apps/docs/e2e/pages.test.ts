@@ -12,7 +12,7 @@ async function expectNoHorizontalScroll(page: Page) {
 
 test('the build has the pages of the shell and of the Markdown', () => {
   expect(PAGES).toEqual(
-    expect.arrayContaining(['/', '/404', '/api/components/define', '/start/getting-started']),
+    expect.arrayContaining(['/', '/404', '/api/setup/define', '/start/getting-started']),
   );
 });
 
@@ -89,6 +89,12 @@ test('each page has its own title and description', async ({ request }) => {
   );
   expect(new Set(heads.map(([title]) => title)).size).toBe(PAGES.length);
   expect(new Set(heads.map(([, description]) => description)).size).toBe(PAGES.length);
+});
+
+test('the script of the theme is minified', async ({ request }) => {
+  const response = await request.get('/theme.js');
+  expect(response.headers()['content-type']).toContain('text/javascript');
+  expect((await response.text()).trim()).not.toContain('\n');
 });
 
 test('an address that does not exist shows the page for this case', async ({ page, errors }) => {

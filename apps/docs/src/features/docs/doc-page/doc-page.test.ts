@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { neighborsOf } from './doc-page.ts';
 
-const pages = ['/start/a', '/guide/b', '/api/components/c'].map((path) => ({ path }));
+const pages = ['/start/a', '/guide/b', '/api/setup/c'].map((path) => ({ path }));
 
 test('the next and the previous page are in the same section', () => {
   assert.deepEqual(neighborsOf(pages, '/start/a'), {

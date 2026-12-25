@@ -15,8 +15,8 @@ export const SECTIONS = [
   { name: 'Guide', path: '/start/getting-started', folders: ['start', 'guide', 'more'] },
   {
     name: 'API',
-    path: '/api/components/define',
-    folders: ['api/components', 'api/signals', 'api/page', 'api/shared-values'],
+    path: '/api/setup/define',
+    folders: ['api/setup', 'api/signals', 'api/page', 'api/shared-values'],
   },
 ];
 
