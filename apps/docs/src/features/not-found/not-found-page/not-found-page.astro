@@ -1,0 +1,25 @@
+---
+import PageShell from '#shell/page-shell/page-shell.astro';
+import { NOT_FOUND } from './not-found-page.ts';
+---
+
+<PageShell {...NOT_FOUND} isHidden>
+  <div class="wrap">
+    <h1>{NOT_FOUND.title}</h1>
+    <p>{NOT_FOUND.description} Use the search, or open one of these pages:</p>
+    <ul>
+      <li><a href="/">Start page</a></li>
+      <li><a href="/start/getting-started">Getting started</a></li>
+    </ul>
+  </div>
+</PageShell>
+
+<style>
+  .wrap {
+    padding-top: var(--space-xl);
+  }
+
+  p {
+    margin-top: var(--space-md);
+  }
+</style>

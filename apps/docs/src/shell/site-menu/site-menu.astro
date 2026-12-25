@@ -2,7 +2,12 @@
 import { SECTIONS } from '#lib/doc-pages.ts';
 import { currentOf } from './site-menu.ts';
 
-const path = Astro.url.pathname;
+interface Props {
+  /** The address of the open page. `Astro.url` has the name of the file in the build. */
+  path: string;
+}
+
+const { path } = Astro.props;
 ---
 
 <site-menu>

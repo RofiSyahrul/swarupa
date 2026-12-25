@@ -20,8 +20,12 @@ for (const viewport of [PHONE, DESKTOP]) {
       });
     }
 
-    test('the section menu is visible', async ({ page }) => {
+    test('the menus are visible, and mark the open page', async ({ page }) => {
       await page.goto('/start/getting-started');
+      const link = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Guide' });
+      await expect(link).toHaveAttribute('aria-current', 'page');
       const menu = page.getByRole('navigation', { name: 'Section' });
       await expect(menu.getByRole('link', { name: 'Getting started' })).toBeVisible();
     });

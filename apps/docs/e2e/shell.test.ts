@@ -84,6 +84,56 @@ test.describe('the search', () => {
     errors.length = 0;
   });
 
+  test('an error goes away when the reader empties the field', async ({ page, errors }) => {
+    await open(page, '/');
+    await page.route('**/_actions/**', (route) => route.abort());
+    await searchButton(page).click();
+    const status = page.getByRole('dialog').getByRole('status');
+    await page.keyboard.type('define');
+    await expect(status).toContainText('does not work');
+    await page.getByRole('searchbox').fill('');
+    await expect(status).toHaveText('');
+    errors.length = 0;
+  });
+
+  test('Enter opens no page when the reader closes the search before the answer', async ({
+    page,
+  }) => {
+    await open(page, '/');
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/_actions/**', async (route) => {
+      await released;
+      await route.continue();
+    });
+    await searchButton(page).click();
+    await page.keyboard.type('define');
+    const answer = page.waitForResponse('**/_actions/**');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    release();
+    await (await answer).finished();
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL('/');
+  });
+
+  test('a selection with the mouse that ends outside does not close it', async ({ page }) => {
+    await open(page, '/');
+    await searchButton(page).click();
+    const dialog = page.getByRole('dialog');
+    const box = await page.getByRole('searchbox').boundingBox();
+    if (!box) throw new Error('The field has no box');
+    await page.mouse.move(box.x + 60, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(5, 500);
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+    await page.mouse.click(5, 500);
+    await expect(dialog).toBeHidden();
+  });
+
   test('an old answer does not replace a new one', async ({ page }) => {
     await open(page, '/');
     let release = () => {};
@@ -135,6 +185,15 @@ test.describe('the menu on a phone', () => {
     await page.keyboard.press('Escape');
     await expect(main).toBeHidden();
     await expect(button).toBeFocused();
+  });
+
+  test('Escape in the search does not close the menu', async ({ page }) => {
+    await open(page, guide);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await searchButton(page).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
   test('it closes when the reader opens a page', async ({ page }) => {

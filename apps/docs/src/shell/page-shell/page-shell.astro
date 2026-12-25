@@ -52,7 +52,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to the content</a>
-    <SiteHeader />
+    <SiteHeader path={path} />
     <main id="content" tabindex="-1">
       <slot />
     </main>

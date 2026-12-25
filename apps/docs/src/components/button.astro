@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-/** A link that looks like a button if it has `href`. */
+/** A link that looks like a button if it has `href`. The other attributes go to the element. */
 interface Props extends HTMLAttributes<'button'> {
   href?: string;
   isMain?: boolean;
@@ -12,7 +12,7 @@ const classes = ['button', { main: isMain }, className];
 ---
 
 {href ? (
-  <a class:list={classes} href={href}>
+  <a class:list={classes} href={href} {...rest}>
     <slot />
   </a>
 ) : (

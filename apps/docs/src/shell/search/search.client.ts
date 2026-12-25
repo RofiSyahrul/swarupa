@@ -23,7 +23,7 @@ define('site-search', ({ get, queryAll }) => {
   const message = signal('');
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** The query of the last request. Its answer is the only one that counts. */
-  let lastQuery = '';
+  let lastQuery: string | undefined = '';
   let lastSearch = Promise.resolve();
 
   if (APPLE.test(navigator.platform)) get('kbd').textContent = '⌘K';
@@ -34,7 +34,7 @@ define('site-search', ({ get, queryAll }) => {
     results.value = data ?? [];
     if (!data) {
       // The same query can work the next time.
-      lastQuery = '';
+      lastQuery = undefined;
       message.value = 'The search does not work now. Try again later.';
     } else if (query) {
       const { length } = results.value;
@@ -87,11 +87,15 @@ define('site-search', ({ get, queryAll }) => {
   });
   on(get('form'), 'submit', async (event) => {
     event.preventDefault();
+    const query = input.value;
     await search();
+    if (!dialog.open || input.value !== query) return;
     flush();
     queryAll('.results a')[0]?.click();
   });
   on(dialog, 'keydown', (event) => {
+    // The menu also listens to this key.
+    if (event.key === 'Escape') event.stopPropagation();
     const step = STEPS[event.key];
     if (!step) return;
     const stops: HTMLElement[] = [input, ...queryAll('.results a')];
@@ -103,8 +107,13 @@ define('site-search', ({ get, queryAll }) => {
   // The header stays on the page during a navigation, so the dialog must close.
   delegate(dialog, 'click', 'a', () => dialog.close());
   on(document, 'astro:before-preparation', () => dialog.close());
-  // The dialog has no padding, so only a click outside of its content has the dialog as target.
+  // The dialog has no padding, so only a press outside of its content has the dialog as target.
+  // A selection of text can start in the field and end outside.
+  let isPressOutside = false;
+  on(dialog, 'pointerdown', ({ target }) => {
+    isPressOutside = target === dialog;
+  });
   on(dialog, 'click', ({ target }) => {
-    if (target === dialog) dialog.close();
+    if (target === dialog && isPressOutside) dialog.close();
   });
 });

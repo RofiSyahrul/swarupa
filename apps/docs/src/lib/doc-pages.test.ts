@@ -49,9 +49,15 @@ test('a folder that is not in the list is an error with the name of the file', (
   assert.throws(() => readDocPages([entry('misc/a', '# A\n\nText.')]), /misc\/a/);
 });
 
+test('the first paragraph can start with code', () => {
+  const [page] = readDocPages([entry('start/on', '# on\n\n`on()` listens to an event.')]);
+  assert.equal(page?.description, 'on() listens to an event.');
+});
+
 test('a page without a title or a first paragraph is an error with the name of the file', () => {
   assert.throws(() => readDocPages([entry('start/a', 'Text.')]), /start\/a/);
   assert.throws(() => readDocPages([entry('start/a', '# A\n\n## B\n\nText.')]), /start\/a/);
+  assert.throws(() => readDocPages([entry('start/a', '# A\n\n```ts\non()\n```')]), /start\/a/);
 });
 
 test('two pages of a folder with the same order are an error', () => {

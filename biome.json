@@ -160,6 +160,32 @@
       }
     },
     {
+      "includes": ["apps/*/src/{components,lib}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "../../../**",
+                      "**/features/**",
+                      "**/pages/**",
+                      "**/shell/**",
+                      "#shell/**"
+                    ],
+                    "message": "Shared code does not import a page, a feature or the shell."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.test.ts"],
       "linter": { "rules": { "performance": { "useTopLevelRegex": "off" } } }
     }

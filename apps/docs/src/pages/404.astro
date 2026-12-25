@@ -1,29 +1,5 @@
 ---
-import PageShell from '#shell/page-shell/page-shell.astro';
+import NotFoundPage from '../features/not-found/not-found-page/not-found-page.astro';
 ---
 
-<PageShell
-  title="Page not found"
-  description="There is no page at this address."
-  path="/404"
-  isHidden
->
-  <div class="wrap">
-    <h1>Page not found</h1>
-    <p>There is no page at this address. Use the search, or open one of these pages:</p>
-    <ul>
-      <li><a href="/">Start page</a></li>
-      <li><a href="/start/getting-started">Getting started</a></li>
-    </ul>
-  </div>
-</PageShell>
-
-<style>
-  .wrap {
-    padding-top: var(--space-xl);
-  }
-
-  p {
-    margin-top: var(--space-md);
-  }
-</style>
+<NotFoundPage />
