@@ -1,6 +1,8 @@
-/** Has its elements in shadow roots, and starts them. It has no cleanup, and its lists do nothing. */
+/** Has its elements in shadow roots, and starts them. Its lists do nothing. */
 import type { Library } from '../../library.ts';
 import * as asleep from '../asleep/index.ts';
+
+export const { removeCounters } = asleep;
 
 function startCount({ shadowRoot }: Element) {
   const output = shadowRoot?.querySelector('output') as HTMLOutputElement;
@@ -16,9 +18,6 @@ export const startCounters: Library['startCounters'] = () => {
     document.addEventListener('add-all', startCount(counter));
   }
 };
-
-export const removeCounters: Library['removeCounters'] = () =>
-  document.querySelector('main')?.replaceChildren();
 
 export const startRows: Library['startRows'] = (rows) => {
   const list = document.querySelector('row-list')?.shadowRoot;

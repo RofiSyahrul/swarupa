@@ -22,7 +22,10 @@ export interface Library {
    * an `add-all` event of the document each add 1.
    */
   startCounters(): void;
-  /** Remove all counters from the page, and undo their work. */
+  /**
+   * Remove all counters from the page, and undo their work. No listener for `add-all` can stay on the
+   * document or the window, also not one that all counters share.
+   */
   removeCounters(): void;
   /** Start the list. `rows` has its data. Each `.row` counts the clicks on its `button`. */
   startRows(rows: Row[]): RowList;

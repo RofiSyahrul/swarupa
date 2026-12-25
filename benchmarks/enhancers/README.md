@@ -65,8 +65,8 @@ A visitor gets this code for the same work. It has the components of both pages,
 2. The runner prepares the case and collects the garbage. For example, it starts the list before it reverses the rows.
 3. The clock starts, and the case runs.
 4. The **script time** ends when the microtasks are complete. The **total time** also has the style and the layout that follow.
-5. The runner compares the page with the expected result.
-6. The runner clicks each button, sends the event, and compares the page again. Counters that left the page must not change.
+5. The runner compares the page with the expected result. If the counters left the page, no listener for their event can stay on the document or the window. The runner asks Chrome for these listeners.
+6. The runner clicks each button, sends the event, and compares the page again.
 7. The runner waits for a later task, because an error can come late. A library can also write its error to the console.
 
 The libraries take turns. The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
@@ -80,7 +80,8 @@ A memory case has no clock. It collects the garbage before and after the start, 
 - **Paint.** No time includes the work after the layout.
 - **DOM memory.** Its number changed by more than 1,000 KB between equal runs.
 - **Other browsers and slower devices.**
-- **The cleanup of removed rows.** The runner checks this only for counters, and it sees only the page. A listener that changes nothing on the page passes.
+- **The cleanup of removed rows.** The runner checks this only for counters.
+- **Other work that stays after the counters leave.** On the document and the window, the runner finds each listener for the event of the counters. It also finds one that changes nothing on the page. It does not find a timer, an observer or a listener for another event.
 - **The focus.** Plain JavaScript loses the focus of a row that moves. Swarupa keeps it.
 
 ## Plain JavaScript

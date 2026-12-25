@@ -104,6 +104,11 @@ async function measure(browser: Browser, library: Loaded, name: string, one: Cas
     };
 
     await page.goto(ORIGIN);
+    // Only code from the developer tools can use this function.
+    await session.send('Runtime.evaluate', {
+      expression: 'globalThis.listenersOf = getEventListeners; undefined',
+      includeCommandLineAPI: true,
+    });
     await page.evaluate((name) => benchmark.prepare(name), name);
     const before = await usedMemory();
     let round: Round;
