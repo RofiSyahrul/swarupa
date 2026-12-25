@@ -1,5 +1,6 @@
 /** The code in the page: it runs one case of one library, and checks what the page shows. */
 import { cases, type Item, settle } from './cases.ts';
+import { findItems, findPart, textOf } from './items.ts';
 import type { Library } from './library.ts';
 
 export interface Times {
@@ -17,12 +18,10 @@ export interface Page {
   use(): Promise<void>;
 }
 
-const ITEMS = '.counter, .row';
-
 const readPage = () =>
-  Array.from(document.querySelectorAll(ITEMS), (element) => {
-    const name = element.querySelector('.name')?.textContent ?? '';
-    return `${name} ${element.querySelector('output')?.textContent}`.trim();
+  findItems().map((item) => {
+    const name = findPart(item, '.name')?.textContent ?? '';
+    return `${name} ${findPart(item, 'output')?.textContent}`.trim();
   });
 
 function compare(actual: string[], expected: string[], time: string) {
@@ -34,7 +33,7 @@ function compare(actual: string[], expected: string[], time: string) {
   throw new Error(`${time}, item ${index} is "${actual[index]}", expected "${expected[index]}"`);
 }
 
-const textOf = ({ name, count }: Item) => `${name} ${count}`.trim();
+const describe = ({ name, count }: Item) => `${name} ${count}`.trim();
 
 /** The browser calculates style and layout before it can answer. */
 const layOut = () => document.body.getBoundingClientRect().height;
@@ -49,7 +48,7 @@ export function createPage(library: Library): Page {
       const found = cases[name];
       if (!found) throw new Error(`There is no case "${name}"`);
       ({ run, expected } = await found.prepare(library));
-      items = [...document.querySelectorAll(ITEMS)];
+      items = findItems();
       // The memory of the runner itself must not change during the case.
       readPage();
       await settle();
@@ -62,23 +61,21 @@ export function createPage(library: Library): Page {
       const script = performance.now() - start;
       layOut();
       const total = performance.now() - start;
-      compare(readPage(), expected.map(textOf), 'After the case');
+      compare(readPage(), expected.map(describe), 'After the case');
       return { script, total };
     },
     use: async () => {
       const removed = items.filter((element) => !element.isConnected);
-      const before = removed.map((element) => element.textContent ?? '');
-      for (const button of document.querySelectorAll<HTMLElement>('.counter button, .row button')) {
-        button.click();
-      }
+      const before = removed.map(textOf);
+      for (const item of findItems()) findPart(item, 'button')?.click();
       document.dispatchEvent(new Event('add-all'));
       await settle();
       const counted = expected.map(({ name, count }) =>
         // The event is only for the counters, which have no name.
-        textOf({ name, count: count + (name ? 1 : 2) }),
+        describe({ name, count: count + (name ? 1 : 2) }),
       );
       compare(readPage(), counted, 'After a click on each button');
-      const after = removed.map((element) => element.textContent ?? '');
+      const after = removed.map(textOf);
       compare(after, before, 'After an event, outside the page');
     },
   };

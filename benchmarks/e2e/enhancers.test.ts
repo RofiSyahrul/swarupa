@@ -33,6 +33,7 @@ for (const [library, names] of [
   ['idle', [...ROWS, REMOVE]],
   ['late', [...START, ...ROWS, REMOVE]],
   ['leaking', [REMOVE]],
+  ['shadow', [...ROWS, REMOVE]],
 ] as const) {
   for (const name of names) {
     test(`the library "${library}" fails in "${name}"`, async () => {
@@ -63,6 +64,15 @@ test('a new library needs only its folder, which can have its own HTML', async (
   assert.deepEqual(
     results.map(({ name, libraries }) => [name, Object.keys(libraries)]),
     names.map((name) => [name, ['own-html']]),
+  );
+});
+
+test('a library can have its elements in open shadow roots', async () => {
+  const names = [...START, ...COUNTERS];
+  const { results } = await runCases({ libraries: testLibrary('shadow'), rounds: 1, names });
+  assert.deepEqual(
+    results.map(({ name }) => name),
+    names,
   );
 });
 
