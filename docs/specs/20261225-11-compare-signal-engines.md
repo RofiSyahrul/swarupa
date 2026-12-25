@@ -1,6 +1,6 @@
 # The benchmark compares the signals of Swarupa with three other engines
 
-**Status:** planned. **Issue:** #11
+**Status:** implemented. **Issue:** #11
 **ADRs:** [0004](../adr/0004-own-signals.md), [0011](../adr/0011-honest-benchmarks.md)
 **Supersedes:** [#1](./20261224-1-import-library.md) decision 4
 
@@ -61,8 +61,8 @@ The code is in `benchmarks/signals/`. #12 can add its own folder next to it.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Each library runs in its own process. | A test: two measurements have different process ids, and neither is the id of the test. | |
-| The benchmark checks that all libraries calculate the same results. | Unit tests of the check: equal, a different sum, a different number of runs. By hand: a defect in one adapter makes the command fail, without a new file. | |
-| The cases include the ones that Swarupa loses. | The JSON file of a full run has at least one case where Swarupa is not the fastest. | |
-| The output is a JSON file with the versions and the computer. | A full run writes the file. It has the four versions, the commit and the computer, and no name of the computer or the user. | |
+| Each library runs in its own process. | A test: two measurements have different process ids, and neither is the id of the test. | `processes.test.ts`: "each measurement has its own process". |
+| The benchmark checks that all libraries calculate the same results. | Unit tests of the check: equal, a different sum, a different number of runs. By hand: a defect in one adapter makes the command fail, without a new file. | `results.test.ts`: 4 tests of the check. `processes.test.ts` compares each engine with numbers that a person calculated. With a defect in the adapter of Solid, the command named "Stop 10,000 effects" and the 4 results, and wrote no file. |
+| The cases include the ones that Swarupa loses. | The JSON file of a full run has at least one case where Swarupa is not the fastest. | A full run on an Apple M2: Swarupa was not the fastest in 7 of 13 cases. The largest loss was "Same result, 10,000 effects", 46 times slower than Solid. |
+| The output is a JSON file with the versions and the computer. | A full run writes the file. It has the four versions, the commit and the computer, and no name of the computer or the user. | `pnpm bench --record` wrote the file, with the 4 versions, the commit of `HEAD` and the computer. A search for the name of the computer and of the user found nothing. With a change in an adapter or in `pnpm-lock.yaml`, the command refused. |
 | CI runs a short version, and does not judge the times. | The step is green on the pull request. No code compares a time with a limit. | |
