@@ -144,13 +144,14 @@ test('effect, onCleanup, onVisible and flush have the type of their result', () 
 });
 
 test('a binding accepts the values that it can show', () => {
-  const check = (element: Element, svg: SVGElement, host: HTMLElement) => {
+  const check = (element: Element, svg: SVGElement, math: MathMLElement, host: HTMLElement) => {
     const stops = [
       text(element, () => 1),
       attr(element, 'title', () => null),
       toggleClass(element, 'open', () => true),
       style(host, '--part', () => 0.5),
       style(svg, 'opacity', () => 0.5),
+      style(math, 'opacity', () => 0.5),
     ];
     same<typeof stops, (() => void)[]>(true);
     // @ts-expect-error A text is not null.
@@ -194,9 +195,11 @@ test('each gives the row its context and a read-only signal with the item', () =
 });
 
 test('the target and the name give the type of the event', () => {
-  const check = (button: HTMLButtonElement) => {
+  const check = (button: HTMLButtonElement, svg: SVGSVGElement, math: MathMLElement) => {
     const stop = on(button, 'click', (event) => same<typeof event, PointerEvent>(true));
     same<typeof stop, () => void>(true);
+    on(svg, 'click', (event) => same<typeof event, PointerEvent>(true));
+    on(math, 'keydown', (event) => same<typeof event, KeyboardEvent>(true));
     on(window, 'storage', (event) => same<typeof event, StorageEvent>(true));
     on(document, 'visibilitychange', (event) => same<typeof event, Event>(true));
     on(matchMedia('print'), 'change', (event) => same<typeof event, MediaQueryListEvent>(true));
@@ -208,13 +211,17 @@ test('the target and the name give the type of the event', () => {
 });
 
 test('delegate gives the match the type of its selector', () => {
-  const check = (host: HTMLElement, selector: string) => {
+  const check = (host: HTMLElement, svg: SVGSVGElement, selector: string) => {
     const stop = delegate(host, 'keydown', '.bar button.open', (event, match) => {
       same<typeof event, KeyboardEvent>(true);
       same<typeof match, HTMLButtonElement>(true);
     });
     same<typeof stop, () => void>(true);
     delegate(document, 'click', 'svg', (_event, match) => same<typeof match, SVGSVGElement>(true));
+    delegate(svg, 'click', 'path', (event, match) => {
+      same<typeof event, PointerEvent>(true);
+      same<typeof match, SVGPathElement>(true);
+    });
     delegate(host, 'click', '[data-day]', (_event, match) => same<typeof match, HTMLElement>(true));
     delegate(host, 'click', selector, (_event, match) => same<typeof match, HTMLElement>(true));
     // @ts-expect-error The window has no elements.

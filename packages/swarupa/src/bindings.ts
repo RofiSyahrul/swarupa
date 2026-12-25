@@ -45,7 +45,7 @@ export function toggleClass(element: Element, name: string, fn: () => boolean): 
 
 /** Keep a style, or a CSS variable, equal to the result of `fn`. Returns a function that stops it. */
 export function style(
-  element: HTMLElement | SVGElement,
+  element: Element & ElementCSSInlineStyle,
   name: string,
   fn: () => string | number,
 ): Fn {

@@ -36,7 +36,7 @@ define('save-button', ({ host, get }) => {
 | `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
 | `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
 | `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
-| `style(element, name, fn)` | Keeps a style or a CSS variable of an HTML or SVG element equal to the result. Write the name as in CSS: `background-color`. |
+| `style(element, name, fn)` | Keeps a style or a CSS variable of an HTML, SVG or MathML element equal to the result. Write the name as in CSS: `background-color`. |
 | `bind(element, property, signal)` | Keeps `value`, `valueAsNumber` or `checked` of an input equal to a signal, in both directions. The signal wins at the start. Returns a function that stops it. |
 | `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |

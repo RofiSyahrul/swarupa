@@ -21,7 +21,7 @@ export function on<Target extends EventTarget, Type extends string>(
  * `handler` gets the event and the nearest match. Returns a function that removes the listener.
  */
 export function delegate<Type extends string, Selector extends string>(
-  root: Document | HTMLElement,
+  root: Document | HTMLElement | SVGElement,
   type: Type,
   selector: Selector,
   handler: (event: EventOf<HTMLElement, Type>, match: Match<Selector>) => void,
