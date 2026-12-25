@@ -48,7 +48,7 @@ An ADR sets each of these limits. To change one, write a new ADR and get the use
 Everyone can read this repo, its issues and its history.
 
 - Write only about Swarupa and public projects. Keep employers, clients, private repos and personal data out of files, commits and issues.
-- Commit with the GitHub `noreply` address. The local git config of the maintainer has it.
+- Do not commit with a work address. A personal address or the GitHub `noreply` address is correct.
 - Report a security problem to the user in the chat, not in an issue.
 - Only GitHub Actions deploys the site and stages a release. Do not deploy the site or publish a package from a local computer.
 
