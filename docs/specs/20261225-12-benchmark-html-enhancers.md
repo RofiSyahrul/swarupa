@@ -1,3 +1,5 @@
+> **Superseded in part by [#13](./20261225-13-add-html-enhancers.md):** decision 10 (the runner also reads open shadow roots, so a new library can need a change of the runner).
+
 # The benchmark measures HTML enhancers in Chrome
 
 **Status:** implemented. **Issue:** #12
