@@ -1,8 +1,8 @@
 /** The code that `packages/swarupa/README.md` recommends: `flush()` runs the waiting effects now. */
-import { computed, effect, flush, type Signal, signal } from 'swarupa';
+import { computed, effect, flush, type ReadonlySignal, type Signal, signal } from 'swarupa';
 import { type Engine, startEach } from '../engine.ts';
 
-export const engine: Engine<Signal<number>, { readonly value: number }> = {
+export const engine: Engine<Signal<number>, ReadonlySignal<number>> = {
   signal,
   computed,
   readSignal: (source) => source.value,

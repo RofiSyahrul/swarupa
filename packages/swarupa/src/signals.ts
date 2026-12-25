@@ -7,7 +7,7 @@ export interface Signal<T> {
   value: T;
 }
 
-/** A signal that code can only read: for example a computed value, or the item of a row. */
+/** A read-only signal: for example a computed value, or the item of a row. */
 export interface ReadonlySignal<T> {
   readonly value: T;
 }

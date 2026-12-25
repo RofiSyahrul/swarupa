@@ -39,8 +39,9 @@ declare global {
   }
 }
 
-/** The two types are the same, in both directions. */
-type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+/** The two types are identical. `any` and a missing `readonly` make a difference. */
+type Same<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : never;
 const same = <A, B>(_same: Same<A, B>) => {};
 
 test('the selector gives the element type', () => {

@@ -16,6 +16,10 @@ _Avoid_: Root
 The function that adds behavior to a host. It runs when the component comes on the page.
 _Avoid_: Constructor, mount function, initializer
 
+**Setup context**:
+The object that a setup gets: its host, and the functions that find elements in it.
+_Avoid_: Context alone (it has other meanings in other frameworks)
+
 **Scope**:
 The lifetime of a piece of work. When the scope goes away, its cleanups run.
 _Avoid_: Context
@@ -57,6 +61,9 @@ _Avoid_: Key (a key is for a row)
 **Signal**:
 A value that remembers its readers.
 _Avoid_: Store, observable, atom, state
+
+**Read-only signal**:
+A signal that code can read but not write. A computed value is one.
 
 **Computed value**:
 A read-only value that comes from other sources.

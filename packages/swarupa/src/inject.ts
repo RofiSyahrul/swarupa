@@ -13,12 +13,8 @@ export interface Token<T> extends Symbol {
   readonly [typeOfValue]?: (value: T) => T;
 }
 
-interface Shared<T = unknown> {
-  readonly value: T;
-}
-
 /** The shared values of each element. The browser can free an element with its values. */
-const provided = new WeakMap<Element, Map<unknown, Shared>>();
+const provided = new WeakMap<Element, Map<unknown, ReadonlySignal<unknown>>>();
 
 /** The functions that stop the values whose scope went away. */
 const leaving: Fn[] = [];
@@ -35,7 +31,7 @@ const stopLeaving = () => {
  * They get it with `inject()` and the same token.
  */
 export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() => T>): void {
-  const ofHost = provided.get(host) ?? new Map<unknown, Shared>();
+  const ofHost = provided.get(host) ?? new Map<unknown, ReadonlySignal<unknown>>();
   if (ofHost.has(token)) throw new Error(`${nameOf(host)} provides ${String(token)} two times`);
   provided.set(host, ofHost);
   const scope = createScope();
@@ -58,7 +54,7 @@ export function inject<T>(host: HTMLElement, token: Token<T>): ReadonlySignal<T 
   const find = () => {
     for (let parent = host.parentElement; parent; parent = parent.parentElement) {
       const shared = provided.get(parent)?.get(token);
-      if (shared) return shared as Shared<T>;
+      if (shared) return shared as ReadonlySignal<T>;
     }
     return undefined;
   };
