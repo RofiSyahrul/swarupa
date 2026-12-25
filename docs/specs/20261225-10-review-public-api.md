@@ -1,11 +1,11 @@
 # A developer gets names and types that will stay
 
-**Status:** planned. **Issue:** #10
+**Status:** implemented. **Issue:** #10
 **ADRs:** [0003](../adr/0003-find-elements-with-selectors.md), [0008](../adr/0008-size-and-dependencies.md), [0010](../adr/0010-separate-testing-package.md)
 
 After the first release, a new name breaks the code of other people. The maintainer thus reviewed each public name, signature and error text. Four things change, and all other names stay.
 
-The maintainer approved decisions 1 to 5 and the three tables. The user skipped both gates for the other parts of this issue. The agent made decision 6, and the user did not approve it.
+The maintainer approved decisions 1 to 5 and the three tables. The user skipped both gates for the other parts of this issue. The agent made decisions 6 to 8, and the user did not approve them.
 
 ## Decisions
 
@@ -14,11 +14,13 @@ The maintainer approved decisions 1 to 5 and the three tables. The user skipped 
 3. **`delegate()` gives the match the type of its selector, as `get()` does.** `style()` also accepts an SVG element, because `get('svg')` can return one.
 4. **The error of `readJson()` for missing data shows the script tag.** The developer then sees what the page needs.
 5. **The review includes `swarupa` and `swarupa-testing`.** `swarupa-lint` exports no function for components.
-6. **`Fn`, `Match`, `EventOf` and `ElementOf` stay internal.** A developer does not write these types, and a public type is a promise.
+6. **`Fn`, `Match`, `EventOf` and `ElementOf` stay internal.** A developer does not write these types, and a public type is a promise. A later version can add them without breaking code.
+7. **The glossary gets the words "setup context" and "read-only signal".** The two public types need a word.
+8. **TypeScript still accepts a read-only signal where code needs a `Signal<T>`.** It ignores `readonly` here, and `bind()` accepts any object with a `value` getter and setter ([ADR 0006](../adr/0006-bind-and-the-signal-wins.md)).
 
 ## The exports of `swarupa`
 
-`Stop` is `() => void`. `Host`, `Field` and `Name` are type parameters. The names of other libraries come from their npm versions of 2026-12-25. The names of jQuery come from its documentation.
+`Stop` is `() => void`. `Host`, `Field` and `Name` are type parameters. The names of other libraries come from their npm versions of 2026-12-25. `provide()` has `NoInfer` around the type of `fn`.
 
 | Export | Signature | Comparable names |
 |---|---|---|
@@ -59,20 +61,22 @@ The maintainer approved decisions 1 to 5 and the three tables. The user skipped 
 
 ## The error texts
 
+An element in a text has its attributes and its closing tag, but not its content. The number of batches can also be 10000. Then the loop goes through other code, such as a `MutationObserver`.
+
 | From | Text |
 |---|---|
-| `get` | `<x-a> has no "button"` |
-| `get`, `query` | `<x-a> has 2 elements for "button", not one` |
-| `text` | `text() cannot change <p>, because it has child elements` |
-| `each` | `The list <ul> has no <template> with one element` |
-| `each` | `The list <ul> has the key "a" two times` |
-| `provide` | `<x-a> provides Symbol(theme) two times` |
+| `get` | `<x-a></x-a> has no "button"` |
+| `get`, `query` | `<x-a></x-a> has 2 elements for "button", not one` |
+| `text` | `text() cannot change <p></p>, because it has child elements` |
+| `each` | `The list <ul></ul> has no <template> with one element` |
+| `each` | `The list <ul></ul> has the key "a" two times` |
+| `provide` | `<x-a></x-a> provides Symbol(theme) two times` |
 | `readJson` | `There is no <script type="application/json" data-json="week"> with text` |
 | `readJson` | `The embedded JSON "week" is not correct` |
 | `computed` | `A computed value reads itself` |
 | `flush` | `flush() cannot run in a setup, an effect, a computed value or a cleanup` |
 | An endless loop | `Endless loop: this change came after 100 batches in a row. Does an effect or a setup start itself again?` |
-| An endless loop | `Endless loop: <x-a> came on the page after 100 batches in a row. Does an effect or a setup start itself again?` |
+| An endless loop | `Endless loop: <x-a></x-a> came on the page after 100 batches in a row. Does an effect or a setup start itself again?` |
 | `mount` | `mount() needs HTML with one element at the top, not 2` |
 | `mount` | `mount() found text next to the element: "Total:"` |
 | `json` | `JSON cannot have the data "week"` |
@@ -80,6 +84,7 @@ The maintainer approved decisions 1 to 5 and the three tables. The user skipped 
 ## Out of scope
 
 - The API pages → #18
+- SVG elements in `on()` and as the root of `delegate()`, and MathML elements in `style()` → #63
 - A changeset: the tool does not exist yet → #23
 - The names and the messages of `swarupa-lint` → not planned
 
@@ -87,7 +92,7 @@ The maintainer approved decisions 1 to 5 and the three tables. The user skipped 
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A table shows each export with its signature, and the name that comparable libraries use. | The tables above have each export of the two built `index.d.ts` files. | |
-| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and `json.test.ts` fail before each change. | |
-| Each public export has a doc comment and a type test. | Compare the exports with the comments in the built `index.d.ts` files, and with the names in the two `types.test.ts` files. | |
-| The size has less than 5,120 bytes. | `pnpm size` before and after. | |
+| A table shows each export with its signature, and the name that comparable libraries use. | The tables above have each export of the two built `index.d.ts` files. | A script compared them: the tables have all 25 exports of `swarupa` and all 3 of `swarupa-testing`. The names of the other libraries are in their newest npm versions. |
+| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and `json.test.ts` fail before each change. | The maintainer approved the four changes and the tables. Before the changes, the typecheck failed for the two new types, `delegate()` and `style()`, and "readJson throws an error that names the missing data" failed. All pass now. `pnpm test:browser` passes in Chromium, Firefox and WebKit, and `pnpm test:package` passes. |
+| Each public export has a doc comment and a type test. | Compare the exports with the comments in the built `index.d.ts` files, and with the names in the two `types.test.ts` files. | The same script found a comment and a type test for all 28 exports. With `any` as the match of `delegate()`, or a `Signal` as the item of `each()` or the result of `fromAttr()`, the typecheck fails. |
+| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,924 bytes before, and 3,934 bytes after. |
