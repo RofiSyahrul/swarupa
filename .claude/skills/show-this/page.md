@@ -4,7 +4,7 @@ A page is one HTML file that a reader understands without the conversation.
 
 ## Content
 
-- **Title:** the main point as a sentence, for example "`bind()` keeps an input and a signal equal". One short paragraph then says what it means for the reader.
+- **Title:** the main point as a sentence, for example "`bindInput()` keeps an input and a signal equal". One short paragraph then says what it means for the reader.
 - **Sections:** 2 to 5. Each has one visual and a few sentences, with real names and numbers.
 - **Limits:** the end of the page says what is not done, not checked or not measured.
 - **For a pull request:** the section "Where to look before you merge" comes before the limits. It has each important file with one question that the reviewer must answer. This section and the limits do not count as one of the 2 to 5.

@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>bind() | Swarupa</title>
+    <title>bindInput() | Swarupa</title>
     <link rel="icon" href="../brand/favicon.svg" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="site.css" />
@@ -60,9 +60,9 @@
             <li><a href="api.html">delegate()</a></li>
             <li><a href="api.html">onCleanup()</a></li>
             <li><a href="api.html">onVisible()</a></li>
-            <li><a href="api.html">prop()</a></li>
-            <li><a href="api.html">fromAttr()</a></li>
-            <li><a href="api.html">readJson()</a></li>
+            <li><a href="api.html">exposeProp()</a></li>
+            <li><a href="api.html">readAttr()</a></li>
+            <li><a href="api.html">getJson()</a></li>
           </ul>
         </div>
         <div>
@@ -78,29 +78,29 @@
         <div>
           <h2>Page</h2>
           <ul>
-            <li><a href="api.html">text()</a></li>
-            <li><a href="api.html">attr()</a></li>
-            <li><a href="api.html">style()</a></li>
-            <li><a href="api.html">toggleClass()</a></li>
+            <li><a href="api.html">bindText()</a></li>
+            <li><a href="api.html">bindAttr()</a></li>
+            <li><a href="api.html">bindStyle()</a></li>
+            <li><a href="api.html">bindClass()</a></li>
             <li><a href="api.html">each()</a></li>
-            <li><a href="api.html" aria-current="page">bind()</a></li>
+            <li><a href="api.html" aria-current="page">bindInput()</a></li>
           </ul>
         </div>
         <div>
           <h2>Shared values</h2>
           <ul>
-            <li><a href="api.html">provide()</a></li>
-            <li><a href="api.html">inject()</a></li>
+            <li><a href="api.html">shareWithChildren()</a></li>
+            <li><a href="api.html">readFromParent()</a></li>
           </ul>
         </div>
       </nav>
       <main>
         <article>
-          <h1><code>bind()</code></h1>
+          <h1><code>bindInput()</code></h1>
           <p class="lead">Connects a form input with a signal, in both directions.</p>
           <div class="panel">
             <section class="code" tabindex="0" aria-label="Call">
-              <pre><code>bind(element, property, signal)</code></pre>
+              <pre><code>bindInput(element, property, signal)</code></pre>
             </section>
           </div>
           <h2 id="parameters">Parameters</h2>
@@ -160,14 +160,14 @@
               tabindex="0"
               aria-labelledby="tab-ts"
             >
-              <pre><code>import { bind, define, signal, text } from <span class="code-accent">'swarupa'</span>;
+              <pre><code>import { bindInput, bindText, define, signal } from <span class="code-accent">'swarupa'</span>;
 
 define(<span class="code-accent">'name-field'</span>, ({ get }) =&gt; {
   const input = get(<span class="code-accent">'input'</span>);
   const name = signal(input.value);
 
-  bind(input, <span class="code-accent">'value'</span>, name);
-  text(get(<span class="code-accent">'output'</span>), () =&gt; name.value);
+  bindInput(input, <span class="code-accent">'value'</span>, name);
+  bindText(get(<span class="code-accent">'output'</span>), () =&gt; name.value);
 });</code></pre>
             </section>
             <section
@@ -201,7 +201,7 @@ define(<span class="code-accent">'name-field'</span>, ({ get }) =&gt; {
           <h2 id="related">Related</h2>
           <p>
             <a href="guide.html">Forms</a>, <a href="api.html"><code>signal()</code></a
-            >, <a href="api.html"><code>text()</code></a>
+            >, <a href="api.html"><code>bindText()</code></a>
           </p>
         </article>
       </main>

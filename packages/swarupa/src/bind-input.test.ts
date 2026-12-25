@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { within } from '@testing-library/dom';
-import { bind } from './bind.ts';
+import { bindInput } from './bind-input.ts';
 import { define } from './define.ts';
+import { exposeProp } from './expose-prop.ts';
 import { flush } from './flush.ts';
-import { prop } from './prop.ts';
 import { effect, signal } from './signals.ts';
 import { page, setupUser } from './testing/dom.ts';
 
@@ -13,7 +13,7 @@ const inputOf = (html: string) => page(html) as HTMLInputElement;
 test('the signal wins at the start', () => {
   const input = inputOf('<input value="Ada">');
   const name = signal('Grace');
-  bind(input, 'value', name);
+  bindInput(input, 'value', name);
   assert.equal(input.value, 'Grace');
   assert.equal(name.value, 'Grace');
 });
@@ -21,7 +21,7 @@ test('the signal wins at the start', () => {
 test('the text of the user goes into the signal, and a change of the signal into the input', async () => {
   const input = inputOf('<input value="Ada">');
   const name = signal(input.value);
-  bind(input, 'value', name);
+  bindInput(input, 'value', name);
   await setupUser().type(within(document.body).getByRole('textbox'), ' L');
   assert.equal(name.value, 'Ada L');
   name.value = '';
@@ -29,7 +29,7 @@ test('the text of the user goes into the signal, and a change of the signal into
   assert.equal(input.value, '');
 });
 
-test('bind connects a textarea, a select, a number and a checkbox', async () => {
+test('bindInput connects a textarea, a select, a number and a checkbox', async () => {
   const user = setupUser();
   const form = page(`<form>
     <textarea></textarea>
@@ -46,10 +46,10 @@ test('bind connects a textarea, a select, a number and a checkbox', async () => 
   const select = getByRole<HTMLSelectElement>('combobox');
   const number = getByRole<HTMLInputElement>('spinbutton');
   const checkbox = getByRole<HTMLInputElement>('checkbox');
-  bind(textarea, 'value', note);
-  bind(select, 'value', size);
-  bind(number, 'valueAsNumber', count);
-  bind(checkbox, 'checked', done);
+  bindInput(textarea, 'value', note);
+  bindInput(select, 'value', size);
+  bindInput(number, 'valueAsNumber', count);
+  bindInput(checkbox, 'checked', done);
   const onPage = () => [textarea.value, select.value, number.value, checkbox.checked];
   const inSignals = () => [note.value, size.value, count.value, done.value];
   assert.deepEqual(onPage(), ['One', 'm', '5', true]);
@@ -75,8 +75,8 @@ test('two inputs can share one signal', async () => {
   const first = within(form).getByRole<HTMLInputElement>('textbox', { name: 'First' });
   const second = within(form).getByRole<HTMLInputElement>('textbox', { name: 'Second' });
   const name = signal('');
-  bind(first, 'value', name);
-  bind(second, 'value', name);
+  bindInput(first, 'value', name);
+  bindInput(second, 'value', name);
   await setupUser().type(first, 'Ada');
   assert.equal(second.value, 'Ada');
   await setupUser().type(second, ' L');
@@ -92,9 +92,9 @@ declare global {
   }
 }
 
-test('bind accepts a signal of prop()', async () => {
+test('bindInput accepts a signal of exposeProp()', async () => {
   define('name-field', ({ host, get }) => {
-    bind(get('input'), 'value', prop(host, 'name', 'Ada'));
+    bindInput(get('input'), 'value', exposeProp(host, 'name', 'Ada'));
   });
   const host = page('<name-field><input></name-field>') as NameField;
   flush();
@@ -118,7 +118,7 @@ test('the input shows the value of a setter when the user leaves it, not while t
       saved.value = next.trim().toUpperCase();
     },
   };
-  bind(input, 'value', upper);
+  bindInput(input, 'value', upper);
   await user.type(input, 'ada ');
   assert.equal(input.value, 'ada ');
   assert.equal(saved.value, 'ADA');
@@ -138,15 +138,15 @@ test('a checkbox shows a refused choice immediately', async () => {
     },
     set value(_next: boolean) {},
   };
-  bind(checkbox, 'checked', never);
+  bindInput(checkbox, 'checked', never);
   await setupUser().click(checkbox);
   assert.equal(checkbox.checked, false);
 });
 
-test('bind gives a function that stops both directions', async () => {
+test('bindInput gives a function that stops both directions', async () => {
   const input = inputOf('<input>');
   const name = signal('Ada');
-  const stop = bind(input, 'value', name);
+  const stop = bindInput(input, 'value', name);
   stop();
   await setupUser().type(input, ' L');
   assert.equal(name.value, 'Ada');
@@ -155,10 +155,10 @@ test('bind gives a function that stops both directions', async () => {
   assert.equal(input.value, 'Ada L');
 });
 
-test('bind stops with its scope', async () => {
+test('bindInput stops with its scope', async () => {
   const name = signal('Ada');
   define('leaving-field', ({ get }) => {
-    bind(get('input'), 'value', name);
+    bindInput(get('input'), 'value', name);
   });
   const host = page('<leaving-field><input></leaving-field>');
   flush();
@@ -180,7 +180,7 @@ test('the input shows the signal when an earlier effect changes the signal back'
   const stop = effect(() => {
     name.value = name.value.slice(0, 3);
   });
-  bind(input, 'value', name);
+  bindInput(input, 'value', name);
   await setupUser().type(input, 'm');
   assert.equal(name.value, 'Ada');
   assert.equal(input.value, 'Ada');
@@ -190,7 +190,7 @@ test('the input shows the signal when an earlier effect changes the signal back'
 test('an effect that clicks a checkbox does not follow its signal', () => {
   const checkbox = inputOf('<input type="checkbox">');
   const done = signal(false);
-  bind(checkbox, 'checked', done);
+  bindInput(checkbox, 'checked', done);
   let runs = 0;
   const stop = effect(() => {
     runs++;
@@ -207,7 +207,7 @@ test('an effect that clicks a checkbox does not follow its signal', () => {
 test('a direct write to the input does not change the signal', () => {
   const input = inputOf('<input>');
   const name = signal('Ada');
-  bind(input, 'value', name);
+  bindInput(input, 'value', name);
   input.value = 'Grace';
   flush();
   assert.equal(name.value, 'Ada');

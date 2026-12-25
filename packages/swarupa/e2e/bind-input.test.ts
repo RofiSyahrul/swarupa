@@ -2,12 +2,12 @@ import { expect, test } from './library.ts';
 
 /** `<name-form>` binds its input to a signal, and its output shows the signal. */
 const defineNameForm = () => {
-  const { bind, define, signal, text } = swarupa;
+  const { bindInput, bindText, define, signal } = swarupa;
   define('name-form', ({ get }) => {
     const input = get('input.name');
     const name = signal(input.value);
-    bind(input, 'value', name);
-    text(get('output'), () => name.value);
+    bindInput(input, 'value', name);
+    bindText(get('output'), () => name.value);
   });
 };
 
@@ -36,7 +36,7 @@ test('the cursor stays when a setter changes the value, and the input shows it a
 }) => {
   await open('<label>Code <input value="AD"></label> <output></output>');
   await page.evaluate(() => {
-    const { bind, signal, text } = swarupa;
+    const { bindInput, bindText, signal } = swarupa;
     const code = signal('AD');
     const upper = {
       get value() {
@@ -46,8 +46,8 @@ test('the cursor stays when a setter changes the value, and the input shows it a
         code.value = next.toUpperCase();
       },
     };
-    bind(document.querySelector('input') as HTMLInputElement, 'value', upper);
-    text(document.querySelector('output') as HTMLOutputElement, () => code.value);
+    bindInput(document.querySelector('input') as HTMLInputElement, 'value', upper);
+    bindText(document.querySelector('output') as HTMLOutputElement, () => code.value);
   });
   const input = page.getByRole('textbox', { name: 'Code' });
   await input.focus();
@@ -75,11 +75,11 @@ test('a canceled reset does not change the signal', async ({ page, open }) => {
     <button type="reset">Reset</button>
   </form>`);
   const result = await page.evaluate(async () => {
-    const { bind, signal } = swarupa;
+    const { bindInput, signal } = swarupa;
     // The browser changes 500 to 100. A read of the input would thus change the signal.
     const size = signal(500);
     const form = document.querySelector('form') as HTMLFormElement;
-    bind(document.querySelector('input') as HTMLInputElement, 'valueAsNumber', size);
+    bindInput(document.querySelector('input') as HTMLInputElement, 'valueAsNumber', size);
     form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
     form.reset();
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -112,13 +112,13 @@ test('the signal wins when code changes it during a reset', async ({ page, open 
     <button type="reset">Reset</button>
   </form> <output></output>`);
   await page.evaluate(() => {
-    const { bind, on, signal, text } = swarupa;
+    const { bindInput, bindText, on, signal } = swarupa;
     const name = signal('Grace');
-    bind(document.querySelector('input') as HTMLInputElement, 'value', name);
+    bindInput(document.querySelector('input') as HTMLInputElement, 'value', name);
     on(document.querySelector('form') as HTMLFormElement, 'reset', () => {
       name.value = 'Alan';
     });
-    text(document.querySelector('output') as HTMLOutputElement, () => name.value);
+    bindText(document.querySelector('output') as HTMLOutputElement, () => name.value);
   });
   const input = page.getByRole('textbox', { name: 'Name' });
   await expect(input).toHaveValue('Grace');
@@ -132,10 +132,10 @@ test('the signal wins when code changes it during a reset', async ({ page, open 
 test('a reset wins over a change directly before it', async ({ page, open }) => {
   await open('<form><label>Name <input value="Ada"></label></form>');
   const values = await page.evaluate(async () => {
-    const { bind, signal } = swarupa;
+    const { bindInput, signal } = swarupa;
     const input = document.querySelector('input') as HTMLInputElement;
     const name = signal('');
-    bind(input, 'value', name);
+    bindInput(input, 'value', name);
     name.value = 'Grace';
     input.form?.reset();
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -148,13 +148,13 @@ test('a reset works after the component moved to another form', async ({ page, o
   await open(`<form id="first"><name-field><input aria-label="Name" value="Ada"></name-field></form>
     <form id="second"><button type="reset">Reset</button></form> <output></output>`);
   await page.evaluate(async () => {
-    const { bind, define, signal, text } = swarupa;
+    const { bindInput, bindText, define, signal } = swarupa;
     const setups: string[] = [];
     define('name-field', ({ get }) => {
       setups.push('setup');
       const name = signal('Grace');
-      bind(get('input'), 'value', name);
-      text(document.querySelector('output') as HTMLOutputElement, () => name.value);
+      bindInput(get('input'), 'value', name);
+      bindText(document.querySelector('output') as HTMLOutputElement, () => name.value);
     });
     await Promise.resolve();
     document.querySelector('#second')?.append(document.querySelector('name-field') as Node);
@@ -170,9 +170,9 @@ test('a reset works after the component moved to another form', async ({ page, o
 test('a reset that waits does nothing after the stop', async ({ page, open }) => {
   await open(NAME_FORM);
   const name = await page.evaluate(async () => {
-    const { bind, signal } = swarupa;
+    const { bindInput, signal } = swarupa;
     const value = signal('Grace');
-    const stop = bind(document.querySelector('input') as HTMLInputElement, 'value', value);
+    const stop = bindInput(document.querySelector('input') as HTMLInputElement, 'value', value);
     const form = document.querySelector('form') as HTMLFormElement;
     form.reset();
     form.reset();
@@ -186,11 +186,11 @@ test('a reset that waits does nothing after the stop', async ({ page, open }) =>
 test('a select follows its options, and the signal wins', async ({ page, open }) => {
   await open('<label>Size <select></select></label> <output></output>');
   await page.evaluate(() => {
-    const { bind, signal, text } = swarupa;
+    const { bindInput, bindText, signal } = swarupa;
     const select = document.querySelector('select') as HTMLSelectElement;
     const size = signal('m');
-    bind(select, 'value', size);
-    text(document.querySelector('output') as HTMLOutputElement, () => size.value);
+    bindInput(select, 'value', size);
+    bindText(document.querySelector('output') as HTMLOutputElement, () => size.value);
     select.append(...['s', 'm', 'l'].map((name) => new Option(name)));
   });
   const select = page.getByRole('combobox', { name: 'Size' });
@@ -211,16 +211,16 @@ test('a select follows its options, and the signal wins', async ({ page, open })
 test('a select follows the options of each() until the stop', async ({ page, open }) => {
   await open(`<label>Size <select><template><option></option></template></select></label>`);
   await page.evaluate(() => {
-    const { bind, define, each, on, signal, text } = swarupa;
+    const { bindInput, bindText, define, each, on, signal } = swarupa;
     define('size-page', ({ host }) => {
       const select = document.querySelector('select') as HTMLSelectElement;
       const sizes = signal(['s', 'm']);
-      const stop = bind(select, 'value', signal('m'));
+      const stop = bindInput(select, 'value', signal('m'));
       each(
         select,
         () => sizes.value,
         (size) => size,
-        ({ host: option }, size) => text(option, () => size.value),
+        ({ host: option }, size) => bindText(option, () => size.value),
       );
       on(host, 'click', () => {
         sizes.value = ['m', 'l', 's'];
@@ -249,14 +249,14 @@ test('a textarea, a number and a checkbox stay equal to their signals', async ({
     <label>Done <input type="checkbox"></label>
     <output></output> <button>Clear</button>`);
   await page.evaluate(() => {
-    const { bind, on, signal, text } = swarupa;
+    const { bindInput, bindText, on, signal } = swarupa;
     const [count, done] = document.querySelectorAll('input');
     const values = { note: signal('One'), count: signal(5), done: signal(true) };
-    bind(document.querySelector('textarea') as HTMLTextAreaElement, 'value', values.note);
-    bind(count as HTMLInputElement, 'valueAsNumber', values.count);
-    bind(done as HTMLInputElement, 'checked', values.done);
+    bindInput(document.querySelector('textarea') as HTMLTextAreaElement, 'value', values.note);
+    bindInput(count as HTMLInputElement, 'valueAsNumber', values.count);
+    bindInput(done as HTMLInputElement, 'checked', values.done);
     const output = document.querySelector('output') as HTMLOutputElement;
-    text(output, () => [values.note.value, values.count.value, values.done.value].join());
+    bindText(output, () => [values.note.value, values.count.value, values.done.value].join());
     on(document.querySelector('button') as HTMLButtonElement, 'click', () => {
       values.note.value = '';
       values.count.value = Number.NaN;

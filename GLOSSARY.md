@@ -91,7 +91,7 @@ A connection that keeps one part of the page equal to signals.
 _Avoid_: Directive
 
 **Two-way binding**:
-A binding that also writes the input of the user into the signal. `bind()` makes it.
+A binding that also writes the input of the user into the signal. `bindInput()` makes it.
 
 **Row**:
 One element of a list that `each()` keeps.

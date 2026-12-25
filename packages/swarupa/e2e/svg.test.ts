@@ -10,7 +10,7 @@ test('on, delegate and style work with SVG and MathML elements', async ({ page, 
     <output></output>
   </my-chart>`);
   await page.evaluate(() => {
-    const { define, delegate, on, signal, style, text } = swarupa;
+    const { bindStyle, bindText, define, delegate, on, signal } = swarupa;
     define('my-chart', ({ get }) => {
       const day = signal('');
       const x = signal(0);
@@ -21,16 +21,16 @@ test('on, delegate and style work with SVG and MathML elements', async ({ page, 
       on(svg, 'click', (event) => {
         x.value = event.clientX - svg.getBoundingClientRect().x;
       });
-      style(svg, 'opacity', () => (day.value ? 0.5 : 1));
+      bindStyle(svg, 'opacity', () => (day.value ? 0.5 : 1));
       const math = get('math') as Element as MathMLElement;
-      style(math, 'opacity', () => (day.value ? 0.25 : 1));
+      bindStyle(math, 'opacity', () => (day.value ? 0.25 : 1));
       delegate(math, 'click', 'mi', (_event, match) => {
         day.value = match.textContent ?? '';
       });
       on(math, 'click', (event) => {
         x.value = event.detail;
       });
-      text(get('output'), () => `${day.value} ${Math.round(x.value)}`);
+      bindText(get('output'), () => `${day.value} ${Math.round(x.value)}`);
     });
   });
 

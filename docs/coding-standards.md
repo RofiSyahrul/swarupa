@@ -19,6 +19,11 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 ## The library
 
 - Each public export is a separate function. A bundler can then remove the functions that a page does not use.
+- The name of a public function says what it does with its result:
+  - `bind…` keeps a part of the page equal to signals.
+  - `read…` returns a read-only signal that follows its source.
+  - `get…` returns a value now, and throws an error if it is missing.
+  - `expose…` and `share…` give something to other code.
 - Each public export has a short doc comment and a page in `docs/site/api/`.
 - An error from the library names the component, the selector or the key, and says what is wrong.
 - An error in the code of one component, effect or cleanup goes to `reportError()`. The others continue.

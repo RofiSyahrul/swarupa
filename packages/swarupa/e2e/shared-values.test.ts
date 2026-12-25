@@ -1,17 +1,17 @@
 import { expect, test } from './library.ts';
 
 const PARENT = `
-  import { define, on, provide, signal } from '/swarupa.min.js';
+  import { define, on, shareWithChildren, signal } from '/swarupa.min.js';
   define('name-box', ({ host, get }) => {
     const count = signal(0);
-    provide(host, Symbol.for('name'), () => host.dataset.name + ' ' + count.value);
+    shareWithChildren(host, Symbol.for('name'), () => host.dataset.name + ' ' + count.value);
     on(get('button'), 'click', () => count.value++);
   });`;
 const CHILD = `
-  import { define, inject, text } from '/swarupa.min.js';
+  import { define, readFromParent, bindText } from '/swarupa.min.js';
   define('name-label', ({ host, get }) => {
-    const name = inject(host, Symbol.for('name'));
-    text(get('output'), () => name.value ?? 'none');
+    const name = readFromParent(host, Symbol.for('name'));
+    bindText(get('output'), () => name.value ?? 'none');
   });`;
 
 test('a child gets the value when its script loads before the script of its parent', async ({
@@ -45,15 +45,15 @@ test('a child that moves keeps its state and gets the value of its new parent', 
     </main>
     <footer></footer>`);
   await page.evaluate(() => {
-    const { define, inject, on, provide, signal, text } = swarupa;
+    const { bindText, define, on, readFromParent, shareWithChildren, signal } = swarupa;
     const theme: import('../src/index.ts').Token<string> = Symbol('theme');
     define('theme-area', ({ host }) => {
-      provide(host, theme, () => host.dataset.theme ?? '');
+      shareWithChildren(host, theme, () => host.dataset.theme ?? '');
     });
     define('theme-card', ({ host, get }) => {
       const moves = signal(0);
-      const current = inject(host, theme);
-      text(get('output'), () => `${moves.value} ${current.value}`);
+      const current = readFromParent(host, theme);
+      bindText(get('output'), () => `${moves.value} ${current.value}`);
       on(get('button'), 'click', () => {
         const places = ['[data-theme="dark"]', 'footer', '[data-theme="light"]'];
         const place = document.querySelector(places[moves.value++ % 3] as string);

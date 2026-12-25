@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { text, toggleClass } from './bindings.ts';
+import { bindClass, bindText } from './bindings.ts';
 import { define } from './define.ts';
 import { each } from './each.ts';
 import { flush } from './flush.ts';
@@ -33,7 +33,7 @@ function showTasks(list: HTMLElement, tasks: { readonly value: Task[] }) {
     list,
     () => tasks.value,
     ({ id }) => id,
-    ({ get }, item) => text(get('b'), () => item.value.name),
+    ({ get }, item) => bindText(get('b'), () => item.value.name),
   );
 }
 
@@ -101,8 +101,8 @@ test('a changed item changes only its own row, and the setup does not run again'
     ({ id }) => id,
     ({ host, get }, item) => {
       log.push(`setup ${item.value.id}`);
-      text(get('b'), () => item.value.name);
-      toggleClass(host, 'long', () => item.value.name.length > 3);
+      bindText(get('b'), () => item.value.name);
+      bindClass(host, 'long', () => item.value.name.length > 3);
     },
   );
   const [a, b] = tasks.value;
@@ -213,7 +213,7 @@ test('a row with a broken setup is reported, and the other rows continue', () =>
     ({ id }) => id,
     ({ get }, item) => {
       if (item.value.id === 'a') throw failure;
-      text(get('b'), () => item.value.name);
+      bindText(get('b'), () => item.value.name);
     },
   );
   assert.deepEqual(reported, [failure]);

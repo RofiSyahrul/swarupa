@@ -1,5 +1,5 @@
 /** The code that `packages/swarupa/README.md` recommends. */
-import { define, each, on, type SetupContext, type Signal, signal, text } from 'swarupa';
+import { bindText, define, each, on, type SetupContext, type Signal, signal } from 'swarupa';
 import type { Row } from '../../data.ts';
 import type { Library } from '../../library.ts';
 
@@ -7,7 +7,7 @@ function startCount(get: SetupContext['get']): Signal<number> {
   const output = get('output');
   const count = signal(Number(output.textContent));
   on(get('button'), 'click', () => count.value++);
-  text(output, () => count.value);
+  bindText(output, () => count.value);
   return count;
 }
 
@@ -29,7 +29,7 @@ export const startRows: Library['startRows'] = (initial) => {
       () => rows.value,
       (row) => row.id,
       ({ get }, row) => {
-        text(get('.name'), () => row.value.name);
+        bindText(get('.name'), () => row.value.name);
         startCount(get);
       },
     );

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { define } from './define.ts';
 import { flush } from './flush.ts';
-import { inject, provide, type Token } from './inject.ts';
 import { onCleanup } from './scope.ts';
+import { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 import { effect, signal } from './signals.ts';
 import { page } from './testing/dom.ts';
 
@@ -66,11 +66,11 @@ test('effects and shared values outside a component do not wait for the HTML', (
   const parent = page('<div><p></p></div>');
   const count = signal(1);
   const seen: unknown[] = [];
-  const shared = inject(parent.firstElementChild as HTMLElement, token);
+  const shared = readFromParent(parent.firstElementChild as HTMLElement, token);
   effect(() => {
     seen.push(`${count.value} ${shared.value}`);
   });
-  provide(parent, token, () => 'value');
+  shareWithChildren(parent, token, () => 'value');
   count.value = 2;
   flush();
   assert.deepEqual(seen, ['1 undefined', '2 value']);

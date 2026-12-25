@@ -1,14 +1,14 @@
 import './node.ts';
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { define, effect, onCleanup, signal, text } from 'swarupa';
+import { bindText, define, effect, onCleanup, signal } from 'swarupa';
 import { cleanup, mount } from './index.ts';
 
 afterEach(cleanup);
 
 test('mount puts the element on the page, and its components are ready', () => {
   define('ready-card', ({ get }) => {
-    text(get('output'), () => 'ready');
+    bindText(get('output'), () => 'ready');
   });
   const card = mount('<ready-card><output></output></ready-card>');
   assert.ok(card.parentElement === document.body);

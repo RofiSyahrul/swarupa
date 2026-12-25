@@ -14,7 +14,7 @@ export interface Token<T> extends Symbol {
 }
 
 /** The shared values of each element. The browser can free an element with its values. */
-const provided = new WeakMap<Element, Map<unknown, ReadonlySignal<unknown>>>();
+const sharedValues = new WeakMap<Element, Map<unknown, ReadonlySignal<unknown>>>();
 
 /** The functions that stop the values whose scope went away. */
 const leaving: Fn[] = [];
@@ -27,13 +27,17 @@ const stopLeaving = () => {
 };
 
 /**
- * Share the result of `fn` with the components inside `host`, until the current scope goes away.
- * They get it with `inject()` and the same token.
+ * Share the result of `fn` with the components at any depth inside `host`, until the current scope
+ * goes away. They get it with `readFromParent()` and the same token.
  */
-export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() => T>): void {
-  const ofHost = provided.get(host) ?? new Map<unknown, ReadonlySignal<unknown>>();
-  if (ofHost.has(token)) throw new Error(`${nameOf(host)} provides ${String(token)} two times`);
-  provided.set(host, ofHost);
+export function shareWithChildren<T>(
+  host: HTMLElement,
+  token: Token<T>,
+  fn: NoInfer<() => T>,
+): void {
+  const ofHost = sharedValues.get(host) ?? new Map<unknown, ReadonlySignal<unknown>>();
+  if (ofHost.has(token)) throw new Error(`${nameOf(host)} shares ${String(token)} two times`);
+  sharedValues.set(host, ofHost);
   const scope = createScope();
   scope.run(() => ofHost.set(token, computed(fn)));
   requestBatch();
@@ -47,13 +51,16 @@ export function provide<T>(host: HTMLElement, token: Token<T>, fn: NoInfer<() =>
 }
 
 /**
- * A read-only signal with the value that the nearest parent of `host` provides for `token`. It is
- * undefined until a parent provides one. A parent can start later than its children.
+ * A read-only signal with the value that the nearest parent of `host`, at any depth, shares for
+ * `token`. It is undefined until a parent shares one. A parent can start later than its children.
  */
-export function inject<T>(host: HTMLElement, token: Token<T>): ReadonlySignal<T | undefined> {
+export function readFromParent<T>(
+  host: HTMLElement,
+  token: Token<T>,
+): ReadonlySignal<T | undefined> {
   const find = () => {
     for (let parent = host.parentElement; parent; parent = parent.parentElement) {
-      const shared = provided.get(parent)?.get(token);
+      const shared = sharedValues.get(parent)?.get(token);
       if (shared) return shared as ReadonlySignal<T>;
     }
     return undefined;

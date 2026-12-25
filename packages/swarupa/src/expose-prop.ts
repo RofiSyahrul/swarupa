@@ -7,7 +7,7 @@ const signals = new WeakMap<HTMLElement, Map<string, unknown>>();
  * Make a signal, and a property on `host` that reads and writes it. It keeps a value that other
  * code set before the setup. When the component returns to the page, it gets the same signal.
  */
-export function prop<Host extends HTMLElement, Name extends keyof Host & string>(
+export function exposeProp<Host extends HTMLElement, Name extends keyof Host & string>(
   host: Host,
   name: Name,
   initial: Host[Name],

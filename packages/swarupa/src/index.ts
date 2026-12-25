@@ -1,14 +1,14 @@
-export { bind } from './bind.ts';
-export { attr, style, text, toggleClass } from './bindings.ts';
+export { bindInput } from './bind-input.ts';
+export { bindAttr, bindClass, bindStyle, bindText } from './bindings.ts';
 export { define, type SetupContext } from './define.ts';
 export { each } from './each.ts';
 export { delegate, on } from './events.ts';
+export { exposeProp } from './expose-prop.ts';
 export { flush } from './flush.ts';
-export { fromAttr } from './from-attr.ts';
-export { inject, provide, type Token } from './inject.ts';
-export { readJson } from './json.ts';
-export { prop } from './prop.ts';
+export { getJson } from './get-json.ts';
+export { readAttr } from './read-attr.ts';
 export { onCleanup } from './scope.ts';
+export { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 export {
   computed,
   effect,

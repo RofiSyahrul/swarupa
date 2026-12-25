@@ -1,5 +1,5 @@
 import './main';
-import { readJson } from 'swarupa';
+import { getJson } from 'swarupa';
 import { cleanup, json, mount } from 'swarupa-testing';
 
 declare global {
@@ -14,7 +14,7 @@ const panel = mount<HTMLElement>(
 const button = panel.querySelector('button');
 const isOpen = () => button?.getAttribute('aria-expanded');
 
-window.results = [panel.isConnected, isOpen(), readJson(panel, 'size')];
+window.results = [panel.isConnected, isOpen(), getJson(panel, 'size')];
 button?.click();
 window.results.push(isOpen());
 cleanup();

@@ -2,30 +2,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attr,
-  bind,
+  bindAttr,
+  bindClass,
+  bindInput,
+  bindStyle,
+  bindText,
   computed,
   define,
   delegate,
   each,
   effect,
+  exposeProp,
   flush,
-  fromAttr,
-  inject,
+  getJson,
   on,
   onCleanup,
   onVisible,
-  prop,
-  provide,
   type ReadonlySignal,
-  readJson,
+  readAttr,
+  readFromParent,
   type SetupContext,
   type Signal,
+  shareWithChildren,
   signal,
-  style,
   type Token,
-  text,
-  toggleClass,
   untracked,
 } from './index.ts';
 import './testing/dom.ts';
@@ -91,15 +91,15 @@ test('the context of a setup has the host with the type of its tag', () => {
 
 test('a component can only make a property that its type has', () => {
   define('star-count', ({ host }) => {
-    prop(host, 'value', 1).value.toFixed();
+    exposeProp(host, 'value', 1).value.toFixed();
     // @ts-expect-error The property has a different name.
-    prop(host, 'valeu', 1);
+    exposeProp(host, 'valeu', 1);
     // @ts-expect-error The property is a number.
-    prop(host, 'value', '1');
+    exposeProp(host, 'value', '1');
   });
   define('plain-count', ({ host }) => {
     // @ts-expect-error The component did not register a type.
-    prop(host, 'value', 1);
+    exposeProp(host, 'value', 1);
   });
 });
 
@@ -146,24 +146,24 @@ test('effect, onCleanup, onVisible and flush have the type of their result', () 
 test('a binding accepts the values that it can show', () => {
   const check = (element: Element, svg: SVGElement, math: MathMLElement, host: HTMLElement) => {
     const stops = [
-      text(element, () => 1),
-      attr(element, 'title', () => null),
-      toggleClass(element, 'open', () => true),
-      style(host, '--part', () => 0.5),
-      style(svg, 'opacity', () => 0.5),
-      style(math, 'opacity', () => 0.5),
+      bindText(element, () => 1),
+      bindAttr(element, 'title', () => null),
+      bindClass(element, 'open', () => true),
+      bindStyle(host, '--part', () => 0.5),
+      bindStyle(svg, 'opacity', () => 0.5),
+      bindStyle(math, 'opacity', () => 0.5),
     ];
     same<typeof stops, (() => void)[]>(true);
     // @ts-expect-error A text is not null.
-    text(element, () => null);
+    bindText(element, () => null);
     // @ts-expect-error An attribute is not an object.
-    attr(element, 'title', () => ({}));
+    bindAttr(element, 'title', () => ({}));
     // @ts-expect-error The result is a boolean.
-    toggleClass(element, 'open', () => 'yes');
+    bindClass(element, 'open', () => 'yes');
     // @ts-expect-error A style is not a boolean.
-    style(host, 'opacity', () => true);
+    bindStyle(host, 'opacity', () => true);
     // @ts-expect-error Not each element has styles.
-    style(element, 'opacity', () => 1);
+    bindStyle(element, 'opacity', () => 1);
   };
   assert.ok(check);
 });
@@ -233,13 +233,13 @@ test('delegate gives the match the type of its selector', () => {
   assert.ok(check);
 });
 
-test('readJson has the type that the component names', () => {
+test('getJson has the type that the component names', () => {
   const check = (host: HTMLElement) => {
-    const week = readJson<{ total: number }>(host, 'week');
+    const week = getJson<{ total: number }>(host, 'week');
     same<typeof week, { total: number }>(true);
-    readJson(document, 'week');
+    getJson(document, 'week');
     // @ts-expect-error The name is a text.
-    readJson(host, 1);
+    getJson(host, 1);
   };
   assert.ok(check);
 });
@@ -252,52 +252,52 @@ test('untracked has the type of the result of its function', () => {
   untracked((count: number) => count);
 });
 
-test('fromAttr accepts each element, and code cannot write its signal', () => {
+test('readAttr accepts each element, and code cannot write its signal', () => {
   const check = (element: Element, svg: SVGElement) => {
-    const title = fromAttr(element, 'title');
+    const title = readAttr(element, 'title');
     same<typeof title, ReadonlySignal<string | null>>(true);
     // @ts-expect-error The signal is read-only.
     title.value = 'One';
-    fromAttr(svg, 'viewBox');
+    readAttr(svg, 'viewBox');
     // @ts-expect-error The document has no attributes.
-    fromAttr(document, 'title');
+    readAttr(document, 'title');
   };
   assert.ok(check);
 });
 
-test('bind accepts only a signal with the type of the property', () => {
+test('bindInput accepts only a signal with the type of the property', () => {
   const check = ({ get }: SetupContext) => {
     const name = signal('');
     const count = signal(0);
     const done = signal(false);
     const size = signal<'s' | 'm'>('s');
-    bind(get('input.name'), 'value', name);
-    bind(get('textarea'), 'value', name);
-    bind(get('select'), 'value', size);
-    bind(get('input'), 'valueAsNumber', count);
-    bind(get('input'), 'checked', done);
-    const stop = bind(get('input'), 'value', { value: '' });
+    bindInput(get('input.name'), 'value', name);
+    bindInput(get('textarea'), 'value', name);
+    bindInput(get('select'), 'value', size);
+    bindInput(get('input'), 'valueAsNumber', count);
+    bindInput(get('input'), 'checked', done);
+    const stop = bindInput(get('input'), 'value', { value: '' });
     same<typeof stop, () => void>(true);
     // TypeScript ignores `readonly` here.
-    bind(
+    bindInput(
       get('input'),
       'value',
       computed(() => name.value),
     );
     // @ts-expect-error The value of a number input is a text.
-    bind(get('input'), 'value', count);
+    bindInput(get('input'), 'value', count);
     // @ts-expect-error valueAsNumber is a number.
-    bind(get('input'), 'valueAsNumber', name);
+    bindInput(get('input'), 'valueAsNumber', name);
     // @ts-expect-error checked is a boolean.
-    bind(get('input'), 'checked', name);
+    bindInput(get('input'), 'checked', name);
     // @ts-expect-error A select has no valueAsNumber.
-    bind(get('select'), 'valueAsNumber', count);
+    bindInput(get('select'), 'valueAsNumber', count);
     // @ts-expect-error A textarea has no checked.
-    bind(get('textarea'), 'checked', done);
-    // @ts-expect-error bind() does not support this property.
-    bind(get('input'), 'placeholder', name);
+    bindInput(get('textarea'), 'checked', done);
+    // @ts-expect-error bindInput() does not support this property.
+    bindInput(get('input'), 'placeholder', name);
     // @ts-expect-error A class does not give the type of an input.
-    bind(get('.name'), 'value', name);
+    bindInput(get('.name'), 'value', name);
   };
   assert.ok(check);
 });
@@ -305,17 +305,17 @@ test('bind accepts only a signal with the type of the property', () => {
 test('a token connects the type of the provided value with the type of the signal', () => {
   const theme: Token<'light' | 'dark'> = Symbol('theme');
   const check = (host: HTMLElement) => {
-    provide(host, theme, () => 'dark');
+    shareWithChildren(host, theme, () => 'dark');
     // @ts-expect-error The token does not permit this text.
-    provide(host, theme, () => 'blue');
+    shareWithChildren(host, theme, () => 'blue');
     // @ts-expect-error The second argument is a function.
-    provide(host, theme, 'dark');
-    const mode = inject(host, theme);
+    shareWithChildren(host, theme, 'dark');
+    const mode = readFromParent(host, theme);
     same<typeof mode, ReadonlySignal<'light' | 'dark' | undefined>>(true);
     // @ts-expect-error The signal is read-only.
     mode.value = 'light';
     // @ts-expect-error A text is not a token.
-    inject(host, 'theme');
+    readFromParent(host, 'theme');
     // @ts-expect-error The token is for a different type.
     const size: Token<number> = theme;
     // @ts-expect-error A parent could then provide a text that the child does not expect.

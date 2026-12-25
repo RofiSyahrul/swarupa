@@ -3,23 +3,23 @@ import { test } from 'node:test';
 import { within } from '@testing-library/dom';
 import { define } from './define.ts';
 import { flush } from './flush.ts';
-import { fromAttr } from './from-attr.ts';
+import { readAttr } from './read-attr.ts';
 import { effect } from './signals.ts';
 import { page } from './testing/dom.ts';
 
 /** Wait until the browser reported the changes of the attributes, and the effects ran. */
 const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
-test('fromAttr has the text of the attribute at the start, and null without the attribute', () => {
+test('readAttr has the text of the attribute at the start, and null without the attribute', () => {
   const element = page('<details open aria-label="Menu"></details>');
-  assert.equal(fromAttr(element, 'aria-label').value, 'Menu');
-  assert.equal(fromAttr(element, 'open').value, '', 'an empty attribute is not null');
-  assert.equal(fromAttr(element, 'title').value, null);
+  assert.equal(readAttr(element, 'aria-label').value, 'Menu');
+  assert.equal(readAttr(element, 'open').value, '', 'an empty attribute is not null');
+  assert.equal(readAttr(element, 'title').value, null);
 });
 
 test('a later change of the attribute updates the signal and runs its effects', async () => {
   const element = page('<details></details>');
-  const open = fromAttr(element, 'open');
+  const open = readAttr(element, 'open');
   const seen: (string | null)[] = [];
   const stop = effect(() => {
     seen.push(open.value);
@@ -34,7 +34,7 @@ test('a later change of the attribute updates the signal and runs its effects', 
 
 test('an attribute that gets the same value again, and another attribute, run no effect', async () => {
   const element = page('<p title="One"></p>');
-  const title = fromAttr(element, 'title');
+  const title = readAttr(element, 'title');
   let runs = 0;
   const stop = effect(() => {
     title.value;
@@ -50,29 +50,29 @@ test('an attribute that gets the same value again, and another attribute, run no
   stop();
 });
 
-test('fromAttr accepts a name in another case, as HTML does', async () => {
+test('readAttr accepts a name in another case, as HTML does', async () => {
   const element = page('<p tabindex="1"></p>');
-  const tabIndex = fromAttr(element, 'tabIndex');
+  const tabIndex = readAttr(element, 'tabIndex');
   element.setAttribute('tabindex', '2');
   await nextTask();
   assert.equal(tabIndex.value, '2');
 });
 
 test('code cannot write the signal', () => {
-  const title = fromAttr(page('<p title="One"></p>'), 'title') as { value: string | null };
+  const title = readAttr(page('<p title="One"></p>'), 'title') as { value: string | null };
   assert.throws(() => {
     title.value = 'Two';
   }, TypeError);
   assert.equal(title.value, 'One');
 });
 
-test('fromAttr follows the host, a child and an SVG element', async () => {
+test('readAttr follows the host, a child and an SVG element', async () => {
   let values = () => [] as (string | null)[];
   define('follow-parts', ({ host, get }) => {
     const signals = [
-      fromAttr(host, 'data-size'),
-      fromAttr(get('button'), 'aria-expanded'),
-      fromAttr(get('svg'), 'viewBox'),
+      readAttr(host, 'data-size'),
+      readAttr(get('button'), 'aria-expanded'),
+      readAttr(get('svg'), 'viewBox'),
     ];
     values = () => signals.map(({ value }) => value);
   });
@@ -89,10 +89,10 @@ test('fromAttr follows the host, a child and an SVG element', async () => {
   assert.deepEqual(values(), ['m', 'true', '0 0 2 2']);
 });
 
-test('fromAttr stops with its scope, and a new setup reads the attribute again', async () => {
+test('readAttr stops with its scope, and a new setup reads the attribute again', async () => {
   const signals: { readonly value: string | null }[] = [];
   define('follow-host', ({ host }) => {
-    signals.push(fromAttr(host, 'title'));
+    signals.push(readAttr(host, 'title'));
   });
   const values = () => signals.map(({ value }) => value);
   const host = page('<follow-host title="One"></follow-host>');

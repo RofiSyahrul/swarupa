@@ -6,9 +6,9 @@ import type { Fn } from './types.ts';
  * Keep the text of `element` equal to the result of `fn`. Returns a function that stops it. Throws an
  * error if the element has child elements, because new text deletes them.
  */
-export function text(element: Element, fn: () => string | number): Fn {
+export function bindText(element: Element, fn: () => string | number): Fn {
   if (element.childElementCount > 0) {
-    throw new Error(`text() cannot change ${nameOf(element)}, because it has child elements`);
+    throw new Error(`bindText() cannot change ${nameOf(element)}, because it has child elements`);
   }
   return effect(() => {
     const next = String(fn());
@@ -20,7 +20,7 @@ export function text(element: Element, fn: () => string | number): Fn {
  * Keep an attribute equal to the result of `fn`. `false` and `null` remove it, and `true` sets it
  * empty. Returns a function that stops it.
  */
-export function attr(
+export function bindAttr(
   element: Element,
   name: string,
   fn: () => string | number | boolean | null,
@@ -37,14 +37,14 @@ export function attr(
 }
 
 /** Add the class when the result of `fn` is true, and remove it when not. Returns a function that stops it. */
-export function toggleClass(element: Element, name: string, fn: () => boolean): Fn {
+export function bindClass(element: Element, name: string, fn: () => boolean): Fn {
   return effect(() => {
     element.classList.toggle(name, fn());
   });
 }
 
 /** Keep a style, or a CSS variable, equal to the result of `fn`. Returns a function that stops it. */
-export function style(
+export function bindStyle(
   element: Element & ElementCSSInlineStyle,
   name: string,
   fn: () => string | number,

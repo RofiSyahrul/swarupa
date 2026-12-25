@@ -2,10 +2,10 @@ import { expect, test } from './library.ts';
 
 /** Each component counts the keys that the user presses, also when the focus is outside of it. */
 const defineKeyCounter = () => {
-  const { define, on, signal, text } = swarupa;
+  const { bindText, define, on, signal } = swarupa;
   define('key-counter', ({ get }) => {
     const count = signal(0);
-    text(get('output'), () => count.value);
+    bindText(get('output'), () => count.value);
     on(document, 'keydown', () => {
       count.value++;
     });
@@ -15,10 +15,10 @@ const defineKeyCounter = () => {
 test('a component from the server starts, and the user can use it', async ({ page, open }) => {
   await open('<my-counter><button>Add</button> <output>5</output></my-counter>');
   await page.evaluate(() => {
-    const { define, on, signal, text } = swarupa;
+    const { bindText, define, on, signal } = swarupa;
     define('my-counter', ({ get }) => {
       const count = signal(Number(get('output').textContent));
-      text(get('output'), () => count.value);
+      bindText(get('output'), () => count.value);
       on(get('button'), 'click', () => {
         count.value++;
       });

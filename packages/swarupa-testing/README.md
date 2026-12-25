@@ -18,7 +18,7 @@ test('the chart shows the total', () => {
 |---|---|
 | `mount(html)` | Puts the HTML at the end of the page, starts its components and returns the element. Throws an error if the HTML does not have exactly one element at the top, or has text next to it. |
 | `cleanup()` | Removes the elements of all `mount()` calls, and stops their components. |
-| `json(name, data)` | Makes the script tag that `readJson(root, name)` reads. Put it in the HTML of `mount()`. |
+| `json(name, data)` | Makes the script tag that `getJson(root, name)` reads. Put it in the HTML of `mount()`. |
 
 Both `mount()` and `cleanup()` call `flush()`, so no work waits after them. After another change, call `flush()` from `swarupa` before you check the page.
 

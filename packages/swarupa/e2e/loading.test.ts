@@ -10,12 +10,12 @@ const SCRIPTS = {
 };
 
 const COMPONENT = `
-import { define, on, text, signal } from '/swarupa.min.js';
+import { define, on, bindText, signal } from '/swarupa.min.js';
 globalThis.started = [];
 define('slow-counter', ({ host, get }) => {
   started.push(host.id);
   const count = signal(0);
-  text(get('output'), () => count.value);
+  bindText(get('output'), () => count.value);
   on(get('button'), 'click', () => {
     count.value++;
   });

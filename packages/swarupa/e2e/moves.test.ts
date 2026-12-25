@@ -7,10 +7,10 @@ test('a component that the user moves to another place keeps its state', async (
     </section>
     <section aria-label="Right"></section>`);
   await page.evaluate(() => {
-    const { define, on, onCleanup, signal, text } = swarupa;
+    const { bindText, define, on, onCleanup, signal } = swarupa;
     define('move-me', ({ host, get }) => {
       const moves = signal(0);
-      text(get('output'), () => `${moves.value} moves`);
+      bindText(get('output'), () => `${moves.value} moves`);
       on(get('button'), 'click', () => {
         const other = host.closest('section:first-of-type')
           ? document.querySelector('section:last-of-type')
@@ -41,7 +41,7 @@ test('a component that moves together with its parent keeps its state', async ({
     let count = 0;
     swarupa.define('my-note', ({ get }) => {
       count++;
-      swarupa.text(get('output'), () => count);
+      swarupa.bindText(get('output'), () => count);
     });
     await Promise.resolve();
     document.querySelector('footer')?.append(document.querySelector('article') as HTMLElement);
