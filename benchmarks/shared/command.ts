@@ -1,9 +1,9 @@
 /** The parts of the command that all benchmarks share: the options, the computer and the file. */
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { arch, cpus, release, totalmem, type } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import { checkCode, currentCommit } from './code.ts';
 
 const BENCHMARKS = join(import.meta.dirname, '..');
 const REPO = join(BENCHMARKS, '..');
@@ -15,17 +15,6 @@ export interface Options {
   record: boolean;
 }
 
-const git = (...args: string[]) =>
-  execFileSync('git', args, { cwd: REPO, encoding: 'utf8' }).trim();
-
-function checkNoChanges() {
-  const paths = ['benchmarks', 'packages/swarupa', 'pnpm-lock.yaml', ':!benchmarks/results'];
-  const changes = git('status', '--porcelain', '--', ...paths);
-  if (changes) {
-    throw new Error(`Commit these changes before --record, or remove them:\n${changes}`);
-  }
-}
-
 export function readOptions(): Options {
   const { quick, record } = parseArgs({
     options: {
@@ -34,14 +23,14 @@ export function readOptions(): Options {
     },
   }).values;
   if (quick && record) throw new Error('--record needs a full run, without --quick');
-  if (record) checkNoChanges();
+  if (record) checkCode(REPO);
   return { quick, record };
 }
 
 /** The date, the code and the computer of a run. */
 export const describeRun = () => ({
   date: new Date().toISOString(),
-  commit: git('rev-parse', 'HEAD'),
+  commit: currentCommit(REPO),
   // Without the name of the computer or the user, because the repo is public.
   computer: {
     cpu: cpus()[0]?.model ?? 'unknown',
@@ -54,7 +43,7 @@ export const describeRun = () => ({
 /** Writes `<name>.json`, and returns its path in the repo. */
 export function writeResults(name: string, results: object, { quick, record }: Options): string {
   // The benchmark can load the code more than one time, so a change during the run is in the results.
-  if (record) checkNoChanges();
+  if (record) checkCode(REPO);
   // A quick run keeps the file of the last full run.
   const file = record
     ? join(BENCHMARKS, 'results', `${name}.json`)
