@@ -24,9 +24,15 @@ test('json keeps data that looks like HTML', () => {
   assert.deepEqual(getJson(root, 'texts'), data);
 });
 
-test('json keeps a name with an ampersand', () => {
-  const root = mount(`<section>${json('a&amp;b', 1)}</section>`);
-  assert.equal(getJson(root, 'a&amp;b'), 1);
+test('json keeps a name with special characters', () => {
+  for (const name of ['a&amp;b', 'a"b', 'a\\b', "a'b", 'a\nb', 'a\rb', '<b>', '"]', '']) {
+    const root = mount(`<section>${json(name, 1)}</section>`);
+    assert.equal(getJson(root, name), 1, JSON.stringify(name));
+  }
+});
+
+test('json writes a carriage return that the HTML parser keeps', () => {
+  assert.equal(json('a\rb', 1), '<script type="application/json" data-json="a&#13;b">1</script>');
 });
 
 test('json throws an error that names the data that JSON cannot have', () => {

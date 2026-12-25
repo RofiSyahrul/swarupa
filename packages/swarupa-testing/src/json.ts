@@ -12,7 +12,11 @@ function toJson(name: string, data: unknown): string {
 
 /** The script tag with `data` that `getJson(root, name)` reads. Put it in the HTML of `mount()`. */
 export function json(name: string, data: unknown): string {
-  const attribute = name.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  // The HTML parser changes a plain carriage return into a line feed.
+  const attribute = name
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\r', '&#13;');
   // Without `<`, no text in the data can end the script tag.
   const text = toJson(name, data).replaceAll('<', '\\u003c');
   return `<script type="application/json" data-json="${attribute}">${text}</script>`;
