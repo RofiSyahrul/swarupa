@@ -364,6 +364,8 @@ each(get('.tasks'), () => tasks.value, (task) => task.id, ({ get }, task) => {
 7. The setup of a row gets the same context as a component, but `host` is the row. `get('.name')` thus finds the element in this row only.
 8. The setup runs without a current reader. A signal that it reads outside a binding does not start the list again.
 9. If the setup of a row throws an error, the error goes to `reportError()` and the other rows continue. The row stays on the page as it is.
+10. If a cleanup of a row throws an error, the error goes to `reportError()` and the list completes its change.
+11. If `reportError()` throws an error, as in some tests, the list still completes its change. The caller then gets the first error. In the first run of `each()`, the setup of the component then fails, so all rows stop.
 
 A row can contain a list with its own `<template>`.
 

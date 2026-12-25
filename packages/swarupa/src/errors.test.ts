@@ -150,6 +150,72 @@ test('all rows stop after an error in the cleanup of a row, also when reportErro
   assert.deepEqual(log, ['one', 'two', 'three']);
 });
 
+/** Show a list whose items can change. Each step in `failingSteps`, such as "one stops", fails. */
+function showChangingList(tag: string, ...failingSteps: string[]) {
+  const ids = signal(['one', 'two', 'three']);
+  // One time only, so that no error comes when the next test replaces the page.
+  const failing = new Set(failingSteps);
+  const log: string[] = [];
+  const step = (name: string) => {
+    log.push(name);
+    if (failing.delete(name)) throw new Error(`broken: ${name}`);
+  };
+  define(tag, ({ get }) => {
+    each(
+      get('ul'),
+      () => ids.value,
+      (id) => id,
+      (_row, { value: id }) => {
+        onCleanup(() => step(`${id} stops`));
+        step(`${id} starts`);
+      },
+    );
+  });
+  const element = page(`<${tag}><ul><template><li></li></template></ul></${tag}>`);
+  flush();
+  log.length = 0;
+  const keys = () => [...element.querySelectorAll('li')].map((row) => row.dataset.key);
+  return { ids, log, keys };
+}
+
+test('a row starts again after an error in its cleanup, also when reportError() throws', () => {
+  const { ids, log, keys } = showChangingList('returning-list', 'one stops');
+  throwReportedErrors();
+  ids.value = ['two', 'three'];
+  assert.throws(flush, /broken: one stops/);
+
+  ids.value = ['one', 'two', 'three'];
+  flush();
+  assert.deepEqual(log, ['one stops', 'one starts']);
+  assert.deepEqual(keys(), ['one', 'two', 'three']);
+});
+
+test('a list completes its change after errors in cleanups, also when reportError() throws', () => {
+  const { ids, log, keys } = showChangingList('changing-list', 'one stops', 'two stops');
+  throwReportedErrors();
+  ids.value = ['four', 'three'];
+  assert.throws(flush, /broken: one stops/, 'the caller gets the first error');
+  assert.deepEqual(log, ['one stops', 'two stops', 'four starts']);
+  assert.deepEqual(keys(), ['four', 'three']);
+});
+
+test('a list completes its change after errors in setups, also when reportError() throws', () => {
+  const { ids, log, keys } = showChangingList('growing-list', 'four starts', 'five starts');
+  throwReportedErrors();
+  ids.value = ['four', 'five', 'six', 'one'];
+  assert.throws(flush, /broken: four starts/, 'the caller gets the first error');
+  assert.deepEqual(log, [
+    'two stops',
+    'three stops',
+    'four starts',
+    'four stops',
+    'five starts',
+    'five stops',
+    'six starts',
+  ]);
+  assert.deepEqual(keys(), ['four', 'five', 'six', 'one']);
+});
+
 test('bindInput() stops after an error in its first run, also when reportError() throws', () => {
   const path = signal('one.txt');
   define('file-card', ({ get }) => {
