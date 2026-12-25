@@ -13,7 +13,7 @@ test('readJson reads the data with the name', () => {
 
 test('readJson throws an error that names the missing data', () => {
   assert.throws(() => readJson(page('<section></section>'), 'week'), {
-    message: 'Missing embedded JSON "week"',
+    message: 'There is no <script type="application/json" data-json="week"> with text',
   });
 });
 
