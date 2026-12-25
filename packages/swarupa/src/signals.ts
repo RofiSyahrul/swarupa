@@ -35,8 +35,9 @@ interface Reader extends Owner {
    * an effect slower.
    * - `true`: it does not compare. Before the first run, or after a change during a run.
    * - `false`: in the sequence of the reads. The last run read a computed value.
-   * - A link: this one first, then in the sequence. Its signal changed.
-   * - `undefined`: in the sequence. No signal changed, and the last run read only signals.
+   * - A link: this one first, then in the sequence. Its source changed after the last run, which read
+   *   only signals. Or the source changed in the current run, before the first read.
+   * - `undefined`: in the sequence. The last run read only signals, and no link waits for a check.
    */
   nextCheck: boolean | Link | undefined;
   /** The number of the last run. All readers share one count. */
@@ -194,6 +195,7 @@ class Computed<T> extends Source<T> implements Reader {
     } finally {
       // Also after an error, so that the reader runs again when this value works.
       addLink(this, seen);
+      // The next check asks this value in the sequence of the reads.
       const reader = currentReader;
       if (reader && reader.nextCheck !== true) reader.nextCheck = false;
     }
@@ -206,8 +208,10 @@ function addLink(source: Source, seen: unknown) {
   if (!reader) return;
   const { cursor, run } = reader;
   const next = cursor ? cursor.nextSource : reader.firstSource;
-  // First, because most reads end here. A stopped reader has no links, so `next` is empty.
+  // First, because most reads end here. A stopped reader has no links, so `next` is empty. Two links
+  // in sequence never have the same source, so the cursor cannot have this one.
   if (next?.source === source) {
+    if (source.readBy === run) return;
     source.readBy = run;
     next.seen = seen;
     next.run = run;
@@ -267,12 +271,13 @@ function noteChange(reader: Reader, link: Link) {
 }
 
 /**
- * Is the signal of `link`, which changed, different from what `reader` got? It is a function of its
- * own, because more code in hasChanged() makes a chain of computed values slower.
+ * Is the changed source of `link` different from what `reader` got? It is a function of its own,
+ * because more code in hasChanged() makes a chain of computed values slower.
  */
 function isDifferent({ source, seen, run }: Link, reader: Reader): boolean {
   reader.nextCheck = undefined;
-  // The last run did not use an older link: the signal changed during that run, before its first read.
+  // First the run. The last run did not use an older link: its source changed during that run, before
+  // the first read. That source can be a computed value, and must not calculate here.
   return run === reader.run && !Object.is(source.peek(), seen);
 }
 

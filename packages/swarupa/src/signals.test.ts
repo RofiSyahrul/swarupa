@@ -685,6 +685,34 @@ test('an effect follows the signals of its last run when the sequence of the rea
   }
 });
 
+test('a repeated read around a computed value does not keep an extra place in the list of readers', async () => {
+  const start = signal(0);
+  const count = signal(0);
+  const last = signal(0);
+  const copy = computed(() => count.value);
+  const log: string[] = [];
+  effect(() => {
+    void start.value;
+    void count.value;
+    // Its first calculation hides that this effect read the signal already.
+    void copy.value;
+    void count.value;
+    void last.value;
+    log.push('first');
+  });
+  effect(() => {
+    void last.value;
+    log.push('second');
+  });
+  start.value = 1;
+  await Promise.resolve();
+  log.length = 0;
+  last.value = 1;
+  await Promise.resolve();
+  // The second run dropped the extra link of the first one, and followed the last signal again.
+  assert.deepEqual(log, ['second', 'first']);
+});
+
 test('a computed value that changes its own source still tells its readers about a later change', async () => {
   const count = signal(1);
   const limited = computed(() => {
