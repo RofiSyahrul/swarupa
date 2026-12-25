@@ -375,7 +375,8 @@ A row that moves keeps the keyboard focus, because `each()` uses the browser fun
 
 - The rows come directly after the `<template>`. Put it first in the list.
 - Some browsers do not have `moveBefore()`, for example Safari 26. There, a row that moves loses the focus.
-- When the first row becomes the last one, `each()` moves all the others.
+- When one row moves up, or moves down two or more places, the others stay in their place. When it moves down one place, the row after it moves up instead.
+- When two or more rows move down in one change, `each()` can move the rows after them instead.
 
 ## Speed
 

@@ -17,7 +17,7 @@ const LIST = `
   </ul>
 </task-list>`;
 
-/** The user moves a row up with Alt+ArrowUp in its field. `key-count` counts the `keydown` events in its row. */
+/** The user moves a row up with Alt+ArrowUp in its field, and to the end with Alt+End. `key-count` counts the `keydown` events in its row. */
 const defineList = () => {
   const { bindText, define, each, on, signal } = swarupa;
   define('key-count', ({ host }) => {
@@ -41,10 +41,12 @@ const defineList = () => {
           keys.value = keys.value.filter((key) => key !== item.value);
         });
         on(row.get('input'), 'keydown', (event) => {
-          if (!event.altKey || event.key !== 'ArrowUp') return;
+          if (!event.altKey || !['ArrowUp', 'End'].includes(event.key)) return;
           event.preventDefault();
           const others = keys.value.filter((key) => key !== item.value);
-          others.splice(Math.max(0, keys.value.indexOf(item.value) - 1), 0, item.value);
+          const isEnd = event.key === 'End';
+          const place = isEnd ? others.length : Math.max(0, keys.value.indexOf(item.value) - 1);
+          others.splice(place, 0, item.value);
           keys.value = others;
         });
       },
@@ -105,6 +107,15 @@ test('a row that moves keeps the focus and the selection', async ({ browserName,
   await expectValues(page, ['Apple', 'Coffin', 'Bread']);
 });
 
+/** The next tests also run without moveBefore(), as in an older browser. */
+const removeMoveBefore = async (page: Page) => {
+  const hasFunction = await page.evaluate(() => {
+    Reflect.deleteProperty(Element.prototype, 'moveBefore');
+    return 'moveBefore' in document.body;
+  });
+  expect(hasFunction).toBe(false);
+};
+
 for (const removed of [false, true]) {
   const browser = removed ? 'a browser without moveBefore()' : 'this browser';
   test(`rows that move get the correct sequence and keep their state in ${browser}`, async ({
@@ -112,13 +123,7 @@ for (const removed of [false, true]) {
     open,
   }) => {
     await open(LIST);
-    if (removed) {
-      const hasFunction = await page.evaluate(() => {
-        Reflect.deleteProperty(Element.prototype, 'moveBefore');
-        return 'moveBefore' in document.body;
-      });
-      expect(hasFunction).toBe(false);
-    }
+    if (removed) await removeMoveBefore(page);
     await page.evaluate(defineList);
 
     await page.getByRole('textbox').last().selectText();
@@ -131,5 +136,72 @@ for (const removed of [false, true]) {
     await expectValues(page, ['corn', 'Apple', 'Bread']);
     // 4 letters, and Alt and ArrowUp two times: the component in the row did not start again.
     await expect(page.locator('key-count').first()).toHaveText('8');
+  });
+
+  test(`the first row moves to the end alone, and keeps its element and state in ${browser}`, async ({
+    page,
+    open,
+  }) => {
+    await open(LIST);
+    if (removed) await removeMoveBefore(page);
+    await page.evaluate(defineList);
+    const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
+    const list = await page.getByRole('list').elementHandle();
+    const first = await page.getByRole('listitem').first().elementHandle();
+    const moved = await list?.evaluateHandle((element) => {
+      const nodes: Node[] = [];
+      new MutationObserver((records) => {
+        for (const { addedNodes } of records) nodes.push(...addedNodes);
+      }).observe(element, { childList: true });
+      return nodes;
+    });
+
+    await page.getByRole('textbox').first().selectText();
+    await page.keyboard.type('fig');
+    await page.keyboard.press('Alt+End');
+    await expectValues(page, ['Bread', 'Coffee', 'fig']);
+
+    const last = page.getByRole('listitem').last();
+    // 3 letters, and Alt and End: the component in the row did not start again.
+    await expect(last.locator('key-count')).toHaveText('5');
+    if (canMove) await expect(last.getByRole('textbox')).toBeFocused();
+    const isFirst = await moved?.evaluate((nodes, row) => nodes.map((node) => node === row), first);
+    expect(isFirst, 'the first row is the only one that moved').toEqual([true]);
+  });
+
+  test(`each change of the sequence gives the correct rows in ${browser}`, async ({
+    page,
+    open,
+  }) => {
+    await open('<ul><template><li></li></template><li class="end"></li></ul>');
+    if (removed) await removeMoveBefore(page);
+    const { count, wrong } = await page.evaluate(() => {
+      const { each, flush, signal } = swarupa;
+      const sequencesOf = (keys: string): string[] => [
+        '',
+        ...[...keys].flatMap((key) => sequencesOf(keys.replace(key, '')).map((rest) => key + rest)),
+      ];
+      const list = document.querySelector('ul') as HTMLElement;
+      const keys = signal('');
+      each(
+        list,
+        () => [...keys.value],
+        (key) => key,
+        () => {},
+      );
+      const rows = () =>
+        [...list.querySelectorAll('li')].map((row) => row.dataset.key ?? '-').join('');
+      const sequences = sequencesOf('abcdex');
+      const wrong = sequences.filter((after) => {
+        keys.value = 'abcde';
+        flush();
+        keys.value = after;
+        flush();
+        return rows() !== `${after}-`;
+      });
+      return { count: sequences.length, wrong };
+    });
+    expect(wrong).toEqual([]);
+    expect(count).toBe(1957);
   });
 }
