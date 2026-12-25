@@ -1,6 +1,6 @@
 # The benchmark finds a listener that stays after the removal
 
-**Status:** planned. **Issue:** #69
+**Status:** implemented. **Issue:** #69
 **ADRs:** [0011](../adr/0011-honest-benchmarks.md)
 **Supersedes:** [The benchmark measures HTML enhancers in Chrome](./20261225-12-benchmark-html-enhancers.md) decision 8
 
@@ -26,7 +26,7 @@ The benchmark compared only the text of a removed counter. A library can stop th
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| After "Remove 1,000 components", a listener for `add-all` on the document is an error with the library and the case. | `enhancers.test.ts` compares the full error of `leaking` and `silent`. A full run of the real libraries has no error. | |
-| A test library that leaves a listener without an effect on the page fails. | `enhancers.test.ts`: `silent` fails. It passes with the old check. | |
-| The check is not a part of the measured time. | The code reads both times before it counts, and nothing wraps `addEventListener()`. | |
-| `benchmarks/enhancers/README.md` says what the check finds. | A person reads "A round" and "What it does not measure". | |
+| After "Remove 1,000 components", a listener for `add-all` on the document is an error with the library and the case. | `enhancers.test.ts` compares the full error of `leaking` and `silent`. A full run of the real libraries has no error. | `enhancers.test.ts`: "the listeners that the library "leaking" leaves are an error" and the same test for `silent` pass. A full run with Chrome 159 on an Apple M2 ended with "All libraries passed the check of each case". It had 12 cases, 7 libraries and 25 rounds, and no number was impossible. |
+| A test library that leaves a listener without an effect on the page fails. | `enhancers.test.ts`: `silent` fails. It passes with the old check. | `silent` fails with "After the case, the page has 2 listeners for "add-all", expected 0". The runner of `origin/main` measured `silent` without an error. |
+| The check is not a part of the measured time. | The code reads both times before it counts, and nothing wraps `addEventListener()`. | `page.ts` reads both times, and then calls `checkListeners()` in the same task. By hand: a library that removes its listeners in a later task fails with 1,000 listeners. |
+| `benchmarks/enhancers/README.md` says what the check finds. | A person reads "A round" and "What it does not measure". | Step 5 of "A round", and "Other work that stays after the counters leave". |
