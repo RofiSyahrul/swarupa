@@ -81,7 +81,7 @@ A memory case has no clock. It collects the garbage before and after the start, 
 - **DOM memory.** Its number changed by more than 1,000 KB between equal runs.
 - **Other browsers and slower devices.**
 - **The cleanup of removed rows.** The runner checks this only for counters.
-- **Other work that stays after the counters leave.** The runner finds each listener for the event of the counters, also one that changes nothing on the page. It does not find a timer, an observer or a listener for another event.
+- **Other work that stays after the counters leave.** On the document and the window, the runner finds each listener for the event of the counters. It also finds one that changes nothing on the page. It does not find a timer, an observer or a listener for another event.
 - **The focus.** Plain JavaScript loses the focus of a row that moves. Swarupa keeps it.
 
 ## Plain JavaScript

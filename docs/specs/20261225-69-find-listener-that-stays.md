@@ -12,8 +12,8 @@ The benchmark compared only the text of a removed counter. A library can stop th
 2. **The check runs in the page, immediately after both times stop.** It is in the same call as the case, so a library gets no time for a late cleanup.
 3. **Each `add-all` listener that stays is an error, also one that all counters share.** The page has no counter that needs it.
 4. **The check looks at the document and the window.** A listener on the window can also get an event of the document, in the capture phase.
-5. **The new check replaces the text check of removed counters.** A removed counter can react to the event only through a listener on one of these two targets.
-6. **The test library `silent` leaves listeners that change nothing on the page.** The test library `leaking` stays, and must also fail.
+5. **The new check replaces the text check of removed counters.** A removed counter can react to the event only through a listener on one of these two targets. The old check also compared the text of removed rows. The method did not promise this, and it ends.
+6. **The test library `silent` leaves two listeners that change nothing on the page.** One is on the document, and one is on the window. The test library `leaking` stays, and must also fail.
 7. **The error names the library, the case and the number of listeners.**
 8. **The README says what the check finds and what it does not find.**
 
