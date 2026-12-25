@@ -33,7 +33,8 @@ interface Reader extends Owner {
   /**
    * How the next check compares the sources. It is one field, because each field makes the start of
    * an effect slower.
-   * - `true`: it does not compare. Before the first run, or after a change during a run.
+   * - `true`: it does not compare. Before the first run, or after a change of a source that the
+   *   current run read already.
    * - `false`: in the sequence of the reads. The last run read a computed value.
    * - A link: this one first, then in the sequence. Its source changed after the last run, which read
    *   only signals. Or the source changed in the current run, before the first read.
@@ -149,7 +150,8 @@ class Computed<T> extends Source<T> implements Reader {
 
   notify(link: Link) {
     this.#stale = true;
-    noteChange(this, link);
+    // Before the first read of a calculation, the link can be an old one. No later check removes it.
+    if (!this.#calculating || this.cursor) noteChange(this, link);
     if (this.#notified) return;
     // Before the message, because a value that read itself is its own reader.
     this.#notified = true;
@@ -274,7 +276,8 @@ function noteChange(reader: Reader, link: Link) {
 
 /**
  * Is the changed source of `link` different from what `reader` got? It is a function of its own,
- * because more code in hasChanged() makes a chain of computed values slower.
+ * because more code in hasChanged() makes a chain of computed values slower. It also removes the
+ * link from `nextCheck`, so that the reader can keep the next one.
  */
 function isDifferent({ source, seen, run }: Link, reader: Reader): boolean {
   reader.nextCheck = undefined;
@@ -283,7 +286,7 @@ function isDifferent({ source, seen, run }: Link, reader: Reader): boolean {
   return run === reader.run && !Object.is(source.peek(), seen);
 }
 
-/** Is a source different from what `reader` got? Asks in the sequence of the reads. */
+/** Is a source different from what `reader` got? Asks the link in `nextCheck` first, then in sequence. */
 function hasChanged(reader: Reader): boolean {
   const { nextCheck } = reader;
   // A link comes before the sequence, because the comparison of a signal calculates nothing. A

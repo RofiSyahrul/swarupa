@@ -637,6 +637,48 @@ test('an effect that changes its own signal and then reads a computed value runs
   assert.deepEqual(seen, ['count 1', 'count 1'], 'the value changed during the first run');
 });
 
+test('a reader of 1,000 signals compares only the one that changed', (t) => {
+  const signals = Array.from({ length: 1000 }, () => signal(0));
+  const sum = computed(() => signals.reduce((total, one) => total + one.value, 0));
+  assert.equal(sum.value, 0);
+
+  const compare = t.mock.method(Object, 'is');
+  (signals.at(-1) as { value: number }).value = 5;
+  const result = sum.value;
+  const comparisons = compare.mock.callCount();
+  compare.mock.restore();
+  assert.equal(result, 5);
+  assert.equal(comparisons, 2, 'one for the change, and one for the check of the reader');
+});
+
+test('a computed value does not keep a signal in memory that it changed and does not read again', async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage: () => void = runInNewContext('gc');
+  const count = signal(1);
+
+  function startValue() {
+    const old: { signal?: { value: object } } = { signal: signal({}) };
+    const copy = computed(() => {
+      // The change comes before the first read of the run.
+      if (untracked(() => count.value) === 1) void old.signal?.value;
+      else if (old.signal) old.signal.value = {};
+      return count.value;
+    });
+    assert.equal(copy.value, 1);
+    count.value = 2;
+    assert.equal(copy.value, 2);
+    const reference = new WeakRef(old.signal as object);
+    old.signal = undefined;
+    return { copy, reference };
+  }
+  const { copy, reference } = startValue();
+  await new Promise((resolve) => setTimeout(resolve));
+  collectGarbage();
+
+  assert.equal(reference.deref(), undefined);
+  assert.equal(copy.value, 2, 'the computed value itself is still in use');
+});
+
 test('an effect calculates only the computed values that its next run needs', async () => {
   const show = signal(true);
   const count = signal(1);
@@ -709,7 +751,7 @@ test('a repeated read around a computed value does not keep an extra place in th
   log.length = 0;
   last.value = 1;
   await Promise.resolve();
-  // The second run dropped the extra link of the first one, and followed the last signal again.
+  // The second run removed the extra link of the first one, and followed the last signal again.
   assert.deepEqual(log, ['second', 'first']);
 });
 
