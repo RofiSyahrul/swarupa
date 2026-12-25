@@ -1,5 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { DESKTOP, expect, open, PAGES, PHONE, test } from './site.ts';
+
+async function expectNoHorizontalScroll(page: Page) {
+  const extra = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
+  expect(extra).toBe(0);
+}
 
 test('the build has the pages of the shell and of the Markdown', () => {
   expect(PAGES).toEqual(
@@ -14,8 +23,7 @@ for (const path of PAGES) {
         await page.emulateMedia({ colorScheme });
         await page.setViewportSize(viewport);
         await open(page, path);
-        const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);
-        expect(scrollWidth).toBe(clientWidth);
+        await expectNoHorizontalScroll(page);
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
       });
@@ -25,8 +33,7 @@ for (const path of PAGES) {
   test(`${path} does not scroll horizontally on a very small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, path);
-    const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);
-    expect(scrollWidth).toBe(clientWidth);
+    await expectNoHorizontalScroll(page);
   });
 
   test(`${path} has links that work and complete meta data`, async ({ page, request }) => {
