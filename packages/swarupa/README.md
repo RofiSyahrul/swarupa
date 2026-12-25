@@ -37,6 +37,7 @@ define('save-button', ({ host, get }) => {
 | `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
 | `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
 | `style(element, name, fn)` | Keeps a style or a CSS variable equal to the result. Write the name as in CSS: `background-color`. |
+| `bind(element, property, signal)` | Keeps `value`, `valueAsNumber` or `checked` of an input equal to a signal, in both directions. The signal wins at the start. Returns a function that stops it. |
 | `each(list, items, key, setup)` | Keeps one row in `list` for each item. A row with the same key keeps its element. |
 | `prop(host, name, initial)` | Makes a signal, and a property on `host` that reads and writes it. |
 | `provide(host, token, fn)` | Shares the result of `fn` with the components inside `host`. Stops with the current scope. |
@@ -266,6 +267,30 @@ effect(() => {
 
 - The browser reports a change in a microtask. `flush()` does not wait for it, so the signal has the old value until then.
 - Do not set the attribute to a new value each time in an effect that follows it. This is an endless loop without an error.
+
+### Form inputs
+
+`bind()` in `src/bind.ts` connects a property of an input, a textarea or a select with a signal.
+
+```ts
+const input = get('input.name');
+const name = signal(input.value);
+bind(input, 'value', name);
+```
+
+1. The signal wins at the start. Start it from the input, as in the example. `signal('')` deletes a text that the user typed before the script ran.
+2. The `input` event writes the property into the signal. An effect writes a change of the signal into the property.
+3. The signal can be an object with a `value` getter and setter. If the setter changes the value, the input shows the result at the `change` event. The cursor thus stays while the user types.
+4. A form reset changes the input after its event. `bind()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bind()` listens on the root of the input, because a component can move to another form.
+5. A `MutationObserver` follows the options of a select. `bind()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
+6. If the browser refuses a value, the signal keeps it. An example is 500 in a range with a maximum of 100.
+
+**Limits:**
+
+- `flush()` does not wait for a form reset or for new options.
+- `bind()` does not follow code that writes the property of the input. Write the signal. Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
+- Call `bind()` when the input is on the page. Without that, or after a move into another shadow root, it does not see a form reset.
+- `bind()` does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs.
 
 ### Shared values
 

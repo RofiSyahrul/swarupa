@@ -1,3 +1,4 @@
+export { bind } from './bind.ts';
 export { attr, style, text, toggleClass } from './bindings.ts';
 export { type Context, define } from './define.ts';
 export { each } from './each.ts';

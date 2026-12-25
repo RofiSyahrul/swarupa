@@ -1,11 +1,12 @@
 /** The typecheck is the test: each `@ts-expect-error` fails if the next line has no type error. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { bind } from './bind.ts';
 import { type Context, define } from './define.ts';
 import { fromAttr } from './from-attr.ts';
 import { inject, provide, type Token } from './inject.ts';
 import { prop } from './prop.ts';
-import { signal, untracked } from './signals.ts';
+import { computed, signal, untracked } from './signals.ts';
 import './testing/dom.ts';
 
 interface StarCount extends HTMLElement {
@@ -84,6 +85,43 @@ test('fromAttr accepts each element, and code cannot write its signal', () => {
     fromAttr(svg, 'viewBox');
     // @ts-expect-error The document has no attributes.
     fromAttr(document, 'title');
+  };
+  assert.ok(check);
+});
+
+test('bind accepts only a signal with the type of the property', () => {
+  const check = ({ get }: Context) => {
+    const name = signal('');
+    const count = signal(0);
+    const done = signal(false);
+    const size = signal<'s' | 'm'>('s');
+    bind(get('input.name'), 'value', name);
+    bind(get('textarea'), 'value', name);
+    bind(get('select'), 'value', size);
+    bind(get('input'), 'valueAsNumber', count);
+    bind(get('input'), 'checked', done);
+    const stop = bind(get('input'), 'value', { value: '' });
+    same<typeof stop, () => void>(true);
+    // TypeScript ignores `readonly` here.
+    bind(
+      get('input'),
+      'value',
+      computed(() => name.value),
+    );
+    // @ts-expect-error The value of a number input is a text.
+    bind(get('input'), 'value', count);
+    // @ts-expect-error valueAsNumber is a number.
+    bind(get('input'), 'valueAsNumber', name);
+    // @ts-expect-error checked is a boolean.
+    bind(get('input'), 'checked', name);
+    // @ts-expect-error A select has no valueAsNumber.
+    bind(get('select'), 'valueAsNumber', count);
+    // @ts-expect-error A textarea has no checked.
+    bind(get('textarea'), 'checked', done);
+    // @ts-expect-error bind() does not support this property.
+    bind(get('input'), 'placeholder', name);
+    // @ts-expect-error A class does not give the type of an input.
+    bind(get('.name'), 'value', name);
   };
   assert.ok(check);
 });
