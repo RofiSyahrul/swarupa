@@ -2,6 +2,7 @@ import { createContext, type SetupContext } from './define.ts';
 import { nameOf } from './name.ts';
 import { createScope, onCleanup, type Scope, undoWork } from './scope.ts';
 import { effect, type ReadonlySignal, type Signal, signal, untracked } from './signals.ts';
+import type { Fn } from './types.ts';
 
 interface Row<T> {
   element: HTMLElement;
@@ -54,10 +55,20 @@ export function each<T>(
   };
 
   const update = (next: Map<string, T>) => {
+    let failure: { error: unknown } | undefined;
+    /** Start or stop a row. It throws only when reportError() does, and the other rows continue. */
+    const attempt = (fn: Fn) => {
+      try {
+        fn();
+      } catch (error) {
+        failure ??= { error };
+      }
+    };
+
     // Not from the page, because other code can remove the element of a row.
     for (const [id, { scope }] of rows) {
       if (next.has(id)) continue;
-      scope.dispose();
+      attempt(scope.dispose);
       rows.delete(id);
     }
     // The rows on the page can come from the server, or from an earlier setup of the component.
@@ -77,8 +88,9 @@ export function each<T>(
       if (previous.nextElementSibling !== element) placeAfter(previous, element);
       previous = element;
       if (row) row.item.value = value;
-      else addRow(id, value, element);
+      else attempt(() => addRow(id, value, element));
     }
+    if (failure) throw failure.error;
   };
 
   try {
