@@ -23,10 +23,10 @@ By default, wait at both gates. Skip a gate only when the user says so in this r
 
 A skipped gate removes the wait, and not the work:
 
-- **Gate 1:** do not ask the user about an open decision. Use the option that you recommend. List the decisions in the chat, and continue. Do the same for a new decision during the build, and correct the spec. A decision that the user approved, also at gate 2, still needs the user before it changes.
-- **Gate 2:** commit the spec, and continue. If the spec comes with a new ADR, wait for the approval of the ADR before the build.
+- **Gate 1:** do not load `grilling`, and do not ask the user about an open decision. Use the option that you recommend. List the decisions in the chat, and continue. Do the same for a new decision during the build, and correct the spec. A decision that the user approved, also at gate 2, still needs the user before it changes.
+- **Gate 2:** commit the spec, and continue. A new ADR still needs the approval of the user, also during the build. Wait for it before you commit the ADR.
 
-The spec says which gates the user skipped. "Start" and "Stops" still apply.
+The spec says which gates the user skipped, and which decisions the user did not approve. "Start" and "Stops" still apply.
 
 ## Start
 
@@ -43,7 +43,7 @@ The spec says which gates the user skipped. "Start" and "Stops" still apply.
 5. **Write the spec** as [`specs.md`](../../../docs/agents/specs.md) says, with the status `planned`. Each acceptance criterion has a check. Write an ADR too if a decision meets the three tests in [`domain.md`](../../../docs/agents/domain.md).
    **Gate 2:** wait for the user's approval of the spec. Then commit it.
 
-After gate 2, continue to the report without more approvals. The section "Stops" has the exceptions.
+After gate 2, continue to the report without more approvals. The sections "Gates" and "Stops" have the exceptions.
 
 ## Build
 
@@ -68,7 +68,7 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
     - the evidence from `/verify`;
     - the review findings that you did not fix, with the reasons.
 12. **Publish the page:** `gh pr-artifact publish <pull request> <path of the page>`. Add the line `Visual summary: [the changes on one page](<link>)` to the body, below the link to the spec. If this fails, continue. The report then has the failure and the path of the local file. If the extension is missing, it also has `gh extension install github/gh-pr-artifact`.
-13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. GitHub needs some seconds to start them, so "no checks reported" is normal at first. Then run `gh pr view <pull request> --json mergeable`. For a failed check or a conflict, read "Failures". *Done when:* each check of the newest commit passes, and `mergeable` is `MERGEABLE`.
+13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. GitHub needs some seconds to start them, so "no checks reported" is normal at first. Then run `gh pr view <pull request> --json mergeable`. For a failed check or a conflict, read "Failures". *Done when:* each check of the newest commit passes, and `mergeable` is `MERGEABLE`. While it is `UNKNOWN`, GitHub calculates it: ask again.
 14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed or that the user did not approve, and each new issue. The user merges.
 
 ## After each later push
@@ -78,7 +78,7 @@ This applies to each push after step 11: a fix for a CI check, a merge of `origi
 1. **Before the push,** do steps 7 to 9 again. Review only your new changes. For a merge of `origin/main`, these are the corrected conflicts. If only text in `docs/specs/` changed, run only `pnpm check`.
 2. **Push.**
 3. **Correct the body.** Update the commit SHA in the link to the spec, and each part of step 11 that changed. Evidence that exists only after the push, such as a green CI run, goes only in the body.
-4. **Correct the source of the page** if the change makes it wrong. Update the commit SHA in its links, and build it again.
+4. **Build the page again.** Update the commit SHA in the links of its source. Correct the source if the change makes it wrong.
 5. **Publish the page again** with the same filename, also when it did not change. A page belongs to one commit, and GitHub lists only the pages of the newest one. For a failure, do as step 12 says.
 6. **Do steps 13 and 14 again.** The new report says what changed after the last one.
 
@@ -90,10 +90,10 @@ Read the full error first. "Try again" means two more times, with a short wait. 
 
 | Failure | Cause | Action |
 |---|---|---|
-| `git push` or `gh pr create` | The network, or an error of the GitHub server | Try again. |
-| `git push` or `gh pr create` | A login or a permission | Stop. |
+| `git push`, `gh pr create` or another command that uses GitHub | The network, or an error of the GitHub server | Try again. |
+| The same commands | A login or a permission | Stop. |
 | `git push` | The branch on GitHub has commits that you do not have | Run `git fetch`, and look at them. Stop, and tell the user who made them. Do not force the push. |
-| `gh pr create` | All | Before you try again, run `gh pr view`. If the pull request exists, correct its title, body and assignee, and continue. |
+| `gh pr create` | Each cause | Before you try again, run `gh pr view`. If the pull request exists, correct its title, body and assignee, and continue. |
 | A CI check | Your change, or a cause that you do not know | Read the log: `gh run view <run> --log-failed`. See the failure on your computer if you can. Correct it, and do "After each later push". |
 | A CI check | The log shows a cause outside the repo, such as the network or the runner | Run it again one time: `gh run rerun <run> --failed`. Then do step 13 again. If it fails again, stop. |
 | A CI check | The same check fails on `main` without your change | File an issue with `/manage-issues`, unless one exists. Then stop. |
