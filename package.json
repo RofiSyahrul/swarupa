@@ -15,7 +15,7 @@
     "lint": "biome check . && node scripts/docs-check/main.ts && knip",
     "lint:fix": "biome check --write .",
     "size": "node scripts/size-check/main.ts",
-    "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts'",
+    "test": "node --test 'scripts/**/*.test.ts' 'packages/*/src/**/*.test.ts' 'benchmarks/signals/**/*.test.ts'",
     "test:browser": "pnpm build && playwright test",
     "test:package": "node --test 'tests/**/*.test.ts'",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks"

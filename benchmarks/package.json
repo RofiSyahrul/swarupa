@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bench": "node signals.ts"
+    "bench": "node signals/main.ts"
   },
   "dependencies": {
     "@preact/signals-core": "^1.15.0",
+    "@solidjs/signals": "^2.0.6",
+    "alien-signals": "^3.2.1",
     "swarupa": "workspace:*"
   }
 }

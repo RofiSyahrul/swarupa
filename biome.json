@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!**/*.md", "!pnpm-lock.yaml"] },
+  "files": { "includes": ["**", "!**/*.md", "!pnpm-lock.yaml", "!benchmarks/results"] },
   "plugins": [
     "./biome-plugins/no-switch.grit",
     "./biome-plugins/no-underscore-members.grit",
