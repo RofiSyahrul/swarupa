@@ -5,6 +5,7 @@ export const LANDING = {
   description:
     'Your server renders the page. Swarupa adds only the behavior, in under 5 KB, everything included.',
   path: '/',
+  headline: 'The HTML keeps its form.',
 };
 
 /** The markup of the example without its classes. */

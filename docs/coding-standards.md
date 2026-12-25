@@ -42,7 +42,8 @@ These rules are for each folder in `apps/`.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
 - Define an environment variable in `env.schema` of `astro.config.ts`, and import it from `astro:env`. Only the config file itself reads `process.env`.
-- Give each page its own title, description and social image, one `h1`, landmarks, and an address without a slash at its end.
+- Give each page its own title, description and social image.
+- Give each page landmarks and one `h1`. Its address has no slash at its end.
 - Make each page useful without JavaScript. Hide a control that cannot work with `@media (scripting: none)`.
 
 ## Tests

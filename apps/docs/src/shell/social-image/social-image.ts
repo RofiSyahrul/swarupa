@@ -81,8 +81,8 @@ export function createSocialImages(docs: string) {
   };
   const mark = logo.replace('<svg ', `<svg x="${MARGIN - 3}" y="70" width="318" height="64" `);
 
-  return (page: Pick<PageInfo, 'title' | 'description'>): Promise<Buffer> => {
-    const titleLines = linesOf(page.title, title);
+  return (page: Omit<PageInfo, 'path'>): Promise<Buffer> => {
+    const titleLines = linesOf(page.headline ?? page.title, title);
     const descriptionLines = linesOf(page.description, description);
     // The text stands on the lower margin, and grows up.
     const descriptionTop = HEIGHT - MARGIN - (descriptionLines.length - 1) * 50;

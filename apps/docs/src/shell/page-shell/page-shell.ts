@@ -3,6 +3,8 @@ export interface PageInfo {
   description: string;
   /** The address of the page on the site, without parameters. */
   path: string;
+  /** The text of the social image, if it is not the title. */
+  headline?: string;
 }
 
 /** The part of the address of a social image between `/social/` and `.png`. */

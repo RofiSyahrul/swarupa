@@ -244,6 +244,7 @@ test.describe('a navigation', () => {
     const main = page.getByRole('navigation', { name: 'Main' });
     await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
     const header = await page.getByRole('banner').elementHandle();
+    const footer = await page.getByRole('contentinfo').elementHandle();
     const button = await page.getByRole('button', { name: 'Toggle theme' }).elementHandle();
 
     await main.getByRole('link', { name: 'API' }).click();
@@ -254,11 +255,18 @@ test.describe('a navigation', () => {
     // The same elements are on the page, so there was no full load and no new header.
     expect(await header?.evaluate((element) => element.isConnected)).toBe(true);
 
+    expect(await footer?.evaluate((element) => element.isConnected)).toBe(true);
+
     // Its components still work, and only one time for each click.
     const dark = await themeOf(page);
     await button?.click();
     await expect(page.getByRole('banner').getByRole('status')).toHaveText(/theme$/);
     expect(await themeOf(page)).not.toBe(dark);
+
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('define');
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('2 results');
+    await page.keyboard.press('Escape');
 
     await page.goBack();
     await expect(page).toHaveURL(guide);
@@ -293,9 +301,11 @@ test.describe('a navigation', () => {
     const isSupported = await page.evaluate(() => 'startViewTransition' in document);
     test.skip(!isSupported, `${browserName} has no view transitions`);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    expect(await movedParts()).toContain('page-title');
+    const moved = await movedParts();
+    expect(moved).toContain('page-title');
+    expect(moved).toContain('current-page');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await movedParts()).not.toContain('page-title');
+    expect(await movedParts()).not.toContain('view-transition');
   });
 
   test('the first Tab key goes to the link that skips the header', async ({
@@ -307,6 +317,6 @@ test.describe('a navigation', () => {
     await page.keyboard.press('Tab');
     await expect(focused(page)).toHaveText('Skip to the content');
     await page.keyboard.press('Enter');
-    await expect(page.locator('#content')).toBeFocused();
+    await expect(page.getByRole('main')).toBeFocused();
   });
 });

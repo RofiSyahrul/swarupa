@@ -16,7 +16,7 @@ There was no site. `apps/docs` is now an Astro site with a menu, a search and a 
 7. **The form of the example on the landing page opens `/cities?city=…`, which the Worker renders.** It thus works without JavaScript. The page, the script and the Worker use the same filter function. The landing page shows the source file that it runs.
 8. **`<ClientRouter />` of Astro changes the page without a full load.** It is a part of Astro that loads pages, not a UI library. Swarupa still runs each control.
 9. **The header and the footer persist during a navigation.** Their components start only one time. The menu then marks the new page itself. A navigation closes the menu and the search.
-10. **The title of the page and the mark in the section menu move to their new place.** The other content fades. Nothing moves when the reader prefers less motion.
+10. **The title of the page and the mark in the section menu move to their new place.** The old content fades out, then the new content fades in and rises 10 pixels. Nothing moves when the reader prefers less motion.
 11. **The theme button has the name "Toggle theme".** After a click, a hidden status says "Dark theme" or "Light theme". A small script file sets the saved theme before the first paint and after each navigation.
 12. **Without JavaScript, the search button and the theme button are not visible, and the menu is open.** The CSS uses `@media (scripting: none)`.
 13. **The built pages have no inline script and no inline style.** The CSP option of Astro does not support `<ClientRouter />`. #21 can thus set a strict CSP as a normal header. Code samples use Prism, because Shiki writes inline styles.
@@ -24,7 +24,7 @@ There was no site. `apps/docs` is now an Astro site with a menu, a search and a 
 15. **`docs/coding-standards.md` gets the rules for each app in `apps/`.** See "Design".
 16. **No real screen reader runs in the tests.** Browser tests check the roles, names, states, focus and status texts. The pull request has the steps for a short check with VoiceOver.
 17. **An address has no slash at its end.** `/api/components/define/` redirects to `/api/components/define`. A test rejects an internal link with the slash.
-18. **Each page has complete meta data, and its own social image.** The tags are the title, the description, the canonical address, `og:*` and `twitter:*`. The build draws each image from the title, the description, the logo and the fonts of the site. The user added this decision during the build.
+18. **Each page has complete meta data, and its own social image.** The tags are the title, the description, the canonical address, `og:*` and `twitter:*`. The 404 page has `noindex` and no canonical address. The build draws each image from the title, the description, the logo and the fonts of the site. The user added this decision during the build.
 19. **`SITE_URL` gives the full address of the site to the build.** Social networks need full addresses. `astro:env` does not work in `astro.config.ts`, so the config reads `process.env`. #21 sets the value.
 
 ## Design
@@ -41,7 +41,7 @@ The rules for apps:
 
 ```
 apps/docs/src/
-  pages/          index, cities, 404, [...slug]
+  pages/          index, cities, 404, [...slug], social/ (the images)
   actions/        connects the search
   content.config.ts
   components/     button
@@ -49,6 +49,7 @@ apps/docs/src/
   shell/          page-shell/, site-header, site-footer, site-menu/, theme-button/, search/, social-image/
   features/
     landing/      landing-page/, cities-page/, city-filter/, script-switch/
+    not-found/    not-found-page/
     docs/         doc-page/, section-menu/, page-menu, markdown.ts
 ```
 

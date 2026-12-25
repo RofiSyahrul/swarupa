@@ -3,7 +3,7 @@ import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const IMPORT = /\bfrom '([^']+)'/g;
+const IMPORT = /\b(?:from|import)\s*\(?\s*'([^']+)'/g;
 const SCRIPT = /<script(?!-|[^>]*is:inline)[^>]*>([\s\S]*?)<\/script>/g;
 /** `astro:actions` calls the server. The others are Swarupa and the files of the site. */
 const PERMITTED = /^(?:swarupa|astro:actions|\.{1,2}\/|#(?:shell|components|lib)\/)/;

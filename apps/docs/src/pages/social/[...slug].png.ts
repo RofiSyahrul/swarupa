@@ -13,7 +13,7 @@ const draw = createSocialImages(join(process.cwd(), '../../docs'));
 
 export async function getStaticPaths() {
   const pages: PageInfo[] = [
-    { ...LANDING, title: 'The HTML keeps its form.' },
+    LANDING,
     CITIES_PAGE,
     NOT_FOUND,
     ...readDocPages(await getCollection('docs')),

@@ -15,7 +15,14 @@ interface Props extends PageInfo {
   isHidden?: boolean;
 }
 
-const { title, description, path, type = 'website', isHidden = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  headline = title,
+  type = 'website',
+  isHidden = false,
+} = Astro.props;
 const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
 ---
 
@@ -39,12 +46,12 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content={title}>
+    <meta property="og:image:alt" content={headline}>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={title}>
     <meta name="twitter:description" content={description}>
     <meta name="twitter:image" content={meta.image}>
-    <meta name="twitter:image:alt" content={title}>
+    <meta name="twitter:image:alt" content={headline}>
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin>
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin>
     <script is:inline src="/theme.js"></script>
