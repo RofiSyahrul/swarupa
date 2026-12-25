@@ -22,6 +22,8 @@ test('the chart shows the total', () => {
 
 Both `mount()` and `cleanup()` call `flush()`, so no work waits after them. After another change, call `flush()` from `swarupa` before you check the page.
 
+**Limit:** while the browser loads the HTML of the page, components do not start or stop. Call `mount()` after that, for example from a normal `<script type="module">`.
+
 ## Node
 
 Node has no page, so install [happy-dom](https://github.com/capricorn86/happy-dom):

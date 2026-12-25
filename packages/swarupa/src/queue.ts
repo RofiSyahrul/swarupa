@@ -17,9 +17,21 @@ export const afterBatch = new Set<Fn>();
 /** Start a batch, also if no component waits. */
 export const requestBatch = () => addBatch(runQueue);
 
+/**
+ * While the browser loads the HTML, a component can be on the page without its content. Says yes
+ * then, and starts a batch when the HTML is complete.
+ */
+function mustWaitForPage(): boolean {
+  if (document.readyState !== 'loading') return false;
+  // The document keeps the same listener only one time.
+  document.addEventListener('readystatechange', requestBatch, { once: true });
+  return true;
+}
+
 export function enqueue(job: Job) {
-  requestBatch();
   queue.add(job);
+  // Without this check, each component in a long page would start an empty batch.
+  if (!mustWaitForPage()) requestBatch();
 }
 
 function byDocumentOrder(a: Job, b: Job): number {
@@ -27,11 +39,18 @@ function byDocumentOrder(a: Job, b: Job): number {
   return bIsLater ? -1 : 1;
 }
 
-/** Stop the components that left the page, then start the others in document order. */
+/**
+ * Stop the components that left the page, then start the others in document order. While the browser
+ * loads the HTML, all of them wait.
+ */
 export function runQueue() {
   runBatch(runQueue, () => {
-    const jobs = [...queue];
-    queue = new Set();
+    let jobs: Job[] = [];
+    // A shared value can start a batch while the browser loads the HTML.
+    if (!mustWaitForPage()) {
+      jobs = [...queue];
+      queue = new Set();
+    }
     try {
       for (const job of jobs) {
         if (!job.host.isConnected) job.stop();
