@@ -1,6 +1,6 @@
 # Each pull request of `/dev` has one visual page
 
-**Status:** planned. **Issue:** #48
+**Status:** implemented. **Issue:** #48
 
 A review of a large pull request from its diff and its text takes a long time. The new skill `show-this` explains a topic with visuals. `/dev` uses it to make a page for each pull request, and publishes the page on GitHub.
 
@@ -55,9 +55,9 @@ In `/dev`, the page is a new step between "Complete the spec" and "Open the pull
 | The filename has the correct form, and the same topic replaces its file. | `rules.test.ts` accepts correct names and rejects incorrect ones. A second build replaces the first file. | `rules.test.ts`: "a page name has a date, an optional issue, and 2 to 5 words". By hand: the script refused `bad.html`, and a second build replaced the page. |
 | The skill has the rules for a page. | `page.md` has each rule of the issue. The page of this pull request follows them. By hand: the script rejects a page with a network request, an error or horizontal scrolling. | The script rejected pages with an image from the network, a late image, a WebSocket, an error, a box of 900 px, and no viewport tag. It accepted a correct page. |
 | `/dev` makes the page after the spec and before the pull request. | The plan of the `/dev` subagent has this sequence. | The plan: check the spec, push, make the page, `gh pr create`, publish, report. |
-| `/dev` publishes the page, and adds the link to the body. | The body of this pull request has a link that opens the page. | |
-| `/dev` publishes again after each push, with the same name. | After a second push, `gh pr-artifact list` shows the same page with the new commit. | |
+| `/dev` publishes the page, and adds the link to the body. | The body of this pull request has a link that opens the page. | [The page](https://github.com/RofiSyahrul/swarupa/pull/56/artifacts/1), with its link in the body of [#56](https://github.com/RofiSyahrul/swarupa/pull/56). |
+| `/dev` publishes again after each push, with the same name. | After a second push, `gh pr-artifact list` shows the same page with the new commit. | The first version belongs to `97ff01f`. The push of this evidence made a second version of artifact 1, and not a second page. |
 | `/dev` does this for each pull request, unless the user says to skip it. | The plan of the `/dev` subagent, and the text of the step. | "Make and publish the page (steps 10 and 12) for each pull request, unless the user says to skip it." The plan had the page without a question to the user. |
-| `/dev` assigns the pull request with `--assignee @me`. | This pull request has its assignee. | |
+| `/dev` assigns the pull request with `--assignee @me`. | This pull request has its assignee. | `gh pr view 56 --json assignees` gives the person who ran `/dev`. |
 | After a failed upload, `/dev` continues, and reports the failure and the path. | The subagent gets a failed upload in its request, and its plan continues. | After "HTTP 502", the plan continued to the CI checks and the report, with the error and the path of the file. |
 | Two new subagents write correct plans: one from a `/dev` request, one from a question. | Both plans have the correct steps, files and stops. | Both plans are correct. They found unclear text in `page.md`, which is corrected, and older gaps in `/dev`, which are in #55. |
