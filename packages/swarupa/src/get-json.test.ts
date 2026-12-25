@@ -20,11 +20,11 @@ test('getJson throws an error that names the root and the missing data', () => {
   assert.throws(() => getJson(document, 'week'), { message: `#document ${missing}` });
 });
 
-test('getJson throws an error that names the data that is not JSON', () => {
+test('getJson throws an error that names the root and the data that is not JSON', () => {
   const root = page(
     '<section><script type="application/json" data-json="week">{"total"</script></section>',
   );
   assert.throws(() => getJson(root, 'week'), {
-    message: 'The embedded JSON "week" is not correct',
+    message: 'The embedded JSON "week" in <section></section> is not correct',
   });
 });

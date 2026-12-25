@@ -3,7 +3,7 @@
 **Status:** implemented. **Issue:** #10
 **ADRs:** [0003](../adr/0003-find-elements-with-selectors.md), [0008](../adr/0008-size-and-dependencies.md), [0010](../adr/0010-separate-testing-package.md)
 
-After the first release, a new name breaks the code of other people. The maintainer thus reviewed each public name, signature and error text. Ten functions and one type get a new name, and one type is new. Some signatures and three error texts also change. All other names stay.
+After the first release, a new name breaks the code of other people. The maintainer thus reviewed each public name, signature and error text. Ten functions and one type get a new name, and one type is new. Some signatures and four error texts also change. All other names stay.
 
 The maintainer approved decisions 1 to 5, 9 and 12 to 18. They also approved the three tables, and then the new names and texts in them. The user skipped both gates for the other parts of this issue. The agent made decisions 6 to 8, 10 and 11, and the user did not approve them.
 
@@ -12,7 +12,7 @@ The maintainer approved decisions 1 to 5, 9 and 12 to 18. They also approved the
 1. **The type `Context` becomes `SetupContext`.** `GLOSSARY.md` avoids the word "context" for scopes and shared values, and other frameworks use it for shared values.
 2. **`ReadonlySignal<T>` is a new public type.** `computed()`, `readFromParent()`, `readAttr()` and the item of `each()` have it. Before, a developer could not name their type.
 3. **`delegate()` gives the match the type of its selector, as `get()` does.** Before, it was always an `HTMLElement`.
-4. **The error of `getJson()` for missing data names the root and shows the script tag.** The developer then sees where to look, and what the page needs. The root has the same form as in the other errors. The maintainer first wanted only the tag, and then this form.
+4. **The error of `getJson()` for missing data names the root and shows the script tag.** The developer then sees where to look, and what the page needs. The root has the same form as in the other errors. The maintainer first wanted only the tag, and then this form. The error for JSON that is not correct names the root too.
 5. **The review includes `swarupa` and `swarupa-testing`.** `swarupa-lint` exports no function for components.
 6. **`Fn`, `Match`, `EventOf` and `ElementOf` stay internal.** A developer does not write these types, and a public type is a promise. A later version can add them without breaking code.
 7. **The glossary gets the words "setup context" and "read-only signal".** The two public types need a word.
@@ -82,7 +82,7 @@ An element in a text has its attributes and its closing tag, but not its content
 | `each` | `The list <ul></ul> has the key "a" two times` |
 | `shareWithChildren` | `<x-a></x-a> shares Symbol(theme) two times` |
 | `getJson` | `<x-a></x-a> has no <script type="application/json" data-json="week"> with text` |
-| `getJson` | `The embedded JSON "week" is not correct` |
+| `getJson` | `The embedded JSON "week" in <x-a></x-a> is not correct` |
 | `computed` | `A computed value reads itself` |
 | `flush` | `flush() cannot run in a setup, an effect, a computed value or a cleanup` |
 | An endless loop | `Endless loop: this change came after 100 batches in a row. Does an effect or a setup start itself again?` |
@@ -104,6 +104,6 @@ An element in a text has its attributes and its closing tag, but not its content
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
 | A table shows each export with its signature, and the name that comparable libraries use. | The tables above have each export of the two built `index.d.ts` files. | A script compared them: the tables have all 25 exports of `swarupa` and all 3 of `swarupa-testing`. The names of the other libraries are in their newest npm versions. |
-| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and the tests of the error texts fail before each change. | The maintainer approved the first four changes and the tables, then decision 9, and then the ten new names. Before the changes, the typecheck failed for the two new types, `delegate()` and `bindStyle()`. The tests of the two changed error texts in `get-json.test.ts` and `shared-values.test.ts` also failed. All pass now. The type tests of decision 9 also failed before the change. `svg.test.ts` uses SVG and MathML elements in the three browsers. `pnpm test:browser` passes in Chromium, Firefox and WebKit, and `pnpm test:package` passes. |
+| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and the tests of the error texts fail before each change. | The maintainer approved the first four changes and the tables, then decision 9, and then the ten new names. Before the changes, the typecheck failed for the two new types, `delegate()` and `bindStyle()`. The tests of the three changed error texts in `get-json.test.ts` and `shared-values.test.ts` also failed. All pass now. The type tests of decision 9 also failed before the change. `svg.test.ts` uses SVG and MathML elements in the three browsers. `pnpm test:browser` passes in Chromium, Firefox and WebKit, and `pnpm test:package` passes. |
 | Each public export has a doc comment and a type test. | Compare the exports with the comments in the built `index.d.ts` files, and with the names in the two `types.test.ts` files. | The same script found a comment and a type test for all 28 exports. With `any` as the match of `delegate()`, or a `Signal` as the item of `each()` or the result of `readAttr()`, the typecheck fails. |
-| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,924 bytes before, and 3,962 bytes after. |
+| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,924 bytes before, and 3,971 bytes after. |
