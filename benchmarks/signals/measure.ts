@@ -2,10 +2,10 @@
  * Measure one case of one engine, and print the result as JSON. `processes.ts` starts this file.
  * Usage: node measure.ts <engine> <case> <rounds>
  */
+import { median } from '../shared/statistics.ts';
 import { cases } from './cases.ts';
 import { engines } from './engines.ts';
 import type { Measurement } from './processes.ts';
-import { median } from './results.ts';
 
 const [engineName = '', caseName = '', rounds] = process.argv.slice(2);
 const load = engines[engineName];

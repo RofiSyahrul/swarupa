@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkResults, median } from './results.ts';
-
-test('the median is the middle time, also when the times have no order', () => {
-  assert.equal(median([10, 2, 1]), 2);
-});
-
-test('the median of an even number of times is between the two middle ones', () => {
-  assert.equal(median([4, 1, 3, 2]), 2.5);
-});
+import { checkResults } from './results.ts';
 
 test('equal results are correct', () => {
   checkResults('Diamond', [

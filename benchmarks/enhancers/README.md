@@ -1,0 +1,72 @@
+# How the benchmark measures HTML enhancers
+
+This benchmark compares libraries that add behavior to HTML from the server. It runs in the installed Chrome. [ADR 0011](../../docs/adr/0011-honest-benchmarks.md) has the rules for the results.
+
+```sh
+pnpm bench enhancers           # A full run: 25 rounds
+pnpm bench enhancers --quick   # Only checks that all cases work
+```
+
+## The pages
+
+- **Counters:** 1,000 components. Each one has a button and a count. A click adds 1, and an event of the document adds 1 to all.
+- **Rows:** a list with 1,000 rows. Each row has a name, a button and a count.
+
+Each counter has its own listener on the document. Chrome needs more time for each listener when one target has many. This is a large part of the start of the counters, for all libraries.
+
+The counts begin with the numbers in the HTML. All libraries get the same HTML, except a library that has its own `html.ts`.
+
+## The cases
+
+| Case | What it measures |
+|---|---|
+| **Start 1,000 components** | The library adds its behavior to the counters on the page. |
+| **Start a list of 1,000 rows** | The library connects the data with the rows on the page, and starts each row. |
+| **Update one value, 100 times in sequence** | A click on 100 counters. Each click waits until the page shows the previous one. |
+| **Update 1,000 values with one event** | One event of the document changes all counters. |
+| **Update every tenth row** | 100 names change. |
+| **Add 1,000 rows** | The new rows come after the 1,000 rows on the page, and each one starts. |
+| **Remove every tenth row** | 100 rows go away. |
+| **Reverse 1,000 rows** | All rows get a new position. |
+| **Move the first row to the end** | One row gets a new position. A library can move that row, or all the others. |
+| **Remove 1,000 components** | The counters leave the page, and the library undoes their work. |
+| **Memory of 1,000 components** | The growth of the JavaScript memory when the counters start. |
+| **Memory of 1,000 rows** | The growth of the JavaScript memory when the list starts. |
+
+## A round
+
+1. Chrome opens a new page, with the HTML and the minified code of one library.
+2. The runner prepares the case and collects the garbage. For example, it starts the list before it reverses the rows.
+3. The clock starts, and the case runs.
+4. The **script time** ends when the microtasks are complete. The **total time** also has the style and the layout that follow.
+5. The runner compares the page with the expected result.
+6. The runner clicks each button, sends the event, and compares the page again. Counters that left the page must not change.
+7. The runner waits for a later task, because an error can come late.
+
+The libraries take turns. The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
+
+A memory case has no clock. It collects the garbage before and after the start, and compares the used JavaScript memory.
+
+## What it does not measure
+
+- **The load of the code.** The clock starts after Chrome ran the script file. The memory of the code at that time does not count.
+- **Optimized code.** Each round uses a new page, as a visitor does. A page that repeats its work for a long time can have other results.
+- **Paint.** No time includes the work after the layout.
+- **DOM memory.** Its number changed by more than 1,000 KB between equal runs.
+- **Other browsers and slower devices.**
+- **The cleanup of removed rows.** The runner checks this only for counters, and it sees only the page. A listener that changes nothing on the page passes.
+- **The focus.** Plain JavaScript loses the focus of a row that moves. Swarupa keeps it.
+
+## Plain JavaScript
+
+`libraries/plain-javascript/` has direct code for each operation. For example, it moves the first row with `list.append(row)`. A library compares two lists instead, because the page gives it only the new list. Plain JavaScript thus does less work in most cases.
+
+It is not the fastest possible code. To reverse the rows, it uses one call of `append()`, which works in all browsers. Swarupa uses `moveBefore()` where the browser has it, and Chrome runs this faster.
+
+## Add a library
+
+1. Add the package to `devDependencies` in `benchmarks/package.json`.
+2. Make a folder in `libraries/`. The runner finds it.
+3. Write its `index.ts` with the functions of `Library` in [`library.ts`](library.ts). Use the code that the documentation of the library recommends. Link to that documentation.
+4. If the library needs other HTML, export it from `html.ts`. Keep the classes `counter`, `row` and `name`, and one `button` and one `output` in each element.
+5. Run `pnpm bench enhancers --quick`.
