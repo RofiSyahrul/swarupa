@@ -35,6 +35,13 @@ test('a spec needs an issue number in its name', () => {
   assert.match(message ?? '', /YYYYMMDD-<issue>/);
 });
 
+test('the words in the name of a spec are 2 to 5', () => {
+  for (const words of ['bind', 'one-two-three-four-five-six']) {
+    const [message] = messages({ [`docs/specs/20270101-8-${words}.md`]: SPEC });
+    assert.match(message ?? '', /2 to 5 words/);
+  }
+});
+
 test('a spec can belong to more than one issue', () => {
   assert.deepEqual(messages({ 'docs/specs/20270101-8-9-bind-an-input.md': SPEC }), []);
 });
@@ -68,14 +75,14 @@ test('a spec needs a status, decisions, checks and the section out of scope', ()
 test('a superseded spec needs a link back', () => {
   const newer = SPEC.replace(
     '## Decisions',
-    '**Supersedes:** [old](./20270101-8-old.md) decision 1\n\n## Decisions',
+    '**Supersedes:** [old](./20270101-8-old-spec.md) decision 1\n\n## Decisions',
   );
   const files = (older: string) => ({
-    'docs/specs/20270101-8-old.md': older,
-    'docs/specs/20270201-9-new.md': newer,
+    'docs/specs/20270101-8-old-spec.md': older,
+    'docs/specs/20270201-9-new-spec.md': newer,
   });
   assert.match(messages(files(SPEC))[0] ?? '', /links back/);
-  const pointer = '> **Superseded in part by [#9](./20270201-9-new.md):** decision 1.\n\n';
+  const pointer = '> **Superseded in part by [#9](./20270201-9-new-spec.md):** decision 1.\n\n';
   assert.deepEqual(messages(files(pointer + SPEC)), []);
 });
 
