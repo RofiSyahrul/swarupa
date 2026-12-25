@@ -76,6 +76,19 @@ test('a library can have its elements in open shadow roots', async () => {
   );
 });
 
+/** The packages in the page of each library. */
+const PACKAGES = {
+  alpine: ['alpinejs'],
+  catalyst: ['@github/catalyst'],
+  lit: ['@lit-labs/ssr-client', '@lit/reactive-element', 'lit-element', 'lit-html', 'lit'],
+  'petite-vue': ['petite-vue'],
+  'plain-javascript': [],
+  stimulus: ['@hotwired/stimulus'],
+  swarupa: ['swarupa'],
+};
+
+const namesOf = (packages: string[]) => packages.map((one) => one.slice(0, one.lastIndexOf('@')));
+
 // `pnpm bench --quick` runs all cases of the real libraries.
 test('the result has the medians, each round and the packages of each library', async () => {
   const names = ['Update one value, 100 times in sequence', 'Memory of 1,000 rows'];
@@ -84,7 +97,10 @@ test('the result has the medians, each round and the packages of each library', 
     rounds: 2,
     names,
   });
-  assert.deepEqual(packages, { 'plain-javascript': [], swarupa: ['swarupa@0.0.0'] });
+  assert.deepEqual(
+    Object.entries(packages).map(([library, all]) => [library, namesOf(all)]),
+    Object.entries(PACKAGES),
+  );
   assert.deepEqual(Object.keys(sizes), Object.keys(packages));
   assert.deepEqual(
     results.map(({ name, unit }) => [name, unit]),
@@ -95,7 +111,7 @@ test('the result has the medians, each round and the packages of each library', 
   );
   const keys = [['script', 'total'], ['bytes']];
   for (const [index, { libraries }] of results.entries()) {
-    assert.deepEqual(Object.keys(libraries), ['plain-javascript', 'swarupa']);
+    assert.deepEqual(Object.keys(libraries), Object.keys(PACKAGES));
     for (const { rounds, ...medians } of Object.values(libraries)) {
       assert.equal(rounds.length, 2);
       for (const numbers of [medians, ...rounds]) {

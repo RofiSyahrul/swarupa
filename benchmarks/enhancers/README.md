@@ -12,9 +12,26 @@ pnpm bench enhancers --quick   # Only checks that all cases work
 - **Counters:** 1,000 components. Each one has a button and a count. A click adds 1, and an event of the document adds 1 to all.
 - **Rows:** a list with 1,000 rows. Each row has a name, a button and a count.
 
-Each counter has its own listener on the document. Chrome needs more time for each listener when one target has many. This is a large part of the start of the counters, for all libraries.
+Each counter has its own listener on the document. Chrome needs more time for each listener when one target has many. This is a large part of the start of the counters. Stimulus is an exception: it has one listener on the document for all counters.
 
-The counts begin with the numbers in the HTML. All libraries get the same HTML, except a library that has its own `html.ts`.
+The counts begin with the numbers in the HTML.
+
+## The HTML of each library
+
+All libraries start from the same elements, classes and text. Each library adds its own attributes. The design of four libraries needs a larger change:
+
+| Library | The difference |
+|---|---|
+| `alpine` | The list has only the template of a row. `x-for` always makes new rows, and does not use the rows from the server. |
+| `catalyst` | Each row has an inner element `list-row`, because an action works only in a custom element. |
+| `lit` | The content of each element is in a shadow root, as the documentation of Lit recommends. The server package of Lit writes this HTML. |
+| `petite-vue` | The list has only the template of a row, because `v-for` works as `x-for` does. One `div` is around all counters, because 1,000 separate regions make the removal more than 100 times slower. |
+
+In these lists of Alpine and petite-vue, a visitor sees no rows until the script runs. "Start a list" and "Memory of 1,000 rows" have the cost of the new rows.
+
+The server package `@lit-labs/ssr` is experimental. Its API can change. Lit without it makes all elements in the browser.
+
+`html.test.ts` compares the HTML of each library with the shared HTML.
 
 ## The cases
 
@@ -32,6 +49,15 @@ The counts begin with the numbers in the HTML. All libraries get the same HTML, 
 | **Remove 1,000 components** | The counters leave the page, and the library undoes their work. |
 | **Memory of 1,000 components** | The growth of the JavaScript memory when the counters start. |
 | **Memory of 1,000 rows** | The growth of the JavaScript memory when the list starts. |
+
+## The size
+
+The size is for the code that a visitor gets for the same work: the components of both pages, and the library code that they use. It is one bundle for each library, minified, with gzip. The code of the runner does not count.
+
+- **Plain JavaScript** shows the size of the components without a library.
+- **This helps small functions.** A bundler removes the functions of Swarupa that no component uses. It cannot remove unused parts of Alpine, Stimulus or petite-vue. A page that uses more functions has a smaller difference.
+- **The attributes do not count.** Alpine, petite-vue, Stimulus and Catalyst have a part of their behavior in the HTML.
+- **Lit has more than its core.** The size has `repeat`, and the code that uses the HTML from the server.
 
 ## A round
 
@@ -59,14 +85,17 @@ A memory case has no clock. It collects the garbage before and after the start, 
 
 ## Plain JavaScript
 
-`libraries/plain-javascript/` has direct code for each operation. For example, it moves the first row with `list.append(row)`. A library compares two lists instead, because the page gives it only the new list. Plain JavaScript thus does less work in most cases.
+`libraries/plain-javascript/` has direct code for each operation. For example, it moves the first row with `list.append(row)`. Most libraries compare two lists instead, because the page gives them only the new list. Plain JavaScript thus does less work in most cases.
+
+Stimulus and Catalyst have no function for lists. Their controllers also change the elements with direct code, so they do less work than Alpine, Lit, petite-vue and Swarupa when a list changes.
 
 It is not the fastest possible code. To reverse the rows, it uses one call of `append()`, which works in all browsers. Swarupa uses `moveBefore()` where the browser has it, and Chrome runs this faster.
 
 ## Add a library
 
-1. Add the package to `devDependencies` in `benchmarks/package.json`.
+1. Add the package to `dependencies` in `benchmarks/package.json`.
 2. Make a folder in `libraries/`. The runner finds it.
 3. Write its `index.ts` with the functions of `Library` in [`library.ts`](library.ts). Use the code that the documentation of the library recommends. Link to that documentation.
-4. If the library needs other HTML, export it from `html.ts`. Keep the classes `counter`, `row` and `name`, and one `button` and one `output` in each element.
-5. Run `pnpm bench enhancers --quick`.
+4. If the library needs other attributes, export its HTML from `html.ts`. Keep the classes `counter`, `row` and `name`, and one `button` and one `output` in each element. An open shadow root can have them.
+5. If the elements are also different, add the exception to `html.test.ts` and to the table above.
+6. Run `pnpm bench enhancers --quick`.

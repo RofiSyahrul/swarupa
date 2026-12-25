@@ -1,13 +1,12 @@
 /** The runner: it opens a new page in Chrome for each round of each case and library. */
-import { existsSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
 import { median, takeTurns } from '../shared/statistics.ts';
 import { bundle, measureSize } from './bundle.ts';
 import { type Case, cases } from './cases.ts';
 import { counts, makeRows } from './data.ts';
-import { html as sharedHtml } from './html.ts';
-import type { Html } from './library.ts';
+import { loadHtml } from './html.ts';
 import type { Page, Times } from './page.ts';
 
 declare global {
@@ -67,9 +66,7 @@ export const findLibraries = (folder: string): Record<string, string> =>
   );
 
 async function load(folder: string) {
-  const file = join(folder, 'html.ts');
-  const own: { html: Html } = existsSync(file) ? await import(file) : { html: {} };
-  const html = { ...sharedHtml, ...own.html };
+  const html = await loadHtml(folder);
   return {
     ...(await bundle(folder)),
     size: await measureSize(folder),
