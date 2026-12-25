@@ -1,0 +1,30 @@
+# A component that fails undoes all its work
+
+**Status:** planned. **Issue:** #37
+
+When `reportError()` throws an error, a component that fails keeps some of its work. After an error in a setup, no cleanup runs. After an error in a cleanup, the other cleanups do not run. Now all of them run. In a browser, `reportError()` does not throw, so this is a problem of tests.
+
+The user skipped both gates. The user did not approve these decisions one by one.
+
+## Decisions
+
+1. **All cleanups run first, then the caller gets the error.** The batch still stops, as decision 2 of [#31](./20261224-31-keep-waiting-components.md) says.
+2. **If more than one call of `reportError()` throws, the caller gets the first error.** The first error is usually the cause of the others.
+3. **The error of a setup goes to `reportError()` before the cleanups run.** This is the sequence of today, and a log shows the cause first.
+4. **All the work of the component counts, not only its own calls of `onCleanup()`.** An effect, a row of `each()` or a `bind()` that stays active is also work that nobody undoes.
+5. **A value of `provide()` that still waits after the error stops in the next batch.** Such values stop at the end of a batch, and the error stops that batch.
+6. **There is no changeset.** #23 adds the tool for changesets.
+
+## Out of scope
+
+- The tool for changesets → #23
+- An error in the cleanup of one row, when the list changes and the component stays: the other rows that leave stop at the next change → not planned
+- `reportError()` can get the same error again from an outer scope, when it throws → not planned
+
+## Checks
+
+| Acceptance criterion | Check | Evidence |
+|---|---|---|
+| After an error in a setup, all cleanups of that component run. | `errors.test.ts`: the cleanups run in the same `flush()`, also for effects, rows and `bind()`. The caller gets the error of the setup. | |
+| After an error in a cleanup, the other cleanups of that component run. | `errors.test.ts`: the other cleanups run in the same `flush()`, also for effects and rows. The provided values stop in the next batch. The caller gets the first error. | |
+| Tests prove both with a `reportError()` that throws. | The new tests fail without the change, and pass with it. | |
