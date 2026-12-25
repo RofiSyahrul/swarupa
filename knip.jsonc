@@ -4,6 +4,8 @@
   "ignore": ["docs/design/mockup.js", "docs/design/theme.js"],
   "workspaces": {
     ".": {
+      // The agent starts this script as page.md of the skill says.
+      "entry": [".claude/skills/show-this/build-page/main.ts"],
       // A test copies this project to a different folder and uses it there.
       "ignore": ["tests/package/project/**"],
       // biome.json loads `swarupa-lint`, and knip does not read the plugins of Biome.
