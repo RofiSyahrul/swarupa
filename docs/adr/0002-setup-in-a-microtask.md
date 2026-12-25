@@ -1,6 +1,6 @@
-> **Refined by [ADR 0015](0015-wait-for-the-html.md):** components wait until the browser read the HTML of the page.
-
 # Run setups in one microtask, in document order
+
+> **Refined by [ADR 0015](0015-wait-for-the-html.md):** components wait until the browser read the HTML of the page.
 
 The browser calls `connectedCallback` before the script defined all components, and calls it again when an element moves. Swarupa thus puts each component in one shared queue. A microtask starts the components in document order, before the next paint. It looks at the position of an element at that time, so an element that only moved keeps its state.
 

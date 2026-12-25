@@ -4,8 +4,9 @@ import { isWorking, runWith } from './scope.ts';
 import { runEffects } from './signals.ts';
 
 /**
- * Run all waiting setups, cleanups and effects now, until none waits. Throws an error in a setup, an
- * effect, a computed value or a cleanup, because their own work is not complete there.
+ * Run all waiting setups, cleanups and effects now, until none waits. While the browser loads the
+ * HTML of the page, components still wait. Throws an error in a setup, an effect, a computed value or
+ * a cleanup, because their own work is not complete there.
  */
 export function flush(): void {
   if (isWorking()) {

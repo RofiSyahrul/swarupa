@@ -32,7 +32,7 @@ define('save-button', ({ host, get }) => {
 | `fromAttr(element, name)` | A read-only signal with the text of an attribute, or `null` without the attribute. It follows changes by other code. Stops with the current scope. |
 | `effect(fn)` | Runs `fn` immediately, and again when a signal that it read changes. Stops with the current scope. Returns a function that stops it. |
 | `untracked(fn)` | Calls `fn` and returns its result. The current effect or computed value does not follow the signals that `fn` reads. |
-| `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. Throws an error in a setup, an effect, a computed value or a cleanup. |
+| `flush()` | Runs all waiting setups, cleanups and effects now, until none waits. Use it before you measure the page, and in tests. While the page loads, setups still wait. Throws an error in a setup, an effect, a computed value or a cleanup. |
 | `text(element, fn)` | Keeps the text of the element equal to the result of `fn`. Throws an error if the element has child elements. Returns a function that stops it, as do the next three. |
 | `attr(element, name, fn)` | Keeps an attribute equal to the result. `false` and `null` remove it. `true` sets it empty. For `aria-pressed="false"`, give the text `'false'`. |
 | `toggleClass(element, name, fn)` | Adds the class when the result is true, and removes it when not. |
@@ -75,11 +75,15 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
 6. Before each start, the queue checks again that the element is on the page. The setup of a parent can remove a child.
 
+While the browser loads the HTML, a component can be on the page without its content. The components thus wait in the queue until `document.readyState` is no longer `loading`. A script with `async`, or an `import()` in a classic script, can run this early. A normal `<script type="module">` runs later, so its components do not wait.
+
+**Limit:** on a slow page, no component starts before the last part of the HTML comes. If the user stops the loading, WebKit keeps the state `loading`, and the components do not start. After `document.open()`, components wait until `document.close()`.
+
 **Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. [Shared values](#shared-values) work in each sequence.
 
 ### Flush
 
-`flush()` in `src/flush.ts` runs the two waiting lists now: first the components, then the effects. It repeats this until both are empty.
+`flush()` in `src/flush.ts` runs the two waiting lists now: first the components, then the effects. It repeats this until both are empty. While the page loads, the components [stay in the queue](#components-and-the-queue).
 
 1. A call in a setup, an effect, a computed value or a cleanup is an error. The current work is not complete there, so `flush()` cannot do all the waiting work.
 2. The error goes the same way as each other error in that code. The other components and effects continue.

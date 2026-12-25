@@ -11,3 +11,4 @@ There were two alternatives. We could start each component after its own end tag
 - On a slow page, no component starts before the last part of the HTML comes. This is also true for a component that a script adds.
 - `flush()` does not start components while the HTML loads.
 - After `document.open()`, components wait until `document.close()`.
+- If the user stops the loading, WebKit keeps the state `loading`. The components then do not start.

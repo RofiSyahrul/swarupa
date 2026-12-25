@@ -8,7 +8,7 @@ declare global {
 
 const ORIGIN = 'http://swarupa.test';
 const END = 'The end of the test';
-const library = join(import.meta.dirname, '..', 'dist', 'swarupa.min.js');
+export const library = join(import.meta.dirname, '..', 'dist', 'swarupa.min.js');
 
 const documentOf = (html: string) => `<!doctype html>
 <html lang="en">
@@ -22,30 +22,36 @@ ${html}`;
 interface Fixtures {
   /** Open a page with `html`, as the server sends it. */
   open(html: string): Promise<void>;
+  /** A test also fails when its page has an error, or when the library reports one. */
+  noErrors: undefined;
 }
 
-/** A test also fails when its page has an error, or when the library reports one. */
 export const test = base.extend<Fixtures>({
-  open: async ({ page }, use) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    await use(async (html) => {
+  open: ({ page }, use) =>
+    use(async (html) => {
       await page.route(`${ORIGIN}/`, (route) =>
         route.fulfill({ contentType: 'text/html', body: documentOf(html) }),
       );
       await page.route(`${ORIGIN}/swarupa.min.js`, (route) => route.fulfill({ path: library }));
       await page.goto(`${ORIGIN}/`);
-    });
-    // Firefox reports an error late. All earlier errors come before this one.
-    const last = page.waitForEvent('pageerror', (error) => error.message.includes(END));
-    await page.evaluate((message) => {
-      setTimeout(() => {
-        throw new Error(message);
-      });
-    }, END);
-    await last;
-    expect(errors.filter((message) => !message.includes(END))).toEqual([]);
-  },
+    }),
+  noErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await use(undefined);
+      // Firefox reports an error late. All earlier errors come before this one.
+      const last = page.waitForEvent('pageerror', (error) => error.message.includes(END));
+      await page.evaluate((message) => {
+        setTimeout(() => {
+          throw new Error(message);
+        });
+      }, END);
+      await last;
+      expect(errors.filter((message) => !message.includes(END))).toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
