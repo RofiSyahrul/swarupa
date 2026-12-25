@@ -1,0 +1,206 @@
+---
+import Button from '#components/button.astro';
+import type { DocPage } from '#lib/doc-pages.ts';
+import PageShell from '#shell/page-shell/page-shell.astro';
+import ScriptSwitch from '../script-switch/script-switch.astro';
+import { EXAMPLE_HTML, FUNCTIONS, LANDING, linkFunctions } from './landing-page.ts';
+
+interface Props {
+  pages: DocPage[];
+}
+
+const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
+---
+
+<PageShell {...LANDING}>
+  <div class="wrap">
+    <div class="hero">
+      <h1>The HTML keeps its form.</h1>
+      <div>
+        <p>
+          Your server renders the page. Swarupa adds only the behavior, in under 5&nbsp;KB,
+          everything included.
+        </p>
+        <div class="actions">
+          <Button href="/start/getting-started" isMain>Get started</Button>
+          <Button href="#limits">Compare libraries</Button>
+        </div>
+      </div>
+    </div>
+    <ScriptSwitch html={EXAMPLE_HTML} />
+    <section class="split">
+      <div class="split-text">
+        <h2>A small set of functions</h2>
+        <p>Your bundler removes the ones that a page does not use.</p>
+      </div>
+      <dl>
+        {groups.map(({ functions, text }) => (
+          <div>
+            <dt>
+              {functions.map(({ name, path }) =>
+                path ? <a href={path}>{name}</a> : <span>{name}</span>,
+              )}
+            </dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <section class="split">
+      <div class="split-text">
+        <h2 id="limits">When to use something else</h2>
+        <p>The benchmarks also show the cases that Swarupa loses.</p>
+      </div>
+      <ul class="rows">
+        <li>
+          <strong>The browser makes the page from data.</strong>
+          <span>Swarupa has no templates in JavaScript. Use a framework that renders.</span>
+        </li>
+        <li>
+          <strong>You support old browsers.</strong>
+          <span>Swarupa works in Baseline Widely Available, without polyfills.</span>
+        </li>
+        <li>
+          <strong>You need a promise of support.</strong>
+          <span>
+            There is none. The goals are good engineering and use in the projects of the maintainer.
+          </span>
+        </li>
+      </ul>
+    </section>
+    <div class="install">
+      <pre tabindex="0"><code>npm install swarupa</code></pre>
+      <Button href="/start/getting-started" isMain>Get started</Button>
+    </div>
+  </div>
+</PageShell>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: end;
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  h1 {
+    max-width: 12ch;
+    font-size: var(--text-hero);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .hero p {
+    max-width: 36ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    align-items: center;
+    margin-top: var(--space-lg);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+    margin-top: var(--space-3xl);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .split-text p {
+    max-width: 36ch;
+    margin-top: var(--space-sm);
+    color: var(--color-muted);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-xl);
+    margin: 0;
+  }
+
+  dl > div {
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--color-line);
+  }
+
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    font-family: var(--font-code);
+    font-weight: 500;
+  }
+
+  dt a {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: "";
+  }
+
+  .rows li {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-xs) var(--space-xl);
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .rows strong {
+    font-weight: 600;
+  }
+
+  .rows span {
+    color: var(--color-muted);
+  }
+
+  .install {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+    align-items: center;
+    margin-top: var(--space-3xl);
+  }
+
+  .install pre {
+    padding: 0;
+    font-size: var(--text-xl);
+  }
+
+  @media (max-width: 860px) {
+    .hero,
+    .split,
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero {
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+    }
+
+    .split {
+      gap: var(--space-lg);
+      margin-top: var(--space-2xl);
+    }
+  }
+</style>

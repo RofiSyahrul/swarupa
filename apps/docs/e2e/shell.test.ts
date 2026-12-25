@@ -1,0 +1,253 @@
+import type { Page } from '@playwright/test';
+import { DESKTOP, expect, open, PHONE, test } from './site.ts';
+
+const guide = '/start/getting-started';
+const api = '/api/components/define';
+const focused = (page: Page) => page.locator(':focus');
+const searchButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
+const themeOf = (page: Page) =>
+  page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+
+test.describe('the search', () => {
+  test('a keyboard opens it, moves in the results and opens a page', async ({ page }) => {
+    await open(page, '/');
+    await page.keyboard.press('ControlOrMeta+k');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const field = dialog.getByRole('searchbox', { name: 'Search the documentation' });
+    await expect(field).toBeFocused();
+    await page.keyboard.type('save-button');
+    await expect(dialog.getByRole('status')).toHaveText('2 results');
+    const results = dialog.getByRole('link');
+    await expect(results).toHaveCount(2);
+
+    await page.keyboard.press('ArrowDown');
+    await expect(results.nth(0)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(results.nth(1)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(results.nth(1)).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(field).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(api);
+    await expect(dialog).toBeHidden();
+  });
+
+  test('Enter in the field opens the best result, also before the results are visible', async ({
+    page,
+  }) => {
+    await open(page, '/');
+    await searchButton(page).click();
+    await page.keyboard.type('define');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(api);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('define()');
+  });
+
+  test('Escape closes it, and the focus goes back to the button', async ({ page }) => {
+    await open(page, '/');
+    await searchButton(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(searchButton(page)).toBeFocused();
+  });
+
+  test('it says that there is no result, and an empty field has no message', async ({ page }) => {
+    await open(page, '/');
+    await searchButton(page).click();
+    const status = page.getByRole('dialog').getByRole('status');
+    await page.keyboard.type('zebra');
+    await expect(status).toHaveText('No results');
+    await page.getByRole('searchbox').fill('');
+    await expect(status).toHaveText('');
+  });
+
+  test('it says that it does not work, and works again later', async ({ page, errors }) => {
+    await open(page, '/');
+    await page.route('**/_actions/**', (route) => route.abort());
+    await searchButton(page).click();
+    const dialog = page.getByRole('dialog');
+    await page.keyboard.type('define');
+    await expect(dialog.getByRole('status')).toHaveText(
+      'The search does not work now. Try again later.',
+    );
+    await page.unroute('**/_actions/**');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(api);
+    errors.length = 0;
+  });
+
+  test('an old answer does not replace a new one', async ({ page }) => {
+    await open(page, '/');
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/_actions/**', async (route) => {
+      if (route.request().postData()?.includes('zebra')) await released;
+      await route.continue();
+    });
+    await searchButton(page).click();
+    const oldAnswer = page.waitForResponse((response) =>
+      Boolean(response.request().postData()?.includes('zebra')),
+    );
+    const oldRequest = page.waitForRequest((request) =>
+      Boolean(request.postData()?.includes('zebra')),
+    );
+    await page.getByRole('searchbox').fill('zebra');
+    await oldRequest;
+    await page.getByRole('searchbox').fill('define');
+    const status = page.getByRole('dialog').getByRole('status');
+    await expect(status).toHaveText('2 results');
+    release();
+    await (await oldAnswer).finished();
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect(status).toHaveText('2 results');
+  });
+});
+
+test.describe('the menu on a phone', () => {
+  test.use({ viewport: PHONE });
+
+  test('a keyboard opens and closes it, and it has the pages of the section', async ({ page }) => {
+    await open(page, guide);
+    const button = page.getByRole('button', { name: 'Menu' });
+    const main = page.getByRole('navigation', { name: 'Main' });
+    const section = page.getByRole('navigation', { name: 'Section' });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(main).toBeHidden();
+    await expect(section).toBeHidden();
+
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(main).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Getting started' })).toBeVisible();
+
+    await main.getByRole('link', { name: 'GitHub' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(main).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test('it closes when the reader opens a page', async ({ page }) => {
+    await open(page, guide);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('link', { name: 'API', exact: true }).click();
+    await expect(page).toHaveURL(api);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Section' })).toBeHidden();
+  });
+});
+
+test.describe('the theme button', () => {
+  test('it changes the theme, says the result, and the browser remembers it', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, '/');
+    const button = page.getByRole('button', { name: 'Toggle theme' });
+    const status = page.getByRole('banner').getByRole('status');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('Dark theme');
+    expect(await themeOf(page)).toBe('dark');
+
+    await page.getByRole('link', { name: 'Guide', exact: true }).click();
+    await expect(page).toHaveURL(guide);
+    expect(await themeOf(page)).toBe('dark');
+    await page.reload();
+    expect(await themeOf(page)).toBe('dark');
+
+    await button.click();
+    await expect(status).toHaveText('Light theme');
+    expect(await themeOf(page)).toBe('light');
+  });
+
+  test('without a choice, the page follows the system', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    expect(await themeOf(page)).toBe('light');
+  });
+});
+
+test.describe('a navigation', () => {
+  test.use({ viewport: DESKTOP });
+
+  test('it keeps the header, marks the new page and announces its title', async ({ page }) => {
+    await open(page, guide);
+    const main = page.getByRole('navigation', { name: 'Main' });
+    await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
+    const header = await page.getByRole('banner').elementHandle();
+    const button = await page.getByRole('button', { name: 'Toggle theme' }).elementHandle();
+
+    await main.getByRole('link', { name: 'API' }).click();
+    await expect(page).toHaveURL(api);
+    await expect(main.getByRole('link', { name: 'API' })).toHaveAttribute('aria-current', 'page');
+    await expect(main.getByRole('link', { name: 'Guide' })).not.toHaveAttribute('aria-current');
+    await expect(page.locator('.astro-route-announcer')).toContainText('define()');
+    // The same elements are on the page, so there was no full load and no new header.
+    expect(await header?.evaluate((element) => element.isConnected)).toBe(true);
+
+    // Its components still work, and only one time for each click.
+    const dark = await themeOf(page);
+    await button?.click();
+    await expect(page.getByRole('banner').getByRole('status')).toHaveText(/theme$/);
+    expect(await themeOf(page)).not.toBe(dark);
+
+    await page.goBack();
+    await expect(page).toHaveURL(guide);
+    await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('the title moves, and nothing moves for a reader who prefers less motion', async ({
+    page,
+    browserName,
+  }) => {
+    /** The names of the parts that move during a navigation from the guide to the API. */
+    async function movedParts() {
+      await open(page, guide);
+      await page.evaluate(() => {
+        Object.assign(window, { moved: [] });
+        document.addEventListener('astro:after-swap', () => {
+          const watch = () => {
+            const names = document
+              .getAnimations()
+              .map(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement ?? '');
+            (window as unknown as { moved: string[] }).moved.push(...names);
+          };
+          for (const delay of [30, 60, 100, 150]) setTimeout(watch, delay);
+        });
+      });
+      await page.getByRole('link', { name: 'API', exact: true }).click();
+      await expect(page).toHaveURL(api);
+      await page.waitForTimeout(400);
+      return page.evaluate(() => (window as unknown as { moved: string[] }).moved.join(' '));
+    }
+
+    const isSupported = await page.evaluate(() => 'startViewTransition' in document);
+    test.skip(!isSupported, `${browserName} has no view transitions`);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await movedParts()).toContain('page-title');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await movedParts()).not.toContain('page-title');
+  });
+
+  test('the first Tab key goes to the link that skips the header', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === 'webkit', 'Safari moves to links only with a setting of macOS');
+    await open(page, guide);
+    await page.keyboard.press('Tab');
+    await expect(focused(page)).toHaveText('Skip to the content');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#content')).toBeFocused();
+  });
+});

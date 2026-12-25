@@ -1,0 +1,43 @@
+{
+  "name": "swarupa-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#shell/*": "./src/shell/*",
+    "#components/*": "./src/components/*",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --ignore-lock --port 4521",
+    "selectors": "swarupa-lint",
+    "typecheck": "astro sync --silent && tsc --noEmit && tsc --noEmit -p e2e"
+  },
+  "swarupa-lint": {
+    "selectors": [
+      {
+        "scripts": "src/**/*.client.ts",
+        "markup": "{dir}/{name}.astro"
+      }
+    ]
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/prism": "^4.1.2",
+    "astro": "^7.5.3",
+    "prismjs": "^1.30.0",
+    "swarupa": "workspace:*"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "fontkit": "^3.1.1",
+    "sharp": "^0.35.6",
+    "swarupa-lint": "workspace:*",
+    "typescript": "^7.1.2"
+  }
+}

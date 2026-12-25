@@ -1,0 +1,62 @@
+---
+import Button from '#components/button.astro';
+import { CITIES, matches } from './city-filter.ts';
+
+interface Props {
+  /** The text that the server filters with. */
+  city?: string;
+}
+
+const { city = '' } = Astro.props;
+---
+
+<city-filter>
+  <form action="/cities">
+    <label for="city">City</label>
+    <div>
+      <input id="city" name="city" value={city} autocomplete="off">
+      <Button type="submit">Search</Button>
+    </div>
+  </form>
+  <ul>
+    {CITIES.map((name) => <li hidden={!matches(name, city)}>{name}</li>)}
+  </ul>
+</city-filter>
+
+<script>
+  import './city-filter.client.ts';
+</script>
+
+<style>
+  city-filter {
+    display: block;
+    padding: var(--space-md);
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+  }
+
+  div {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+
+  input {
+    flex: 1;
+  }
+
+  ul {
+    min-height: 210px;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: "";
+  }
+
+  li {
+    padding-block: var(--space-xs);
+    border-top: 1px solid var(--color-line);
+  }
+</style>

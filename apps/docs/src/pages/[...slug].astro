@@ -1,0 +1,19 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { readDocPages } from '#lib/doc-pages.ts';
+import DocPage from '../features/docs/doc-page/doc-page.astro';
+
+export async function getStaticPaths() {
+  const pages = readDocPages(await getCollection('docs'));
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page, pages } }));
+}
+
+const { page, pages } = Astro.props;
+const entry = await getEntry('docs', page.id);
+if (!entry) throw new Error(`${page.id}.md is not in the collection`);
+const { Content, headings } = await render(entry);
+---
+
+<DocPage page={page} pages={pages} headings={headings}>
+  <Content />
+</DocPage>

@@ -1,0 +1,153 @@
+---
+import Button from '#components/button.astro';
+---
+
+<site-search>
+  <button class="open control" type="button" aria-haspopup="dialog">
+    Search <kbd aria-hidden="true">Ctrl K</kbd>
+  </button>
+  <dialog aria-label="Search">
+    <form>
+      <div class="bar">
+        <label for="search-query">Search the documentation</label>
+        <Button class="close">Close</Button>
+      </div>
+      <input id="search-query" type="search" maxlength="100" autocomplete="off" enterkeyhint="go">
+      <p class="message" role="status"></p>
+      <ul class="results">
+        <template
+          ><li>
+            {/* biome-ignore lint/a11y/useAnchorContent: The component adds the text. */}
+            <a href="/"><span class="title"></span><span class="excerpt"></span></a>
+          </li></template
+        >
+      </ul>
+    </form>
+  </dialog>
+</site-search>
+
+<script>
+  import './search.client.ts';
+</script>
+
+<style>
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 240px;
+    padding-inline: var(--space-md);
+    color: var(--color-muted);
+  }
+
+  kbd {
+    font: var(--text-sm) var(--font-code);
+  }
+
+  dialog {
+    width: min(640px, 100% - 2 * var(--space-md));
+    max-height: min(640px, 100dvh - 2 * var(--space-md));
+    margin-top: var(--space-2xl);
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: var(--color-paper);
+    opacity: 0.75;
+  }
+
+  form {
+    padding: var(--space-md);
+  }
+
+  .bar {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-xs);
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+  }
+
+  .message {
+    min-height: 1.6em;
+    margin-top: var(--space-xs);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .results {
+    margin: 0;
+    padding: 0;
+    list-style: "";
+  }
+
+  .results a {
+    display: block;
+    padding: var(--space-sm);
+    border-top: 1px solid var(--color-line);
+    text-decoration: none;
+  }
+
+  .results a:hover,
+  .results a:focus-visible {
+    background: var(--color-tint);
+  }
+
+  .results a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .title,
+  .excerpt {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .excerpt {
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+
+  @media (max-width: 1080px) {
+    .open {
+      min-width: 130px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .open {
+      min-width: 0;
+      padding-inline: var(--space-xs);
+      color: var(--color-ink);
+    }
+
+    kbd {
+      display: none;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .open {
+      padding-inline: var(--space-2xs);
+    }
+  }
+
+  @media (scripting: none) {
+    site-search {
+      display: none;
+    }
+  }
+</style>

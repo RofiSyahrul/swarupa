@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** A link that looks like a button if it has `href`. */
+interface Props extends HTMLAttributes<'button'> {
+  href?: string;
+  isMain?: boolean;
+}
+
+const { class: className, href, isMain = false, type = 'button', ...rest } = Astro.props;
+const classes = ['button', { main: isMain }, className];
+---
+
+{href ? (
+  <a class:list={classes} href={href}>
+    <slot />
+  </a>
+) : (
+  <button class:list={classes} type={type} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--target);
+    padding-inline: var(--space-md);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .button:hover {
+    background: var(--color-tint);
+  }
+
+  .button:active {
+    transform: translateY(1px);
+  }
+
+  .main {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .main:hover {
+    border-color: var(--color-accent-strong);
+    background: var(--color-accent-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button:active {
+      transform: none;
+    }
+  }
+</style>

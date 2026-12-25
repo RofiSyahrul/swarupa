@@ -1,0 +1,39 @@
+<theme-button>
+  <button class="control" type="button" aria-label="Toggle theme">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <span class="message visually-hidden" role="status"></span>
+</theme-button>
+
+<script>
+  import './theme-button.client.ts';
+</script>
+
+<style>
+  theme-button {
+    position: relative;
+    order: 1;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    padding: 0;
+  }
+
+  @media (max-width: 860px) {
+    theme-button {
+      order: 0;
+    }
+  }
+
+  @media (scripting: none) {
+    theme-button {
+      display: none;
+    }
+  }
+</style>

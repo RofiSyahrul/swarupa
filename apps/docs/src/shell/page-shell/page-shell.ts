@@ -1,0 +1,17 @@
+export interface PageInfo {
+  title: string;
+  description: string;
+  /** The address of the page on the site, without parameters. */
+  path: string;
+}
+
+/** The part of the address of a social image between `/social/` and `.png`. */
+export const socialSlug = (path: string): string => path.slice(1) || 'index';
+
+export function metaOf({ title, path, site }: Pick<PageInfo, 'title' | 'path'> & { site: URL }) {
+  return {
+    title: title.startsWith('Swarupa') ? title : `${title} | Swarupa`,
+    url: new URL(path, site).href,
+    image: new URL(`/social/${socialSlug(path)}.png`, site).href,
+  };
+}

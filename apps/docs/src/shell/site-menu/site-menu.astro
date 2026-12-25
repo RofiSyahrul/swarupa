@@ -1,0 +1,109 @@
+---
+import { SECTIONS } from '#lib/doc-pages.ts';
+import { currentOf } from './site-menu.ts';
+
+const path = Astro.url.pathname;
+---
+
+<site-menu>
+  <button class="control" type="button" aria-expanded="false" aria-controls="main-menu">
+    Menu
+  </button>
+  <nav id="main-menu" aria-label="Main">
+    {SECTIONS.map((section) => (
+      <a class="section" href={section.path} aria-current={currentOf(section.path, path)}>
+        {section.name}
+      </a>
+    ))}
+    <a href="https://github.com/RofiSyahrul/swarupa">GitHub</a>
+  </nav>
+</site-menu>
+
+<script>
+  import './site-menu.client.ts';
+</script>
+
+<style>
+  /* The button and the links are items of the header. */
+  site-menu {
+    display: contents;
+  }
+
+  button {
+    display: none;
+    padding-inline: var(--space-sm);
+    font-weight: 600;
+  }
+
+  nav {
+    display: flex;
+    gap: var(--space-lg);
+    margin-left: auto;
+  }
+
+  a {
+    color: var(--color-ink);
+    line-height: var(--target);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  a[aria-current] {
+    box-shadow: inset 0 -3px var(--color-accent);
+  }
+
+  @media (max-width: 860px) {
+    button {
+      display: block;
+    }
+
+    nav {
+      display: none;
+      flex-basis: 100%;
+      margin: var(--space-xs) 0 0;
+    }
+
+    button[aria-expanded="true"] + nav {
+      display: block;
+    }
+
+    a {
+      display: block;
+      border-top: 1px solid var(--color-line);
+    }
+
+    a[aria-current] {
+      box-shadow: none;
+      color: var(--color-accent-strong);
+    }
+
+    a[aria-current]::before {
+      display: inline-block;
+      width: 12px;
+      height: 6px;
+      margin-right: var(--space-xs);
+      background: var(--color-accent);
+      content: "";
+      vertical-align: middle;
+    }
+  }
+
+  @media (max-width: 860px) and (scripting: none) {
+    button {
+      display: none;
+    }
+
+    nav {
+      display: block;
+    }
+  }
+
+  @media (max-width: 360px) {
+    button {
+      padding-inline: var(--space-2xs);
+    }
+  }
+</style>

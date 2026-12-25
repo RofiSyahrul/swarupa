@@ -1,0 +1,293 @@
+---
+import '#design/tokens.css';
+import { ClientRouter } from 'astro:transitions';
+import favicon from '#brand/favicon.svg?url';
+import smallFavicon from '#brand/favicon-32.png?url';
+import displayFont from '#design/fonts/red-hat-display.woff2?url';
+import textFont from '#design/fonts/red-hat-text.woff2?url';
+import SiteFooter from '../site-footer.astro';
+import SiteHeader from '../site-header.astro';
+import { metaOf, type PageInfo } from './page-shell.ts';
+
+interface Props extends PageInfo {
+  type?: 'article' | 'website';
+  /** A search engine does not show the page. */
+  isHidden?: boolean;
+}
+
+const { title, description, path, type = 'website', isHidden = false } = Astro.props;
+const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{meta.title}</title>
+    <meta name="description" content={description}>
+    {isHidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={meta.url} />}
+    <link rel="icon" href={smallFavicon} sizes="32x32" type="image/png">
+    <link rel="icon" href={favicon} type="image/svg+xml">
+    <meta property="og:site_name" content="Swarupa">
+    <meta property="og:locale" content="en">
+    <meta property="og:type" content={type}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={meta.url}>
+    <meta property="og:image" content={meta.image}>
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content={title}>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={meta.image}>
+    <meta name="twitter:image:alt" content={title}>
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin>
+    <script is:inline src="/theme.js"></script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+    <SiteHeader />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: var(--text-md) / 1.6 var(--font-text);
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* Each page has one h1. It moves to the place of the next one. */
+  h1 {
+    width: fit-content;
+    font-size: var(--text-title);
+    view-transition-name: page-title;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-code);
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--space-md);
+    overflow-x: auto;
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  /* The names of the classes come from Prism. */
+  .token.string,
+  .token.tag {
+    color: var(--color-accent);
+  }
+
+  .token.comment {
+    color: var(--color-muted);
+  }
+
+  /* An attribute is in its tag, but it is not accented. */
+  .token.attr-name,
+  .token.attr-value {
+    color: var(--color-ink);
+  }
+
+  a {
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  button,
+  input {
+    color: inherit;
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  input {
+    min-width: 0;
+    height: var(--target);
+    padding-inline: var(--space-sm);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  input:hover {
+    border-color: var(--color-ink);
+  }
+
+  /* A control in the header */
+  .control {
+    height: var(--target);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .control:hover {
+    background: var(--color-tint);
+  }
+
+  [hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: `hidden` wins over the display of a class. */
+    display: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  pre:focus-visible {
+    outline-offset: -2px;
+  }
+
+  main {
+    view-transition-name: content;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-md);
+    z-index: 1;
+    padding: var(--space-xs) var(--space-md);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: var(--space-xl);
+  }
+
+  @media (max-width: 860px) {
+    .wrap {
+      padding-inline: var(--space-md);
+    }
+  }
+
+  /* The old content goes away before the new content comes, so two texts are not visible in one place. */
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  ::view-transition-old(content),
+  ::view-transition-old(page-title) {
+    animation: leave 90ms ease-in both;
+  }
+
+  ::view-transition-new(content) {
+    animation: enter 230ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms both;
+  }
+
+  ::view-transition-new(page-title) {
+    animation: appear 160ms ease-out 60ms both;
+  }
+
+  /* The mark in the section menu moves, unless only one of the two pages has it. */
+  ::view-transition-old(current-page):only-child {
+    animation: leave 90ms ease-in both;
+  }
+
+  ::view-transition-new(current-page):only-child {
+    animation: appear 230ms ease-out 90ms both;
+  }
+
+  /* Two titles have different widths. Each one keeps the form of its letters. */
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title) {
+    width: auto;
+    height: 100%;
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+</style>

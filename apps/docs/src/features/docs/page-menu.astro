@@ -1,0 +1,59 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
+---
+
+{headings.length > 0 && (
+  <nav aria-labelledby="page-menu-title">
+    <h2 id="page-menu-title">On this page</h2>
+    <ul>
+      {headings.map(({ slug, text }) => (
+        <li>
+          <a href={`#${slug}`}>{text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  nav {
+    font-size: var(--text-sm);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2xs);
+    font: 600 var(--text-sm) / 1.5 var(--font-text);
+    letter-spacing: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: "";
+  }
+
+  a {
+    display: block;
+    padding-block: var(--space-2xs);
+    color: var(--color-muted);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1080px) {
+    nav {
+      display: none;
+    }
+  }
+</style>
