@@ -71,7 +71,7 @@ The maintainer approved decisions 1 to 5, 9 and 12 to 18. They also approved the
 
 ## The error texts
 
-An element in a text has its attributes and its closing tag, but not its content. Only `getJson()` gives the tag alone, or `#document`. The number of batches can also be 10000. Then the loop goes through other code, such as a `MutationObserver`.
+An element in a text has its attributes and its closing tag, but not its content. Only `getJson()` gives the tag alone. For a root without a tag, it gives `#document` or `#document-fragment`. The number of batches can also be 10000. Then the loop goes through other code, such as a `MutationObserver`.
 
 | From | Text |
 |---|---|
@@ -95,6 +95,7 @@ An element in a text has its attributes and its closing tag, but not its content
 
 - The API pages → #18
 - The type of an SVG or MathML match from more than its selector → not planned
+- A name with a quote or a backslash in `getJson()` → #65
 - A changeset: the tool does not exist yet → #23
 - The names and the messages of `swarupa-lint` → not planned
 
@@ -103,6 +104,6 @@ An element in a text has its attributes and its closing tag, but not its content
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
 | A table shows each export with its signature, and the name that comparable libraries use. | The tables above have each export of the two built `index.d.ts` files. | A script compared them: the tables have all 25 exports of `swarupa` and all 3 of `swarupa-testing`. The names of the other libraries are in their newest npm versions. |
-| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and the tests of the error texts fail before each change. | The maintainer approved the first four changes and the tables, then decision 9, and then the ten new names. Before the changes, the typecheck failed for the two new types, `delegate()` and `bindStyle()`. "getJson throws an error that names the root and the missing data" and "the same token two times on one element is an error" also failed. All pass now. The type tests of decision 9 also failed before the change. `svg.test.ts` uses SVG and MathML elements in the three browsers. `pnpm test:browser` passes in Chromium, Firefox and WebKit, and `pnpm test:package` passes. |
+| The maintainer decided on each proposed change, and the changes are done. | The answers in the chat. The type tests and the tests of the error texts fail before each change. | The maintainer approved the first four changes and the tables, then decision 9, and then the ten new names. Before the changes, the typecheck failed for the two new types, `delegate()` and `bindStyle()`. The tests of the two changed error texts in `get-json.test.ts` and `shared-values.test.ts` also failed. All pass now. The type tests of decision 9 also failed before the change. `svg.test.ts` uses SVG and MathML elements in the three browsers. `pnpm test:browser` passes in Chromium, Firefox and WebKit, and `pnpm test:package` passes. |
 | Each public export has a doc comment and a type test. | Compare the exports with the comments in the built `index.d.ts` files, and with the names in the two `types.test.ts` files. | The same script found a comment and a type test for all 28 exports. With `any` as the match of `delegate()`, or a `Signal` as the item of `each()` or the result of `readAttr()`, the typecheck fails. |
-| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,924 bytes before, and 3,962 bytes after. |
+| The size has less than 5,120 bytes. | `pnpm size` before and after. | 3,924 bytes before, and 3,963 bytes after. |

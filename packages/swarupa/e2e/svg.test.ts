@@ -1,6 +1,6 @@
 import { expect, test } from './library.ts';
 
-test('on, delegate and style work with SVG and MathML elements', async ({ page, open }) => {
+test('on, delegate and bindStyle work with SVG and MathML elements', async ({ page, open }) => {
   await open(`<my-chart>
     <svg width="100" height="50">
       <rect role="button" aria-label="Monday" width="50" height="50" />

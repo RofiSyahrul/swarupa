@@ -302,7 +302,7 @@ test('bindInput accepts only a signal with the type of the property', () => {
   assert.ok(check);
 });
 
-test('a token connects the type of the provided value with the type of the signal', () => {
+test('a token connects the type of the shared value with the type of the signal', () => {
   const theme: Token<'light' | 'dark'> = Symbol('theme');
   const check = (host: HTMLElement) => {
     shareWithChildren(host, theme, () => 'dark');
@@ -318,7 +318,7 @@ test('a token connects the type of the provided value with the type of the signa
     readFromParent(host, 'theme');
     // @ts-expect-error The token is for a different type.
     const size: Token<number> = theme;
-    // @ts-expect-error A parent could then provide a text that the child does not expect.
+    // @ts-expect-error A parent could then share a text that the child does not expect.
     const any: Token<string> = theme;
     return [size, any];
   };

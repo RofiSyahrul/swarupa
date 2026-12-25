@@ -87,7 +87,7 @@ describe('the packed files', () => {
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('customElements'));
     // shareWithChildren() has the first text, and readFromParent() has the second one.
-    for (const text of [' shares ', 'parentElement']) {
+    for (const text of ['} shares $', 'parentElement']) {
       assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only define()`);
     }

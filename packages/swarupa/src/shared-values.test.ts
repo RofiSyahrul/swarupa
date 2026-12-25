@@ -120,7 +120,7 @@ test('two tokens with the same text are two shared values', () => {
   assert.deepEqual(seen, ['one', 'three']);
 });
 
-test('a component can read the value of its parent and provide a different one', () => {
+test('a component can read the value of its parent and share a different one', () => {
   define('name-path', ({ host }) => {
     const outer = readFromParent(host, nameToken);
     shareWithChildren(host, nameToken, () => `${outer.value ?? ''}/${host.dataset.name}`);
@@ -133,7 +133,7 @@ test('a component can read the value of its parent and provide a different one',
   assert.equal(signals[0]?.value, '/a/b');
 });
 
-test('code outside a component can provide a value for the full page', () => {
+test('code outside a component can share a value for the full page', () => {
   const pageToken: Token<number> = Symbol('page');
   shareWithChildren(document.body, pageToken, () => 1);
   assert.equal(readFromParent(page('<p></p>'), pageToken).value, 1);
@@ -220,7 +220,7 @@ test('when the setup of the parent throws an error, the next parent wins and no 
   assert.deepEqual(seen, ['safe']);
 });
 
-test('when a parent stops providing, the next parent outside wins', () => {
+test('when a parent stops sharing, the next parent outside wins', () => {
   const outer = page('<div><section><p></p></section></div>');
   const inner = outer.firstElementChild as HTMLElement;
   const shares = signal(true);
@@ -236,7 +236,7 @@ test('when a parent stops providing, the next parent outside wins', () => {
   stop();
 });
 
-test('when a parent stops providing and there is no other, the value is undefined', () => {
+test('when a parent stops sharing and there is no other, the value is undefined', () => {
   const element = page('<div><p></p></div>');
   const shares = signal(true);
   const stop = effect(() => {
@@ -294,7 +294,7 @@ test('each cleanup of a child gets the same object, also when the parent makes i
   assert.deepEqual(seen, [{ call: 1 }, { call: 1 }, { call: 1 }]);
 });
 
-test('a provided value stops following its signals after its parent leaves the page', () => {
+test('a shared value stops following its signals after its parent leaves the page', () => {
   const name = signal('Ada');
   let calls = 0;
   define('stopping-parent', ({ host }) => {

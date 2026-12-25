@@ -164,7 +164,7 @@ test('bindInput() stops after an error in its first run, also when reportError()
   flush();
 });
 
-test('all provided values stop after an error in one, also when reportError() throws', () => {
+test('all shared values stop after an error in one, also when reportError() throws', () => {
   const log: string[] = [];
   const tokens: Token<string>[] = ['first', 'second', 'third'].map(Symbol);
   define('giving-card', ({ host }) => {
@@ -190,7 +190,7 @@ test('all provided values stop after an error in one, also when reportError() th
   assert.deepEqual(log, ['Symbol(third)', 'Symbol(second)', 'Symbol(first)']);
 });
 
-test('the provided values stop after an error in a cleanup, also when reportError() throws', () => {
+test('the shared values stop after an error in a cleanup, also when reportError() throws', () => {
   const log: string[] = [];
   const token: Token<string> = Symbol('name');
   define('failing-giver', ({ host }) => {

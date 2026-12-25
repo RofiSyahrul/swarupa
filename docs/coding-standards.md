@@ -19,7 +19,7 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 ## The library
 
 - Each public export is a separate function. A bundler can then remove the functions that a page does not use.
-- The name of a public function says what it does with its result:
+- These prefixes in the name of a public function have a fixed meaning. Other names, such as `each`, need no prefix:
   - `bind…` keeps a part of the page equal to signals.
   - `read…` returns a read-only signal that follows its source.
   - `get…` returns a value now, and throws an error if it is missing.
