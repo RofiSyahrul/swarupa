@@ -359,7 +359,7 @@ each(get('.tasks'), () => tasks.value, (task) => task.id, ({ get }, task) => {
 
 1. `each()` is one effect that reads the items. It runs again when they change.
 2. The key connects an item with a row. Two items with the same key are an error, because `each()` cannot know which row is which.
-3. Each row from the server needs a `data-key` with its key. `each()` adds it to new rows. It removes the rows whose key is not in the items. This comes first, so the other rows do not move without a reason.
+3. Each row from the server needs a `data-key` with its key. `each()` adds it to new rows. It removes the rows whose key is not in the items. This comes first, so the other rows do not move without a reason. It does not read the key of a row that started already, because this is slow in a long list.
 4. For each item, it uses the row with the same key. If there is none, it copies the template. It also uses the rows from the server, so the first run writes nothing when they are correct.
 5. A row has a signal with its item. A change of the item goes into this signal, and the bindings write only the parts that differ. The setup does not run again.
 6. A row has its own scope. It stops when the row goes away, and when the component goes away.

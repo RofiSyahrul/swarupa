@@ -377,3 +377,133 @@ test('a second element with the key of a row goes away, and the row continues', 
   assert.deepEqual(texts(list), ['changed']);
   assert.ok(isSame(rows(list)[0], row));
 });
+
+test('each does not read the keys of the rows that started', () => {
+  const list = page(listHtml(rowHtml('a') + rowHtml('b') + rowHtml('c')));
+  const tasks = signal([task('a'), task('b'), task('c')]);
+  showTasks(list, tasks);
+  const reads: string[] = [];
+  for (const row of rows(list)) {
+    const { dataset } = row;
+    Object.defineProperty(row, 'dataset', {
+      get: () => {
+        reads.push(row.textContent ?? '');
+        return dataset;
+      },
+    });
+  }
+  tasks.value = [task('b', 'changed'), task('d'), task('a'), task('c')];
+  flush();
+  assert.deepEqual(texts(list), ['changed', 'd', 'a', 'c']);
+  assert.deepEqual(reads, []);
+});
+
+test('the element of a row returns when other code replaced it', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  showTasks(list, tasks);
+  const [row] = rows(list);
+  assert.ok(row);
+  row.replaceWith(row.cloneNode(true));
+  tasks.value = [task('a', 'changed'), task('b')];
+  flush();
+  assert.deepEqual(texts(list), ['changed', 'b']);
+  assert.ok(isSame(rows(list)[0], row));
+});
+
+test('a new item uses the element that other code added for it', () => {
+  const list = page(listHtml(rowHtml('a')));
+  const tasks = signal([task('a')]);
+  showTasks(list, tasks);
+  list.insertAdjacentHTML('beforeend', rowHtml('b'));
+  const added = rows(list)[1];
+  tasks.value = [task('a'), task('b')];
+  flush();
+  assert.deepEqual(texts(list), ['a', 'b']);
+  assert.ok(isSame(rows(list)[1], added));
+});
+
+test('the elements of the rows that leave go away after their cleanups', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  const log: string[] = [];
+  each(
+    list,
+    () => tasks.value,
+    ({ id }) => id,
+    (_context, item) => {
+      const { id } = item.value;
+      onCleanup(() => log.push(`${id} stops with ${rows(list).length} rows`));
+    },
+  );
+  tasks.value = [];
+  flush();
+  assert.deepEqual(log, ['a stops with 2 rows', 'b stops with 2 rows']);
+  assert.equal(rows(list).length, 0);
+});
+
+test('a cleanup can move the element of its row out of the list', () => {
+  const list = page(listHtml());
+  const archive = document.createElement('ul');
+  const tasks = signal([task('a'), task('b')]);
+  each(
+    list,
+    () => tasks.value,
+    ({ id }) => id,
+    ({ host }) => onCleanup(() => archive.append(host)),
+  );
+  const [row] = rows(list);
+  tasks.value = [task('b')];
+  flush();
+  assert.equal(rows(list).length, 1);
+  assert.ok(isSame(rows(archive)[0], row));
+});
+
+test('a cleanup can keep the element of its row on the page without the key', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  each(
+    list,
+    () => tasks.value,
+    ({ id }) => id,
+    ({ host }) => onCleanup(() => host.removeAttribute('data-key')),
+  );
+  const [row] = rows(list);
+  tasks.value = [task('b')];
+  flush();
+  assert.equal(rows(list).length, 2);
+  assert.ok(rows(list).some((element) => isSame(element, row)));
+});
+
+test('the element of a row returns when the cleanup of another row replaced it', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  each(
+    list,
+    () => tasks.value,
+    ({ id }) => id,
+    (_context, item) => {
+      if (item.value.id !== 'b') return;
+      onCleanup(() => rows(list)[0]?.replaceWith(rows(list)[0]?.cloneNode(true) as Element));
+    },
+  );
+  const [row] = rows(list);
+  tasks.value = [task('a')];
+  flush();
+  assert.equal(rows(list).length, 1);
+  assert.ok(isSame(rows(list)[0], row));
+});
+
+test('a second element of a row goes away also when another row lost its key', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a'), task('b')]);
+  showTasks(list, tasks);
+  const [a, b] = rows(list);
+  assert.ok(a && b);
+  a.removeAttribute('data-key');
+  b.after(b.cloneNode(true));
+  tasks.value = [task('a', 'changed'), task('b')];
+  flush();
+  assert.deepEqual(texts(list), ['changed', 'b']);
+  assert.ok(isSame(rows(list)[1], b));
+});
