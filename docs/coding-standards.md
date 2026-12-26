@@ -52,6 +52,8 @@ These rules are for each folder in `apps/`.
 - Take an icon from Lucide, by its own path. A link to another site opens in a new tab, and its name says so.
 - Show no motion to a reader who prefers less motion. Do not hide content in the HTML or CSS to animate it later.
 - Make each page useful without JavaScript. Hide a control that cannot work with `@media (scripting: none)`.
+- Write each command in `docs/site/` for npm, in a code block with the language `sh`. The site adds the tabs for pnpm and yarn. A command that it cannot change is an error in the build.
+- If a link has an icon or a background, put its text in an element with `data-title`. Only this text moves to the title of the new page.
 
 ## Tests
 
