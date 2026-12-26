@@ -1,4 +1,4 @@
-> **Superseded in part by [#49](./20261225-49-start-components-faster.md), [#50](./20261225-50-move-one-row.md) and [#52](./20261225-52-run-reader-directly.md):** "Out of scope", the line about a faster Swarupa. Many components start faster. One row moves without the others. A reader of many signals runs faster.
+> **Superseded in part by [#49](./20261225-49-start-components-faster.md), [#50](./20261225-50-move-one-row.md), [#52](./20261225-52-run-reader-directly.md) and [#76](./20261226-76-agree-between-runs.md):** "Out of scope", the line about a faster Swarupa. Many components start faster. One row moves without the others. A reader of many signals runs faster. Decision 4: each engine and case has 15 processes, and each one does a warm-up.
 
 # The benchmark compares the signals of Swarupa with three other engines
 

@@ -1,0 +1,33 @@
+# Two runs of the signals benchmark agree
+
+**Status:** planned. **Issue:** #76
+**ADRs:** [0011](../adr/0011-honest-benchmarks.md)
+**Supersedes:** [#11](./20261225-11-compare-signal-engines.md) decision 4, [#14](./20261225-14-record-first-benchmark-results.md) decision 4
+
+Some medians changed between two runs, although nothing else changed. The times came from the rounds in which V8 still compiled the code. Now each process does a warm-up first, and a full run has more processes.
+
+The user skipped both gates for this issue. The agent made all these decisions, and the user did not approve them.
+
+## Decisions
+
+1. **Each process does 500 rounds as a warm-up, and the times do not include them.** V8 replaces the compiled code of a case at a different round in each process. After 500 rounds, this is complete in almost all cases.
+2. **Each process then measures 500 rounds.** With 100 or 200 rounds, a short disturbance by another program changes the median of a process.
+3. **A full run has 15 processes for each engine and case.** Some processes are slower during all rounds, so a warm-up does not help there. The median of 15 processes changes less than the median of 5. A full run is thus longer.
+4. **The benchmark itself causes no new compilation.** The sum of the seen values stays below 2^30, because V8 discards its code when an integer becomes too large. A plain loop calls the rounds, because the callback of `Array.from()` made one case slower after 500 rounds.
+5. **The checks of the results include the warm-up.** The number of runs and the sum are thus from all rounds.
+6. **The limits of `pnpm bench:compare` stay the same.** Higher limits would hide a real change.
+7. **`benchmarks/signals/README.md` explains the levels, and the skill `/benchmark` links to it.** The JSON file has the median of each process, so a reader can see the levels.
+8. **The recorded results stay as they are.** `--record` refuses a commit that is not on `main`.
+
+## Out of scope
+
+- New recorded results, and a text about each loss → #79
+- The programs that disturb a run → #74
+
+## Checks
+
+| Acceptance criterion | Check | Evidence |
+|---|---|---|
+| A text says which cases have two levels, and why. | Read `benchmarks/signals/README.md`. A trace of V8 and the times of each round prove the cause. | |
+| Five full runs in sequence on a quiet computer agree in all medians, or the JSON file and the table show the levels. | `pnpm bench signals` five times, and `pnpm bench:compare` for each pair in sequence. | |
+| The skill `/benchmark` says what to do when only a case with two levels differs. | A new subagent plans this case from the skill. | |
