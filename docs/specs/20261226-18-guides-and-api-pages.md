@@ -1,3 +1,5 @@
+> **Superseded in part by [#19](./20261227-19-build-the-demos.md):** decision 10 (a plain HTML example can also have `<name>.shared.ts`).
+
 # A reader can learn Swarupa from its documentation
 
 **Status:** implemented. **Issue:** #18

@@ -1,4 +1,4 @@
-> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md) and [#89](./20261226-89-menus-and-code-colors.md):** decision 1 (`index.html` also has the tags for the CSS and the script, and an example can have an `.astro` file), decision 11 (the list is gone) and decision 18 (browser code that two components share is in `<name>.browser.ts`).
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md), [#89](./20261226-89-menus-and-code-colors.md) and [#19](./20261227-19-build-the-demos.md):** decision 1 (`index.html` also has the tags for the CSS and the script, and an example can have an `.astro` file), decision 11 (the list is gone) and decision 18 (browser code that two components share is in `<name>.browser.ts`). Also decision 9 (for an example that a demo page runs, a link is sufficient).
 
 # A reader can run an example on its documentation page
 

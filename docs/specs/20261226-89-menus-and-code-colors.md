@@ -1,3 +1,5 @@
+> **Superseded in part by [#19](./20261227-19-build-the-demos.md):** decisions 3 and 9 (the main menu also has "Demos").
+
 # A reader reaches each page and section from each scroll position
 
 **Status:** implemented. **Issue:** #89
