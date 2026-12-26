@@ -7,8 +7,14 @@ import { test } from 'node:test';
 const TYPE_IMPORT = /^(?:import|export) type [^;=]+ from '[^']+';$/gm;
 const IMPORT = /\b(?:from|import|import\.meta\.glob)\s*\(?[\s[]*'([^']+)'/g;
 const SCRIPT = /<script(?!-|[^>]*is:inline)[^>]*>([\s\S]*?)<\/script>/g;
-/** The files of the site that a browser script can import. */
-const SHARED = /^(?:\.{1,2}|#(?:shell|components|lib))\/.+\.shared\.ts$/;
+/** The address of a file of the site with this kind in its name. */
+const siteFile = (kind: string) =>
+  new RegExp(`^(?:\\.{1,2}|#(?:shell|components|lib))/.+\\.${kind}\\.ts$`);
+const SHARED = siteFile('shared');
+/** The files that use Swarupa or the DOM. Only a browser script can import them. */
+const BROWSER = siteFile('browser');
+/** The kinds of files that can import a browser file, and the tests. */
+const IMPORTERS = /\.(?:client|browser|test)\.ts$/;
 /** `astro:actions` calls the server. The scripts of the examples also run in the browser. */
 const OTHERS = ['swarupa', 'astro:actions', '@examples/*/*.ts'];
 
@@ -19,6 +25,11 @@ const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'ut
 /** The files and packages that the code of a file loads. */
 const importsOf = (file: string) =>
   [...read(file).replace(TYPE_IMPORT, '').matchAll(IMPORT)].map(([, name = '']) => name);
+/** The imports that code for the browser cannot have. */
+const forbiddenOf = (file: string) =>
+  importsOf(file).filter(
+    (name) => !(OTHERS.includes(name) || SHARED.test(name) || BROWSER.test(name)),
+  );
 const filesOf = (pattern: string) => globSync(pattern, { cwd: import.meta.dirname });
 /** The site also runs the scripts of an example with an Astro component. */
 const EXAMPLES = '../../../examples/*';
@@ -32,8 +43,29 @@ test('each script of the site is a Swarupa component without another library', (
     const code = read(file);
     assert.match(code, /^define\('[a-z]+-[a-z-]+', /m, file);
     assert.doesNotMatch(code, /addEventListener/, file);
-    const others = importsOf(file).filter((name) => !OTHERS.includes(name) && !SHARED.test(name));
-    assert.deepEqual(others, [], file);
+    assert.deepEqual(forbiddenOf(file), [], file);
+  }
+});
+
+test('a browser file is not a component, and has the import limits of a script', () => {
+  const files = [...filesOf('**/*.browser.ts'), ...filesOf(`${EXAMPLES}/*.browser.ts`)];
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    assert.doesNotMatch(read(file), /\bdefine\(|addEventListener/, file);
+    assert.deepEqual(forbiddenOf(file), [], file);
+  }
+});
+
+test('only a browser script imports a browser file', () => {
+  const files = [
+    '../astro.config.ts',
+    ...filesOf('**/*.{ts,astro}'),
+    ...filesOf(`${EXAMPLES}/*.{ts,astro}`),
+  ];
+  for (const file of files) {
+    if (IMPORTERS.test(file)) continue;
+    const names = importsOf(file).filter((name) => name.endsWith('.browser.ts'));
+    assert.deepEqual(names, [], file);
   }
 });
 

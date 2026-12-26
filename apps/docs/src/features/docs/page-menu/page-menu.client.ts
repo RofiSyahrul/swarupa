@@ -1,5 +1,5 @@
 import { bindAttr, bindText, define, delegate, effect, on, signal } from 'swarupa';
-import { showInArea } from '../scroll.shared.ts';
+import { showInArea } from '../scroll.browser.ts';
 import { currentSection, TOLERANCE } from './page-menu.shared.ts';
 
 define('page-menu', ({ get, queryAll }) => {

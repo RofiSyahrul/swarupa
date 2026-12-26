@@ -2,7 +2,7 @@
 
 **Status:** implemented. **Issue:** #89
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md)
-**Supersedes:** [#16](./20261225-16-docs-site-shell.md) decisions 10, 12 and 13
+**Supersedes:** [#16](./20261225-16-docs-site-shell.md) decisions 10, 12 and 13, [#17](./20261226-17-running-examples.md) decision 18
 
 The search and the menus go away when the reader scrolls, and the code samples have almost no colors. Now the header and the menus stay in reach, a navigation starts from the selected link, and the code has a color for each role. The commands have tabs for npm, pnpm and yarn.
 
@@ -38,11 +38,13 @@ The search and the menus go away when the reader scrolls, and the code samples h
 17. **A command without a package manager gets no tabs.** `node --import ./setup-tests.js --test` is the same for all of them.
 18. **The first load can show npm for a moment before the saved tab.** To prevent this, the site needs a second script before the first paint.
 
-### Files
+### Files and code
 
 19. **The names of the built files have only a hash.** A script is `_astro/js/_<hash>.js`, a shared part of the scripts is `_astro/js/c_<hash>.js`, and each other file is `_astro/<type>/<hash>.<type>`. The browser thus does not see the names of the source files.
 
-The user approved decisions 1 to 18, and asked for the sticky links in decision 9. The user added decision 19 during the build.
+20. **Browser code that two components share is in `<name>.browser.ts`.** It can use Swarupa and the DOM. Only `.client.ts` files, other browser files and tests import it, so it does not get into the server or the build. Before, decision 18 of [#17](./20261226-17-running-examples.md) had no place for such code, and the tabs were in two copies.
+
+The user approved decisions 1 to 18, and asked for the sticky links in decision 9. The user added decision 19 during the build. The user approved decision 20 in the review of the pull request.
 
 ## Design
 
@@ -95,4 +97,5 @@ The browser tests run in Chromium, Firefox and WebKit.
 | Without JavaScript, all three commands are visible with their names. | Browser test without JavaScript. | `commands.test.ts`: "all commands are visible with their names". |
 | A command that the site cannot change is an error in the build. | Unit test of each error. Put a wrong command in a page: the build fails. | With `npm run dev` in `forms.md`, the build stops: "docs/site/guide/forms.md: The site cannot change "npm run dev" for pnpm and yarn". |
 | The names of the built files have only a hash (decision 19). | `pages.test.ts` compares the name of each built file with the pattern. | `pages.test.ts`: "the names of the built files do not show the names of the source files". |
-| Browser tests cover each group in three browsers, with a keyboard, at phone, tablet and desktop width. | `pnpm test:browser` passes. | `pnpm test:browser`: 1,368 passed, 3 skipped. The three are older tests that a browser cannot run. |
+| Two components share one function for their tabs (decision 20). | `browser-code.test.ts` checks who imports a browser file. The tests of the tabs pass. | `browser-code.test.ts`: "only a browser script imports a browser file". `running-example.test.ts` and `commands.test.ts`: the mouse and the keyboard. |
+| Browser tests cover each group in three browsers, with a keyboard, at phone, tablet and desktop width. | `pnpm test:browser` passes. | `pnpm test:browser`: 1,367 passed, 3 skipped, 1 failed. The three are older tests that a browser cannot run. The failed test of the city list needed a higher screen. After this correction, it passed 150 of 150 times in each browser. |

@@ -1,5 +1,5 @@
 import { bindAttr, define, effect, on, signal } from 'swarupa';
-import { showInArea } from '../scroll.shared.ts';
+import { showInArea } from '../scroll.browser.ts';
 
 /* The menu stays on the page while the reader is in one section. */
 define('section-menu', ({ host, queryAll }) => {

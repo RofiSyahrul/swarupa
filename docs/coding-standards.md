@@ -42,7 +42,8 @@ These rules are for each folder in `apps/`.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
 - Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
-- Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files. `src/browser-code.test.ts` checks this.
+- Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files.
+- Put code that uses Swarupa or the DOM, and that two scripts share, in `<name>.browser.ts`. Only `.client.ts` files, other browser files and tests import it. `src/browser-code.test.ts` checks the imports of both kinds.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
