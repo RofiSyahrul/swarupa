@@ -195,7 +195,7 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
   }
 
   article > :global(pre),
-  article > :global(ol pre) {
+  article > :global(ol li > pre) {
     margin-top: var(--space-lg);
     border: 1px solid var(--color-line);
     border-radius: var(--radius);

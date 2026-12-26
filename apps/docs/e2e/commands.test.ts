@@ -30,6 +30,17 @@ for (const viewport of [PHONE, { width: 1000, height: 800 }, DESKTOP]) {
   });
 }
 
+test('a command in a list has only the box of its tabs', async ({ page }) => {
+  await open(page, guide);
+  const inList = page.getByRole('listitem').locator('command-tabs');
+  expect(await inList.count()).toBeGreaterThan(2);
+  for (const block of await inList.all()) {
+    const code = block.getByRole('tabpanel').locator('pre');
+    await expect(code).toHaveCSS('border-top-width', '0px');
+    await expect(code).toHaveCSS('margin-top', '0px');
+  }
+});
+
 test('the keyboard moves between the package managers', async ({ page }) => {
   await open(page, guide);
   const first = blocks(page).first();

@@ -1,6 +1,6 @@
 # A reader reaches each page and section from each scroll position
 
-**Status:** planned. **Issue:** #89
+**Status:** implemented. **Issue:** #89
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md)
 **Supersedes:** [#16](./20261225-16-docs-site-shell.md) decisions 10, 12 and 13
 
@@ -70,29 +70,29 @@ The browser tests run in Chromium, Firefox and WebKit.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The header stays at the top, with a shadow and a line after the reader scrolls. On a phone, it is 60 pixels high. | Browser test: position, height and shadow, at three widths. | |
-| On a low screen, the header and the bar scroll away, and come back when the reader scrolls up. | Browser test at a height of 400 pixels, also with an open panel and with the focus in the header. | |
-| On a wide screen, both menus stay visible, and a long list scrolls in its own area. | Browser test at the end of a long page, on a screen that is lower than the list. | |
-| Up to 1,080 pixels, a bar of 44 pixels shows the current section and opens the list. A page without sections has no bar. | Browser test at 390 and 1,000 pixels, and on a page without sections. | |
-| On a phone, "Menu" opens the left menu as a panel at each scroll position. | Browser test at the end of a long page. | |
-| Both panels lie over the text and scroll. A link, a click outside and Escape close them. Only one is open. | Browser tests with the mouse and the keyboard. The text does not move. | |
-| "On this page" marks the section that the reader reads now. | Unit test of the rule. Browser test: scroll, and select each link. | |
-| A heading and a focused element are not behind the header or the bar. | Browser test: open links to headings, and move the focus back through a long page. | |
-| Each area that scrolls has a scrollbar in the colors of the site. | Browser test of `scrollbar-color` in both themes, if the browser supports it. Look at the screenshots. | |
-| Without JavaScript, both lists are above the text. On paper, nothing is sticky. | Browser tests without JavaScript at 320, 390, 1,000 and 1,440 pixels, with the links of the bar. Browser test with the print media. | |
-| The left menu persists in a section, and only its mark moves. Between "Guide" and "API", it changes. | Browser test: the same element, the same scroll position, the new mark. | |
-| "On this page" does not fade with the content. | Browser test: it has its own name in the transition. Look at the frames of a recording. | |
-| The text of the selected link always moves to the title. | Browser tests for the header, both menus on a phone and a desktop, a button, the search, the footer and the text. | |
-| A link to a section of another page moves to its heading. A link in the same page only scrolls. | Browser test of both. | |
-| The back button moves the title to the link, if it is visible. | Browser tests: a visible link, a link below the screen, and a link that the header covers. | |
-| Nothing moves for a reader who prefers less motion. | Browser test: no animation in a navigation, and none for the header on a low screen. | |
-| Each role has its color. Tags in HTML and Astro code are bold. | Unit test: a code sample for each language, with the class of each role. Browser test of the colors. | |
-| The brackets have three colors for their depth. A bracket without its partner is red. | Unit test in TypeScript and Astro, with a type, a depth of four, and a missing bracket. | |
-| Each color has a contrast of 4.5:1 or more. `docs/brand.md` has the colors. | `rules.test.ts` of `design-check` tests each new variable and the table. | |
-| The pages have no inline style, and the browser gets no JavaScript for the colors. | Browser test: no `style` in the HTML, and no Shiki in the scripts. The strict CSP stays in each test. | |
-| Each command has tabs for npm, pnpm and yarn, also on the landing page. The Markdown has only npm. | Unit test of the conversion. Browser test on each page with a command. | |
-| The selected tab applies to all commands, and the browser remembers it. | Browser test: select, navigate and load again. Also with a blocked storage. | |
-| Without JavaScript, all three commands are visible with their names. | Browser test without JavaScript. | |
-| A command that the site cannot change is an error in the build. | Unit test of each error. Put a wrong command in a page: the build fails. | |
-| The names of the built files have only a hash (decision 19). | `pages.test.ts` compares the name of each built file with the pattern. | |
-| Browser tests cover each group in three browsers, with a keyboard, at phone, tablet and desktop width. | `pnpm test:browser` passes. | |
+| The header stays at the top, with a shadow and a line after the reader scrolls. On a phone, it is 60 pixels high. | Browser test: position, height and shadow, at three widths. | `menus.test.ts`: "the header stays at the top, and gets a shadow after the reader scrolls", at 390, 1,000 and 1,440 pixels. |
+| On a low screen, the header and the bar scroll away, and come back when the reader scrolls up. | Browser test at a height of 400 pixels, also with an open panel and with the focus in the header. | `menus.test.ts`: "the header and the bar go away at 390 px, and come back", also at 1,000, and "the header stays while a panel is open or while it has the focus". |
+| On a wide screen, both menus stay visible, and a long list scrolls in its own area. | Browser test at the end of a long page, on a screen that is lower than the list. | `menus.test.ts`: "both menus stay visible, and a long list scrolls in its own area", on a screen of 1,440 × 500. |
+| Up to 1,080 pixels, a bar of 44 pixels shows the current section and opens the list. A page without sections has no bar. | Browser test at 390 and 1,000 pixels, and on a page without sections. | `menus.test.ts`: "it is 44 px high at 390 px, and its list lies over the text", also at 1,000, and "a page without a list of sections has no bar". |
+| On a phone, "Menu" opens the left menu as a panel at each scroll position. | Browser test at the end of a long page. | `menus.test.ts`: "the menu opens below the header at each scroll position". |
+| Both panels lie over the text and scroll. A link, a click outside and Escape close them. Only one is open. | Browser tests with the mouse and the keyboard. The text does not move. | `menus.test.ts`: "only one is open, and a click outside closes it", "a link to a section closes the panel", "a long list scrolls in its panel" and the test of the bar, which uses Enter and Escape. |
+| "On this page" marks the section that the reader reads now. | Unit test of the rule. Browser test: scroll, and select each link. | `page-menu.shared.test.ts` has 5 tests of the rule. `menus.test.ts`: "the marked section follows the reader", and one that selects each link. |
+| A heading and a focused element are not behind the header or the bar. | Browser test: open links to headings, and move the focus back through a long page. | `menus.test.ts`: "an address with a section opens below the header and the bar" and "an element that gets the focus is not behind the header or the bar". Without the scroll margin, both fail. |
+| Each area that scrolls has a scrollbar in the colors of the site. | Browser test of `scrollbar-color` in both themes, if the browser supports it. Look at the screenshots. | `menus.test.ts`: "the areas that scroll have a scrollbar in the colors of the site". |
+| Without JavaScript, both lists are above the text. On paper, nothing is sticky. | Browser tests without JavaScript at 320, 390, 1,000 and 1,440 pixels, with the links of the bar. Browser test with the print media. | `menus.test.ts`: "the lists are above the text at 320 px, and the bar has links to them", also at 390 and 1,000, and "nothing is sticky on paper". |
+| The left menu persists in a section, and only its mark moves. Between "Guide" and "API", it changes. | Browser test: the same element, the same scroll position, the new mark. | `shell.test.ts`: "the left menu stays in a section, and only its mark moves". |
+| "On this page" does not fade with the content. | Browser test: it has its own name in the transition. Look at the frames of a recording. | `shell.test.ts`: the menu and its list have their own names in the transition. Pictures at 50 and 110 ms show that its title does not fade. |
+| The text of the selected link always moves to the title. | Browser tests for the header, both menus on a phone and a desktop, a button, the search, the footer and the text. | `shell.test.ts`, "with the texts of the links": the header, the left menu at 390 and 1,440 pixels, a button, the search, the footer, and a link in the text. |
+| A link to a section of another page moves to its heading. A link in the same page only scrolls. | Browser test of both. | `shell.test.ts`: "a link to a section of another page moves to its heading" and "a link in the same page only scrolls". |
+| The back button moves the title to the link, if it is visible. | Browser tests: a visible link, a link below the screen, and a link that the header covers. | `shell.test.ts`: "the title moves back to the link that the reader selected", "… does not move back to a closed panel" and "the title does not move to a link that the header covers". |
+| Nothing moves for a reader who prefers less motion. | Browser test: no animation in a navigation, and none for the header on a low screen. | `shell.test.ts`: "the title moves, and nothing moves for a reader who prefers less motion". `menus.test.ts`: "the header does not move for a reader who prefers less motion". |
+| Each role has its color. Tags in HTML and Astro code are bold. | Unit test: a code sample for each language, with the class of each role. Browser test of the colors. | `code-style.test.ts`: TypeScript, HTML, CSS, JSON, a command and Astro. `code.test.ts`: "each role in the code has its color in light", also in dark. |
+| The brackets have three colors for their depth. A bracket without its partner is red. | Unit test in TypeScript and Astro, with a type, a depth of four, and a missing bracket. | `code-style.test.ts`: "a bracket has the color of its depth, and the three colors repeat", "the brackets of a type have a color" and "a bracket without its partner is an error". |
+| Each color has a contrast of 4.5:1 or more. `docs/brand.md` has the colors. | `rules.test.ts` of `design-check` tests each new variable and the table. | `rules.test.ts`: "the text of the site has the contrast of WCAG 2.2 AA" and "the brand guide has the same colors as the CSS variables". |
+| The pages have no inline style, and the browser gets no JavaScript for the colors. | Browser test: no `style` in the HTML, and no Shiki in the scripts. The strict CSP stays in each test. | `code.test.ts`: "the pages have no inline style and no bracket without its partner" and "the browser gets no script for the colors of the code". |
+| Each command has tabs for npm, pnpm and yarn, also on the landing page. The Markdown has only npm. | Unit test of the conversion. Browser test on each page with a command. | `command-tabs.test.ts` and `markdown.test.ts`. `commands.test.ts`: "each page with a command of npm shows its tabs". |
+| The selected tab applies to all commands, and the browser remembers it. | Browser test: select, navigate and load again. Also with a blocked storage. | `commands.test.ts`: "a tab applies to all commands at 390 px, and the browser remembers it", also at 1,000 and 1,440, and "a command works without the storage of the browser". |
+| Without JavaScript, all three commands are visible with their names. | Browser test without JavaScript. | `commands.test.ts`: "all commands are visible with their names". |
+| A command that the site cannot change is an error in the build. | Unit test of each error. Put a wrong command in a page: the build fails. | With `npm run dev` in `forms.md`, the build stops: "docs/site/guide/forms.md: The site cannot change "npm run dev" for pnpm and yarn". |
+| The names of the built files have only a hash (decision 19). | `pages.test.ts` compares the name of each built file with the pattern. | `pages.test.ts`: "the names of the built files do not show the names of the source files". |
+| Browser tests cover each group in three browsers, with a keyboard, at phone, tablet and desktop width. | `pnpm test:browser` passes. | `pnpm test:browser`: 1,365 passed, 3 skipped. The three are older tests that a browser cannot run. |
