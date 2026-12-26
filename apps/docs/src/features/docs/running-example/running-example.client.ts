@@ -1,5 +1,5 @@
 import { bindAttr, bindClass, define, on, signal } from 'swarupa';
-import { tabAfter } from './running-example.shared.ts';
+import { tabAfter } from '#lib/tabs.shared.ts';
 
 /**
  * The build makes one file for each script, so a page loads only the scripts of its examples. An

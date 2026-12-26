@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { CODE_STYLE } from '#lib/code-style.ts';
 import { hastPlugins, siteHref } from './markdown.ts';
 
 const from = 'docs/site/start/getting-started.md';
@@ -54,6 +55,39 @@ test('a link to an example with other text, or in a list, stays a link', async (
 test('a link to one file of an example stays a link', async () => {
   const html = await render('[Code](../../../examples/save-button/save-button.ts)');
   assert.match(html, /\/blob\/main\/examples\/save-button\/save-button\.ts"/);
+});
+
+const NPX = '```sh\nnpx a && npx b\n```';
+const place = '<doc-command data-text="npx%20a%20%26%26%20npx%20b"></doc-command>';
+
+test('a code block with a command of npm becomes the place of its tabs', async () => {
+  assert.equal(await render(NPX), place);
+  assert.match(
+    await render(`1. Run it:\n\n   ${NPX.replaceAll('\n', '\n   ')}`),
+    /<li>[\s\S]*<doc-command/,
+  );
+});
+
+test('a command becomes the place of its tabs also after Shiki colored it', async () => {
+  const colored = await createSatteriMarkdownProcessor({
+    syntaxHighlight: 'shiki',
+    shikiConfig: CODE_STYLE,
+    hastPlugins,
+  });
+  assert.equal((await colored.render(NPX)).code.trim(), place);
+  assert.match((await colored.render('```sh\nnode a.js\n```')).code, /^<pre [\s\S]*code-string/);
+});
+
+test('other code stays a code block', async () => {
+  assert.match(await render('```sh\nnode a.js\n```'), /^<pre tabindex="0">/);
+  assert.match(await render('```json\n{ "test": "npx a" }\n```'), /^<pre /);
+});
+
+test('a command that the site cannot change, or in a sentence, is an error with its file', async () => {
+  await assert.rejects(render('```sh\nnpm run dev\n```'), /getting-started\.md.*"npm run dev"/);
+  await assert.rejects(render('```bash\nyarn add a\n```'), /getting-started\.md.*"yarn add a"/);
+  await assert.rejects(render('Run `npx a` now.'), /getting-started\.md.*"npx a".*code block/);
+  assert.match(await render('Use `npm` for it.'), /<code>npm<\/code>/);
 });
 
 test('a table is in an area that can scroll, and a keyboard can reach it', async () => {

@@ -5,6 +5,8 @@ import {
   createSatteriMarkdownProcessor,
   type SatteriProcessorOptions,
 } from '@astrojs/markdown-satteri';
+import type { Element } from 'hast';
+import { convertCommands, hasPackageManager } from '#components/command-tabs/command-tabs.ts';
 import { NEW_TAB, REPO } from '#lib/links.ts';
 
 const PAGES = 'docs/site/';
@@ -13,6 +15,8 @@ const MARKDOWN = /\.md$/;
 const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
 const FOLDER = /\/$/;
 const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
+const SHELL = /\b(?:sh|bash|shell|console)$/;
+const COMMAND = /^(?:npm|npx|pnpm|yarn) /;
 const EXTERNAL = /^https?:/i;
 const NEW_TAB_ELEMENT = {
   type: 'element' as const,
@@ -40,6 +44,12 @@ export function siteHref(from: string, href: string): string {
 function pathOf(fileURL: URL | undefined): string {
   const file = fileURL?.pathname ?? '';
   return file.slice(file.lastIndexOf(`/${PAGES}`) + 1);
+}
+
+/** The language of a `<pre>`, as Shiki or the Markdown writes it. */
+function languageOf({ properties, children: [code] }: Element): string {
+  const classes = code?.type === 'element' ? code.properties.className : undefined;
+  return String(properties['data-language'] ?? properties.dataLanguage ?? classes);
 }
 
 export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
@@ -78,6 +88,35 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
         if (!EXTERNAL.test(target)) return;
         ctx.setProperty(node, 'target', '_blank');
         ctx.appendChild(node, NEW_TAB_ELEMENT);
+      },
+    },
+  },
+  {
+    // `doc-page.astro` puts the tabs of the package managers there. Shiki ran before, and keeps the text.
+    name: 'commands',
+    element: {
+      filter: ['pre', 'code'],
+      visit(node, ctx) {
+        const text = ctx.textContent(node).trim();
+        const path = pathOf(ctx.fileURL);
+        if (node.tagName === 'code') {
+          const parent = ctx.parent(node);
+          const isInBlock = parent?.type === 'element' && parent.tagName === 'pre';
+          if (isInBlock || !COMMAND.test(text)) return;
+          throw new Error(`${path}: put the command "${text}" in a code block`);
+        }
+        if (!SHELL.test(languageOf(node)) || !hasPackageManager(text)) return;
+        try {
+          convertCommands(text);
+        } catch (error) {
+          throw new Error(`${path}: ${(error as Error).message}`);
+        }
+        ctx.replaceNode(node, {
+          type: 'element',
+          tagName: 'doc-command',
+          properties: { 'data-text': encodeURIComponent(text) },
+          children: [],
+        });
       },
     },
   },

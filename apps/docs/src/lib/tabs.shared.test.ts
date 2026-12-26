@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { tabAfter } from './running-example.shared.ts';
+import { tabAfter } from './tabs.shared.ts';
 
 test('the arrow keys, Home and End select a tab, and other keys do not', () => {
   assert.equal(tabAfter('ArrowRight', 0, 3), 1);

@@ -3,13 +3,13 @@ import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type { MarkdownHeading } from 'astro';
 import Button from '#components/button.astro';
+import CommandTabs from '#components/command-tabs/command-tabs.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import PageMenu from '../page-menu.astro';
 import RunningExample from '../running-example/running-example.astro';
-import { splitExamples, stylesOf } from '../running-example/running-example.ts';
 import SectionMenu from '../section-menu/section-menu.astro';
-import { neighborsOf } from './doc-page.ts';
+import { neighborsOf, splitPage, stylesOf } from './doc-page.ts';
 
 interface Props {
   page: DocPage;
@@ -19,7 +19,7 @@ interface Props {
 
 const { page, pages, headings } = Astro.props;
 const { previous, next } = neighborsOf(pages, page.path);
-const parts = splitExamples(await Astro.slots.render('default'));
+const parts = splitPage(await Astro.slots.render('default'));
 const sheets = import.meta.glob<string>('@examples/*/*.css', {
   query: '?url',
   import: 'default',
@@ -34,9 +34,11 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
   <div class="wrap columns">
     <SectionMenu pages={pages} path={page.path} />
     <article>
-      {parts.map((part) =>
-        'name' in part ? <RunningExample {...part} /> : <Fragment set:html={part.html} />,
-      )}
+      {parts.map((part, index) => {
+        if ('name' in part) return <RunningExample {...part} />;
+        if ('command' in part) return <CommandTabs {...part} id={`command-${index}`} />;
+        return <Fragment set:html={part.html} />;
+      })}
       {(previous || next) && (
         <nav aria-label="Previous and next page">
           {previous && (
@@ -190,6 +192,10 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  article :global(command-tabs) {
+    margin-top: var(--space-lg);
   }
 
   article > nav {
