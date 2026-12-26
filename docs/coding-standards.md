@@ -74,3 +74,13 @@ These rules apply to specs, ADRs, issues, code comments, commit messages, agent 
 7. Write steps in a sequence as a numbered list.
 8. Write without idioms and slang.
 9. Write a decision in full. Do not refer to a question number from a chat.
+
+### Links to MDN
+
+A page in `docs/site/` explains only Swarupa. For a Web API, it links to MDN:
+
+- Link the first mention on each page. Do not link in a heading or a code block.
+- Link only what a user can need to look up, such as `MutationObserver`. Do not link a basic word, such as `click`.
+- If Swarupa has a page for the subject, link to that page first.
+- Write the address without a language: `https://developer.mozilla.org/docs/Web/API/FormData`. MDN then selects the language of the reader.
+- Open each new address one time. `pnpm check` does not check a link to another site.

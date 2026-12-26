@@ -4,7 +4,7 @@ order: 20
 
 # Elements
 
-A setup finds the elements of its component with CSS selectors. Three functions say how many elements you expect.
+A setup finds the elements of its component with [CSS selectors](https://developer.mozilla.org/docs/Web/CSS/Guides/Selectors). Three functions say how many elements you expect.
 
 | Function | No match | One match | Two or more |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Use the simplest selector that is clear:
 
 1. A tag: `get('input')`.
 2. A tag with a class: `get('button.save')`.
-3. A `data-*` attribute, if a class can change for its look: `get('[data-total]')`.
+3. A [`data-*`](https://developer.mozilla.org/docs/Web/HTML/How_to/Use_data_attributes) attribute, if a class can change for its look: `get('[data-total]')`.
 
 ## The type of the element
 
@@ -58,7 +58,7 @@ TypeScript reads the type from the tag at the end of the selector:
 
 ## Follow an attribute
 
-Some elements change without your code. The browser opens a `<details>`, for example. [`readAttr()`](../api/setup/read-attr.md) makes a signal that follows such an attribute:
+Some elements change without your code. The browser opens a [`<details>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/details), for example. [`readAttr()`](../api/setup/read-attr.md) makes a signal that follows such an attribute:
 
 [Open label](../../../examples/open-label/)
 

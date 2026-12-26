@@ -22,7 +22,7 @@ A plain function is sufficient for a short calculation: `() => count.value * 2`.
 
 ## Do work after a change
 
-[`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page: a timer, `localStorage` or a request.
+[`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page: a timer, [`localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage) or a request.
 
 ```ts
 import { bindInput, define, effect, signal } from 'swarupa';
@@ -64,7 +64,7 @@ An effect or a binding follows each signal that it reads. [`untracked()`](../api
 
 ## When the page changes
 
-A change of a signal does not change the page immediately. The bindings and effects run together in a microtask: after your code, and before the browser paints. Three changes in one handler thus cause one update, and you need no function to group them.
+A change of a signal does not change the page immediately. The bindings and effects run together in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide): after your code, and before the browser paints. Three changes in one handler thus cause one update, and you need no function to group them.
 
 Sometimes the next line needs the new page, for example to measure an element. Call [`flush()`](../api/signals/flush.md) first:
 

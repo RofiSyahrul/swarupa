@@ -22,7 +22,7 @@ define('close-box', ({ host, get }) => {
 });
 ```
 
-The target can also be the `document`, the `window` or a media query. TypeScript knows that `keydown` gives a `KeyboardEvent`.
+The target can also be the `document`, the `window` or a [media query](https://developer.mozilla.org/docs/Web/API/Window/matchMedia). TypeScript knows that `keydown` gives a [`KeyboardEvent`](https://developer.mozilla.org/docs/Web/API/KeyboardEvent).
 
 ## Listen to many elements
 
@@ -35,11 +35,11 @@ The target can also be the `document`, the `window` or a media query. TypeScript
 | One element, or a few that stay | `on()` |
 | Many equal children, or children that other code adds | `delegate()` |
 | Rows of [`each()`](lists.md) | `on()` in the setup of the row |
-| An event that does not bubble, such as `focus` | `on()`, or `delegate()` with `focusin` |
+| An event that does not bubble, such as `focus` | `on()`, or `delegate()` with [`focusin`](https://developer.mozilla.org/docs/Web/API/Element/focusin_event) |
 
 ## Send an event
 
-A component can tell other code that something happened. Use a normal event of the browser:
+A component can tell other code that something happened. Use a [normal event of the browser](https://developer.mozilla.org/docs/Web/API/CustomEvent):
 
 ```ts
 import { define, on } from 'swarupa';
@@ -57,7 +57,7 @@ define('color-page', ({ host }) => {
 });
 ```
 
-With `bubbles: true`, each parent gets the event.
+With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/bubbles), each parent gets the event.
 
 ## Change the page after an event
 

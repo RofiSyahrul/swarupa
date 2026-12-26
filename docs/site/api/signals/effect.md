@@ -26,7 +26,7 @@ The effect starts and stops the timer when `isRunning` changes.
 
 ## Details
 
-- The first run is immediate. Each later run waits for a microtask, so many changes cause only one run.
+- The first run is immediate. Each later run waits for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes cause only one run.
 - It follows only the signals that the last run read. A signal in an `if` that did not run does not count.
 - [`onCleanup()`](../setup/on-cleanup.md) in `fn` undoes the work of the last run before the next one.
 - To read a signal and not follow it, use [`untracked()`](untracked.md).

@@ -36,11 +36,16 @@ The site had two pages, and the README of `swarupa` had all the rest. This issue
 
 15. **A new agent builds a shopping basket from the pages only.** It has the packed packages, and not the repo. The basket has quantities, a button that removes a product, and a total. After corrections, a second new agent does it again. This is not a permanent script.
 16. **`/verify` checks the types of the code samples one time.** A permanent tool for this costs more than it gives, because the examples have their own checks.
+
 ### CI
 
 17. **CI has one job for each browser, with a limit of 20 minutes.** The tests open each page in different sizes and themes, and CI runs one test at a time. One job for all browsers thus needs more than 10 minutes. Two tests at a time can make a test unstable, and there are no retries. The checks are `browser (chromium)`, `browser (firefox)` and `browser (webkit)`. #24 must thus require five checks.
 
-The user approved decisions 1 to 10, 15 and 16 before the spec. The user asked for `city-filter` in `examples/` with Astro. Decisions 11 to 13 say how. The user named the files in decision 11. Decision 14 came from a question of the user about the spec. The user approved decision 17 after the first run in CI.
+### Links
+
+18. **The first mention of a Web API on a page links to MDN.** The page then explains only Swarupa. `docs/coding-standards.md` has the rules. No permanent check opens these links, because CI then fails when MDN has a problem.
+
+The user approved decisions 1 to 10, 15 and 16 before the spec. The user asked for `city-filter` in `examples/` with Astro. Decisions 11 to 13 say how. The user named the files in decision 11. Decision 14 came from a question of the user about the spec. The user approved decision 17 after the first run in CI, and added decision 18 in the review of the pull request.
 
 ## Design
 

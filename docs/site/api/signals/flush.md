@@ -18,7 +18,7 @@ The handler opens the panel, and then measures its height.
 
 ## When to use it
 
-Swarupa collects changes, and updates the page in a microtask. The browser paints after that, so the user never sees an old page. You need `flush()` only in two cases:
+Swarupa collects changes, and updates the page in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide). The browser paints after that, so the user never sees an old page. You need `flush()` only in two cases:
 
 - **You measure or focus an element after a change.** Without `flush()`, the element has its old form.
 - **You check the page in a test.** `mount()` and `cleanup()` of [`swarupa-testing`](../../guide/tests.md) call it for you.
@@ -31,4 +31,4 @@ Swarupa collects changes, and updates the page in a microtask. The browser paint
 ## Limits
 
 - While the browser loads the HTML, components do not start. `flush()` then runs only the effects.
-- It does not wait for work of the browser: a change of an attribute for [`readAttr()`](../setup/read-attr.md), or a form reset for [`bindInput()`](../page/bind-input.md).
+- It does not wait for work of the browser: a change of an attribute for [`readAttr()`](../setup/read-attr.md), or a [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) for [`bindInput()`](../page/bind-input.md).

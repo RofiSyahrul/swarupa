@@ -9,7 +9,7 @@ This page explains the parts inside Swarupa. You do not need it to write a compo
 ## The full path of a click
 
 1. The browser reads the HTML and the script. `define()` registers the component, and the browser tells each element that it is on the page.
-2. The elements wait in a [queue](#components-and-the-queue). A microtask starts them in the order of the page.
+2. The elements wait in a [queue](#components-and-the-queue). A [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide) starts them in the order of the page.
 3. Each setup runs in a [scope](#scopes). `on()`, `bindText()` and the others put their cleanup in this scope.
 4. The first run of a binding reads a signal. A [link](#links) then connects the signal with the binding.
 5. A click changes the signal. The signal tells its readers, and they wait in a second list.
@@ -27,7 +27,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none.
 4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
 5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so it undoes the last work first.
-6. If a cleanup throws an error, `undoWork()` gives the error to `reportError()` and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
+6. If a cleanup throws an error, `undoWork()` gives the error to [`reportError()`](https://developer.mozilla.org/docs/Web/API/Window/reportError) and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
 
 ## Components and the queue
 
@@ -40,9 +40,9 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 5. The other elements go into document order, so a parent is before its children. Then each one starts: its setup runs in its scope.
 6. Before each start, the queue checks again that the element is on the page. The setup of a parent can remove a child.
 
-While the browser loads the HTML, a component can be on the page without its content. The components thus wait in the queue until `document.readyState` is no longer `loading`. A script with `async`, or an `import()` in a classic script, can run this early. A normal `<script type="module">` runs later, so its components do not wait.
+While the browser loads the HTML, a component can be on the page without its content. The components thus wait in the queue until [`document.readyState`](https://developer.mozilla.org/docs/Web/API/Document/readyState) is no longer `loading`. A script with `async`, or an [`import()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/import) in a classic script, can run this early. A normal [`<script type="module">`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type) runs later, so its components do not wait.
 
-**Limit:** if the user stops the loading, WebKit keeps the state `loading`, and the components do not start. After `document.open()`, components wait until `document.close()`.
+**Limit:** if the user stops the loading, WebKit keeps the state `loading`, and the components do not start. After [`document.open()`](https://developer.mozilla.org/docs/Web/API/Document/open), components wait until `document.close()`.
 
 The order is correct only in one batch. Two script files can make two batches, as the page of [`define()`](../api/setup/define.md#limits) says. [Shared values](#shared-values) work in each sequence.
 
@@ -63,7 +63,7 @@ An effect or a setup can start another batch: it changes a signal, or adds a com
 2. A component that comes on the page after 101 batches does not start. It can start when it comes on the page again.
 3. `reportError()` gets an error with the name of the first component that does not start. The others give no error, because an error handler of the page can add components too.
 4. The second limit is higher, so a loop through a signal and a component gives the error at the change of the signal.
-5. A loop can also go through other code that waits for a microtask, such as a `MutationObserver`. Between two batches, no batch waits then. A second count thus has a limit of 10,000 batches in one task. From 1,000 batches, it goes back to 0 in the next task, which an endless loop never reaches. The batches that `flush()` runs do not count.
+5. A loop can also go through other code that waits for a microtask, such as a [`MutationObserver`](https://developer.mozilla.org/docs/Web/API/MutationObserver). Between two batches, no batch waits then. A second count thus has a limit of 10,000 batches in one task. From 1,000 batches, it goes back to 0 in the next task, which an endless loop never reaches. The batches that `flush()` runs do not count.
 6. An active component can always move or stop. Its cleanups run, but a change of a signal in a cleanup is also an error at the limit.
 
 **Limit:** a setup that adds two copies of its own component still blocks the page. The number of components doubles in each batch, so the count never gets to 100. A loop through a function of a `MutationObserver` that calls `flush()` also blocks the page.
@@ -101,13 +101,13 @@ One broken component must not stop the others.
 2. It uses the same `options` to add and to remove. For a browser, a `capture` listener and a normal listener are different.
 3. It also returns the removal function. Code outside a component has no scope, so it must call this function itself.
 4. `delegate()` uses one `on()` listener for many children. It also works for children that come later.
-5. `closest()` finds the nearest match, from the target of the event up through its parents. It does not stop at the root, so `delegate()` rejects a match that the root does not contain.
+5. [`closest()`](https://developer.mozilla.org/docs/Web/API/Element/closest) finds the nearest match, from the target of the event up through its parents. It does not stop at the root, so `delegate()` rejects a match that the root does not contain.
 
 ## Elements that come into view
 
-`onVisible()` in [`visible.ts`](../../../packages/swarupa/src/visible.ts) uses one `IntersectionObserver` for all elements, because each observer has a cost.
+`onVisible()` in [`visible.ts`](../../../packages/swarupa/src/visible.ts) uses one [`IntersectionObserver`](https://developer.mozilla.org/docs/Web/API/IntersectionObserver) for all elements, because each observer has a cost.
 
-1. A `WeakMap` keeps the functions for each element. The browser can free an element that is not in use.
+1. A [`WeakMap`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) keeps the functions for each element. The browser can free an element that is not in use.
 2. When the element comes into view, its functions run and the observation stops.
 3. A function that throws an error does not stop the others. The error goes to `reportError()`.
 4. `fn` runs in the scope of the caller. `onCleanup()` in `fn` thus works.
@@ -121,7 +121,7 @@ A **source** is a value that code can follow: a signal or a computed value. A **
 
 1. `effect(fn)` makes an object for the effect. Each run makes this object the current reader, calls `fn`, then puts the previous reader back. This is the same method as in a scope.
 2. The getter of `.value` connects the source with the current reader. A read outside a reader connects nothing.
-3. The setter of `.value` stops if the value is the same (`Object.is`). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share.
+3. The setter of `.value` stops if the value is the same ([`Object.is`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is)). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share.
 4. The first waiting effect starts a microtask. Many changes before the microtask thus start an effect only one time.
 5. The microtask empties the waiting list, then checks each effect. An effect runs only if a source is different from what its last run read. A source that throws an error always counts as different. A change that an effect makes goes into a new batch. An effect that still waits in this batch uses the change in this batch. If an error stops the batch, the other effects go into the next one.
 6. An effect stops when its scope goes away. It leaves all its sources, so the browser can free it.
@@ -197,7 +197,7 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 1. The signal wins at the start. The guide [Forms](../guide/forms.md) thus starts it from the input.
 2. The `input` event writes the property into the signal. An effect writes a change of the signal into the property.
 3. The signal can be an object with a `value` getter and setter. If the setter changes the value, the input shows the result at the `change` event. The cursor thus stays while the user types.
-4. A form reset changes the input after its event. `bindInput()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bindInput()` listens on the root of the input, because a component can move to another form.
+4. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) changes the input after its event. `bindInput()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bindInput()` listens on the root of the input, because a component can move to another form.
 5. A `MutationObserver` follows the options of a select. `bindInput()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
 
 ## Shared values
@@ -212,7 +212,7 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 
 ## Lists
 
-`each()` in [`each.ts`](../../../packages/swarupa/src/each.ts) keeps the rows of a list equal to an array. The server writes the rows and one `<template>` with the markup of a row. A list without a `<template>` is an error.
+`each()` in [`each.ts`](../../../packages/swarupa/src/each.ts) keeps the rows of a list equal to an array. The server writes the rows and one [`<template>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template) with the markup of a row. A list without a `<template>` is an error.
 
 1. `each()` is one effect that reads the items. It runs again when they change.
 2. The key connects an item with a row. Two items with the same key are an error, because `each()` cannot know which row is which.
@@ -228,7 +228,7 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 
 A row can contain a list with its own `<template>`.
 
-A row that moves keeps the keyboard focus if the browser has the function `moveBefore()`.
+A row that moves keeps the keyboard focus if the browser has the function [`moveBefore()`](https://developer.mozilla.org/docs/Web/API/Element/moveBefore).
 
 ## Speed
 

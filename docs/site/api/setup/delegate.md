@@ -16,7 +16,7 @@ delegate(root, type, selector, handler)
 |---|---|
 | `root` | The element that has the listener, or the `document`. |
 | `type` | The name of the event, such as `'click'`. |
-| `selector` | A CSS selector for the children. |
+| `selector` | A [CSS selector](https://developer.mozilla.org/docs/Web/CSS/Guides/Selectors) for the children. |
 | `handler` | A function that gets the event and the element that matches. |
 
 ## Example
@@ -35,5 +35,5 @@ One listener works for each tag, also for the tags that come after a click on "M
 
 ## Limits
 
-- An event that does not bubble, such as `focus` or `mouseenter`, does not reach `root`. Use `focusin` or `mouseover`, or [`on()`](on.md) on each child.
+- An event that does not bubble, such as `focus` or [`mouseenter`](https://developer.mozilla.org/docs/Web/API/Element/mouseenter_event), does not reach `root`. Use [`focusin`](https://developer.mozilla.org/docs/Web/API/Element/focusin_event) or [`mouseover`](https://developer.mozilla.org/docs/Web/API/Element/mouseover_event), or [`on()`](on.md) on each child.
 - For the rows of [`each()`](../page/each.md), use `on()` in the setup of the row. It has the item of the row.

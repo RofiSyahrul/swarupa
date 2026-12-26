@@ -42,7 +42,7 @@ console.log(count.value); // 6
 ## Details
 
 - A binding, an [effect](effect.md) and a [computed value](computed.md) follow each signal that they read. Other code only gets the value.
-- The page changes in a microtask, not immediately. Many changes together thus cause only one update. Use [`flush()`](flush.md) if you cannot wait.
-- The same value again changes nothing. Swarupa compares with `Object.is()`.
+- The page changes in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), not immediately. Many changes together thus cause only one update. Use [`flush()`](flush.md) if you cannot wait.
+- The same value again changes nothing. Swarupa compares with [`Object.is()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is).
 
 > **Make a new array or object for each change.** A signal does not see a change inside its value. Write `list.value = [...list.value, item]`, and not `list.value.push(item)`.

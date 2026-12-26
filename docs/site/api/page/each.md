@@ -38,7 +38,7 @@ The server sends two tasks. The user can add and remove tasks.
 </ul>
 ```
 
-- The list needs one `<template>` with one element: the markup of a row. Put it first in the list.
+- The list needs one [`<template>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template) with one element: the markup of a row. Put it first in the list.
 - Each row from the server needs a `data-key` with its key.
 - `each()` removes a row from the server whose key is not in the array.
 
@@ -58,5 +58,5 @@ The server sends two tasks. The user can add and remove tasks.
 
 ## Limits
 
-- Some browsers do not have `moveBefore()`, for example Safari 26. There, a row that moves loses the focus.
+- Some browsers do not have [`moveBefore()`](https://developer.mozilla.org/docs/Web/API/Element/moveBefore), for example Safari 26. There, a row that moves loses the focus.
 - When one row moves down one place, the row after it moves up instead. When two or more rows move down in one change, the rows after them can move instead.

@@ -29,7 +29,7 @@ test('a click adds one', () => {
 1. Import the script of the component. It calls `define()`.
 2. Give [`mount()`](#the-helpers) the HTML that the server sends.
 3. Use the component as a user does.
-4. Call [`flush()`](../api/signals/flush.md). Without it, the page changes later, in a microtask.
+4. Call [`flush()`](../api/signals/flush.md). Without it, the page changes later, in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide).
 5. Check what the user sees.
 
 ## Type in an input
@@ -110,7 +110,7 @@ node --import ./setup-tests.js --test
 `swarupa-testing/node` gives Node two things:
 
 - **The browser globals of happy-dom.** If your test runner has a `document` already, the import keeps it.
-- **`reportError()`.** Swarupa gives it each error in a setup, an effect or a cleanup.
+- **[`reportError()`](https://developer.mozilla.org/docs/Web/API/Window/reportError).** Swarupa gives it each error in a setup, an effect or a cleanup.
 
 Node 22.18 and later run TypeScript files directly. To check their types with `tsc`, install `typescript` and `@types/node`. This `tsconfig.json` is for the components and the tests:
 
@@ -160,6 +160,6 @@ happy-dom has no layout. Test these things in a browser, for example with [Playw
 
 - The size, the position and the visibility of an element, and thus [`onVisible()`](../api/setup/on-visible.md).
 - The focus, and rows that move.
-- A form reset, and the options of a `<select>`.
+- A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event), and the options of a `<select>`.
 
-In a browser, call `mount()` after the HTML loaded, for example from a normal `<script type="module">`. Components do not start or stop before that.
+In a browser, call `mount()` after the HTML loaded, for example from a normal [`<script type="module">`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type). Components do not start or stop before that.

@@ -10,10 +10,10 @@ order: 70
 
 ## Write the HTML
 
-1. Put one `<template>` first in the list, with the markup of one row.
+1. Put one [`<template>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template) first in the list, with the markup of one row.
 2. Give each row from the server a `data-key`. It is the key of its item, for example an id from the database. `each()` adds it to new rows.
 3. Write the same markup in the template and in the rows. In most server languages, one function or partial can write both.
-4. Leave the changing texts and labels empty in the template. The bindings of the row fill them, as `aria-label` in the example.
+4. Leave the changing texts and labels empty in the template. The bindings of the row fill them, as [`aria-label`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) in the example.
 
 ## Start from the rows of the server
 

@@ -19,7 +19,7 @@ readAttr(element, name)
 
 ## Example
 
-The browser changes the attribute `open` of the `<details>`. The text follows it.
+The browser changes the attribute `open` of the [`<details>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/details). The text follows it.
 
 [Open label](../../../../examples/open-label/)
 
@@ -34,6 +34,6 @@ The browser changes the attribute `open` of the `<details>`. The text follows it
 
 ## Limits
 
-- The browser reports a change in a microtask. [`flush()`](../signals/flush.md) does not wait for it.
+- The browser reports a change in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide). [`flush()`](../signals/flush.md) does not wait for it.
 - Do not write a new value to the same attribute in an effect that follows it. This is an endless loop. Swarupa stops it after 10,000 runs, with an error.
 - Outside a setup, nothing stops the signal. It lives as long as the element.

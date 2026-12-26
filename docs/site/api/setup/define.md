@@ -4,7 +4,7 @@ order: 10
 
 # `define()`
 
-Registers a component: a custom element and its setup function.
+Registers a component: a [custom element](https://developer.mozilla.org/docs/Web/API/Web_components/Using_custom_elements) and its setup function.
 
 ```ts
 define(tag, setup)
@@ -25,7 +25,7 @@ The button gets a mark after a click.
 
 ## The setup context
 
-The setup gets an object with these parts. All selectors are CSS selectors, and they search only inside the component.
+The setup gets an object with these parts. All selectors are [CSS selectors](https://developer.mozilla.org/docs/Web/CSS/Guides/Selectors), and they search only inside the component.
 
 | Part | Description |
 |---|---|
@@ -56,7 +56,7 @@ define('info-box', (context) => {
 
 ## Details
 
-- The setup runs in a microtask, not immediately. An element that only moves on the page keeps its state, and its setup does not run again.
+- The setup runs in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), not immediately. An element that only moves on the page keeps its state, and its setup does not run again.
 - When the element leaves the page, Swarupa removes the listeners, bindings and effects of the setup. If the element returns later, the setup runs again.
 - If a setup throws an error, the HTML stays on the page and the other components continue. The browser shows the error in the console.
 - A setup returns nothing. Use [`onCleanup()`](on-cleanup.md) to undo other work.

@@ -4,7 +4,7 @@ order: 40
 
 # `bindStyle()`
 
-Keeps a style or a CSS variable of an element equal to signals.
+Keeps a style or a [CSS variable](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) of an element equal to signals.
 
 ```ts
 bindStyle(element, name, fn)
@@ -31,5 +31,5 @@ The slider changes the CSS variable `--volume`. The CSS uses it for the width of
 - Write the unit: `` `${width.value}px` ``.
 - The empty text `''` removes the style.
 - A CSS variable is often better than a style. The CSS then decides what changes.
-- A strict Content-Security-Policy permits it. It forbids the attribute `style`, also through [`bindAttr()`](bind-attr.md).
+- A strict [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP) permits it. It forbids the attribute `style`, also through [`bindAttr()`](bind-attr.md).
 - For a fixed set of forms, use [`bindClass()`](bind-class.md).

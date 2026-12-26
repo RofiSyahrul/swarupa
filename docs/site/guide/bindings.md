@@ -9,9 +9,9 @@ A binding keeps one part of the page equal to signals. You say what the page mus
 | Function | It keeps |
 |---|---|
 | [`bindText(element, fn)`](../api/page/bind-text.md) | The text of an element |
-| [`bindAttr(element, name, fn)`](../api/page/bind-attr.md) | An attribute, such as `hidden` or `aria-expanded` |
+| [`bindAttr(element, name, fn)`](../api/page/bind-attr.md) | An attribute, such as `hidden` or [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded) |
 | [`bindClass(element, name, fn)`](../api/page/bind-class.md) | One class |
-| [`bindStyle(element, name, fn)`](../api/page/bind-style.md) | A style or a CSS variable |
+| [`bindStyle(element, name, fn)`](../api/page/bind-style.md) | A style or a [CSS variable](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) |
 | [`bindInput(element, property, signal)`](../api/page/bind-input.md) | The value of a form input, in both directions |
 | [`each(list, items, key, setup)`](../api/page/each.md) | The rows of a list |
 

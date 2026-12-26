@@ -15,7 +15,7 @@ bindInput(element, property, signal)
 | Parameter | Description |
 |---|---|
 | `element` | An `<input>`, a `<textarea>` or a `<select>`. |
-| `property` | The property to connect: `'value'`, `'valueAsNumber'` or `'checked'`. |
+| `property` | The property to connect: `'value'`, [`'valueAsNumber'`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/valueAsNumber) or `'checked'`. |
 | `signal` | A signal, or an object with a `value` getter and setter. |
 
 ## Example
@@ -53,9 +53,9 @@ The input shows the changed value at the event `change`: when the user leaves th
 
 ## Details
 
-- `valueAsNumber` gives a number. An empty number input gives `NaN`.
+- `valueAsNumber` gives a number. An empty number input gives [`NaN`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/NaN).
 - `checked` is for one checkbox.
-- A form reset also changes the signal.
+- A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) also changes the signal.
 - A `<select>` can get its options later, for example from [`each()`](each.md). If the option of the signal goes away, the select has no selection.
 - If the browser refuses a value, the signal keeps it. An example is 500 in a range with a maximum of 100.
 
@@ -65,4 +65,4 @@ The input shows the changed value at the event `change`: when the user leaves th
 - It does not see code that writes `input.value`. Write the signal.
 - Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
 - [`flush()`](../signals/flush.md) does not wait for a form reset or for new options.
-- Call it when the input is on the page. It does not see a form reset without that, or after a move into another shadow root.
+- Call it when the input is on the page. It does not see a form reset without that, or after a move into another [shadow root](https://developer.mozilla.org/docs/Web/API/ShadowRoot).

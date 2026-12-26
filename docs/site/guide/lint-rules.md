@@ -153,7 +153,7 @@ For the command, use a `!`:
 It checks each tag, class, id and attribute name in the selectors of `get()`, `query()`, `queryAll()` and `delegate()`.
 
 - **`.astro`:** a name must be in this file, or in an `.astro` file that it imports, at each depth. The paths in `imports` of `package.json` work.
-- **`.html`:** a name must be in this file. The rule sees the same elements as a browser, and the content of each `<template>`.
+- **`.html`:** a name must be in this file. The rule sees the same elements as a browser, and the content of each [`<template>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template).
 
 ## Limits
 

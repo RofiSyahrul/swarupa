@@ -20,7 +20,7 @@ bindAttr(element, name, fn)
 
 ## Example
 
-The button has `aria-expanded`, and the text has `hidden`. Both follow one signal.
+The button has [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded), and the text has `hidden`. Both follow one signal.
 
 [Info panel](../../../../examples/info-panel/)
 

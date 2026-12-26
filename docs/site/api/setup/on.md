@@ -14,10 +14,10 @@ on(target, type, handler, options)
 
 | Parameter | Description |
 |---|---|
-| `target` | An element, the `document`, the `window`, a media query, or another `EventTarget`. |
+| `target` | An element, the `document`, the `window`, a [media query](https://developer.mozilla.org/docs/Web/API/Window/matchMedia), or another [`EventTarget`](https://developer.mozilla.org/docs/Web/API/EventTarget). |
 | `type` | The name of the event, such as `'click'`. |
 | `handler` | A function that gets the event. |
-| `options` | Optional. The options of `addEventListener()`, for example `{ passive: true }`. |
+| `options` | Optional. The options of [`addEventListener()`](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener), for example `{ passive: true }`. |
 
 ## Example
 
@@ -49,6 +49,6 @@ define('page-header', ({ host }) => {
 
 ## Details
 
-- For an element, the `document`, the `window` and a media query, TypeScript knows the event from its name. A `click` gives a `MouseEvent`. All other events have the type `Event`.
+- For an element, the `document`, the `window` and a media query, TypeScript knows the event from its name. A `click` gives a [`MouseEvent`](https://developer.mozilla.org/docs/Web/API/MouseEvent). All other events have the type `Event`.
 - Outside a setup, nothing removes the listener. Call the function that `on()` returns.
 - For many children, or for children that come later, use [`delegate()`](delegate.md).

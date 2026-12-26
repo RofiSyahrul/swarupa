@@ -17,10 +17,10 @@ The important line is `signal(input.value)`. It starts the signal from the value
 | Input | Property | Type of the signal |
 |---|---|---|
 | Text, email, date, `<textarea>`, `<select>` | `'value'` | `string` |
-| `type="number"`, `type="range"` | `'valueAsNumber'` | `number` |
+| `type="number"`, `type="range"` | [`'valueAsNumber'`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/valueAsNumber) | `number` |
 | One checkbox | `'checked'` | `boolean` |
 
-An empty number input gives `NaN`. Write `quantity.value || 0` in a calculation. The user can also type a number below `min`, so check it before you use it: `Math.max(0, quantity.value || 0)`.
+An empty number input gives [`NaN`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/NaN). Write `quantity.value || 0` in a calculation. The user can also type a number below `min`, so check it before you use it: `Math.max(0, quantity.value || 0)`.
 
 Do not use [`bindAttr()`](../api/page/bind-attr.md) with `value` or `checked` of an input that the user changes. These attributes are only the values at the start.
 
@@ -53,13 +53,13 @@ define('contact-form', ({ get }) => {
 });
 ```
 
-`FormData` sends the form as `multipart/form-data`. For the same format without the script, write `enctype="multipart/form-data"` in the HTML.
+[`FormData`](https://developer.mozilla.org/docs/Web/API/FormData) sends the form as `multipart/form-data`. For the same format without the script, write [`enctype="multipart/form-data"`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/enctype) in the HTML.
 
 You do not need a signal for each input. `FormData` reads the values of the form. Use a signal only if another part of the page follows the input.
 
 ## Check the values
 
-Use the checks of the browser first: `required`, `type="email"`, `min` and `pattern`. They also work without a script. For your own rule, use `setCustomValidity()`:
+Use the [checks of the browser](https://developer.mozilla.org/docs/Web/HTML/Guides/Constraint_validation) first: `required`, `type="email"`, `min` and `pattern`. They also work without a script. For your own rule, use [`setCustomValidity()`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/setCustomValidity):
 
 ```ts
 import { bindInput, define, effect, signal } from 'swarupa';
@@ -95,4 +95,4 @@ define('size-form', ({ get }) => {
 });
 ```
 
-For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. For a file, `get()` returns a `File`, and not a text. A form reset sends the event `reset`, and not `change`.
+For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. For a file, `get()` returns a [`File`](https://developer.mozilla.org/docs/Web/API/File), and not a text. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.

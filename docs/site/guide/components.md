@@ -4,7 +4,7 @@ order: 10
 
 # Components
 
-A component is a custom element. Its HTML comes from the server, and a setup function adds the behavior.
+A component is a [custom element](https://developer.mozilla.org/docs/Web/API/Web_components/Using_custom_elements). Its HTML comes from the server, and a setup function adds the behavior.
 
 ## Write a component
 
@@ -26,7 +26,7 @@ The HTML must be useful before the script runs, and also without it. For example
 
 An element that only moves on the page keeps its state. Steps 3 and 4 do not happen.
 
-A component can also come later, for example in HTML from `fetch()`. Put this HTML on the page, and its components start.
+A component can also come later, for example in HTML from [`fetch()`](https://developer.mozilla.org/docs/Web/API/Window/fetch). Put this HTML on the page, and its components start.
 
 ## Undo your own work
 

@@ -31,7 +31,7 @@ The server sends the numbers of the week with the component.
 </script>
 ```
 
-The browser does not run a script with this type. A strict Content-Security-Policy also permits it.
+The browser does not run a script with this type. A strict [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP) also permits it.
 
 > **Escape the `<` in the JSON.** A text with `</script>` ends the element, and other HTML can follow. Write each `<` as `\u003c` on the server: `JSON.stringify(data).replaceAll('<', '\\u003c')`.
 
@@ -40,4 +40,4 @@ The browser does not run a script with this type. A strict Content-Security-Poli
 - Give the type of the data: `getJson<Orders>(host, 'orders')`. Swarupa does not check the data.
 - It throws an error if the element is missing, is empty, or has incorrect JSON. The error has the name.
 - It reads the data one time, and returns a new object for each call.
-- For a small value, a `data-*` attribute is simpler: `host.dataset.price`.
+- For a small value, a [`data-*`](https://developer.mozilla.org/docs/Web/HTML/How_to/Use_data_attributes) attribute is simpler: `host.dataset.price`.
