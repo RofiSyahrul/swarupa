@@ -9,19 +9,20 @@ import type { Measurement } from './processes.ts';
 import { timeRounds } from './rounds.ts';
 
 /** V8 discards the compiled code when an integer becomes too large. The sum thus starts again. */
-const SUM_MASK = 2 ** 30 - 1;
+const SUM_LIMIT = 2 ** 30;
 
 const [engineName = '', caseName = '', warmUp, rounds] = process.argv.slice(2);
 const load = engines[engineName];
 const prepare = cases[caseName];
 if (!load) throw new Error(`There is no engine "${engineName}"`);
 if (!prepare) throw new Error(`There is no case "${caseName}"`);
+if (!rounds) throw new Error('The number of rounds is missing');
 
 let sum = 0;
 let runs = 0;
 const { engine } = await load();
 const work = prepare(engine, (value) => {
-  sum = (sum + value) & SUM_MASK;
+  sum = (sum + value) % SUM_LIMIT;
   runs++;
 });
 

@@ -10,7 +10,7 @@ export interface Rounds {
 /** The time of each round after the warm-up, in ms. */
 export function timeRounds({ before, run, after }: Work, { warmUp, rounds }: Rounds): number[] {
   const times: number[] = [];
-  // A callback, as in Array.from(), makes some cases slower after 500 rounds.
+  // A callback, as in Array.from(), made one case slower after 500 rounds.
   for (let round = 0; round < warmUp + rounds; round++) {
     before?.();
     const start = performance.now();
