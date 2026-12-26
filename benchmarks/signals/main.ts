@@ -6,11 +6,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describeRun, readOptions, writeResults } from '../shared/command.ts';
-import { median, takeTurns } from '../shared/statistics.ts';
+import { takeTurns } from '../shared/statistics.ts';
 import { cases } from './cases.ts';
 import { engines } from './engines.ts';
 import { type Measurement, measureInProcess } from './processes.ts';
-import { checkResults } from './results.ts';
+import { checkResults, describeSummary, summarize } from './results.ts';
 
 const options = readOptions();
 // The README of this folder has the reasons for these numbers.
@@ -43,10 +43,10 @@ function measureAll(): Map<string, EngineMeasurement[]> {
   return all;
 }
 
-function summarize([name, measurements]: [string, EngineMeasurement[]]) {
+function summarizeCase([name, measurements]: [string, EngineMeasurement[]]) {
   const byEngine = engineNames.map((engine) => {
     const medians = measurements.filter((one) => one.engine === engine).map(({ ms }) => ms);
-    return [engine, { ms: median(medians), medians }] as const;
+    return [engine, summarize(medians)] as const;
   });
   return { name, engines: Object.fromEntries(byEngine) };
 }
@@ -61,7 +61,7 @@ const results = {
   processes,
   warmUp,
   rounds,
-  cases: [...measureAll()].map(summarize),
+  cases: [...measureAll()].map(summarizeCase),
 };
 
 console.log(
@@ -72,7 +72,7 @@ console.table(
     results.cases.map((one) => [
       one.name,
       Object.fromEntries(
-        Object.entries(one.engines).map(([engine, { ms }]) => [engine, ms.toFixed(3)]),
+        Object.entries(one.engines).map(([engine, summary]) => [engine, describeSummary(summary)]),
       ),
     ]),
   ),

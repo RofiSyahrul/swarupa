@@ -30,6 +30,8 @@ The exception is "1 of 1,000 signals changes, 1 computed value reads all". It ha
 
 The benchmark does not use these options, because a normal page or server does not.
 
+If the levels of a case are more than 8% apart, the table shows both, as in `0.359 (0.301 or 0.360)`. The JSON file has them in `levels`. A smaller distance does not make two runs differ.
+
 `pnpm bench:compare` marks a difference with `level` when both files have the same two levels. At least two processes of each file are then at each level.
 
 **The warm-up removes these levels.** V8 replaces the slow code later in some processes than in others. In these cases, all processes are at the low level after about 500 rounds. The table has the cases where the median of a run could differ for this reason.
@@ -43,7 +45,7 @@ The benchmark does not use these options, because a normal page or server does n
 | Read 1 computed value 100,000 times | Swarupa | 0.32 and 0.40 |
 | Read 1 computed value 100,000 times | alien-signals | 0.17 and 0.24 |
 
-**These levels stay after the warm-up.** A process keeps its level. In five full runs in sequence on a quiet computer, all medians agreed. The table has the cases with a difference of 4% or more between the levels.
+**These levels stay after the warm-up.** A process keeps its level. The median of 15 processes can thus still change its level, but not often. In ten full runs on a quiet computer, this occurred in one run. It was the case "10,000 signals change, 1 effect each" of Swarupa. The table has the cases with a difference of 4% or more between the levels.
 
 | Case | Engine | Levels after the warm-up, ms |
 |---|---|---|

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkResults } from './results.ts';
+import { checkResults, describeSummary, summarize } from './results.ts';
 
 test('equal results are correct', () => {
   checkResults('Diamond', [
@@ -36,4 +36,21 @@ test('an engine that does no work is an error, also when all engines do that', (
       { engine: 'solid', sum: 0, runs: 0 },
     ]),
   );
+});
+
+test('a case with two levels has both in the file and in the table', () => {
+  const medians = [0.361, 0.3, 0.36, 0.302, 0.36];
+  const summary = summarize(medians);
+  assert.deepEqual(summary, { ms: 0.36, levels: [0.301, 0.36], medians });
+  assert.equal(describeSummary(summary), '0.360 (0.301 or 0.360)');
+});
+
+test('a case with one level has only its median', () => {
+  const medians = [0.361, 0.359, 0.36];
+  assert.deepEqual(summarize(medians), { ms: 0.36, medians });
+  assert.equal(describeSummary(summarize(medians)), '0.360');
+});
+
+test('two levels that are almost equal are one level', () => {
+  assert.equal(summarize([0.5, 0.5, 0.52, 0.52, 0.52]).levels, undefined);
 });

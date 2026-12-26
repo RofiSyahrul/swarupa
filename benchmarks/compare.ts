@@ -4,13 +4,12 @@
  * Usage: pnpm bench:compare <old> <new>
  */
 import { readFileSync } from 'node:fs';
+import { LEVEL_PROCESSES, splitLevels } from './shared/statistics.ts';
 
 /** A median differs if it changed by more than this part of the old one. */
 const PART = 0.1;
 /** A time must also change by more than this, because the clock is not exact. */
 const MS = 0.02;
-/** A level needs this number of processes in each file. One process alone can be a disturbed one. */
-const LEVEL_PROCESSES = 2;
 /** Without this, `1.1 - 1` is more than 10% of 1. */
 const ROUNDING = 1e-9;
 
@@ -72,15 +71,12 @@ function differs(unit: string, old: number, now: number): boolean {
  * The README of `signals` says why a case has two levels.
  */
 function isChangeOfLevel(old: Median, now: Median): boolean {
-  const times = [...old.processes, ...now.processes].sort((a, b) => a - b);
-  const [low, high] = [old.value, now.value].sort((a, b) => a - b) as [number, number];
-  const gaps = times.slice(1).map((time, index) => ({ time, size: time - (times[index] ?? time) }));
-  const between = gaps.filter(({ time }) => time > low && time <= high);
-  const [largest] = between.sort((a, b) => b.size - a.size);
-  if (!largest || largest.size < (high - low) / 2) return false;
+  const times = [...old.processes, ...now.processes];
+  const start = splitLevels(times, 2 * LEVEL_PROCESSES)?.[1][0];
+  if (start === undefined || old.value >= start === now.value >= start) return false;
   return [old, now].every(({ processes }) => {
-    const above = processes.filter((time) => time >= largest.time).length;
-    return above >= LEVEL_PROCESSES && processes.length - above >= LEVEL_PROCESSES;
+    const high = processes.filter((time) => time >= start).length;
+    return high >= LEVEL_PROCESSES && processes.length - high >= LEVEL_PROCESSES;
   });
 }
 
