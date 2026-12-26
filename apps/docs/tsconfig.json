@@ -6,7 +6,6 @@
     "lib": ["es2024", "dom", "dom.iterable"],
     "types": ["node"],
     "paths": {
-      "@design/*": ["../../docs/design/*"],
       "@brand/*": ["../../docs/brand/*"],
       "@examples/*": ["../../examples/*"]
     },

@@ -15,7 +15,8 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |
-| `docs/design/` | The CSS variables and fonts of the site, and the mockups of the pages that are not complete. |
+| `design/` | The CSS variables and the fonts, for each app and each mockup. |
+| `docs/design/` | The mockups of pages that are not complete. The folder exists only while there is one. |
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |
 | `benchmarks/` | The benchmarks and their recorded results. |

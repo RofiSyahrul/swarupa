@@ -9,7 +9,7 @@ import { LANDING } from '../../features/landing/landing-page/landing-page.ts';
 import { NOT_FOUND } from '../../features/not-found/not-found-page/not-found-page.ts';
 
 // Astro runs the build in the folder of the app.
-const draw = createSocialImages(join(process.cwd(), '../../docs'));
+const draw = createSocialImages(join(process.cwd(), '../..'));
 
 export async function getStaticPaths() {
   const pages: PageInfo[] = [

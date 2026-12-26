@@ -15,7 +15,7 @@ Write the text as "Writing" in [`coding-standards.md`](../../../docs/coding-stan
 
 ## Look
 
-- The colors, fonts and distances are the variables in [`tokens.css`](../../../docs/design/tokens.css). [`brand.md`](../../../docs/brand.md) has their rules. Set the font and the background of `body` yourself, because `tokens.css` has only variables.
+- The colors, fonts and distances are the variables in [`tokens.css`](../../../design/tokens.css). [`brand.md`](../../../docs/brand.md) has their rules. Set the font and the background of `body` yourself, because `tokens.css` has only variables.
 - The page works in light and dark, at 390 and 1440 px. A wide table or code block scrolls in its own box.
 - All styles, images and scripts are in the file. Draw with HTML, CSS and inline SVG.
 

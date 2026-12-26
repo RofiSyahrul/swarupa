@@ -58,23 +58,23 @@ function drawLine(text: string, y: number, { font, size, color }: TextStyle): st
   return `<g fill="${color}" transform="translate(${MARGIN} ${y}) scale(${scale} ${-scale})">${letters.join('')}</g>`;
 }
 
-/** Reads the fonts, the colors and the logo from `docs`, and returns the function that draws an image. */
-export function createSocialImages(docs: string) {
-  const tokens = readFileSync(join(docs, 'design/tokens.css'), 'utf8');
-  const logo = readFileSync(join(docs, 'brand/logo.svg'), 'utf8');
+/** Reads the fonts, the colors and the logo from the folder of the repo, and returns the function that draws an image. */
+export function createSocialImages(root: string) {
+  const tokens = readFileSync(join(root, 'design/tokens.css'), 'utf8');
+  const logo = readFileSync(join(root, 'docs/brand/logo.svg'), 'utf8');
   const colorOf = (name: string) => {
     const color = new RegExp(`--color-${name}: light-dark\\((#[0-9a-f]{6})`).exec(tokens)?.[1];
     if (!color) throw new Error(`tokens.css has no color "${name}"`);
     return color;
   };
   const title: TextStyle = {
-    font: openFont(join(docs, 'design/fonts/red-hat-display.woff2'), 700),
+    font: openFont(join(root, 'design/fonts/red-hat-display.woff2'), 700),
     size: 88,
     color: colorOf('ink'),
     maxLines: 2,
   };
   const description: TextStyle = {
-    font: openFont(join(docs, 'design/fonts/red-hat-text.woff2'), 400),
+    font: openFont(join(root, 'design/fonts/red-hat-text.woff2'), 400),
     size: 36,
     color: colorOf('muted'),
     maxLines: 3,

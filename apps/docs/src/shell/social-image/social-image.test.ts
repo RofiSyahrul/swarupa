@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import sharp from 'sharp';
 import { createSocialImages } from './social-image.ts';
 
-const draw = createSocialImages(join(import.meta.dirname, '../../../../../docs'));
+const draw = createSocialImages(join(import.meta.dirname, '../../../../..'));
 const long = 'Keeps a part of the page equal to signals, also when a component moves. '.repeat(6);
 
 test('an image is a PNG with the size that the social networks want', async () => {
