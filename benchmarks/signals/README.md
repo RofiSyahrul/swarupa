@@ -22,7 +22,7 @@ The numbers have these reasons:
 
 Each turn measures all engines and cases one time. If another program works for a short time, it thus changes only a few processes of each case.
 
-Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file.
+Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends while it measures one case of a turn.
 
 ## Cases with two levels
 

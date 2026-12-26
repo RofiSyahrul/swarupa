@@ -2,7 +2,7 @@
 
 **Status:** implemented. **Issue:** #76
 **ADRs:** [0011](../adr/0011-honest-benchmarks.md)
-**Supersedes:** [#11](./20261225-11-compare-signal-engines.md) decision 4, [#14](./20261225-14-record-first-benchmark-results.md) decision 4
+**Supersedes:** [#11](./20261225-11-compare-signal-engines.md) decision 4, [#14](./20261225-14-record-first-benchmark-results.md) decision 4, [#74](./20261226-74-show-disturbing-programs.md) decision 2
 
 Some medians changed between two runs, although nothing else changed. The times came from the rounds in which V8 still compiled the code. Now each process does a warm-up first, and a full run has more processes. If a case still has two levels, the results show both.
 
@@ -21,13 +21,13 @@ The user skipped both gates for this issue. The agent made all these decisions, 
 9. **`benchmarks/signals/README.md` explains the levels, and the skill `/benchmark` links to it.** The table and the JSON file show both levels of a case if they are more than 8% apart. A smaller distance does not make two runs differ.
 10. **`pnpm bench:compare` finds a change of level, and marks it with `level`.** Both files must have the same two groups of times, with at least two processes in each. The skill accepts such a difference without a new run. A first version of the skill gave this decision to the agent, and its rule accepted code that was 11% slower.
 11. **The recorded results stay as they are.** `--record` refuses a commit that is not on `main`.
-12. **The search for other programs (#74) adds the parts of a case from all turns.** The limit of 50% is thus for the average of all its turns. A program that works for a short time changes only a few processes, so the run does not name it.
+12. **The search for other programs (#74) adds the parts of a case from all turns.** The limit of 50% is thus for the average of all its turns. A program that uses one core for a short time changes only a few processes, so the run does not name it.
 
 ## Out of scope
 
 - New recorded results, and a text about each loss → #79
 - The same sequence of turns for `enhancers` → #86
-- The programs that disturb a run → #74
+- The search for the programs that disturb a run, except decision 12 → #74
 
 ## Checks
 
