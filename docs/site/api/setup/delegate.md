@@ -16,7 +16,7 @@ delegate(root, type, selector, handler)
 |---|---|
 | `root` | The element that has the listener, or the `document`. |
 | `type` | The name of the event, such as `'click'`. |
-| `selector` | A [CSS selector](https://developer.mozilla.org/docs/Web/CSS/Guides/Selectors) for the children. |
+| `selector` | A [CSS selector](../../guide/elements.md#select-a-good-selector) for the children. |
 | `handler` | A function that gets the event and the element that matches. |
 
 ## Example

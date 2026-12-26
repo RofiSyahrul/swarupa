@@ -14,7 +14,7 @@ on(target, type, handler, options)
 
 | Parameter | Description |
 |---|---|
-| `target` | An element, the `document`, the `window`, a [media query](https://developer.mozilla.org/docs/Web/API/Window/matchMedia), or another [`EventTarget`](https://developer.mozilla.org/docs/Web/API/EventTarget). |
+| `target` | An element, the `document`, the `window`, a media query from [`matchMedia()`](https://developer.mozilla.org/docs/Web/API/Window/matchMedia), or another [`EventTarget`](https://developer.mozilla.org/docs/Web/API/EventTarget). |
 | `type` | The name of the event, such as `'click'`. |
 | `handler` | A function that gets the event. |
 | `options` | Optional. The options of [`addEventListener()`](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener), for example `{ passive: true }`. |

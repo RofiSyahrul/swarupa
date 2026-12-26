@@ -22,7 +22,7 @@ define('close-box', ({ host, get }) => {
 });
 ```
 
-The target can also be the `document`, the `window` or a [media query](https://developer.mozilla.org/docs/Web/API/Window/matchMedia). TypeScript knows that `keydown` gives a [`KeyboardEvent`](https://developer.mozilla.org/docs/Web/API/KeyboardEvent).
+The target can also be the `document`, the `window` or a media query from [`matchMedia()`](https://developer.mozilla.org/docs/Web/API/Window/matchMedia). TypeScript knows that `keydown` gives a [`KeyboardEvent`](https://developer.mozilla.org/docs/Web/API/KeyboardEvent).
 
 ## Listen to many elements
 
@@ -57,7 +57,7 @@ define('color-page', ({ host }) => {
 });
 ```
 
-With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/bubbles), each parent gets the event.
+With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/Event), each parent gets the event.
 
 ## Change the page after an event
 

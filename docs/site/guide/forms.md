@@ -53,7 +53,7 @@ define('contact-form', ({ get }) => {
 });
 ```
 
-[`FormData`](https://developer.mozilla.org/docs/Web/API/FormData) sends the form as `multipart/form-data`. For the same format without the script, write [`enctype="multipart/form-data"`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/enctype) in the HTML.
+[`FormData`](https://developer.mozilla.org/docs/Web/API/FormData) sends the form as `multipart/form-data`. For the same format without the script, write [`enctype="multipart/form-data"`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/form) in the HTML.
 
 You do not need a signal for each input. `FormData` reads the values of the form. Use a signal only if another part of the page follows the input.
 

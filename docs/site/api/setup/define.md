@@ -25,7 +25,7 @@ The button gets a mark after a click.
 
 ## The setup context
 
-The setup gets an object with these parts. All selectors are [CSS selectors](https://developer.mozilla.org/docs/Web/CSS/Guides/Selectors), and they search only inside the component.
+The setup gets an object with these parts. All selectors are [CSS selectors](../../guide/elements.md#select-a-good-selector), and they search only inside the component.
 
 | Part | Description |
 |---|---|

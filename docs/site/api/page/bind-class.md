@@ -30,4 +30,4 @@ The component has the class `is-open` while the text is visible. The CSS then sh
 
 - The other classes of the element do not change.
 - For two classes, use two calls.
-- If an ARIA attribute says the same, the CSS can use it, and you need no class: `[aria-expanded="true"]`.
+- If an ARIA attribute such as [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded) says the same, the CSS can use it, and you need no class: `[aria-expanded="true"]`.

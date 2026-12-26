@@ -39,7 +39,7 @@ The effect starts a timer, and the cleanup stops it. Click "Pause" to see it.
 
 ## Limits
 
-- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them. This one stops a request with an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController):
+- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them. This cleanup stops a request with an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController):
 
 ```ts
 import { define, on, onCleanup } from 'swarupa';

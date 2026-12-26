@@ -42,7 +42,7 @@ The server already sent the first state. Read it from the page, and do not write
 |---|---|
 | A text | `Number(get('output').textContent)` |
 | An input | `get('input').value` |
-| An attribute | `host.dataset.price` for `data-price="12"` |
+| A [`data-*`](https://developer.mozilla.org/docs/Web/HTML/How_to/Use_data_attributes) attribute | `host.dataset.price` for `data-price="12"` |
 | JSON, for more data | [`getJson(host, 'orders')`](../api/setup/get-json.md) |
 
 ## Components that work together
@@ -53,7 +53,7 @@ A component can contain other components. There are three ways to connect them:
 |---|---|
 | A parent changes or reads one child. | A property, with [`exposeProp()`](../api/setup/expose-prop.md) |
 | Many children need a value of a parent. | A [shared value](shared-values.md) |
-| A child tells its parents that something happened. | An event: `host.dispatchEvent(new CustomEvent('saved', { bubbles: true }))`, and [`on()`](../api/setup/on.md) in the parent |
+| A child tells its parents that something happened. | A [`CustomEvent`](https://developer.mozilla.org/docs/Web/API/CustomEvent): `host.dispatchEvent(new CustomEvent('saved', { bubbles: true }))`, and [`on()`](../api/setup/on.md) in the parent |
 
 Here, the form uses the property `value` of the stars:
 
