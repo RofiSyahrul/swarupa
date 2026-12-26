@@ -8,11 +8,20 @@ export const LANDING = {
   headline: 'The HTML keeps its form.',
 };
 
-export const FUNCTIONS = [
+interface FunctionGroup {
+  names: string[];
+  text: string;
+  /** The page for the names that have no API page. */
+  path?: string;
+}
+
+export const FUNCTIONS: FunctionGroup[] = [
   { names: ['define()'], text: 'Register a component and its setup' },
   {
     names: ['get()', 'query()', 'queryAll()'],
     text: 'Find elements. The setup gets these functions.',
+    // They are parts of the setup context, and not exports, so they have no API page.
+    path: '/guide/elements',
   },
   { names: ['on()', 'delegate()'], text: 'Listen to events' },
   { names: ['signal()', 'computed()', 'effect()'], text: 'Keep values, and follow them' },
@@ -25,12 +34,12 @@ export const FUNCTIONS = [
   },
 ];
 
-/** Add the address of its API page to each function that has one. */
-export const linkFunctions = (groups: typeof FUNCTIONS, pages: Pick<DocPage, 'title' | 'path'>[]) =>
-  groups.map(({ names, text }) => ({
+/** Add the address of its page to each function that has one. */
+export const linkFunctions = (groups: FunctionGroup[], pages: Pick<DocPage, 'title' | 'path'>[]) =>
+  groups.map(({ names, text, path }) => ({
     functions: names.map((name) => ({
       name,
-      path: pages.find(({ title }) => title === name)?.path,
+      path: pages.find(({ title }) => title === name)?.path ?? path,
     })),
     text,
   }));
