@@ -1,3 +1,5 @@
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 1 (`index.html` also has the tags for the CSS and the script, and an example can have an `.astro` file) and decision 11 (the list is gone).
+
 # A reader can run an example on its documentation page
 
 **Status:** implemented. **Issue:** #17

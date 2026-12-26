@@ -1,3 +1,5 @@
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 7 (the example of the landing page is in `examples/`, and the page also shows its real markup).
+
 # A reader can move through the site and search it
 
 **Status:** implemented. **Issue:** #16
