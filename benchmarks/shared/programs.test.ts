@@ -40,6 +40,25 @@ test('a program that used half of a core has its name, its use and the case', ()
   assert.doesNotMatch(report, /Chain/);
 });
 
+test('a case that starts again counts all its parts, and nothing between them', () => {
+  const watcher = watch(
+    [program(7, 'indexer', 10)],
+    [program(7, 'indexer', 10.8)],
+    [program(7, 'indexer', 10.8)],
+    [program(7, 'indexer', 11.8)],
+    [program(7, 'indexer', 20)],
+    [program(7, 'indexer', 20.4)],
+  );
+  watcher.start('Diamond');
+  watcher.look();
+  watcher.start('Chain');
+  watcher.look();
+  watcher.start('Diamond');
+  watcher.look();
+  const lines = watcher.report().split('\n').slice(1);
+  assert.deepEqual(lines, ['  "Diamond": indexer 60%', '  "Chain": indexer 100%']);
+});
+
 test('the processes of one program count together, also when they start or end during the case', () => {
   const watcher = watch(
     [program(7, 'browser', 10), program(8, 'browser', 10)],

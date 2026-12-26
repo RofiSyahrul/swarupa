@@ -4,6 +4,7 @@
  * Usage: pnpm bench:compare <old> <new>
  */
 import { readFileSync } from 'node:fs';
+import { LEVEL_PROCESSES, splitLevels } from './shared/statistics.ts';
 
 /** A median differs if it changed by more than this part of the old one. */
 const PART = 0.1;
@@ -24,6 +25,8 @@ interface Median {
   library: string;
   unit: string;
   value: number;
+  /** The median of each process, only in the results of `signals`. */
+  processes: number[];
 }
 
 function read(file: string): Results {
@@ -43,6 +46,7 @@ function mediansOf(file: string, { cases }: Results): Map<string, Median> {
   const result = new Map<string, Median>();
   for (const { name, engines, libraries } of cases) {
     for (const [library, medians] of Object.entries(engines ?? libraries ?? {})) {
+      const processes = Array.isArray(medians.medians) ? medians.medians : [];
       for (const [unit, value] of Object.entries(medians)) {
         // The numbers of each round.
         if (Array.isArray(value)) continue;
@@ -50,7 +54,7 @@ function mediansOf(file: string, { cases }: Results): Map<string, Median> {
           throw new Error(`${file} has no number for "${name}", ${library}, ${unit}`);
         }
         const key = JSON.stringify([name, library, unit]);
-        result.set(key, { case: name, library, unit, value });
+        result.set(key, { case: name, library, unit, value, processes });
       }
     }
   }
@@ -60,6 +64,20 @@ function mediansOf(file: string, { cases }: Results): Map<string, Median> {
 function differs(unit: string, old: number, now: number): boolean {
   const change = Math.abs(now - old) - ROUNDING;
   return change > Math.abs(old) * PART && (unit === 'bytes' || change > MS);
+}
+
+/**
+ * True if both files have the same two groups of times, and only the median moved to the other one.
+ * The README of `signals` says why a case has two levels.
+ */
+function isChangeOfLevel(old: Median, now: Median): boolean {
+  const times = [...old.processes, ...now.processes];
+  const start = splitLevels(times, 2 * LEVEL_PROCESSES)?.[1][0];
+  if (start === undefined || old.value >= start === now.value >= start) return false;
+  return [old, now].every(({ processes }) => {
+    const high = processes.filter((time) => time >= start).length;
+    return high >= LEVEL_PROCESSES && processes.length - high >= LEVEL_PROCESSES;
+  });
 }
 
 function describeChange(old: number, now: number): string {
@@ -108,23 +126,31 @@ if (![...oldMedians.keys()].some((key) => newMedians.has(key))) {
 
 const all = new Map([...oldMedians, ...newMedians]);
 const rows = [...all].flatMap(([key, { case: name, library, unit }]) => {
-  const old = oldMedians.get(key)?.value;
-  const now = newMedians.get(key)?.value;
+  const old = oldMedians.get(key);
+  const now = newMedians.get(key);
   const row = { case: name, library, median: unit };
   const format = (value: number) => value.toFixed(unit === 'bytes' ? 0 : 3);
   if (old === undefined || now === undefined) {
     return [{ ...row, change: `only in the ${old === undefined ? 'new' : 'old'} file` }];
   }
-  if (!differs(unit, old, now)) return [];
-  const change = describeChange(old, now);
-  return [{ ...row, old: format(old), new: format(now), change }];
+  if (!differs(unit, old.value, now.value)) return [];
+  const isLevel = isChangeOfLevel(old, now);
+  const change = `${describeChange(old.value, now.value)}${isLevel ? ', level' : ''}`;
+  return [{ ...row, old: format(old.value), new: format(now.value), change, isLevel }];
 });
 
 const causes = findCauses(oldResults, newResults);
 if (causes.length > 0) console.log(['Other changes:', ...causes].join('\n  '));
 if (rows.length > 0) {
   console.table(rows, ['case', 'library', 'median', 'old', 'new', 'change']);
-  console.log(`${rows.length} of ${all.size} medians ${rows.length === 1 ? 'differs' : 'differ'}`);
+  const levels = rows.filter((row) => 'isLevel' in row && row.isLevel).length;
+  const verb = rows.length === 1 ? 'differs' : 'differ';
+  const text = `${rows.length} of ${all.size} medians ${verb}`;
+  console.log(
+    levels === 0
+      ? text
+      : `${text}. ${levels} ${levels === 1 ? 'is' : 'are'} only a change of level`,
+  );
 } else {
   console.log(`✓ All ${all.size} medians agree`);
 }

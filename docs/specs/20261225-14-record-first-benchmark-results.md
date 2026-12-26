@@ -1,3 +1,5 @@
+> **Superseded in part by [#76](./20261226-76-agree-between-runs.md):** decision 4 (two runs must agree in all medians).
+
 # The repo has the first benchmark results
 
 **Status:** implemented. **Issue:** #14
