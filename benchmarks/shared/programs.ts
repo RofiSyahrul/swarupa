@@ -84,7 +84,8 @@ function findOwn(self: number, programs: Program[]): Set<number> {
 
 /**
  * Call `start()` before each case, and `look()` between two measurements. Both need some
- * milliseconds, so they cannot be a part of a measured time.
+ * milliseconds, so they cannot be a part of a measured time. A case can start again after another
+ * case, and its use is then the average of all its parts.
  */
 export function watchPrograms({
   self = process.pid,
@@ -92,6 +93,7 @@ export function watchPrograms({
   now = () => performance.now(),
 }: Sources = {}) {
   const cases: CaseUse[] = [];
+  let current: CaseUse | undefined;
   let last: Look | undefined;
   const problems = new Map<string, string>();
 
@@ -101,12 +103,11 @@ export function watchPrograms({
       programs = read();
     } catch (error) {
       // The times are correct without the search, and a run needs many minutes.
-      problems.set(cases.at(-1)?.name ?? '', (error as Error).message.trim());
+      problems.set(current?.name ?? '', (error as Error).message.trim());
       last = undefined;
       return;
     }
     const time = now();
-    const current = cases.at(-1);
     if (last && current) {
       current.seconds += (time - last.time) / 1000;
       const own = findOwn(self, programs);
@@ -125,7 +126,11 @@ export function watchPrograms({
   return {
     start(name: string) {
       last = undefined;
-      cases.push({ name, seconds: 0, byProgram: new Map() });
+      current = cases.find((one) => one.name === name);
+      if (!current) {
+        current = { name, seconds: 0, byProgram: new Map() };
+        cases.push(current);
+      }
       look();
     },
     look,
