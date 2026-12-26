@@ -367,12 +367,17 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   }
 
   ::view-transition-old(content),
+  ::view-transition-old(page-sections),
   ::view-transition-old(page-title) {
     animation: leave 90ms ease-in both;
   }
 
   ::view-transition-new(content) {
     animation: enter 230ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms both;
+  }
+
+  ::view-transition-new(page-sections) {
+    animation: appear 230ms ease-out 90ms both;
   }
 
   ::view-transition-new(page-title) {

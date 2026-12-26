@@ -19,8 +19,14 @@ define('section-menu', ({ host, queryAll }) => {
   on(document, 'astro:before-swap', () => {
     scrollTop = host.scrollTop;
   });
-  on(document, 'astro:after-swap', () => {
-    host.scrollTop = scrollTop;
-    path.value = location.pathname;
-  });
+  on(
+    document,
+    'astro:after-swap',
+    () => {
+      host.scrollTop = scrollTop;
+      path.value = location.pathname;
+    },
+    // It runs before the listener of the title, which looks for a visible link.
+    { capture: true },
+  );
 });

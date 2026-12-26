@@ -247,6 +247,19 @@ test.describe('on a low screen', () => {
     });
   }
 
+  test('the header does not move for a reader who prefers less motion', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    for (const [reducedMotion, duration] of [
+      ['no-preference', '0.2s'],
+      ['reduce', '0s'],
+    ] as const) {
+      await page.emulateMedia({ reducedMotion });
+      await open(page, LONG);
+      await expect(header(page)).toHaveCSS('transition-duration', duration);
+      await expect(bar(page)).toHaveCSS('transition-duration', duration);
+    }
+  });
+
   test('the header stays while a panel is open or while it has the focus', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 400 });
     await open(page, LONG);

@@ -80,10 +80,12 @@ const hasSections = headings.length > 0;
     letter-spacing: 0;
   }
 
+  /* The title of the menu stays, and only its list changes. */
   ul {
     margin: 0;
     padding: 0;
     list-style: "";
+    view-transition-name: page-sections;
   }
 
   li a {
