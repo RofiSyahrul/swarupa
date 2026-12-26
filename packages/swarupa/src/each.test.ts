@@ -507,3 +507,16 @@ test('a second element of a row goes away also when another row lost its key', (
   assert.deepEqual(texts(list), ['changed', 'b']);
   assert.ok(isSame(rows(list)[1], b));
 });
+
+test('each row keeps its own element when other code changes the key of one', () => {
+  const list = page(listHtml());
+  const tasks = signal([task('a')]);
+  showTasks(list, tasks);
+  const [row] = rows(list);
+  assert.ok(row);
+  row.dataset.key = 'b';
+  tasks.value = [task('a'), task('b')];
+  flush();
+  assert.deepEqual(texts(list), ['a', 'b']);
+  assert.ok(isSame(rows(list)[0], row));
+});
