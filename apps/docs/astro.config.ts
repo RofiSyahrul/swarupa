@@ -26,9 +26,7 @@ export default defineConfig({
         // Only a plugin can set this, because Astro replaces the option of the browser code.
         name: 'no-preload',
         configEnvironment: (name) =>
-          name === 'client'
-            ? { build: { modulePreload: { resolveDependencies: () => [] } } }
-            : undefined,
+          name === 'client' ? { build: { modulePreload: false } } : undefined,
       },
     ],
   },

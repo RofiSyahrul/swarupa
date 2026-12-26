@@ -4,16 +4,21 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 /** The build removes an import of only types. */
-const TYPE_IMPORT = /^import type [^;]+;$/gm;
-const IMPORT = /\b(?:from|import)\s*\(?\s*'([^']+)'/g;
+const TYPE_IMPORT = /^(?:import|export) type [^;=]+ from '[^']+';$/gm;
+const IMPORT = /\b(?:from|import|import\.meta\.glob)\s*\(?[\s[]*'([^']+)'/g;
 const SCRIPT = /<script(?!-|[^>]*is:inline)[^>]*>([\s\S]*?)<\/script>/g;
-/** `astro:actions` calls the server. The others are Swarupa and the files of the site. */
-const PERMITTED = /^(?:swarupa|astro:actions|\.{1,2}\/|#(?:shell|components|lib)\/)/;
+/** The files of the site that a browser script can import. */
+const SHARED = /^(?:\.{1,2}|#(?:shell|components|lib))\/.+\.shared\.ts$/;
+/** `astro:actions` calls the server. The scripts of the examples also run in the browser. */
+const OTHERS = ['swarupa', 'astro:actions', '@examples/*/*.ts'];
 
 /** The one script that is not a component. It must run before the first paint. */
 const THEME_SCRIPT = join('shell', 'theme-script', 'theme-script.client.ts');
 
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
+/** The files and packages that the code of a file loads. */
+const importsOf = (file: string) =>
+  [...read(file).replace(TYPE_IMPORT, '').matchAll(IMPORT)].map(([, name = '']) => name);
 const filesOf = (pattern: string) => globSync(pattern, { cwd: import.meta.dirname });
 
 test('each script of the site is a Swarupa component without another library', () => {
@@ -23,14 +28,17 @@ test('each script of the site is a Swarupa component without another library', (
     const code = read(file);
     assert.match(code, /^define\('[a-z]+-[a-z-]+', /m, file);
     assert.doesNotMatch(code, /addEventListener/, file);
-    const others = [...code.replace(TYPE_IMPORT, '').matchAll(IMPORT)].filter(
-      ([, name = '']) => !PERMITTED.test(name),
-    );
-    assert.deepEqual(
-      others.map(([line]) => line),
-      [],
-      file,
-    );
+    const others = importsOf(file).filter((name) => !OTHERS.includes(name) && !SHARED.test(name));
+    assert.deepEqual(others, [], file);
+  }
+});
+
+test('a shared file loads only other shared files', () => {
+  const files = filesOf('**/*.shared.ts');
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const others = importsOf(file).filter((name) => !SHARED.test(name));
+    assert.deepEqual(others, [], file);
   }
 });
 

@@ -3,7 +3,7 @@ import type {
   TransitionBeforeSwapEvent,
 } from 'astro:transitions/client';
 import { define, on } from 'swarupa';
-import { isLikeTitle } from './title-transition.ts';
+import { isLikeTitle } from './title-transition.shared.ts';
 
 const isInView = (element: Element) => {
   const { top, bottom, width } = element.getBoundingClientRect();

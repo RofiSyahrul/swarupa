@@ -1,4 +1,5 @@
 /** Read the pages of the documentation from their Markdown. */
+import { folderOf, SECTIONS } from './sections.shared.ts';
 
 const CODE_BLOCK = /(^```[\s\S]*?^```)/m;
 const FENCE_LINES = /^```.*$/gm;
@@ -12,16 +13,6 @@ const EXAMPLE =
 const LINE_MARKS = /^\s*(?:#+|[-*]|\d+\.|>) /gm;
 const INLINE_MARKS = /[`*]/g;
 const SPACE = /\s+/g;
-
-/** The main menu. The folders are the groups of the section menu, in this sequence. */
-export const SECTIONS = [
-  { name: 'Guide', path: '/start/getting-started', folders: ['start', 'guide', 'more'] },
-  {
-    name: 'API',
-    path: '/api/setup/define',
-    folders: ['api/setup', 'api/signals', 'api/page', 'api/shared-values'],
-  },
-];
 
 const FOLDERS = SECTIONS.flatMap(({ folders }) => folders);
 
@@ -43,12 +34,6 @@ export interface DocPage {
   /** All words of the page after the title. */
   text: string;
 }
-
-const folderOf = (id: string) => id.slice(0, id.lastIndexOf('/'));
-
-/** The entry of the main menu for an address, or undefined for a page outside the documentation. */
-export const sectionOf = (path: string) =>
-  SECTIONS.find(({ folders }) => folders.includes(folderOf(path.slice(1))));
 
 function plainText(markdown: string): string {
   return markdown
@@ -83,7 +68,8 @@ function readDocPage({ id, body = '', data }: DocEntry, sources: Record<string, 
   const folder = folderOf(id);
   const title = TITLE.exec(body)?.[1];
   const description = FIRST_PARAGRAPH.exec(body)?.[1];
-  if (!FOLDERS.includes(folder)) throw new Error(`${id}.md: add its folder to SECTIONS`);
+  if (!FOLDERS.includes(folder))
+    throw new Error(`${id}.md: add its folder to SECTIONS in sections.shared.ts`);
   if (!title || !description) throw new Error(`${id}.md needs a "# title", then a paragraph`);
   const prose = body.split(CODE_BLOCK).filter((part) => !part.startsWith('```'));
   return {

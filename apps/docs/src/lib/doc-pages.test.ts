@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readDocPages, sectionOf } from './doc-pages.ts';
+import { readDocPages } from './doc-pages.ts';
 
 const entry = (id: string, body: string, order = 10) => ({ id, body, data: { order } });
 
@@ -87,12 +87,4 @@ test('two pages of a folder with the same order are an error', () => {
     () => readDocPages([entry('start/a', '# A\n\nText.'), entry('start/b', '# B\n\nText.')]),
     /start\/a.*start\/b/,
   );
-});
-
-test('the section of an address is an entry of the main menu', () => {
-  assert.equal(sectionOf('/guide/events')?.name, 'Guide');
-  assert.equal(sectionOf('/start/getting-started')?.name, 'Guide');
-  assert.equal(sectionOf('/api/shared-values/share')?.name, 'API');
-  assert.equal(sectionOf('/'), undefined);
-  assert.equal(sectionOf('/apis/components/x'), undefined);
 });

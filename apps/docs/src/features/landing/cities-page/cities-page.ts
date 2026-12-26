@@ -1,5 +1,5 @@
 import { CITIES } from '../city-filter/cities.ts';
-import { matches } from '../city-filter/city-filter.ts';
+import { matches } from '../city-filter/city-filter.shared.ts';
 
 export const CITIES_PAGE = {
   title: 'Cities',

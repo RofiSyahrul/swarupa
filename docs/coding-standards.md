@@ -7,6 +7,7 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 - Use kebab-case for each file and folder. Biome checks this. Fixed names such as `SKILL.md` are exceptions.
 - A relative import goes up at most two parents, and does not leave its package. Biome checks this.
 - Node runs the TypeScript files directly. Use `import type` for types, `.ts` in imports, and erasable syntax only.
+- Code that the browser shares with Node, the server or the build has its own file. Do not add a function to it that the browser does not need. A bundler does not always remove unused code.
 
 ## Code
 
@@ -40,6 +41,7 @@ These rules are for each folder in `apps/`.
 - Import the variables, fonts and logos with `@design/…` and `@brand/…`. `tsconfig.json` defines these names, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use them.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
+- Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files. `src/browser-code.test.ts` checks this.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
