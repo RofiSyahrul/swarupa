@@ -222,6 +222,11 @@ const htmlCases: Record<string, Case> = {
     markup: '<!doctype html><html class="dark"><main></main></html>',
     errors: [`3: ${notInHtml('body', '<body>')}`],
   },
+  'a custom element or a comment with the name of a page tag does not make a page': {
+    setup: "get('tr.r td head-line');",
+    markup: '<!-- goes in <body> --><tr class="r"><td><head-line></head-line></td></tr>',
+    errors: [],
+  },
   'reads the names of SVG': {
     setup: "get('svg[viewBox] linearGradient [xlink:href]');",
     markup: '<svg viewBox="0 0 1 1"><linearGradient><a xlink:href="#a"></a></linearGradient></svg>',

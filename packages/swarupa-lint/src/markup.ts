@@ -8,8 +8,7 @@ import { type DefaultTreeAdapterTypes, parseFragment, parse as parsePage } from 
 
 const HTML_TAG = /^[a-z]/;
 const WORD = /[\w-]+/g;
-/** A fragment loses these tags. */
-const PAGE_TAG = /<(?:!doctype|html|head|body)\b/i;
+const PAGE_TAGS = new Set(['html', 'head', 'body']);
 
 interface AnyNode {
   type: string;
@@ -101,21 +100,26 @@ function* elementsIn(
 /** Reads HTML as a browser does. It thus has no syntax errors. */
 function readHtml(code: string): File {
   const options = { sourceCodeLocationInfo: true };
-  const tree = PAGE_TAG.test(code) ? parsePage(code, options) : parseFragment(code, options);
-  const names = [...elementsIn(tree)]
-    // The parser adds elements such as <body> and <tbody>. They have no position in the file.
-    .filter(({ sourceCodeLocation }) => sourceCodeLocation)
-    .flatMap(({ tagName, attrs }) => [
-      `<${tagName}>`,
-      ...attrs.flatMap(({ name, prefix, value }) => {
-        const words = value.match(WORD) ?? [];
-        return [
-          `[${prefix ? `${prefix}:` : ''}${name}]`,
-          ...(name === 'id' ? words.map((id) => `#${id}`) : []),
-          ...(name === 'class' ? words.map((className) => `.${className}`) : []),
-        ];
-      }),
-    ]);
+  const page = parsePage(code, options);
+  // The parser adds elements such as <body> and <tbody>. They have no position in the file.
+  const isInFile = ({ sourceCodeLocation }: DefaultTreeAdapterTypes.Element) =>
+    Boolean(sourceCodeLocation);
+  // A page loses a table row that is outside a table, and a fragment loses the tag <body>.
+  const isPage = [...elementsIn(page)].some(
+    (element) => PAGE_TAGS.has(element.tagName) && isInFile(element),
+  );
+  const tree = isPage ? page : parseFragment(code, options);
+  const names = [...elementsIn(tree)].filter(isInFile).flatMap(({ tagName, attrs }) => [
+    `<${tagName}>`,
+    ...attrs.flatMap(({ name, prefix, value }) => {
+      const words = value.match(WORD) ?? [];
+      return [
+        `[${prefix ? `${prefix}:` : ''}${name}]`,
+        ...(name === 'id' ? words.map((id) => `#${id}`) : []),
+        ...(name === 'class' ? words.map((className) => `.${className}`) : []),
+      ];
+    }),
+  ]);
   return { names, imports: [] };
 }
 
