@@ -24,16 +24,26 @@ function installedVersion(name: string): string {
   return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version;
 }
 
-/** All measurements of one case. The engines take turns. */
-function measureCase(name: string) {
-  const measurements: (Measurement & { engine: string })[] = [];
+type EngineMeasurement = Measurement & { engine: string };
+
+/**
+ * All measurements by the name of the case. Each turn measures all cases, so that a program that
+ * disturbs the run for a short time changes only a few processes of each case.
+ */
+function measureAll(): Map<string, EngineMeasurement[]> {
+  const all = new Map(Object.keys(cases).map((name) => [name, [] as EngineMeasurement[]]));
   for (let turn = 0; turn < processes; turn++) {
-    for (const engine of takeTurns(engineNames, turn)) {
-      measurements.push({ engine, ...measureInProcess(engine, name, { warmUp, rounds }) });
+    for (const [name, measurements] of all) {
+      for (const engine of takeTurns(engineNames, turn)) {
+        measurements.push({ engine, ...measureInProcess(engine, name, { warmUp, rounds }) });
+      }
+      checkResults(name, measurements);
     }
   }
-  checkResults(name, measurements);
+  return all;
+}
 
+function summarize([name, measurements]: [string, EngineMeasurement[]]) {
   const byEngine = engineNames.map((engine) => {
     const medians = measurements.filter((one) => one.engine === engine).map(({ ms }) => ms);
     return [engine, { ms: median(medians), medians }] as const;
@@ -51,7 +61,7 @@ const results = {
   processes,
   warmUp,
   rounds,
-  cases: Object.keys(cases).map(measureCase),
+  cases: [...measureAll()].map(summarize),
 };
 
 console.log(
