@@ -24,7 +24,7 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
 4. **Compare with the last results.** Run `pnpm bench:compare benchmarks/results/<name>.json .scratch/benchmarks/<name>.json` for each benchmark. Explain each median that differs: a new version of a library, a new browser, or a change in Swarupa. Find the commit if Swarupa is slower.
    If a benchmark has no file in `benchmarks/results/`, skip its comparison. The pull request then says that these are its first results.
 5. **Run `pnpm bench --record`.** It measures again, and writes one file for each benchmark to `benchmarks/results/`. Change no number by hand. Compare each file with the last run of step 3.
-   A benchmark can fail, be disturbed, or not agree with step 3. The command stops at the first failure, so another benchmark can have a new file, an old file or no file. Find the cause:
+   A benchmark can fail, or not agree with step 3. A program can also disturb it. The command stops at the first failure, so another benchmark can have a new file, an old file or no file. Find the cause:
    - **The correction needs no commit:** keep the correct new files. Run `pnpm bench <name> --record` for each benchmark without one. After an update of Chrome, do steps 3 and 4 again for `enhancers` first.
    - **The correction needs a commit:** remove the new files. Open a pull request with only the correction. Wait until the user merges it. Then start again at step 1.
    - **You cannot find the cause:** do as for a correction without a commit, one time. If the benchmark fails again, remove the new files. Stop. Tell the user.
@@ -42,8 +42,8 @@ Before its last line, each full run prints the other programs that used 50% or m
 1. **Find what the program is.**
    - **A program of the user, or work of another agent:** ask the user to end it. Wait for the answer.
    - **A system program,** such as `mobileassetd` or `corespotlightd`: let it finish its work. Look at its use with `top -l 2 -o cpu -n 10`, in the second list. Continue when it stays below 50% for one minute.
-2. **Run the disturbed benchmark again:** `pnpm bench <name>`, with `--record` in step 5. In step 3, copy a file to `first/` only if its run was not disturbed.
-3. **After three disturbed runs of one benchmark, stop.** Give the user the programs and the cases. The user decides what to do.
+2. **Run the disturbed benchmark again:** `pnpm bench <name>`, with `--record` in step 5. In step 3, copy a file to `first/` only if no program disturbed its run.
+3. **After three disturbed runs of one benchmark, stop.** In step 5, remove the new files first. Give the user the programs and the cases. The user decides what to do.
 
 If the run says that its search is not complete, correct the cause and run again.
 
