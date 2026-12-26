@@ -65,6 +65,47 @@ test('the script time, the total time and the memory each have a median', (t) =>
   assert.match(stdout, /2 of 3 medians differ/);
 });
 
+/** One case with the median of each process. */
+const processes = (ms: number, medians: number[]) => ({
+  date: nextDate(),
+  commit: 'abc',
+  cases: [{ name: 'Diamond', engines: { swarupa: { ms, medians } } }],
+});
+
+test('a median that moves between two levels of both files is a change of level', (t) => {
+  const { stdout } = compare(
+    t,
+    processes(0.3, [0.3, 0.301, 0.302, 0.36, 0.361]),
+    processes(0.36, [0.3, 0.301, 0.36, 0.361, 0.362]),
+  );
+  assert.match(stdout, /Diamond.*\+20\.0%, level/);
+  assert.match(stdout, /1 of 1 medians differs\. 1 is only a change of level/);
+});
+
+const noChangeOfLevel: Record<string, [number[], number[]]> = {
+  'each file has one level': [
+    [0.291, 0.295, 0.3, 0.305, 0.309],
+    [0.323, 0.328, 0.333, 0.338, 0.343],
+  ],
+  'one process of each file is at the level of the other file': [
+    [0.3, 0.301, 0.302, 0.303, 0.36],
+    [0.3, 0.36, 0.361, 0.362, 0.363],
+  ],
+  'the times are between the medians too': [
+    [0.3, 0.31, 0.32, 0.34, 0.36],
+    [0.31, 0.33, 0.36, 0.37, 0.38],
+  ],
+};
+
+for (const [name, [old, now]] of Object.entries(noChangeOfLevel)) {
+  test(`a difference is no change of level when ${name}`, (t) => {
+    const [oldMedian = 0, newMedian = 0] = [old[2], now[2]];
+    const { stdout } = compare(t, processes(oldMedian, old), processes(newMedian, now));
+    assert.match(stdout, /1 of 1 medians differs\n/);
+    assert.doesNotMatch(stdout, /level/);
+  });
+}
+
 test('a median that only one file has differs', (t) => {
   const more = signals(1);
   more.cases.push({ name: 'Chain', engines: { swarupa: { ms: 1, medians: [1] } } });
