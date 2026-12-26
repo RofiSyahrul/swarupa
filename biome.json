@@ -11,7 +11,8 @@
       "includes": [
         "packages/swarupa/{src,e2e}/**/*.test.ts",
         "packages/swarupa-testing/src/**/*.test.ts",
-        "apps/*/src/**/*.client.ts"
+        "apps/*/src/**/*.client.ts",
+        "examples/**/*.ts"
       ]
     }
   ],

@@ -137,6 +137,19 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
 
+  examples:
+    dependencies:
+      swarupa:
+        specifier: workspace:*
+        version: link:../packages/swarupa
+    devDependencies:
+      swarupa-lint:
+        specifier: workspace:*
+        version: link:../packages/swarupa-lint
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
   packages/swarupa:
     devDependencies:
       '@happy-dom/global-registrator':

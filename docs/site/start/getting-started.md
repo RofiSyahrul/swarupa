@@ -37,3 +37,9 @@ define('save-button', ({ host, get }) => {
 ```
 
 The browser runs the setup when the element comes on the page. Swarupa removes the listener when the element leaves the page.
+
+## See the result
+
+The CSS shows a mark on the button that has the class.
+
+[Save button](../../../examples/save-button/)

@@ -1,0 +1,25 @@
+{
+  "name": "swarupa-examples",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "selectors": "swarupa-lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "swarupa-lint": {
+    "selectors": [
+      {
+        "scripts": "*/*.ts",
+        "markup": "{dir}/index.html"
+      }
+    ]
+  },
+  "dependencies": {
+    "swarupa": "workspace:*"
+  },
+  "devDependencies": {
+    "swarupa-lint": "workspace:*",
+    "typescript": "^7.1.2"
+  }
+}

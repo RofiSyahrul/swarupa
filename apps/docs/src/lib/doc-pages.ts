@@ -6,6 +6,8 @@ const TITLE = /^\s*# (.+)$/m;
 const HEADING = /^##+ (.+)$/gm;
 const FIRST_PARAGRAPH = /^\s*# .+\n\s*\n(?!#|```|[-*|>] |\|)([\s\S]+?)(?:\n\s*\n|\s*$)/;
 const LINK = /\[([^\]]*)\]\([^)]*\)/g;
+/** A link to an example in its own paragraph. The page shows the files of the example there. */
+const EXAMPLE = /^\[[^\]]*\]\([./]*\/examples\/([a-z0-9-]+)\/?\)$/gm;
 const LINE_MARKS = /^\s*(?:#+|[-*]|\d+\.|>) /gm;
 const INLINE_MARKS = /[`*]/g;
 const SPACE = /\s+/g;
@@ -60,7 +62,14 @@ function plainText(markdown: string): string {
     .trim();
 }
 
-function readDocPage({ id, body = '', data }: DocEntry): DocPage {
+/** Adds the files of each example as code blocks. */
+const withExamples = (markdown: string, sources: Record<string, string>) =>
+  markdown.replace(EXAMPLE, (link, name: string) => {
+    const files = Object.keys(sources).filter((path) => path.includes(`/examples/${name}/`));
+    return [link, ...files.map((path) => `\`\`\`\n${sources[path]}\`\`\``)].join('\n\n');
+  });
+
+function readDocPage({ id, body = '', data }: DocEntry, sources: Record<string, string>): DocPage {
   const folder = folderOf(id);
   const title = TITLE.exec(body)?.[1];
   const description = FIRST_PARAGRAPH.exec(body)?.[1];
@@ -75,14 +84,14 @@ function readDocPage({ id, body = '', data }: DocEntry): DocPage {
     title: plainText(title),
     description: plainText(description),
     headings: [...prose.join('\n').matchAll(HEADING)].map(([, text = '']) => plainText(text)),
-    text: plainText(body.replace(TITLE, '')),
+    text: plainText(withExamples(body.replace(TITLE, ''), sources)),
   };
 }
 
-/** The pages in the sequence of the menu. */
-export function readDocPages(entries: DocEntry[]): DocPage[] {
+/** The pages in the sequence of the menu. `sources` has the files of the examples, for the search. */
+export function readDocPages(entries: DocEntry[], sources: Record<string, string> = {}): DocPage[] {
   const pages = entries
-    .map(readDocPage)
+    .map((entry) => readDocPage(entry, sources))
     .sort(
       (a, b) =>
         FOLDERS.indexOf(a.folder) - FOLDERS.indexOf(b.folder) ||

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { siteHref } from './markdown.ts';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { hastPlugins, siteHref } from './markdown.ts';
 
 const from = 'docs/site/start/getting-started.md';
 
@@ -20,4 +21,37 @@ test('other links do not change', () => {
   for (const href of ['https://astro.build/a.md', '#install', '/cities', 'mailto:a@example.com']) {
     assert.equal(siteHref(from, href), href);
   }
+});
+
+test('a link to a folder of the repo opens the folder on GitHub', () => {
+  const folder = 'https://github.com/RofiSyahrul/swarupa/tree/main/examples/save-button';
+  assert.equal(siteHref(from, '../../../examples/save-button/'), folder);
+});
+
+const processor = await createSatteriMarkdownProcessor({ syntaxHighlight: false, hastPlugins });
+const render = async (markdown: string) => {
+  const fileURL = new URL(`file:///repo/${from}`);
+  const { code } = await processor.render(markdown, { fileURL });
+  return code.trim();
+};
+
+const link = '[Save & `go`](../../../examples/save-button/)';
+const example = '<doc-example data-name="save-button">Save &amp; <code>go</code></doc-example>';
+
+test('a link to an example in its own paragraph becomes the place of the example', async () => {
+  assert.equal(await render(link), example);
+  assert.equal(await render(link.replace('/)', ')')), example);
+});
+
+test('a link to an example with other text, or in a list, stays a link', async () => {
+  for (const markdown of [`See ${link}`, `- ${link}\n\n- b`, `> ${link}`]) {
+    const html = await render(markdown);
+    assert.doesNotMatch(html, /doc-example/);
+    assert.match(html, /href="https:\/\/github\.com\/[^"]+\/tree\/main\/examples\/save-button"/);
+  }
+});
+
+test('a link to one file of an example stays a link', async () => {
+  const html = await render('[Code](../../../examples/save-button/save-button.ts)');
+  assert.match(html, /\/blob\/main\/examples\/save-button\/save-button\.ts"/);
 });

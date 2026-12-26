@@ -27,6 +27,21 @@ test('the text of a page has the words of the code, without the marks of Markdow
   assert.deepEqual(page?.headings, ['Listen now']);
 });
 
+test('the text of a page has the code of its examples, because the reader sees it there', () => {
+  const link = '[Save button](../../../examples/save-button/)';
+  const sources = {
+    '../../examples/save-button/save-button.ts': "on(get('a'), 'click'); // *c*\n",
+    '../../examples/save-button/index.html': '<save-button></save-button>\n',
+    '../../examples/name-field/index.html': '<name-field></name-field>\n',
+  };
+  const read = (body: string) => readDocPages([entry('start/a', body)], sources)[0]?.text;
+  assert.equal(
+    read(`# A\n\nText.\n\n${link}\n\nEnd.`),
+    "Text. Save button on(get('a'), 'click'); // *c* <save-button></save-button> End.",
+  );
+  assert.equal(read(`# A\n\nText with ${link}.`), 'Text with Save button.');
+});
+
 test('a comment in a code block is not a heading', () => {
   const [page] = readDocPages([entry('start/a', '# A\n\nText.\n\n```sh\n# install it\n```\n')]);
   assert.deepEqual(page?.headings, []);
