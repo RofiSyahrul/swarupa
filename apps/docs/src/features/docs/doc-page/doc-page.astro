@@ -140,8 +140,12 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
     max-width: 66ch;
   }
 
-  /* A table becomes narrow on a phone, and then its area scrolls. */
+  /*
+   * A table becomes narrow on a phone, and then its area scrolls. With a position, the area also
+   * contains the hidden text of a link. Without it, this text makes the page wider.
+   */
   article > :global(.table-scroll) {
+    position: relative;
     margin-top: var(--space-md);
     overflow-x: auto;
   }
