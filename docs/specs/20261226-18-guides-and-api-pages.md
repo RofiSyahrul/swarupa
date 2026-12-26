@@ -2,7 +2,7 @@
 
 **Status:** implemented. **Issue:** #18
 **ADRs:** [0006](../adr/0006-bind-and-the-signal-wins.md), [0012](../adr/0012-docs-in-markdown.md), [0014](../adr/0014-lint-package.md)
-**Supersedes:** [#17](./20261226-17-running-examples.md) decisions 1 and 11, [#16](./20261225-16-docs-site-shell.md) decision 7
+**Supersedes:** [#17](./20261226-17-running-examples.md) decisions 1 and 11, [#16](./20261225-16-docs-site-shell.md) decision 7, [#4](./20261224-4-test-in-three-browsers.md) decision 8
 
 The site had two pages, and the README of `swarupa` had all the rest. This issue writes the guides and the API pages, with an example for each function. The example of the landing page also moves to `examples/`, so the reader sees the files that run.
 
@@ -36,8 +36,9 @@ The site had two pages, and the README of `swarupa` had all the rest. This issue
 
 15. **A new agent builds a shopping basket from the pages only.** It has the packed packages, and not the repo. The basket has quantities, a button that removes a product, and a total. After corrections, a second new agent does it again. This is not a permanent script.
 16. **`/verify` checks the types of the code samples one time.** A permanent tool for this costs more than it gives, because the examples have their own checks.
+17. **CI has one job for each browser, with a limit of 20 minutes.** The tests open each page in different sizes and themes, so one job for all browsers needs more than 10 minutes. The checks are `browser (chromium)`, `browser (firefox)` and `browser (webkit)`. #24 must thus require five checks.
 
-The user approved decisions 1 to 10, 15 and 16 before the spec. The user asked for `city-filter` in `examples/` with Astro. Decisions 11 to 13 say how. The user named the files in decision 11. Decision 14 came from a question of the user about the spec.
+The user approved decisions 1 to 10, 15 and 16 before the spec. The user asked for `city-filter` in `examples/` with Astro. Decisions 11 to 13 say how. The user named the files in decision 11. Decision 14 came from a question of the user about the spec. The user approved decision 17 after the first run in CI.
 
 ## Design
 
