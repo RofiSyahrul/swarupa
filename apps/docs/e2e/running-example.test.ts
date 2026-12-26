@@ -89,6 +89,12 @@ test('a page without an example does not load its script or its CSS', async ({ p
   await expect.poll(ownFiles).toBe(2);
 });
 
+test('the example preloads no file, because the page has the library already', async ({ page }) => {
+  await open(page, PATH);
+  await waitForExample(page, 'save-button');
+  await expect(page.locator('link[rel="modulepreload"]')).toHaveCount(0);
+});
+
 test('the example says when its script does not load', async ({ page, errors }) => {
   await page.route('**/_astro/save-button.*.js', (route) => route.abort());
   await open(page, PATH);
