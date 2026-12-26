@@ -38,7 +38,11 @@ The search and the menus go away when the reader scrolls, and the code samples h
 17. **A command without a package manager gets no tabs.** `node --import ./setup-tests.js --test` is the same for all of them.
 18. **The first load can show npm for a moment before the saved tab.** To prevent this, the site needs a second script before the first paint.
 
-The user approved these decisions, and asked for the sticky links in decision 9.
+### Files
+
+19. **The names of the built files have only a hash.** A script is `_astro/js/_<hash>.js`, a shared part of the scripts is `_astro/js/c_<hash>.js`, and each other file is `_astro/<type>/<hash>.<type>`. The browser thus does not see the names of the source files.
+
+The user approved decisions 1 to 18, and asked for the sticky links in decision 9. The user added decision 19 during the build.
 
 ## Design
 
@@ -49,7 +53,7 @@ left menu     the panel of "Menu" on a phone, else a sticky column
 On this page  the panel of the bar, or a sticky column above 1,080 px
 ```
 
-`scroll-padding-top` has the height of the header and the bar, so a heading or a focused element is not behind them.
+Each element in `<main>` has a `scroll-margin-top` with the height of the header and the bar. A heading or a focused element is thus not behind them. With `scroll-padding`, a control in the header also scrolls the page when it gets the focus.
 
 A code block with commands becomes a place in the HTML, as for an example. `doc-page.astro` puts the component there.
 
@@ -90,4 +94,5 @@ The browser tests run in Chromium, Firefox and WebKit.
 | The selected tab applies to all commands, and the browser remembers it. | Browser test: select, navigate and load again. Also with a blocked storage. | |
 | Without JavaScript, all three commands are visible with their names. | Browser test without JavaScript. | |
 | A command that the site cannot change is an error in the build. | Unit test of each error. Put a wrong command in a page: the build fails. | |
+| The names of the built files have only a hash (decision 19). | `pages.test.ts` compares the name of each built file with the pattern. | |
 | Browser tests cover each group in three browsers, with a keyboard, at phone, tablet and desktop width. | `pnpm test:browser` passes. | |

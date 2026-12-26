@@ -1,6 +1,6 @@
 /** Open the built site as #21 will serve it, and collect each error. */
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { test as base, expect, type Page } from '@playwright/test';
 
 const HTML = /(?:^index)?\.html$/;
@@ -13,6 +13,27 @@ export const PAGES = [
     .map((file) => `/${file.replaceAll('\\', '/').replace(HTML, '')}`),
   '/cities?city=an',
 ].sort();
+
+/** The addresses of all files that Vite built for the browser. */
+export const BUILT_FILES = readdirSync(join(assets, '_astro'), {
+  recursive: true,
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isFile())
+  .map(
+    ({ parentPath, name }) => `/${relative(assets, join(parentPath, name)).replaceAll('\\', '/')}`,
+  );
+
+/** The address of the script or the CSS of an example. The name of the file does not show it. */
+export function fileOf(example: string, type: 'js' | 'css'): string {
+  const text = type === 'js' ? `(\`${example}\`,` : example;
+  const files = BUILT_FILES.filter(
+    (file) => file.endsWith(`.${type}`) && readFileSync(join(assets, file), 'utf8').includes(text),
+  );
+  if (files.length !== 1)
+    throw new Error(`${example} has ${files.length} files of the type ${type}`);
+  return files[0] ?? '';
+}
 
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { DESKTOP, expect, open, PAGES, PHONE, test, waitForExample } from './site.ts';
+import { BUILT_FILES, DESKTOP, expect, open, PAGES, PHONE, test, waitForExample } from './site.ts';
 
 async function expectNoHorizontalScroll(page: Page) {
   const extra = await page.evaluate(() => {
@@ -103,6 +103,13 @@ test('each page has its own title and description', async ({ request }) => {
   );
   expect(new Set(heads.map(([title]) => title)).size).toBe(PAGES.length);
   expect(new Set(heads.map(([, description]) => description)).size).toBe(PAGES.length);
+});
+
+test('the names of the built files do not show the names of the source files', () => {
+  expect(BUILT_FILES.length).toBeGreaterThan(20);
+  for (const file of BUILT_FILES) {
+    expect(file).toMatch(/^\/_astro\/(?:js\/c?_[\w-]{8}\.js|(\w+)\/[\w-]{8}\.\1)$/);
+  }
 });
 
 test('the script of the theme is minified', async ({ request }) => {

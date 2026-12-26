@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { DESKTOP, expect, open, PHONE, test, waitForExample } from './site.ts';
+import { DESKTOP, expect, fileOf, open, PHONE, test, waitForExample } from './site.ts';
 
 const PATH = '/api/setup/define';
 const FILES = ['save-button.ts', 'index.html', 'save-button.css'];
+
+const OWN_FILES = [fileOf('save-button', 'js'), fileOf('save-button', 'css')];
 
 const readFile = (name: string) =>
   readFileSync(join(import.meta.dirname, '../../../examples/save-button', name), 'utf8').trim();
@@ -82,7 +84,7 @@ test('the example works after a navigation in the site', async ({ page }) => {
 test('a page without an example does not load its script or its CSS', async ({ page }) => {
   const files: string[] = [];
   page.on('request', (request) => files.push(new URL(request.url()).pathname));
-  const ownFiles = () => files.filter((file) => file.startsWith('/_astro/save-button.')).length;
+  const ownFiles = () => OWN_FILES.filter((file) => files.includes(file)).length;
   await open(page, '/');
   expect(ownFiles()).toBe(0);
   await open(page, PATH);
@@ -96,11 +98,13 @@ test('the example preloads no file, because the page has the library already', a
 });
 
 test('the example says when its script does not load', async ({ page, errors }) => {
-  await page.route('**/_astro/save-button.*.js', (route) => route.abort());
+  await page.route(`**${OWN_FILES[0]}`, (route) => route.abort());
   await open(page, PATH);
   await expect(exampleOf(page).getByRole('alert')).toContainText('did not start');
   // The browser reports the request that the test stopped, and nothing else.
-  expect(errors.filter((error) => !/failed to load|save-button/i.test(error))).toEqual([]);
+  expect(
+    errors.filter((error) => !/failed to load/i.test(error) && !error.includes(OWN_FILES[0] ?? '')),
+  ).toEqual([]);
   errors.length = 0;
 });
 
@@ -119,6 +123,6 @@ test.describe('without JavaScript', () => {
       await expect(panel.locator('pre')).toHaveText(readFile(name));
       await expect(panel.getByText(name, { exact: true })).toBeVisible();
     }
-    await expect(page.locator('link[href*="/save-button."]')).toHaveCount(1);
+    await expect(page.locator(`link[href="${OWN_FILES[1]}"]`)).toHaveCount(1);
   });
 });
