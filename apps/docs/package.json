@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./markdown": "./src/features/docs/markdown.ts"
+  },
   "imports": {
     "#shell/*": "./src/shell/*",
     "#components/*": "./src/components/*",

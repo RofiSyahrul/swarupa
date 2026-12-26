@@ -41,6 +41,16 @@ export function splitExamples(html: string): PagePart[] {
   return parts.filter((part) => !('html' in part) || part.html);
 }
 
+/** The addresses of the CSS for the examples on a page. A key of `sheets` is the path of a file. */
+export const stylesOf = (parts: PagePart[], sheets: Record<string, string>) =>
+  Object.entries(sheets)
+    .filter(([path]) =>
+      parts.some(
+        (part) => 'name' in part && path.endsWith(`/examples/${part.name}/${part.name}.css`),
+      ),
+    )
+    .map(([, address]) => address);
+
 const STEPS = new Map<string, (index: number, count: number) => number>([
   ['ArrowLeft', (index, count) => (index - 1 + count) % count],
   ['ArrowRight', (index, count) => (index + 1) % count],

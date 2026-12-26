@@ -1,5 +1,5 @@
 /** The rules for the folders in `examples/`. */
-import { readExampleNames } from '../../apps/docs/src/features/docs/markdown.ts';
+import { readExampleNames } from 'swarupa-docs/markdown';
 import type { Docs, Problem } from './markdown.ts';
 
 const EXAMPLE_FILE = /^examples\/([^/]+)\/(.+)$/;

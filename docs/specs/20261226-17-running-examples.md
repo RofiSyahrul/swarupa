@@ -11,7 +11,7 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 2. **A paragraph with only a link to the folder becomes the example.** The text of the link is its name. In a sentence, the link stays a link to the folder on GitHub. `docs-check` finds examples with the renderer of the site, so the two always agree.
 3. **The site reads the files when it builds the page, not when it renders the Markdown.** Astro keeps rendered Markdown in a cache, so a changed example could show its old code.
 4. **The example has the result, one tab for each file, and the link "Open the folder".** The script is the first tab. The arrow keys, Home and End move between the tabs.
-5. **Without JavaScript, there are no tabs.** All files are visible, one below the other, with their names. A text says that JavaScript is off.
+5. **Without JavaScript, there are no tabs.** All files are visible, one below the other, with their names. The result stays visible, because it is the HTML from the server, and a text says that JavaScript is off.
 6. **A Swarupa component runs the tabs and loads the script of its example.** A page loads only the scripts of its own examples.
 7. **The same example two times on one page is an error.** Its ids would not be unique.
 8. **`examples/` is a private workspace package.** Its scripts import from `swarupa` as a user does. `pnpm check` checks their types, their selectors and `use-define`.
@@ -28,7 +28,7 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 
 ```
 docs/site/…/define.md      [Save button](../../../../examples/save-button/)
-  → Markdown plugin        <doc-example data-name="save-button" data-title="Save button">
+  → Markdown plugin        <doc-example data-name="save-button">Save button</doc-example>
   → features/docs/         splits the HTML there, and puts running-example.astro in
   → browser                <running-example> starts the tabs, then imports save-button.ts
 ```

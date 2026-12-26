@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readExample, splitExamples, tabAfter } from './running-example.ts';
+import { readExample, splitExamples, stylesOf, tabAfter } from './running-example.ts';
 
 const folder = '../../examples';
 const sources = {
@@ -43,6 +43,16 @@ test('the HTML of a page has its parts before, between and after the examples', 
     { name: 'name-field', title: 'Name' },
   ]);
   assert.deepEqual(splitExamples('<p>A</p>'), [{ html: '<p>A</p>' }]);
+});
+
+test('a page gets the CSS of its own examples only', () => {
+  const sheets = {
+    '../../examples/save-button/save-button.css': '/_astro/save-button.a1.css',
+    '../../examples/name-field/name-field.css': '/_astro/name-field.b2.css',
+  };
+  const parts = [{ html: '<p>A</p>' }, { name: 'save-button', title: 'Save' }];
+  assert.deepEqual(stylesOf(parts, sheets), ['/_astro/save-button.a1.css']);
+  assert.deepEqual(stylesOf([{ html: '<p>A</p>' }], sheets), []);
 });
 
 test('the arrow keys, Home and End select a tab, and other keys do not', () => {

@@ -7,7 +7,8 @@ const HEADING = /^##+ (.+)$/gm;
 const FIRST_PARAGRAPH = /^\s*# .+\n\s*\n(?!#|```|[-*|>] |\|)([\s\S]+?)(?:\n\s*\n|\s*$)/;
 const LINK = /\[([^\]]*)\]\([^)]*\)/g;
 /** A link to an example in its own paragraph. The page shows the files of the example there. */
-const EXAMPLE = /(?<=\n\s*\n)\[[^\]]*\]\([./]*\/examples\/([a-z0-9-]+)\/?\)(?=\s*\n\s*\n|\s*$)/g;
+const EXAMPLE =
+  /(?<=\n\s*\n|\n#+ .*\n)\[[^\]]*\]\([./]*\/examples\/([a-z0-9-]+)\/?\)(?=\s*\n\s*\n|\n#|\s*$)/g;
 const LINE_MARKS = /^\s*(?:#+|[-*]|\d+\.|>) /gm;
 const INLINE_MARKS = /[`*]/g;
 const SPACE = /\s+/g;

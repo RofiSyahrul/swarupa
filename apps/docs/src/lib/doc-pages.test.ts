@@ -41,6 +41,10 @@ test('the text of a page has the code of its examples, because the reader sees i
   );
   assert.equal(read(`# A\n\nText with ${link}.`), 'Text with Save button.');
   assert.equal(read(`# A\n\nText with\n${link}`), 'Text with Save button');
+  assert.match(
+    read(`# A\n\nText.\n\n## Example\n${link}\n## End`) ?? '',
+    /^Text\. Example Save button on.* End$/,
+  );
   const sample = `# A\n\nText.\n\n\`\`\`md\n\n${link}\n\n\`\`\``;
   assert.equal(read(sample), `Text. ${link}`);
 });

@@ -1,6 +1,6 @@
 /** The rules for the pages in `docs/site/api/`. */
 import { posix } from 'node:path';
-import { readExampleNames } from '../../apps/docs/src/features/docs/markdown.ts';
+import { readExampleNames } from 'swarupa-docs/markdown';
 import { type Docs, type Problem, proseLines } from './markdown.ts';
 
 const API = 'docs/site/api/';

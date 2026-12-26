@@ -83,7 +83,7 @@ const { html, files } = readExample(name, sources);
 
   /*
    * An example has no classes for its look, so its buttons get the look of the site here. `:where()`
-   * keeps this rule weak, so the CSS of an example can change it.
+   * keeps this rule weak, so the CSS of an example can change it. A scope of Astro would make it strong.
    */
   :global(button:where(running-example .result *)) {
     min-height: var(--target);

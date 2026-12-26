@@ -35,6 +35,9 @@ importers:
       rolldown-plugin-dts:
         specifier: ^0.31.3
         version: 0.31.3(rolldown@1.5.1)(typescript@7.1.2)
+      swarupa-docs:
+        specifier: workspace:*
+        version: link:apps/docs
       swarupa-lint:
         specifier: workspace:*
         version: link:packages/swarupa-lint
