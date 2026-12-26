@@ -20,5 +20,14 @@ export default defineConfig({
     build: { assetsInlineLimit: 0 },
     // Prism loads its languages with require(), which does not work in a bundle.
     environments: { prerender: { resolve: { external: ['prismjs'] } } },
+    plugins: [
+      {
+        // Vite preloads the library for the script of an example, but the page has it already.
+        // Only a plugin can set this, because Astro replaces the option of the browser code.
+        name: 'no-preload',
+        configEnvironment: (name) =>
+          name === 'client' ? { build: { modulePreload: false } } : undefined,
+      },
+    ],
   },
 });

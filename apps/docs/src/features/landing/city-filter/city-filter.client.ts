@@ -1,5 +1,5 @@
 import { define, on } from 'swarupa';
-import { matches } from './city-filter.ts';
+import { matches } from './city-filter.shared.ts';
 
 define('city-filter', ({ get, queryAll }) => {
   const input = get('input');

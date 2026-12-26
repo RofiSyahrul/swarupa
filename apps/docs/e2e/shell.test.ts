@@ -1,8 +1,13 @@
 import type { Page } from '@playwright/test';
-import { DESKTOP, expect, open, PHONE, test } from './site.ts';
+import { DESKTOP, expect, open, PHONE, test, waitForExample } from './site.ts';
 
 const guide = '/start/getting-started';
 const api = '/api/setup/define';
+/** Firefox warns if a reload stops a script. The script of the example is the last one of the page. */
+async function reloadGuide(page: Page) {
+  await waitForExample(page, 'save-button');
+  await page.reload();
+}
 const focused = (page: Page) => page.locator(':focus');
 const searchButton = (page: Page) =>
   page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
@@ -234,7 +239,7 @@ test.describe('the theme button', () => {
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
     await expect(page).toHaveURL(guide);
     expect(await themeOf(page)).toBe('dark');
-    await page.reload();
+    await reloadGuide(page);
     expect(await themeOf(page)).toBe('dark');
 
     await button.click();
@@ -258,7 +263,7 @@ test.describe('the theme button', () => {
     await expect(page).toHaveURL(guide);
     expect(await themeOf(page)).toBe('dark');
     // Without a saved choice, the page follows the system.
-    await page.reload();
+    await reloadGuide(page);
     expect(await themeOf(page)).toBe('light dark');
   });
 

@@ -26,19 +26,13 @@ The setup gets an object with these parts:
 
 ## Example
 
-```ts
-import { define, on } from 'swarupa';
+The button gets a mark after a click.
 
-define('save-button', ({ host, get }) => {
-  on(get('button'), 'click', () => {
-    host.classList.add('saved');
-  });
-});
-```
+[Save button](../../../../examples/save-button/)
 
 ## Details
 
 - The setup waits for a microtask. An element that only moves on the page keeps its state.
 - If a setup throws an error, the HTML stays on the page and the other components continue.
 
-[Getting started](../../start/getting-started.md) shows the HTML of this component.
+[Getting started](../../start/getting-started.md) explains each step of this component.

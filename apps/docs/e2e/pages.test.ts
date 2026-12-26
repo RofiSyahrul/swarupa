@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { DESKTOP, expect, open, PAGES, PHONE, test } from './site.ts';
+import { DESKTOP, expect, open, PAGES, PHONE, test, waitForExample } from './site.ts';
 
 async function expectNoHorizontalScroll(page: Page) {
   const extra = await page.evaluate(() => {
@@ -127,6 +127,7 @@ test('an address that does not exist shows the page for this case', async ({ pag
 test('an address with a slash at its end goes to the address without it', async ({ page }) => {
   await page.goto('/start/getting-started/');
   await expect(page).toHaveURL('/start/getting-started');
+  await waitForExample(page, 'save-button');
   await page.goto('/cities/?city=an');
   await expect(page).toHaveURL('/cities?city=an');
 });

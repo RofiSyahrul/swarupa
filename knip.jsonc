@@ -14,6 +14,8 @@
     },
     // The build loads Prism as an external package.
     "apps/docs": { "ignoreDependencies": ["prismjs"] },
+    // The site loads each script by its path.
+    "examples": { "entry": ["*/*.ts"] },
     // The benchmark starts the first two files in a new process, and bundles the others for the page.
     "benchmarks": {
       "entry": [

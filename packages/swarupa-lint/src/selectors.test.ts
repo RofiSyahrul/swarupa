@@ -186,69 +186,129 @@ define('word-goal', (goal) => {
   },
 };
 
-const folders = Object.keys(cases).map((name, index) => [`case-${index}`, name] as const);
+const notInHtml = (selector: string, name: string) =>
+  `"${selector}" has ${name}, which is not in word-goal.html.`;
 
-const project = Object.fromEntries(
-  folders.flatMap(([folder, name]) => {
-    const { setup, script, markup, others = {} } = cases[name] as Case;
-    const code = `import { define, delegate } from 'swarupa';
-define('word-goal', ({ host, get, query, queryAll }) => {
-${setup}
-});`;
-    const files = {
-      'word-goal.client.js': script ?? code,
-      ...(markup && { 'word-goal.astro': markup }),
-      ...others,
-    };
-    return Object.entries(files).map(([file, content]) => [`${folder}/${file}`, content]);
-  }),
-);
-
-const markup = '{dir}/{name}.astro';
-const root = createProject({
-  ...project,
-  'package.json': JSON.stringify({
-    type: 'module',
-    'swarupa-lint': { selectors: [{ scripts: '**/*.client.js', markup }] },
-  }),
-});
-after(() => removeProject(root));
+/** The markup is `word-goal.html`. */
+const htmlCases: Record<string, Case> = {
+  'reports each name that is not in the markup': {
+    setup: `get('#goal.bar.now [data-word="a > b"]');
+      get('.gone');
+      query('ul');
+      queryAll('[data-gone]');
+      delegate(host, 'click', '#gone', open);`,
+    markup: `<div id=goal class="bar
+      now"><input title="a > b" data-word='a > b'></div>`,
+    errors: [
+      `4: ${notInHtml('.gone', '.gone')}`,
+      `5: ${notInHtml('ul', '<ul>')}`,
+      `6: ${notInHtml('[data-gone]', '[data-gone]')}`,
+      `7: ${notInHtml('#gone', '#gone')}`,
+    ],
+  },
+  'reads the content of a <template>, and a file that starts with a table row': {
+    setup: "get('tr.head'); get('template li.row'); get('tr.gone');",
+    markup: '<tr class="head"></tr><template><li class="row"></li></template>',
+    errors: [`3: ${notInHtml('tr.gone', '.gone')}`],
+  },
+  'ignores names in comments, scripts, styles and texts': {
+    setup: "get('i'); get('p');",
+    markup: `<!-- <i> --><script>'<i>'</script><style>i {}</style><textarea><i></textarea>
+      <p>{ items.map((i) => </p>`,
+    errors: [`3: ${notInHtml('i', '<i>')}`],
+  },
+  'reads a full page, but not the elements that only the browser adds': {
+    setup: "delegate(document, 'click', 'html.dark main', open); get('body');",
+    markup: '<!doctype html><html class="dark"><main></main></html>',
+    errors: [`3: ${notInHtml('body', '<body>')}`],
+  },
+  'a custom element or a comment with the name of a page tag does not make a page': {
+    setup: "get('tr.r td head-line');",
+    markup: '<!-- goes in <body> --><tr class="r"><td><head-line></head-line></td></tr>',
+    errors: [],
+  },
+  'reads the names of SVG': {
+    setup: "get('svg[viewBox] linearGradient [xlink:href]');",
+    markup: '<svg viewBox="0 0 1 1"><linearGradient><a xlink:href="#a"></a></linearGradient></svg>',
+    errors: [],
+  },
+  'a missing markup file is an error': {
+    script: '\nconst nothing = 1;',
+    markup: '',
+    errors: ['1: The markup of this script is missing: word-goal.html'],
+  },
+};
 
 const COMMAND_LINE = /^(.+?):(\d+): (.+)$/;
 
-const rules = { 'swarupa/selectors': ['error', { markup }] };
-const linters: Record<string, () => Found[] | Promise<Found[]>> = {
-  ESLint: () => runEslint(root, rules),
-  Oxlint: () => runOxlint(root, rules),
-  'the command': () =>
-    runCommand(root)
-      .stderr.split('\n')
-      .flatMap((text) => {
-        const [, file = '', line, message = ''] = COMMAND_LINE.exec(text) ?? [];
-        return file ? [{ file, line: Number(line), message }] : [];
-      }),
-};
+/** Each case has its own folder in one project, because a linter needs some time to start. */
+function testCases(extension: string, all: Record<string, Case>) {
+  const folders = Object.keys(all).map((name, index) => [`case-${index}`, name] as const);
+  const project = Object.fromEntries(
+    folders.flatMap(([folder, name]) => {
+      const { setup, script, markup, others = {} } = all[name] as Case;
+      const code = `import { define, delegate } from 'swarupa';
+define('word-goal', ({ host, get, query, queryAll }) => {
+${setup}
+});`;
+      const files = {
+        'word-goal.client.js': script ?? code,
+        ...(markup && { [`word-goal${extension}`]: markup }),
+        ...others,
+      };
+      return Object.entries(files).map(([file, content]) => [`${folder}/${file}`, content]);
+    }),
+  );
+
+  const markup = `{dir}/{name}${extension}`;
+  const root = createProject({
+    ...project,
+    'package.json': JSON.stringify({
+      type: 'module',
+      'swarupa-lint': { selectors: [{ scripts: '**/*.client.js', markup }] },
+    }),
+  });
+  after(() => removeProject(root));
+
+  const rules = { 'swarupa/selectors': ['error', { markup }] };
+  const linters: Record<string, () => Found[] | Promise<Found[]>> = {
+    ESLint: () => runEslint(root, rules),
+    Oxlint: () => runOxlint(root, rules),
+    'the command': () =>
+      runCommand(root)
+        .stderr.split('\n')
+        .flatMap((text) => {
+          const [, file = '', line, message = ''] = COMMAND_LINE.exec(text) ?? [];
+          return file ? [{ file, line: Number(line), message }] : [];
+        }),
+  };
+
+  for (const [linter, lint] of Object.entries(linters)) {
+    let found: Found[] = [];
+    before(async () => {
+      found = await lint();
+    });
+    for (const [folder, name] of folders) {
+      test(`selectors with ${extension} in ${linter}: ${name}`, () => {
+        const errors = found
+          .filter(({ file }) => file.startsWith(`${folder}/`))
+          .sort((a, b) => a.line - b.line)
+          .map(({ line, message }) => `${line}: ${message}`);
+        assert.deepEqual(errors, all[name]?.errors);
+      });
+    }
+  }
+}
+
+testCases('.astro', cases);
+testCases('.html', htmlCases);
 
 test('a config without the option "markup" is an error', async () => {
+  const root = createProject({ 'card.js': '' });
+  after(() => removeProject(root));
   const withoutMarkup = { 'swarupa/selectors': 'error' };
   await assert.rejects(async () => runEslint(root, withoutMarkup), /needs the option/);
   const oxlint = runOxlint(root, withoutMarkup);
   assert.ok(oxlint.length > 0);
   assert.ok(oxlint.every(({ message }) => message.includes('needs the option')));
 });
-
-for (const [linter, lint] of Object.entries(linters)) {
-  let found: Found[] = [];
-  before(async () => {
-    found = await lint();
-  });
-  for (const [folder, name] of folders) {
-    test(`selectors in ${linter}: ${name}`, () => {
-      const errors = found
-        .filter(({ file }) => file.startsWith(`${folder}/`))
-        .sort((a, b) => a.line - b.line)
-        .map(({ line, message }) => `${line}: ${message}`);
-      assert.deepEqual(errors, cases[name]?.errors);
-    });
-  }
-}

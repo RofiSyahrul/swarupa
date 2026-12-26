@@ -113,10 +113,6 @@
     });
   }
 
-  find('save-button')?.addEventListener('click', (event) => {
-    event.currentTarget.classList.add('saved');
-  });
-
   const name = find('name-field');
   name?.addEventListener('input', () => {
     name.querySelector('output').textContent = name.querySelector('input').value;

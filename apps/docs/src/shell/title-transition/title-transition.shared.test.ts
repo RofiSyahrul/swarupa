@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isLikeTitle } from './title-transition.ts';
+import { isLikeTitle } from './title-transition.shared.ts';
 
 test('a link is like a title if the title has each of its words, in any form', () => {
   assert.ok(isLikeTitle('Getting started', 'Getting started'));

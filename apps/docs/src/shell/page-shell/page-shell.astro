@@ -55,6 +55,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     <meta name="twitter:image:alt" content={headline}>
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin>
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin>
+    <slot name="head" />
     <ThemeScript />
     <ClientRouter />
   </head>
@@ -144,8 +145,8 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     text-decoration-thickness: 3px;
   }
 
-  button,
-  input {
+  /* Each other rule for a control wins over this one. */
+  :where(button, input) {
     color: inherit;
     font: inherit;
   }

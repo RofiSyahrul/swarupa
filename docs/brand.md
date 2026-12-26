@@ -79,4 +79,4 @@ The files are in [`design/fonts/`](design/fonts/). The site serves them itself.
 
 ## Site
 
-The site is in [`apps/docs/`](../apps/docs/). The mockups in [`design/`](design/) show the pages that are not complete there: [`guide.html`](design/guide.html), [`api.html`](design/api.html) and [`demo.html`](design/demo.html). [`states.html`](design/states.html) shows the states of the controls. Open them in a browser.
+The site is in [`apps/docs/`](../apps/docs/). The mockups in [`design/`](design/) show the pages that are not complete there: [`api.html`](design/api.html) and [`demo.html`](design/demo.html). [`states.html`](design/states.html) shows the states of the controls. Open them in a browser.

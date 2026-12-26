@@ -1,10 +1,10 @@
 ---
 import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
-import { SECTIONS } from '#lib/doc-pages.ts';
 import { REPO } from '#lib/links.ts';
+import { SECTIONS } from '#lib/sections.shared.ts';
 import ExternalLink from '../external-link.astro';
-import { currentOf } from './site-menu.ts';
+import { currentOf } from './site-menu.shared.ts';
 
 interface Props {
   /** The address of the open page. `Astro.url` has the name of the file in the build. */

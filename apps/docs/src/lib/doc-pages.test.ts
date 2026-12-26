@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readDocPages, sectionOf } from './doc-pages.ts';
+import { readDocPages } from './doc-pages.ts';
 
 const entry = (id: string, body: string, order = 10) => ({ id, body, data: { order } });
 
@@ -25,6 +25,28 @@ test('the text of a page has the words of the code, without the marks of Markdow
   ]);
   assert.equal(page?.text, 'One. Listen now a b on(get("a"), "click"); // *c*');
   assert.deepEqual(page?.headings, ['Listen now']);
+});
+
+test('the text of a page has the code of its examples, because the reader sees it there', () => {
+  const link = '[Save button](../../../examples/save-button/)';
+  const sources = {
+    '../../examples/save-button/save-button.ts': "on(get('a'), 'click'); // *c*\n",
+    '../../examples/save-button/index.html': '<save-button></save-button>\n',
+    '../../examples/name-field/index.html': '<name-field></name-field>\n',
+  };
+  const read = (body: string) => readDocPages([entry('start/a', body)], sources)[0]?.text;
+  assert.equal(
+    read(`# A\n\nText.\n\n${link}\n\nEnd.`),
+    "Text. Save button on(get('a'), 'click'); // *c* <save-button></save-button> End.",
+  );
+  assert.equal(read(`# A\n\nText with ${link}.`), 'Text with Save button.');
+  assert.equal(read(`# A\n\nText with\n${link}`), 'Text with Save button');
+  assert.match(
+    read(`# A\n\nText.\n\n## Example\n${link}\n## End`) ?? '',
+    /^Text\. Example Save button on.* End$/,
+  );
+  const sample = `# A\n\nText.\n\n\`\`\`md\n\n${link}\n\n\`\`\``;
+  assert.equal(read(sample), `Text. ${link}`);
 });
 
 test('a comment in a code block is not a heading', () => {
@@ -65,12 +87,4 @@ test('two pages of a folder with the same order are an error', () => {
     () => readDocPages([entry('start/a', '# A\n\nText.'), entry('start/b', '# B\n\nText.')]),
     /start\/a.*start\/b/,
   );
-});
-
-test('the section of an address is an entry of the main menu', () => {
-  assert.equal(sectionOf('/guide/events')?.name, 'Guide');
-  assert.equal(sectionOf('/start/getting-started')?.name, 'Guide');
-  assert.equal(sectionOf('/api/shared-values/share')?.name, 'API');
-  assert.equal(sectionOf('/'), undefined);
-  assert.equal(sectionOf('/apis/components/x'), undefined);
 });

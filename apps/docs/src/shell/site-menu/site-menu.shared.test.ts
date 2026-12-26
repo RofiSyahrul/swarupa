@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { currentOf } from './site-menu.ts';
+import { currentOf } from './site-menu.shared.ts';
 
 test('the link to the open page is "page", and to its section "true"', () => {
   assert.equal(currentOf('/start/getting-started', '/start/getting-started'), 'page');
