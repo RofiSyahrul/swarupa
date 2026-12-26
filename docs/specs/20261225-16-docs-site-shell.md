@@ -1,4 +1,4 @@
-> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 7 (the example of the landing page is in `examples/`, and the page also shows its real markup).
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md) and [#89](./20261226-89-menus-and-code-colors.md):** decision 7 (the example of the landing page is in `examples/`, and the page also shows its real markup), decision 10 (the text of each link moves, also with other words than the title), decision 12 (the lists are in the page and have sticky links) and decision 13 (Shiki replaces Prism).
 
 # A reader can move through the site and search it
 
