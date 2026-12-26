@@ -2,14 +2,12 @@ import cloudflare from '@astrojs/cloudflare';
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
-import { searchPagesFile } from './src/shell/search/search-pages.ts';
 
 export default defineConfig({
   // The canonical addresses and the social images need the full address. `astro:env` does not work here.
   site: process.env.SITE_URL ?? 'http://localhost:4521',
   trailingSlash: 'never',
   session: false,
-  integrations: [searchPagesFile()],
   adapter: cloudflare({
     imageService: 'passthrough',
     // The social images use fonts and sharp, which do not run in the Worker.

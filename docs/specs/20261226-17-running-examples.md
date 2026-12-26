@@ -23,7 +23,7 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 14. **This issue has one example, `save-button`.** The pages "define()" and "Getting started" show it.
 15. **This issue deletes the mockup `guide.html`.** `api.html` stays until #18, because its table and its note have no real page yet.
 16. **The search also finds the code of the examples.** The reader sees this code on the page. Without this, the search would lose words that it found before.
-17. **Astro writes the pages of the search to `.astro/search-pages.json`, and the Worker imports this file.** The text does not change after the build. The Worker thus has no Markdown and no rendered pages in its code, and the file has no address on the site. Git ignores it. The user added this decision in the review of the code.
+17. **The loader of the pages also writes `.astro/search-pages.json`, and the Worker imports this file.** The text does not change after the build. The Worker thus has no Markdown and no rendered pages in its code. The file has no address on the site, and Git ignores it. The user added this decision in the review of the code.
 
 ## Design
 
