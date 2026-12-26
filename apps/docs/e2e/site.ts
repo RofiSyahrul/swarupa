@@ -31,17 +31,22 @@ const POLICY = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/** The router preloads the CSS of the next page. WebKit looks for unused preloads only one time. */
+const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
+
 const isNotFoundPage = (url: string) => new URL(url).pathname === '/404';
 
 export const test = base.extend<{ errors: string[] }>({
   // Each test fails if its page has an error, except when the test expects one and empties the list.
   errors: [
-    async ({ page }, use) => {
+    async ({ page, browserName }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
       page.on('console', (message) => {
         // Playwright causes this warning in Firefox, not the page.
         if (message.text().includes('debugger eval code')) return;
+        // A navigation runs at the moment when WebKit looks. The page uses the CSS directly after it.
+        if (browserName === 'webkit' && CSS_PRELOAD.test(message.text())) return;
         if (isNotFoundPage(page.url())) return;
         if (['error', 'warning'].includes(message.type())) errors.push(message.text());
       });
@@ -51,13 +56,22 @@ export const test = base.extend<{ errors: string[] }>({
         }
       });
       await page.route('**/*', async (route) => {
-        if (route.request().resourceType() !== 'document') return route.continue();
+        const type = route.request().resourceType();
+        // The preview server sends `Vary: Origin`. WebKit then loads a preloaded font again.
+        if (type === 'font' && browserName === 'webkit') {
+          const response = await route.fetch();
+          const { vary, ...headers } = response.headers();
+          return route.fulfill(vary === 'Origin' ? { response, headers } : { response });
+        }
+        if (type !== 'document') return route.continue();
         const response = await route.fetch({ maxRedirects: 0 });
         if (response.status() >= 300 && response.status() < 400) return route.continue();
         const headers = { ...response.headers(), 'content-security-policy': POLICY };
         return route.fulfill({ response, headers });
       });
       await use(errors);
+      // A request can still wait when the test ends.
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
       expect(errors).toEqual([]);
     },
     { auto: true },
