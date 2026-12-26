@@ -51,7 +51,15 @@ export const test = base.extend<{ errors: string[] }>({
         }
       });
       await page.route('**/*', async (route) => {
-        if (route.request().resourceType() !== 'document') return route.continue();
+        const type = route.request().resourceType();
+        if (type === 'font') {
+          // The preview server sends `Vary: Origin`. WebKit then cannot use a preloaded font,
+          // loads it again, and warns about it after 3 seconds.
+          const response = await route.fetch();
+          const { vary: _, ...headers } = response.headers();
+          return route.fulfill({ response, headers });
+        }
+        if (type !== 'document') return route.continue();
         const response = await route.fetch({ maxRedirects: 0 });
         if (response.status() >= 300 && response.status() < 400) return route.continue();
         const headers = { ...response.headers(), 'content-security-policy': POLICY };
