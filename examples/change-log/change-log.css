@@ -1,0 +1,9 @@
+change-log {
+  display: grid;
+  gap: 0.75rem;
+}
+
+change-log output {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

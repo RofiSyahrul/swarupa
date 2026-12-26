@@ -10,30 +10,6 @@ import { checkApiPages } from './api-pages.ts';
 import { checkExamples } from './examples.ts';
 import { checkDocs } from './rules.ts';
 
-/** #18 writes these pages, and then deletes this list. */
-const WITHOUT_PAGE = [
-  'bindAttr',
-  'bindClass',
-  'bindInput',
-  'bindStyle',
-  'bindText',
-  'computed',
-  'delegate',
-  'each',
-  'effect',
-  'exposeProp',
-  'flush',
-  'getJson',
-  'on',
-  'onCleanup',
-  'onVisible',
-  'readAttr',
-  'readFromParent',
-  'shareWithChildren',
-  'signal',
-  'untracked',
-];
-
 const root = join(import.meta.dirname, '..', '..');
 
 /** The files that Git has or will have. A deleted file can still be in its list. */
@@ -51,11 +27,13 @@ const files = listFiles('*.md');
 const library = pathToFileURL(join(root, 'packages', 'swarupa', 'src', 'index.ts'));
 const functions = Object.keys(await import(library.href));
 
-const docs = new Map(files.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
+const readAll = (paths: string[]) =>
+  new Map(paths.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
+const docs = readAll(files);
 const problems = [
   ...checkDocs(docs, (path) => existsSync(join(root, path))),
-  ...(await checkExamples(docs, listFiles('examples/', 'apps/docs/e2e/examples/'))),
-  ...(await checkApiPages(docs, functions, WITHOUT_PAGE)),
+  ...(await checkExamples(docs, readAll(listFiles('examples/', 'apps/docs/e2e/examples/')))),
+  ...(await checkApiPages(docs, functions)),
 ];
 
 for (const { file, message } of problems) console.error(`${file}: ${message}`);

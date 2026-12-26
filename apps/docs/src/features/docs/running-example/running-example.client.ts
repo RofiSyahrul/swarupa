@@ -1,8 +1,11 @@
 import { bindAttr, bindClass, define, on, signal } from 'swarupa';
 import { tabAfter } from './running-example.shared.ts';
 
-/** The build makes one file for each script, so a page loads only the scripts of its examples. */
-const scripts = import.meta.glob('@examples/*/*.ts');
+/**
+ * The build makes one file for each script, so a page loads only the scripts of its examples. An
+ * example with an Astro component does not run here.
+ */
+const scripts = import.meta.glob(['@examples/*/*.ts', '!@examples/city-filter/*']);
 
 define('running-example', ({ host, get, queryAll }) => {
   // The example can have tabs of its own, so these names do not come from a role.

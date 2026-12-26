@@ -84,6 +84,14 @@ for (const path of PAGES) {
   });
 }
 
+test('the hidden text of a link in a table does not make the page wider', async ({ page }) => {
+  // The width of the text is different on each system, so this screen is smaller than a real one.
+  await page.setViewportSize({ width: 280, height: 640 });
+  await open(page, '/guide/forms');
+  await expect(page.locator('td a[target="_blank"]').first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
 test('each page has its own title and description', async ({ request }) => {
   const heads = await Promise.all(
     PAGES.map(async (path) => {

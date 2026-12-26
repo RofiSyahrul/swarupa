@@ -71,6 +71,9 @@ importers:
       swarupa:
         specifier: workspace:*
         version: link:../../packages/swarupa
+      swarupa-examples:
+        specifier: workspace:*
+        version: link:../../examples
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.1

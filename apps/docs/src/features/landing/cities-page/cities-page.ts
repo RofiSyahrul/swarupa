@@ -1,5 +1,5 @@
-import { CITIES } from '../city-filter/cities.ts';
-import { matches } from '../city-filter/city-filter.shared.ts';
+import { CITIES } from 'swarupa-examples/city-filter/cities.ts';
+import { matches } from 'swarupa-examples/city-filter/city-filter.shared.ts';
 
 export const CITIES_PAGE = {
   title: 'Cities',

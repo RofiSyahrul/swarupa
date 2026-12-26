@@ -1,0 +1,13 @@
+info-panel {
+  display: block;
+  padding-left: 1rem;
+  border-left: 4px solid transparent;
+}
+
+info-panel.is-open {
+  border-left-color: currentColor;
+}
+
+info-panel .text {
+  margin: 0.75rem 0 0;
+}

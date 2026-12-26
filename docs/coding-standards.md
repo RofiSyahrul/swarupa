@@ -40,6 +40,7 @@ These rules are for each folder in `apps/`.
 - Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too.
 - Import the variables, fonts and logos with `@design/…` and `@brand/…`. `tsconfig.json` defines these names, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use them.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
+- Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files. `src/browser-code.test.ts` checks this.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
@@ -73,3 +74,13 @@ These rules apply to specs, ADRs, issues, code comments, commit messages, agent 
 7. Write steps in a sequence as a numbered list.
 8. Write without idioms and slang.
 9. Write a decision in full. Do not refer to a question number from a chat.
+
+### Links to MDN
+
+A page in `docs/site/` explains only Swarupa. For a Web API, it links to MDN:
+
+- Link the first mention on each page. Do not link in a heading or a code block.
+- Link only what a user can need to look up, such as `MutationObserver`. Do not link a basic word, such as `click`.
+- If Swarupa has a page for the subject, link to that page first.
+- Write the address without a language: `https://developer.mozilla.org/docs/Web/API/FormData`. MDN then selects the language of the reader.
+- Open each new address one time. `pnpm check` does not check a link to another site.

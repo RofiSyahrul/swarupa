@@ -27,6 +27,18 @@ test('the files of an example start with the script, and the CSS is optional', (
   );
 });
 
+test('the result does not have the tags that load the files, and the tab has them', () => {
+  const head =
+    '<link rel="stylesheet" href="./a-b.css" />\n<script type="module" src="./a-b.ts"></script>\n';
+  const markup = '<a-b><script type="application/json">1</script></a-b>';
+  const { html, files } = readExample('a-b', {
+    [`${folder}/a-b/index.html`]: `${head}\n${markup}\n`,
+    [`${folder}/a-b/a-b.ts`]: '',
+  });
+  assert.equal(html, markup);
+  assert.equal(files[1]?.code, `${head}\n${markup}`);
+});
+
 test('an example without its script or markup is an error with its name', () => {
   assert.throws(() => readExample('no-script', sources), /examples\/no-script\/no-script\.ts/);
   assert.throws(() => readExample('gone', sources), /examples\/gone\/gone\.ts/);

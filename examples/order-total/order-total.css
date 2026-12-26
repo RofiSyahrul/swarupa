@@ -1,0 +1,12 @@
+order-total {
+  display: grid;
+  gap: 0.75rem;
+}
+
+order-total .tickets {
+  width: 6rem;
+}
+
+order-total output {
+  font-weight: 700;
+}

@@ -1,4 +1,4 @@
-/** The code that `packages/swarupa/README.md` recommends. */
+/** The code that the guides in `docs/site/` recommend. */
 import { bindText, define, each, on, type SetupContext, type Signal, signal } from 'swarupa';
 import type { Row } from '../../data.ts';
 import type { Library } from '../../library.ts';

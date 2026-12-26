@@ -10,8 +10,15 @@
   "swarupa-lint": {
     "selectors": [
       {
-        "scripts": "*/*.ts",
+        "scripts": [
+          "*/*.ts",
+          "!city-filter/*"
+        ],
         "markup": "{dir}/index.html"
+      },
+      {
+        "scripts": "*/*.client.ts",
+        "markup": "{dir}/{name}.astro"
       }
     ]
   },

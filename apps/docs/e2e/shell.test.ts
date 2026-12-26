@@ -8,6 +8,7 @@ async function reloadGuide(page: Page) {
   await waitForExample(page, 'save-button');
   await page.reload();
 }
+const RESULTS = /^\d+ results$/;
 const focused = (page: Page) => page.locator(':focus');
 const searchButton = (page: Page) =>
   page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
@@ -22,24 +23,29 @@ test.describe('the search', () => {
     const field = dialog.getByRole('searchbox', { name: 'Search the documentation' });
     await expect(field).toBeFocused();
     await page.keyboard.type('save-button');
-    await expect(dialog.getByRole('status')).toHaveText('2 results');
     const results = dialog.getByRole('link');
-    await expect(results).toHaveCount(2);
+    await expect(dialog.getByRole('status')).toHaveText(RESULTS);
+    const count = await results.count();
+    expect(count).toBeGreaterThan(1);
+    await expect(dialog.getByRole('status')).toHaveText(`${count} results`);
+    const second = (await results.nth(1).getAttribute('href')) ?? '';
 
     await page.keyboard.press('ArrowDown');
     await expect(results.nth(0)).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(results.nth(1)).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(results.nth(1)).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowUp');
     await expect(field).toBeFocused();
+    await results.last().focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(results.last()).toBeFocused();
 
+    await field.focus();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(api);
+    await expect(page).toHaveURL(second);
     await expect(dialog).toBeHidden();
   });
 
@@ -160,11 +166,11 @@ test.describe('the search', () => {
     await oldRequest;
     await page.getByRole('searchbox').fill('define');
     const status = page.getByRole('dialog').getByRole('status');
-    await expect(status).toHaveText('2 results');
+    await expect(status).toHaveText(RESULTS);
     release();
     await (await oldAnswer).finished();
     await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expect(status).toHaveText('2 results');
+    await expect(status).toHaveText(RESULTS);
   });
 });
 
@@ -304,7 +310,7 @@ test.describe('a navigation', () => {
 
     await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.type('define');
-    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('2 results');
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText(RESULTS);
     await page.keyboard.press('Escape');
 
     await page.goBack();

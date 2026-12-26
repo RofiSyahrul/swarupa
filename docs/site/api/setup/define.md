@@ -4,7 +4,7 @@ order: 10
 
 # `define()`
 
-Registers a component: a custom element and its setup function.
+Registers a component: a [custom element](https://developer.mozilla.org/docs/Web/API/Web_components/Using_custom_elements) and its setup function.
 
 ```ts
 define(tag, setup)
@@ -12,17 +12,10 @@ define(tag, setup)
 
 ## Parameters
 
-- `tag` is the name of the custom element. The browser requires a hyphen in it.
-- `setup` is a function that adds the behavior. It runs each time the element comes on the page.
-
-## The setup context
-
-The setup gets an object with these parts:
-
-- `host` is the element of the component.
-- `get(selector)` returns the only element that matches. It throws an error if there is none, or more than one.
-- `query(selector)` returns the only element that matches, or `null`.
-- `queryAll(selector)` returns an array of all elements that match.
+| Parameter | Description |
+|---|---|
+| `tag` | The name of the custom element. The browser requires a hyphen in it. |
+| `setup` | A function that adds the behavior. It gets the setup context, and runs each time the element comes on the page. |
 
 ## Example
 
@@ -30,9 +23,48 @@ The button gets a mark after a click.
 
 [Save button](../../../../examples/save-button/)
 
+## The setup context
+
+The setup gets an object with these parts. All selectors are [CSS selectors](../../guide/elements.md#select-a-good-selector), and they search only inside the component.
+
+| Part | Description |
+|---|---|
+| `host` | The element of the component. |
+| `get(selector)` | The only element that matches. It throws an error if there is none, or more than one. |
+| `query(selector)` | The only element that matches, or `null`. It throws an error if there is more than one. |
+| `queryAll(selector)` | An array of all elements that match, in document order. |
+
+The guide [Elements](../../guide/elements.md) explains the selectors and their types.
+
+## Types
+
+`SetupContext<Host>` is the type of this object. Use it for a function that gets the setup context.
+
+```ts
+import { define, on, type SetupContext } from 'swarupa';
+
+function closeWithEscape({ host }: SetupContext) {
+  on(document, 'keydown', (event) => {
+    if (event.key === 'Escape') host.hidden = true;
+  });
+}
+
+define('info-box', (context) => {
+  closeWithEscape(context);
+});
+```
+
 ## Details
 
-- The setup waits for a microtask. An element that only moves on the page keeps its state.
-- If a setup throws an error, the HTML stays on the page and the other components continue.
+- The setup runs in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), not immediately. An element that only moves on the page keeps its state, and its setup does not run again.
+- When the element leaves the page, Swarupa removes the listeners, bindings and effects of the setup. If the element returns later, the setup runs again.
+- If a setup throws an error, the HTML stays on the page and the other components continue. The browser shows the error in the console.
+- A setup returns nothing. Use [`onCleanup()`](on-cleanup.md) to undo other work.
+- Do not make a setup `async`. Swarupa does not wait for it and does not handle its errors. Work after `await` has no cleanup.
 
-[Getting started](../../start/getting-started.md) explains each step of this component.
+## Limits
+
+- No component starts before the browser read all the HTML of the page. On a slow page, the first component thus waits for the last part.
+- Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. Use a [shared value](../../guide/shared-values.md).
+- If the user stops the loading of the page, WebKit starts no component.
+- A setup that adds two copies of its own component blocks the page.

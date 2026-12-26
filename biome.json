@@ -90,7 +90,7 @@
       }
     },
     {
-      "includes": ["apps/**/*.astro"],
+      "includes": ["{apps,examples}/**/*.astro"],
       "html": { "formatter": { "enabled": true, "indentScriptAndStyle": true } },
       "linter": {
         "rules": {
@@ -99,6 +99,10 @@
           }
         }
       }
+    },
+    {
+      "includes": ["examples/*/index.html"],
+      "linter": { "rules": { "a11y": { "noNoninteractiveTabindex": "off" } } }
     },
     {
       "includes": ["apps/*/src/features/**"],

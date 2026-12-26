@@ -23,7 +23,7 @@ const { html, files } = readExample(name, sources);
 <running-example data-example={name}>
   <section aria-labelledby={`${name}-title`}>
     <span id={`${name}-title`} hidden set:html={title} />
-    <div class="result" set:html={html} />
+    <div class="result example-result" set:html={html} />
     <p class="load-error" role="alert" data-load-error hidden>
       The script of this example did not start. Load the page again.
     </p>
@@ -79,24 +79,6 @@ const { html, files } = readExample(name, sources);
   .result {
     padding: var(--space-lg) var(--space-md);
     border-bottom: 1px solid var(--color-line);
-  }
-
-  /*
-   * An example has no classes for its look, so its buttons get the look of the site here. `:where()`
-   * keeps this rule weak, so the CSS of an example can change it. A scope of Astro would make it strong.
-   */
-  :global(button:where(running-example .result *)) {
-    min-height: var(--target);
-    padding-inline: var(--space-md);
-    border: 2px solid var(--color-accent);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-accent-strong);
-    font-weight: 600;
-  }
-
-  :global(button:where(running-example .result *):where(:hover)) {
-    background: var(--color-tint);
   }
 
   .no-script {

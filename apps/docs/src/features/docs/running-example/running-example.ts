@@ -1,4 +1,6 @@
 const PLACE = /<doc-example data-name="([^"]+)">([\s\S]*?)<\/doc-example>/g;
+/** The tags at the start of the markup that load the CSS and the script. The site loads these files itself. */
+const LOAD_TAGS = /^(?:<link [^>]*>\s*|<script [^>]*><\/script>\s*)+/;
 
 interface ExampleFile {
   name: string;
@@ -26,7 +28,7 @@ export function readExample(name: string, sources: Record<string, string>) {
   ];
   const css = read(`${name}.css`);
   if (css !== undefined) files.push({ name: `${name}.css`, lang: 'css', code: css });
-  return { html: need('index.html'), files };
+  return { html: need('index.html').replace(LOAD_TAGS, ''), files };
 }
 
 /** The Markdown plugin leaves a `<doc-example>` where an example must be. */

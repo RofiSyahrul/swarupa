@@ -6,40 +6,140 @@ order: 10
 
 Swarupa adds behavior to HTML that your server renders. You need the HTML of a component and a small script.
 
-## Install the package
+[Save button](../../../examples/save-button/)
 
-```sh
-npm install swarupa
-```
+This component has three parts:
 
-## Write the HTML
+- **The HTML comes from the server.** A user can use the page before the script runs. Each server language can write it.
+- **The script gives `<save-button>` its behavior.** [`define()`](../api/setup/define.md) gets the name of the element and a setup function. The browser runs the setup when the element comes on the page.
+- **The CSS shows a mark** if the element has the class `saved`.
 
-The server sends the complete HTML. A reader can use the page before the script runs.
+Swarupa removes the listener when the element leaves the page. You write no code for that.
+
+Now select the path for your project: [a bundler](#with-a-bundler), [a CDN](#with-a-cdn) or [Astro](#with-astro).
+
+## With a bundler
+
+This path is for a project with Vite, or another tool that builds TypeScript or JavaScript.
+
+1. Install the package, and Vite if your project does not have it:
+
+   ```sh
+   npm install swarupa
+   npm install --save-dev vite
+   ```
+
+2. Put the three files of the example in one folder: `index.html`, `save-button.ts` and `save-button.css`.
+
+3. Start Vite in this folder, and open the address that it shows:
+
+   ```sh
+   npx vite
+   ```
+
+The first two lines of `index.html` load the CSS and the script. In your project, the server renders the HTML, and its layout loads the file that your bundler built.
+
+A browser cannot run a `.ts` file directly. Without a bundler, use the next path.
+
+## With a CDN
+
+This path needs no installation and no build. Save this file as `index.html`, and open it in a browser:
 
 ```html
-<save-button>
-  <button type="button">Save</button>
-</save-button>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Save button</title>
+    <style>
+      save-button.saved button::after {
+        content: " \2713";
+      }
+    </style>
+    <script type="module">
+      import { define, on } from 'https://cdn.jsdelivr.net/npm/swarupa@0.1';
+
+      define('save-button', ({ host, get }) => {
+        on(get('button'), 'click', () => {
+          host.classList.add('saved');
+        });
+      });
+    </script>
+  </head>
+  <body>
+    <save-button>
+      <button type="button">Save</button>
+    </save-button>
+  </body>
+</html>
 ```
 
-## Add the behavior
+`@0.1` gets the newest version of 0.1. All scripts of a page must use the same address, because two copies of the library do not know each other.
 
-Give the name of the element and a setup function to [`define()`](../api/setup/define.md).
+The examples of this site are in TypeScript. For a CDN, remove the types and import from this address.
 
-```ts
-import { define, on } from 'swarupa';
+## With Astro
 
-define('save-button', ({ host, get }) => {
-  on(get('button'), 'click', () => {
-    host.classList.add('saved');
-  });
-});
-```
+1. Install the package:
 
-The browser runs the setup when the element comes on the page. Swarupa removes the listener when the element leaves the page.
+   ```sh
+   npm install swarupa
+   ```
 
-## See the result
+2. Write the component in `src/components/save-button.astro`. Astro renders its HTML on the server:
 
-The CSS shows a mark on the button that has the class.
+   ```astro
+   <save-button>
+     <button type="button">Save</button>
+   </save-button>
 
-[Save button](../../../examples/save-button/)
+   <script>
+     import './save-button.client.ts';
+   </script>
+
+   <style>
+     save-button:global(.saved) button::after {
+       content: " \2713";
+     }
+   </style>
+   ```
+
+3. Write the behavior in `src/components/save-button.client.ts`:
+
+   ```ts
+   import { define, on } from 'swarupa';
+
+   define('save-button', ({ host, get }) => {
+     on(get('button'), 'click', () => {
+       host.classList.add('saved');
+     });
+   });
+   ```
+
+4. Use the component in a page, such as `src/pages/index.astro`:
+
+   ```astro
+   ---
+   import SaveButton from '../components/save-button.astro';
+   ---
+
+   <html lang="en">
+     <head>
+       <meta charset="utf-8" />
+       <title>Save button</title>
+     </head>
+     <body>
+       <SaveButton />
+     </body>
+   </html>
+   ```
+
+5. Run `npx astro dev`, and open the address that it shows.
+
+A larger component is in [`examples/city-filter`](../../../examples/city-filter/). The server and the script use the same filter there, so the form also works without JavaScript. The start page of this site runs it.
+
+## Next steps
+
+1. [Components](../guide/components.md) explains the setup and the life of a component.
+2. [Signals](../guide/signals.md) and [Bindings](../guide/bindings.md) keep the page equal to your data.
+3. [Lint rules](../guide/lint-rules.md) find a wrong selector before you open the browser.

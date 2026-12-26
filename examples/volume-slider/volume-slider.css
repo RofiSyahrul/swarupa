@@ -1,0 +1,28 @@
+volume-slider {
+  display: grid;
+  gap: 0.75rem;
+}
+
+volume-slider label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+volume-slider input {
+  flex: 1;
+  min-width: 0;
+}
+
+volume-slider .bar {
+  height: 0.75rem;
+  border: 1px solid;
+}
+
+volume-slider .bar::before {
+  display: block;
+  width: var(--volume, 40%);
+  height: 100%;
+  background: currentColor;
+  content: "";
+}

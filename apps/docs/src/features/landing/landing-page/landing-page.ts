@@ -1,5 +1,4 @@
 import type { DocPage } from '#lib/doc-pages.ts';
-import { CITIES } from '../city-filter/cities.ts';
 
 export const LANDING = {
   title: 'Swarupa: a tiny UI framework for HTML that the server renders',
@@ -9,25 +8,20 @@ export const LANDING = {
   headline: 'The HTML keeps its form.',
 };
 
-/** The markup of the example without its classes. */
-export const EXAMPLE_HTML = `<city-filter>
-  <form action="/cities">
-    <label for="city">City</label>
-    <input id="city" name="city">
-    <button>Search</button>
-  </form>
-  <ul>
-    <li>${CITIES[0]}</li>
-    <li>${CITIES[1]}</li>
-    <!-- … -->
-  </ul>
-</city-filter>`;
+interface FunctionGroup {
+  names: string[];
+  text: string;
+  /** The page for the names that have no API page. */
+  path?: string;
+}
 
-export const FUNCTIONS = [
+export const FUNCTIONS: FunctionGroup[] = [
   { names: ['define()'], text: 'Register a component and its setup' },
   {
     names: ['get()', 'query()', 'queryAll()'],
     text: 'Find elements. The setup gets these functions.',
+    // They are parts of the setup context, and not exports, so they have no API page.
+    path: '/guide/elements',
   },
   { names: ['on()', 'delegate()'], text: 'Listen to events' },
   { names: ['signal()', 'computed()', 'effect()'], text: 'Keep values, and follow them' },
@@ -40,12 +34,13 @@ export const FUNCTIONS = [
   },
 ];
 
-/** Add the address of its API page to each function that has one. */
-export const linkFunctions = (groups: typeof FUNCTIONS, pages: Pick<DocPage, 'title' | 'path'>[]) =>
-  groups.map(({ names, text }) => ({
-    functions: names.map((name) => ({
-      name,
-      path: pages.find(({ title }) => title === name)?.path,
-    })),
+/** Add the address of its page to each function. The API page comes before the page of the group. */
+export const linkFunctions = (groups: FunctionGroup[], pages: Pick<DocPage, 'title' | 'path'>[]) =>
+  groups.map(({ names, text, path }) => ({
+    functions: names.map((name) => {
+      const address = pages.find(({ title }) => title === name)?.path ?? path;
+      if (!address) throw new Error(`${name} on the landing page has no page`);
+      return { name, path: address };
+    }),
     text,
   }));

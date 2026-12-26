@@ -1,6 +1,8 @@
 ---
+import CityFilter from 'swarupa-examples/city-filter/city-filter.astro';
+import { REPO } from '#lib/links.ts';
+import ExternalLink from '#shell/external-link.astro';
 import PageShell from '#shell/page-shell/page-shell.astro';
-import CityFilter from '../city-filter/city-filter.astro';
 import { CITIES_PAGE, resultOf } from './cities-page.ts';
 
 interface Props {
@@ -14,8 +16,13 @@ const { city } = Astro.props;
   <div class="wrap">
     <h1>{CITIES_PAGE.title}</h1>
     <p>{CITIES_PAGE.description}</p>
-    <div class="panel"><CityFilter city={city} /></div>
+    <div class="panel example-result"><CityFilter city={city} /></div>
     <p>{resultOf(city)}</p>
+    <p>
+      <ExternalLink href={`${REPO}/tree/main/examples/city-filter`}
+        >Open the folder of this example</ExternalLink
+      >
+    </p>
     <p><a href="/">Back to the start page</a></p>
   </div>
 </PageShell>
@@ -37,5 +44,6 @@ const { city } = Astro.props;
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
+    view-transition-name: city-filter;
   }
 </style>

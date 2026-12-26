@@ -55,3 +55,8 @@ test('a link to one file of an example stays a link', async () => {
   const html = await render('[Code](../../../examples/save-button/save-button.ts)');
   assert.match(html, /\/blob\/main\/examples\/save-button\/save-button\.ts"/);
 });
+
+test('a table is in an area that can scroll, and a keyboard can reach it', async () => {
+  const html = await render('| A | B |\n|---|---|\n| 1 | 2 |');
+  assert.match(html, /^<div class="table-scroll" tabindex="0"><table>[\s\S]*<\/table><\/div>$/);
+});

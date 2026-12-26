@@ -20,9 +20,13 @@ const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'ut
 const importsOf = (file: string) =>
   [...read(file).replace(TYPE_IMPORT, '').matchAll(IMPORT)].map(([, name = '']) => name);
 const filesOf = (pattern: string) => globSync(pattern, { cwd: import.meta.dirname });
+/** The site also runs the scripts of an example with an Astro component. */
+const EXAMPLES = '../../../examples/*';
 
 test('each script of the site is a Swarupa component without another library', () => {
-  const scripts = filesOf('**/*.client.ts').filter((file) => file !== THEME_SCRIPT);
+  const scripts = [...filesOf('**/*.client.ts'), ...filesOf(`${EXAMPLES}/*.client.ts`)].filter(
+    (file) => file !== THEME_SCRIPT,
+  );
   assert.ok(scripts.length >= 5);
   for (const file of scripts) {
     const code = read(file);
@@ -34,7 +38,7 @@ test('each script of the site is a Swarupa component without another library', (
 });
 
 test('a shared file loads only other shared files', () => {
-  const files = filesOf('**/*.shared.ts');
+  const files = [...filesOf('**/*.shared.ts'), ...filesOf(`${EXAMPLES}/*.shared.ts`)];
   assert.ok(files.length > 0);
   for (const file of files) {
     const others = importsOf(file).filter((name) => !SHARED.test(name));
