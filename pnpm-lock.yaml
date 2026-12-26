@@ -5,8 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@lit-labs/ssr>parse5': ^8.1.1
-  '@parse5/tools>parse5': ^8.1.1
+  parse5@7: ^8.1.1
 
 importers:
 
