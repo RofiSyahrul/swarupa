@@ -146,7 +146,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   }
 
   /* Each other rule for a control wins over this one. */
-  :where(button, input) {
+  :where(button, input, select) {
     color: inherit;
     font: inherit;
   }
@@ -155,7 +155,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     cursor: pointer;
   }
 
-  input {
+  :where(input:not([type="checkbox"], [type="range"]), select) {
     min-width: 0;
     height: var(--target);
     padding-inline: var(--space-sm);
@@ -164,8 +164,26 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     background: var(--color-surface);
   }
 
-  input:hover {
+  :where(input:not([type="checkbox"], [type="range"]), select):hover {
     border-color: var(--color-ink);
+  }
+
+  /*
+   * An example has no classes for its look, so its controls get the look of the site here. `:where()`
+   * keeps these rules weak, so the CSS of an example can change them.
+   */
+  :where(.example-result) :where(button) {
+    min-height: var(--target);
+    padding-inline: var(--space-md);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-accent-strong);
+    font-weight: 600;
+  }
+
+  :where(.example-result) :where(button:hover) {
+    background: var(--color-tint);
   }
 
   /* A control in the header */

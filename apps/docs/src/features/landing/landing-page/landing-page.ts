@@ -1,5 +1,4 @@
 import type { DocPage } from '#lib/doc-pages.ts';
-import { CITIES } from '../city-filter/cities.ts';
 
 export const LANDING = {
   title: 'Swarupa: a tiny UI framework for HTML that the server renders',
@@ -8,20 +7,6 @@ export const LANDING = {
   path: '/',
   headline: 'The HTML keeps its form.',
 };
-
-/** The markup of the example without its classes. */
-export const EXAMPLE_HTML = `<city-filter>
-  <form action="/cities">
-    <label for="city">City</label>
-    <input id="city" name="city">
-    <button>Search</button>
-  </form>
-  <ul>
-    <li>${CITIES[0]}</li>
-    <li>${CITIES[1]}</li>
-    <!-- … -->
-  </ul>
-</city-filter>`;
 
 export const FUNCTIONS = [
   { names: ['define()'], text: 'Register a component and its setup' },

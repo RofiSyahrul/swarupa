@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="./task-list.css" />
+<script type="module" src="./task-list.ts"></script>
+
+<task-list>
+  <form>
+    <label>New task <input name="task" required autocomplete="off" /></label>
+    <button type="submit">Add</button>
+  </form>
+  <ul aria-label="Tasks">
+    <template>
+      <li><span class="name"></span> <button type="button">Remove</button></li>
+    </template>
+    <li data-key="plants">
+      <span class="name">Water the plants</span>
+      <button type="button" aria-label="Remove Water the plants">Remove</button>
+    </li>
+    <li data-key="lamp">
+      <span class="name">Repair the lamp</span>
+      <button type="button" aria-label="Remove Repair the lamp">Remove</button>
+    </li>
+  </ul>
+</task-list>

@@ -1,0 +1,120 @@
+---
+order: 70
+---
+
+# Lists
+
+`each()` keeps the rows of a list equal to an array. The server sends the first rows, and a template for new ones.
+
+[Task list](../../../examples/task-list/)
+
+## Write the HTML
+
+1. Put one `<template>` first in the list, with the markup of one row.
+2. Give each row from the server a `data-key`. It is the key of its item, for example an id from the database.
+3. Write the same markup in the template and in the rows. In most server languages, one function or partial can write both.
+
+## Start from the rows of the server
+
+`each()` removes a row whose key is not in the array. The array must thus have all rows of the server at the start. There are two ways:
+
+- **Read the rows,** as the example does. This is good for a row with little data.
+- **Send the data as JSON** next to the list, and read it with [`getJson()`](../api/setup/get-json.md). This is better for a row with more data.
+
+> **Do not start with an empty array.** `signal([])` removes all rows of the server.
+
+## Change the list
+
+The array is a value of a signal. Give the signal a new array for each change:
+
+```ts
+import { signal } from 'swarupa';
+
+const tasks = signal([{ id: '1', name: 'Drill', isDone: false }]);
+
+// Add
+tasks.value = [...tasks.value, { id: '2', name: 'Paint', isDone: false }];
+// Remove
+tasks.value = tasks.value.filter((task) => task.id !== '1');
+// Change one item
+tasks.value = tasks.value.map((task) => (task.id === '2' ? { ...task, isDone: true } : task));
+// Sort
+tasks.value = tasks.value.toSorted((a, b) => a.name.localeCompare(b.name));
+```
+
+A row with the same key keeps its element. Only the parts that are different change.
+
+To filter or sort only the view, do it in the second argument: `() => tasks.value.filter((task) => !task.isDone)`.
+
+## Write the setup of a row
+
+- `get()` of the row searches only in this row. Take it from the first argument: `({ get }, task) => …`.
+- `task` is a signal that you can only read. Write `task.value.name` in a binding or a handler. Do not keep it in a variable: `const { name } = task.value` stays old after a change.
+- To change the item, change the array.
+
+## An input in a row
+
+`task` is read-only, so [`bindInput()`](../api/page/bind-input.md) cannot write it. Give `bindInput()` an object with a getter and a setter. The setter changes the array:
+
+```html
+<number-list>
+  <ul>
+    <template>
+      <li><input type="number" aria-label="Number" /></li>
+    </template>
+    <li data-key="a"><input type="number" aria-label="Number" value="4" /></li>
+    <li data-key="b"><input type="number" aria-label="Number" value="6" /></li>
+  </ul>
+  <p>Sum: <output>10</output></p>
+</number-list>
+```
+
+```ts
+import { bindInput, bindText, computed, define, each, signal } from 'swarupa';
+
+define('number-list', ({ get, queryAll }) => {
+  const inputs = queryAll('li input');
+  const numbers = signal(
+    queryAll('li').map((row, index) => ({
+      id: row.dataset.key ?? '',
+      amount: inputs[index]?.valueAsNumber ?? 0,
+    })),
+  );
+
+  each(
+    get('ul'),
+    () => numbers.value,
+    (item) => item.id,
+    ({ get }, item) => {
+      bindInput(get('input'), 'valueAsNumber', {
+        get value() {
+          return item.value.amount;
+        },
+        set value(amount) {
+          const { id } = item.value;
+          numbers.value = numbers.value.map((other) =>
+            other.id === id ? { ...other, amount } : other,
+          );
+        },
+      });
+    },
+  );
+
+  const sum = computed(() =>
+    numbers.value.reduce((total, { amount }) => total + (amount || 0), 0),
+  );
+  bindText(get('output'), () => sum.value);
+});
+```
+
+`queryAll('li')` does not find the row in the `<template>`. The browser keeps the content of a template outside the page.
+
+## An empty list
+
+CSS can show a text if the list has no rows:
+
+```css
+ul:not(:has(li))::after {
+  content: "There are no tasks.";
+}
+```

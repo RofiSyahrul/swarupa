@@ -54,12 +54,8 @@ async function pageProblems(file: string, markdown: string, name: string): Promi
   return problems;
 }
 
-/** `withoutPage` has the functions that wait for their page. The list can only become shorter. */
-export async function checkApiPages(
-  docs: Docs,
-  functions: readonly string[],
-  withoutPage: readonly string[],
-): Promise<Problem[]> {
+/** Each function has one page, and each page has one function. */
+export async function checkApiPages(docs: Docs, functions: readonly string[]): Promise<Problem[]> {
   const all = [...docs.keys()].filter((file) => file.startsWith(API)).sort();
   const pages = all.filter((file) => API_PAGE.test(file));
   const pagesOf = (name: string) =>
@@ -81,16 +77,10 @@ export async function checkApiPages(
       .filter((file) => !API_PAGE.test(file))
       .map((file) => ({ file, message: 'an API page must be docs/site/api/<group>/<name>.md' })),
     ...functions
-      .filter((name) => pagesOf(name).length === 0 && !withoutPage.includes(name))
+      .filter((name) => pagesOf(name).length === 0)
       .map((name) => ({
         file: API,
         message: `${name}() has no page docs/site/api/<group>/${fileNameOf(name)}`,
-      })),
-    ...withoutPage
-      .filter((name) => !functions.includes(name) || pagesOf(name).length > 0)
-      .map((name) => ({
-        file: 'scripts/docs-check/main.ts',
-        message: `remove "${name}" from the list of functions without a page`,
       })),
     ...pages
       .filter((file) => !names.has(posix.basename(file)))

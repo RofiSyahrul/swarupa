@@ -89,4 +89,11 @@ export async function waitForExample(page: Page, name: string) {
   await page.waitForFunction((tag) => customElements.get(tag) !== undefined, name);
 }
 
+/** Opens a page, and returns the result of the example on it, without its code. `title` is the text of its link. */
+export async function openExample(page: Page, path: string, name: string, title: string) {
+  await open(page, path);
+  await waitForExample(page, name);
+  return page.getByRole('region', { name: title, exact: true }).locator('.result');
+}
+
 export { expect };

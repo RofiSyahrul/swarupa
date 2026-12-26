@@ -3,7 +3,7 @@ import Button from '#components/button.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import ScriptSwitch from '../script-switch/script-switch.astro';
-import { EXAMPLE_HTML, FUNCTIONS, LANDING, linkFunctions } from './landing-page.ts';
+import { FUNCTIONS, LANDING, linkFunctions } from './landing-page.ts';
 
 interface Props {
   pages: DocPage[];
@@ -27,7 +27,7 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
         </div>
       </div>
     </div>
-    <ScriptSwitch html={EXAMPLE_HTML} />
+    <ScriptSwitch />
     <section class="split">
       <div class="split-text" data-reveal>
         <h2>A small set of functions</h2>

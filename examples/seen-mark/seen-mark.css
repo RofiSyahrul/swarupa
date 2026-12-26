@@ -1,0 +1,11 @@
+seen-mark .box {
+  height: 8rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 1px solid;
+}
+
+seen-mark .end {
+  margin-top: 16rem;
+}

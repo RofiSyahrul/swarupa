@@ -1,0 +1,67 @@
+---
+order: 20
+---
+
+# Elements
+
+A setup finds the elements of its component with CSS selectors. Three functions say how many elements you expect.
+
+| Function | No match | One match | Two or more |
+|---|---|---|---|
+| `get(selector)` | Error | The element | Error |
+| `query(selector)` | `null` | The element | Error |
+| `queryAll(selector)` | `[]` | An array | An array |
+
+```ts
+import { define } from 'swarupa';
+
+define('user-card', ({ get, query, queryAll }) => {
+  const button = get('button.save');
+  const photo = query('img');
+  const links = queryAll('nav a');
+});
+```
+
+- Use `get()` for an element that must be there. An error is better than a component that does nothing.
+- Use `query()` for an element that the server sends only sometimes.
+- The functions search only inside the component, and not in `host` itself. They also find elements in a nested component. If a selector finds too many, write a longer one.
+- Each call searches again.
+
+## Select a good selector
+
+Use the simplest selector that is clear:
+
+1. A tag: `get('input')`.
+2. A tag with a class: `get('button.save')`.
+3. A `data-*` attribute, if a class can change for its look: `get('[data-total]')`.
+
+## The type of the element
+
+TypeScript reads the type from the tag at the end of the selector:
+
+| Selector | Type |
+|---|---|
+| `'button'`, `'.bar button'`, `'button.save'` | `HTMLButtonElement` |
+| `'input[name="city"]'` | `HTMLInputElement` |
+| `'.save'`, `'[data-total]'`, `'input, select'` | `HTMLElement` |
+| `'star-rating'`, with its type in `HTMLElementTagNameMap` | [Your type](../api/setup/expose-prop.md#types) |
+
+`get('.save').disabled` is thus an error of TypeScript. Write `get('button.save').disabled`.
+
+## Read data from the server
+
+[`getJson()`](../api/setup/get-json.md) reads JSON that the server put in the component:
+
+[Week total](../../../examples/week-total/)
+
+## Follow an attribute
+
+Some elements change without your code. The browser opens a `<details>`, for example. [`readAttr()`](../api/setup/read-attr.md) makes a signal that follows such an attribute:
+
+[Open label](../../../examples/open-label/)
+
+## Wait until an element is in view
+
+[`onVisible()`](../api/setup/on-visible.md) runs a function one time, when the reader scrolls to an element. Use it to load data late, or to start an animation:
+
+[Seen mark](../../../examples/seen-mark/)

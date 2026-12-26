@@ -1,0 +1,82 @@
+---
+order: 40
+---
+
+# Signals
+
+A signal is a value that remembers which code read it. When the value changes, only this code runs again.
+
+[Click counter](../../../examples/click-counter/)
+
+- `signal(3)` makes the value. Read and write it with `.value`.
+- [`bindText()`](../api/page/bind-text.md) read `count.value`, so it follows the signal.
+- The handler only changes the value. It does not write to the page.
+
+## Calculate a value
+
+[`computed()`](../api/signals/computed.md) makes a value that comes from other signals:
+
+[Order total](../../../examples/order-total/)
+
+A plain function is sufficient for a short calculation: `() => count.value * 2`. Use `computed()` if the calculation is slow, or if two or more places read it.
+
+## Do work after a change
+
+[`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page: a timer, `localStorage` or a request.
+
+```ts
+import { bindInput, define, effect, signal } from 'swarupa';
+
+define('draft-field', ({ get }) => {
+  const input = get('textarea');
+  const text = signal(input.value);
+  bindInput(input, 'value', text);
+  effect(() => {
+    localStorage.setItem('draft', text.value);
+  });
+});
+```
+
+| Need | Use |
+|---|---|
+| A part of the page follows a signal. | A [binding](bindings.md) |
+| A value comes from other signals. | `computed()` |
+| All other work | `effect()` |
+
+## Change an array or an object
+
+A signal compares the old value with the new one. It does not see a change inside the value.
+
+```ts
+import { signal } from 'swarupa';
+
+const names = signal(['Ada']);
+names.value.push('Alan'); // Wrong: nothing runs.
+names.value = [...names.value, 'Alan']; // Correct
+```
+
+## Read a signal without following it
+
+An effect or a binding follows each signal that it reads. [`untracked()`](../api/signals/untracked.md) reads a signal without this:
+
+[Change log](../../../examples/change-log/)
+
+## When the page changes
+
+A change of a signal does not change the page immediately. The bindings and effects run together in a microtask: after your code, and before the browser paints. Three changes in one handler thus cause one update.
+
+Sometimes the next line needs the new page, for example to measure an element. Call [`flush()`](../api/signals/flush.md) first:
+
+[Growing panel](../../../examples/grow-panel/)
+
+## Share a signal
+
+A signal in a setup belongs to one element. A signal at the top of a file belongs to all components that import it:
+
+```ts
+import { signal } from 'swarupa';
+
+export const basketCount = signal(0);
+```
+
+For a value that depends on the place in the page, use a [shared value](shared-values.md).

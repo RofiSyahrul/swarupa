@@ -91,6 +91,21 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
       },
     },
   },
+  {
+    // A wide table scrolls in its own area.
+    name: 'table-area',
+    element: {
+      filter: ['table'],
+      visit(node, ctx) {
+        ctx.wrapNode(node, {
+          type: 'element',
+          tagName: 'div',
+          properties: { className: ['table-scroll'], tabIndex: 0 },
+          children: [],
+        });
+      },
+    },
+  },
 ];
 
 const processor = createSatteriMarkdownProcessor({ syntaxHighlight: false, hastPlugins });

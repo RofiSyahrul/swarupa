@@ -1,13 +1,10 @@
 ---
 import { Prism } from '@astrojs/prism';
-import CityFilter from '../city-filter/city-filter.astro';
-import script from '../city-filter/city-filter.client.ts?raw';
-
-interface Props {
-  html: string;
-}
-
-const { html } = Astro.props;
+import CityFilter from 'swarupa-examples/city-filter/city-filter.astro';
+import markup from 'swarupa-examples/city-filter/city-filter.astro?raw';
+import script from 'swarupa-examples/city-filter/city-filter.client.ts?raw';
+import { REPO } from '#lib/links.ts';
+import ExternalLink from '#shell/external-link.astro';
 ---
 
 <script-switch>
@@ -18,13 +15,14 @@ const { html } = Astro.props;
       </button>
       <span class="message" role="status">On. The list follows each key.</span>
       <span class="no-script">JavaScript is off. The button sends the form to the server.</span>
+      <ExternalLink href={`${REPO}/tree/main/examples/city-filter`}>Open the folder</ExternalLink>
     </div>
     <div class="panes">
-      <CityFilter />
+      <div class="example-result"><CityFilter /></div>
       <div>
-        <h2>HTML <span>from the server, always the same</span></h2>
-        <section class="code" tabindex="0" aria-label="HTML">
-          <Prism lang="html" code={html} />
+        <h2>Astro <span>writes the HTML. Each server language can.</span></h2>
+        <section class="code" tabindex="0" aria-label="Astro">
+          <Prism lang="astro" code={markup.trim()} />
         </section>
       </div>
       <div class="script-pane">
@@ -59,6 +57,13 @@ const { html } = Astro.props;
     padding: var(--space-sm) var(--space-md);
     border-bottom: 1px solid var(--color-line);
     background: var(--color-tint);
+  }
+
+  .bar > :global(a) {
+    margin-left: auto;
+    color: var(--color-accent-strong);
+    font-size: var(--text-sm);
+    line-height: var(--target);
   }
 
   .no-script {
@@ -110,8 +115,12 @@ const { html } = Astro.props;
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.25fr);
   }
 
-  .panes > div {
+  .panes > div + div {
     border-left: 1px solid var(--color-line);
+  }
+
+  .example-result {
+    view-transition-name: city-filter;
   }
 
   h2 {
@@ -126,7 +135,8 @@ const { html } = Astro.props;
   }
 
   .code {
-    overflow-x: auto;
+    max-height: 25rem;
+    overflow: auto;
   }
 
   .code:focus-visible {
@@ -161,7 +171,7 @@ const { html } = Astro.props;
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .panes > div {
+    .panes > div + div {
       border-top: 1px solid var(--color-line);
       border-left: 0;
     }

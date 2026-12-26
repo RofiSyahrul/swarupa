@@ -1,0 +1,10 @@
+count-down {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+count-down .left {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}

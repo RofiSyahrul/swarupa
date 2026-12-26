@@ -29,14 +29,8 @@ bindText(element, read)
 
 const FILE = 'docs/site/api/page/bind-text.md';
 
-const messages = async (
-  files: Record<string, string>,
-  functions = ['bindText'],
-  withoutPage: string[] = [],
-) =>
-  (await checkApiPages(new Map(Object.entries(files)), functions, withoutPage)).map(
-    ({ message }) => message,
-  );
+const messages = async (files: Record<string, string>, functions = ['bindText']) =>
+  (await checkApiPages(new Map(Object.entries(files)), functions)).map(({ message }) => message);
 
 const problemsOf = (page: string) => messages({ [FILE]: page });
 
@@ -50,16 +44,6 @@ test('each function needs a page with its name', async () => {
   ]);
 });
 
-test('a function in the list needs no page yet', async () => {
-  assert.deepEqual(await messages({}, ['bindText'], ['bindText']), []);
-});
-
-test('the list has only functions that exist and have no page', async () => {
-  const message = 'remove "bindText" from the list of functions without a page';
-  assert.deepEqual(await messages({ [FILE]: PAGE }, ['bindText'], ['bindText']), [message]);
-  assert.deepEqual(await messages({}, [], ['bindText']), [message]);
-});
-
 test('a page without its function is an error', async () => {
   assert.deepEqual(await messages({ [FILE]: PAGE }, []), [
     'swarupa does not export a function for this page',
@@ -69,7 +53,7 @@ test('a page without its function is an error', async () => {
 
 test('an API page is in the folder of a group', async () => {
   for (const file of ['docs/site/api/bind-text.md', 'docs/site/api/page/more/bind-text.md']) {
-    assert.deepEqual(await messages({ [file]: PAGE }, ['bindText'], ['bindText']), [
+    assert.deepEqual(await messages({ [FILE]: PAGE, [file]: PAGE }), [
       'an API page must be docs/site/api/<group>/<name>.md',
     ]);
   }

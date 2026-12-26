@@ -1,0 +1,11 @@
+star-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+review-form p {
+  min-height: 1.6em;
+  margin: 0.75rem 0 0;
+}

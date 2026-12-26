@@ -40,6 +40,7 @@ These rules are for each folder in `apps/`.
 - Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too.
 - Import the variables, fonts and logos with `@design/…` and `@brand/…`. `tsconfig.json` defines these names, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use them.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
+- Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files. `src/browser-code.test.ts` checks this.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
