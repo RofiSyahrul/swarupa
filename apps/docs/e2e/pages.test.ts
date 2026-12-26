@@ -103,6 +103,19 @@ test('the script of the theme is minified', async ({ request }) => {
   expect((await response.text()).trim()).not.toContain('\n');
 });
 
+test('the browser loads each font one time', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await open(page, '/');
+  await page.getByRole('link', { name: 'Get started' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting started');
+  await page.waitForFunction(() => document.fonts.ready);
+  expect(fonts.length).toBeGreaterThan(0);
+  expect(fonts).toEqual([...new Set(fonts)]);
+});
+
 test('an address that does not exist shows the page for this case', async ({ page, errors }) => {
   const response = await page.goto('/guide/nothing');
   expect(response?.status()).toBe(404);
