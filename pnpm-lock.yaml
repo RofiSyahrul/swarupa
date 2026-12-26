@@ -56,18 +56,15 @@ importers:
       '@astrojs/markdown-satteri':
         specifier: ^0.5.1
         version: 0.5.1
-      '@astrojs/prism':
-        specifier: ^4.1.2
-        version: 4.1.2
       '@lucide/astro':
         specifier: ^1.96.0
         version: 1.96.0(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@shikijs/colorized-brackets':
+        specifier: ^4.8.2
+        version: 4.8.2
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
-      prismjs:
-        specifier: ^1.30.0
-        version: 1.30.0
       swarupa:
         specifier: workspace:*
         version: link:../../packages/swarupa
@@ -93,6 +90,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      shiki:
+        specifier: ^4.8.2
+        version: 4.8.2
       swarupa-lint:
         specifier: workspace:*
         version: link:../../packages/swarupa-lint
@@ -1730,6 +1730,10 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@shikijs/colorized-brackets@4.8.2':
+    resolution: {integrity: sha512-M99AWQAM/KwtJTVkDS0AzBIH5Du1HcP2b7Dv6mk6m6vaju7WAcQO+9e7MQcbARdB6AsGKbQU5Av5ToNcWK+LGQ==}
+    engines: {node: '>=20'}
 
   '@shikijs/core@4.8.2':
     resolution: {integrity: sha512-rMESIYZqufQXLjyBv2L+wZyXLmzS7/GEs0+XMCbiVO9jEBSYWWXZ83HZvCMtJPyrDQ0yQgUafBGQQa2//Hd9Rg==}
@@ -4617,6 +4621,10 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@shikijs/colorized-brackets@4.8.2':
+    dependencies:
+      shiki: 4.8.2
 
   '@shikijs/core@4.8.2':
     dependencies:

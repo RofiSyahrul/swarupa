@@ -1,5 +1,6 @@
 ---
-import { Prism } from '@astrojs/prism';
+import { Code } from 'astro:components';
+import { CODE_STYLE } from '#lib/code-style.ts';
 import { REPO } from '#lib/links.ts';
 import ExternalLink from '#shell/external-link.astro';
 import { readExample } from './running-example.ts';
@@ -56,7 +57,7 @@ const { html, files } = readExample(name, sources);
         data-file-panel
       >
         <p class="file-name">{file.name}</p>
-        <Prism lang={file.lang} code={file.code} />
+        <Code lang={file.lang} code={file.code} {...CODE_STYLE} />
       </div>
     ))}
   </section>

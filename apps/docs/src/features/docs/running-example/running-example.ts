@@ -4,7 +4,7 @@ const LOAD_TAGS = /^(?:<link [^>]*>\s*|<script [^>]*><\/script>\s*)+/;
 
 interface ExampleFile {
   name: string;
-  lang: string;
+  lang: 'ts' | 'html' | 'css';
   code: string;
 }
 

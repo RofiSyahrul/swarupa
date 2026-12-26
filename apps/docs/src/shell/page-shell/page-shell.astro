@@ -117,20 +117,63 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     line-height: 1.65;
   }
 
-  /* The names of the classes come from Prism. */
-  .token.string,
-  .token.tag {
+  /* The names of the classes come from `code-style.ts`. */
+  .code-keyword,
+  .code-tag {
+    color: var(--color-code-keyword);
+  }
+
+  .code-function {
+    color: var(--color-code-function);
+  }
+
+  .code-type {
+    color: var(--color-code-type);
+  }
+
+  .code-number {
+    color: var(--color-code-number);
+  }
+
+  .code-parameter {
+    color: var(--color-code-parameter);
+  }
+
+  .code-property {
+    color: var(--color-code-property);
+  }
+
+  .code-string {
     color: var(--color-accent);
   }
 
-  .token.comment {
+  .code-variable {
+    color: var(--color-ink);
+  }
+
+  .code-comment,
+  .code-punctuation {
     color: var(--color-muted);
   }
 
-  /* An attribute is in its tag, but it is not accented. */
-  .token.attr-name,
-  .token.attr-value {
-    color: var(--color-ink);
+  .code-bracket-first {
+    color: var(--color-code-bracket-first);
+  }
+
+  .code-bracket-second {
+    color: var(--color-code-bracket-second);
+  }
+
+  .code-bracket-third {
+    color: var(--color-code-bracket-third);
+  }
+
+  .code-bracket-error {
+    color: var(--color-error);
+  }
+
+  .code-tag {
+    font-weight: 700;
   }
 
   a {

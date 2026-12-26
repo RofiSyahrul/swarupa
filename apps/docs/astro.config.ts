@@ -2,6 +2,7 @@ import cloudflare from '@astrojs/cloudflare';
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
+import { CODE_STYLE } from './src/lib/code-style.ts';
 
 export default defineConfig({
   // The canonical addresses and the social images need the full address. `astro:env` does not work here.
@@ -15,11 +16,13 @@ export default defineConfig({
   }),
   // A strict Content-Security-Policy permits no inline style and no inline script.
   build: { format: 'file', inlineStylesheets: 'never' },
-  markdown: { syntaxHighlight: 'prism', processor: satteri({ hastPlugins }) },
+  markdown: {
+    syntaxHighlight: 'shiki',
+    shikiConfig: CODE_STYLE,
+    processor: satteri({ hastPlugins }),
+  },
   vite: {
     build: { assetsInlineLimit: 0 },
-    // Prism loads its languages with require(), which does not work in a bundle.
-    environments: { prerender: { resolve: { external: ['prismjs'] } } },
     plugins: [
       {
         // Vite preloads the library for the script of an example, but the page has it already.

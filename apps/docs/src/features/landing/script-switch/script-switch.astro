@@ -1,8 +1,9 @@
 ---
-import { Prism } from '@astrojs/prism';
+import { Code } from 'astro:components';
 import CityFilter from 'swarupa-examples/city-filter/city-filter.astro';
 import markup from 'swarupa-examples/city-filter/city-filter.astro?raw';
 import script from 'swarupa-examples/city-filter/city-filter.client.ts?raw';
+import { CODE_STYLE } from '#lib/code-style.ts';
 import { REPO } from '#lib/links.ts';
 import ExternalLink from '#shell/external-link.astro';
 ---
@@ -22,13 +23,13 @@ import ExternalLink from '#shell/external-link.astro';
       <div>
         <h2>Astro <span>writes the HTML. Each server language can.</span></h2>
         <section class="code" tabindex="0" aria-label="Astro">
-          <Prism lang="astro" code={markup.trim()} />
+          <Code lang="astro" code={markup.trim()} {...CODE_STYLE} />
         </section>
       </div>
       <div class="script-pane">
         <h2>TypeScript <span class="script-state">the behavior</span></h2>
         <section class="code" tabindex="0" aria-label="TypeScript">
-          <Prism lang="ts" code={script.trim()} />
+          <Code lang="ts" code={script.trim()} {...CODE_STYLE} />
         </section>
       </div>
     </div>
@@ -150,7 +151,7 @@ import ExternalLink from '#shell/external-link.astro';
   }
 
   .is-off .script-pane :global(pre),
-  .is-off .script-pane :global(pre .token) {
+  .is-off .script-pane :global(pre span) {
     color: var(--color-muted);
   }
 
