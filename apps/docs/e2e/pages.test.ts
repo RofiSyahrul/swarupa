@@ -111,6 +111,7 @@ test('the browser loads each font one time', async ({ page }) => {
   await open(page, '/');
   await page.getByRole('link', { name: 'Get started' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting started');
+  await page.waitForFunction(() => document.fonts.ready);
   expect(fonts.length).toBeGreaterThan(0);
   expect(fonts).toEqual([...new Set(fonts)]);
 });

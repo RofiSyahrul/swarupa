@@ -46,7 +46,7 @@ export const test = base.extend<{ errors: string[] }>({
         // Playwright causes this warning in Firefox, not the page.
         if (message.text().includes('debugger eval code')) return;
         // A navigation runs at the moment when WebKit looks. The page uses the CSS directly after it.
-        if (CSS_PRELOAD.test(message.text())) return;
+        if (browserName === 'webkit' && CSS_PRELOAD.test(message.text())) return;
         if (isNotFoundPage(page.url())) return;
         if (['error', 'warning'].includes(message.type())) errors.push(message.text());
       });
