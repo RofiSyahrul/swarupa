@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FUNCTIONS, linkFunctions } from './landing-page.ts';
+import { linkFunctions } from './landing-page.ts';
 
-test('a function has a link only if it has a page', () => {
-  const groups = [{ names: ['on()', 'delegate()'], text: 'Listen to events' }];
-  const pages = [{ title: 'on()', path: '/api/setup/on' }];
+const pages = [{ title: 'on()', path: '/api/setup/on' }];
+
+test('a function links to its API page, or to the page of its group', () => {
+  const groups = [{ names: ['on()', 'get()'], text: 'Use the page', path: '/guide/elements' }];
   assert.deepEqual(linkFunctions(groups, pages), [
     {
       functions: [
         { name: 'on()', path: '/api/setup/on' },
-        { name: 'delegate()', path: undefined },
+        { name: 'get()', path: '/guide/elements' },
       ],
-      text: 'Listen to events',
+      text: 'Use the page',
     },
   ]);
 });
 
-test('the functions of the setup context link to the guide that explains them', () => {
-  const pages = [{ title: 'define()', path: '/api/setup/define' }];
-  const links = linkFunctions(FUNCTIONS, pages).flatMap(({ functions }) => functions);
-  for (const name of ['get()', 'query()', 'queryAll()']) {
-    assert.equal(links.find((link) => link.name === name)?.path, '/guide/elements');
-  }
+test('a function without a page is an error', () => {
+  const groups = [{ names: ['delegate()'], text: 'Listen to events' }];
+  assert.throws(() => linkFunctions(groups, pages), /delegate\(\) .* has no page/);
 });

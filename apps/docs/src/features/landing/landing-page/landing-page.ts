@@ -34,12 +34,13 @@ export const FUNCTIONS: FunctionGroup[] = [
   },
 ];
 
-/** Add the address of its page to each function that has one. */
+/** Add the address of its page to each function. The API page comes before the page of the group. */
 export const linkFunctions = (groups: FunctionGroup[], pages: Pick<DocPage, 'title' | 'path'>[]) =>
   groups.map(({ names, text, path }) => ({
-    functions: names.map((name) => ({
-      name,
-      path: pages.find(({ title }) => title === name)?.path ?? path,
-    })),
+    functions: names.map((name) => {
+      const address = pages.find(({ title }) => title === name)?.path ?? path;
+      if (!address) throw new Error(`${name} on the landing page has no page`);
+      return { name, path: address };
+    }),
     text,
   }));

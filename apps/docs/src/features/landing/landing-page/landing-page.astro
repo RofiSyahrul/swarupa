@@ -37,9 +37,9 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
         {groups.map(({ functions, text }) => (
           <div data-reveal>
             <dt>
-              {functions.map(({ name, path }) =>
-                path ? <a href={path}>{name}</a> : <span>{name}</span>,
-              )}
+              {functions.map(({ name, path }) => (
+                <a href={path}>{name}</a>
+              ))}
             </dt>
             <dd>{text}</dd>
           </div>
