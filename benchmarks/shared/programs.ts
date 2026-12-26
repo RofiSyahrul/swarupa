@@ -101,7 +101,7 @@ export function watchPrograms({
       programs = read();
     } catch (error) {
       // The times are correct without the search, and a run needs many minutes.
-      problems.set(cases.at(-1)?.name ?? '', (error as Error).message);
+      problems.set(cases.at(-1)?.name ?? '', (error as Error).message.trim());
       last = undefined;
       return;
     }

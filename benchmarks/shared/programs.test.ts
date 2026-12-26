@@ -93,7 +93,7 @@ test('a search that fails does not stop the run, and the report has the case and
   const watcher = watchPrograms({
     read: () => {
       reads++;
-      if (reads === 2) throw new Error('spawn ps ENOENT');
+      if (reads === 2) throw new Error('spawn ps ENOENT\n');
       return [];
     },
   });
@@ -101,7 +101,7 @@ test('a search that fails does not stop the run, and the report has the case and
   watcher.look();
   watcher.look();
   const report = watcher.report();
-  assert.match(report, /not complete.*\n {2}"Diamond": spawn ps ENOENT/);
+  assert.match(report, /not complete.*\n {2}"Diamond": spawn ps ENOENT$/);
   assert.doesNotMatch(report, /✓/);
 });
 
