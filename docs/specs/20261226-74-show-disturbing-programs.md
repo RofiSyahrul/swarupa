@@ -1,4 +1,4 @@
-> **Superseded in part by [#76](./20261226-76-agree-between-runs.md):** decision 2 (each turn of `signals` measures all cases, so the run adds the parts of a case, and does not name a program that uses one core for a short time).
+> **Superseded in part by [#76](./20261226-76-agree-between-runs.md) and [#86](./20261226-86-spread-enhancer-rounds.md):** decision 2 (each turn measures all cases, in `signals` since #76 and in `enhancers` since #86. The run thus adds the parts of a case, and does not name a program that uses one core for a short time).
 
 # A benchmark run shows the programs that disturbed it
 
