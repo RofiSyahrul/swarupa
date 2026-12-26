@@ -158,16 +158,19 @@ export async function runCases({
 }: RunOptions) {
   const loaded = new Map<string, Loaded>();
   for (const [name, folder] of Object.entries(libraries)) loaded.set(name, await load(folder));
+  const selected = names.map((name) => {
+    const one = cases[name];
+    if (!one) throw new Error(`There is no case "${name}"`);
+    return { name, one, byLibrary: new Map([...loaded.keys()].map((key) => [key, [] as Round[]])) };
+  });
 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const results: CaseResult[] = [];
-    for (const name of names) {
-      const one = cases[name];
-      if (!one) throw new Error(`There is no case "${name}"`);
-      const byLibrary = new Map<string, Round[]>([...loaded.keys()].map((key) => [key, []]));
-      watcher?.start(name);
-      for (let turn = 0; turn < rounds; turn++) {
+    // Each turn measures all cases, so that a program that disturbs the run for a short time changes
+    // only a few rounds of each case.
+    for (let turn = 0; turn < rounds; turn++) {
+      for (const { name, one, byLibrary } of selected) {
+        watcher?.start(name);
         for (const library of takeTurns([...loaded.keys()], turn)) {
           try {
             const round = await measure(browser, loaded.get(library) as Loaded, name, one);
@@ -178,9 +181,11 @@ export async function runCases({
         }
         watcher?.look();
       }
-      const summaries = [...byLibrary].map(([key, all]) => [key, summarize(all)] as const);
-      results.push({ name, unit: one.unit, libraries: Object.fromEntries(summaries) });
     }
+    const results = selected.map(({ name, one, byLibrary }): CaseResult => {
+      const summaries = [...byLibrary].map(([library, all]) => [library, summarize(all)] as const);
+      return { name, unit: one.unit, libraries: Object.fromEntries(summaries) };
+    });
     const packages = Object.fromEntries([...loaded].map(([key, one]) => [key, one.packages]));
     const sizes = Object.fromEntries([...loaded].map(([key, one]) => [key, one.size]));
     return { chrome: browser.version(), packages, sizes, results };

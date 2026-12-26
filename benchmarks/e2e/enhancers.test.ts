@@ -89,6 +89,27 @@ test('a new library needs only its folder, which can have its own HTML', async (
   );
 });
 
+test('each turn measures all cases', async () => {
+  const names = ['Start 1,000 components', 'Memory of 1,000 rows'];
+  const calls: string[] = [];
+  const { results } = await runCases({
+    libraries: testLibrary('own-html'),
+    rounds: 2,
+    names,
+    watcher: {
+      start: (name) => calls.push(name),
+      look: () => calls.push('look'),
+      report: () => '',
+    },
+  });
+  const turn = names.flatMap((name) => [name, 'look']);
+  assert.deepEqual(calls, [...turn, ...turn]);
+  assert.deepEqual(
+    results.map(({ name, libraries }) => [name, libraries['own-html']?.rounds.length]),
+    names.map((name) => [name, 2]),
+  );
+});
+
 test('a library can have its elements in open shadow roots', async () => {
   const names = [...START, ...COUNTERS];
   const { results } = await runCases({ libraries: testLibrary('shadow'), rounds: 1, names });
