@@ -69,9 +69,11 @@ A visitor gets this code for the same work. It has the components of both pages,
 6. The runner clicks each button, sends the event, and compares the page again.
 7. The runner waits for a later task, because an error can come late. A library can also write its error to the console.
 
-The libraries take turns. The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
+Each turn measures all cases and libraries one time. If another program works for a short time, it thus changes only a few rounds of each case. In each case, the libraries take turns: each turn starts with another library.
 
-Between the turns, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core during a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends during one turn.
+The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
+
+Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends while it measures one case of a turn.
 
 A memory case has no clock. It collects the garbage before and after the start, and compares the used JavaScript memory.
 
