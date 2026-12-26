@@ -2,8 +2,6 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { DESKTOP, expect, open, PAGES, PHONE, test } from './site.ts';
 
-const FONT = /\.woff2$/;
-
 async function expectNoHorizontalScroll(page: Page) {
   const extra = await page.evaluate(() => {
     const { scrollWidth, clientWidth } = document.documentElement;
@@ -108,9 +106,11 @@ test('the script of the theme is minified', async ({ request }) => {
 test('the browser loads each font one time', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
-    if (FONT.test(request.url())) fonts.push(request.url());
+    if (request.resourceType() === 'font') fonts.push(request.url());
   });
   await open(page, '/');
+  await page.getByRole('link', { name: 'Get started' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting started');
   expect(fonts.length).toBeGreaterThan(0);
   expect(fonts).toEqual([...new Set(fonts)]);
 });
