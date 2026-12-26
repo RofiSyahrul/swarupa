@@ -1,13 +1,17 @@
 /**
  * Measure one case of one engine, and print the result as JSON. `processes.ts` starts this file.
- * Usage: node measure.ts <engine> <case> <rounds>
+ * Usage: node measure.ts <engine> <case> <warm-up rounds> <rounds>
  */
 import { median } from '../shared/statistics.ts';
 import { cases } from './cases.ts';
 import { engines } from './engines.ts';
 import type { Measurement } from './processes.ts';
+import { timeRounds } from './rounds.ts';
 
-const [engineName = '', caseName = '', rounds] = process.argv.slice(2);
+/** V8 discards the compiled code when an integer becomes too large. The sum thus starts again. */
+const SUM_MASK = 2 ** 30 - 1;
+
+const [engineName = '', caseName = '', warmUp, rounds] = process.argv.slice(2);
 const load = engines[engineName];
 const prepare = cases[caseName];
 if (!load) throw new Error(`There is no engine "${engineName}"`);
@@ -16,19 +20,12 @@ if (!prepare) throw new Error(`There is no case "${caseName}"`);
 let sum = 0;
 let runs = 0;
 const { engine } = await load();
-const { before, run, after } = prepare(engine, (value) => {
-  sum += value;
+const work = prepare(engine, (value) => {
+  sum = (sum + value) & SUM_MASK;
   runs++;
 });
 
-const times = Array.from({ length: Number(rounds) }, () => {
-  before?.();
-  const start = performance.now();
-  run();
-  const time = performance.now() - start;
-  after?.();
-  return time;
-});
+const times = timeRounds(work, { warmUp: Number(warmUp), rounds: Number(rounds) });
 
 const measurement: Measurement = { ms: median(times), sum, runs, pid: process.pid };
 console.log(JSON.stringify(measurement));

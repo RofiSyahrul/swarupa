@@ -13,8 +13,10 @@ import { type Measurement, measureInProcess } from './processes.ts';
 import { checkResults } from './results.ts';
 
 const options = readOptions();
-const processes = options.quick ? 1 : 5;
-const rounds = options.quick ? 5 : 100;
+// The README of this folder has the reasons for these numbers.
+const processes = options.quick ? 1 : 15;
+const warmUp = options.quick ? 0 : 500;
+const rounds = options.quick ? 5 : 500;
 const engineNames = Object.keys(engines);
 
 function installedVersion(name: string): string {
@@ -27,7 +29,7 @@ function measureCase(name: string) {
   const measurements: (Measurement & { engine: string })[] = [];
   for (let turn = 0; turn < processes; turn++) {
     for (const engine of takeTurns(engineNames, turn)) {
-      measurements.push({ engine, ...measureInProcess(engine, name, rounds) });
+      measurements.push({ engine, ...measureInProcess(engine, name, { warmUp, rounds }) });
     }
   }
   checkResults(name, measurements);
@@ -47,11 +49,14 @@ const results = {
   runtime: { node: process.versions.node, v8: process.versions.v8 },
   computer,
   processes,
+  warmUp,
   rounds,
   cases: Object.keys(cases).map(measureCase),
 };
 
-console.log(`Median times in ms: ${processes} × ${rounds} rounds (Node ${process.version})`);
+console.log(
+  `Median times in ms: ${processes} × ${rounds} rounds after ${warmUp} for the warm-up (Node ${process.version})`,
+);
 console.table(
   Object.fromEntries(
     results.cases.map((one) => [

@@ -1,7 +1,7 @@
 import type { Engine } from './engine.ts';
 
 /** The prepared work of one case. */
-interface Work {
+export interface Work {
   /** The work of one round. Only this has a time. */
   run(): void;
   /** Prepares one round. */
