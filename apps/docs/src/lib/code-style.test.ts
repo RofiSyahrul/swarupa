@@ -140,3 +140,14 @@ test('the HTML has only classes, and no style', async () => {
     assert.doesNotMatch(html, /style=/);
   }
 });
+
+test('a slow computer gets the same colors', async (t) => {
+  const code = '---\nconst a = b(1);\n---\n<p x={c(d)}>{e.map((f) => <b>{f}</b>)}</p>';
+  const expected = await render('astro', code);
+  let time = 0;
+  t.mock.method(Date, 'now', () => {
+    time += 1000;
+    return time;
+  });
+  assert.equal(await render('astro', code), expected);
+});

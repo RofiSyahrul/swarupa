@@ -67,6 +67,14 @@ const theme: ThemeRegistration = {
   })),
 };
 
+/** Without this, Shiki stops a line after 500 ms. A slow computer then gets other colors, or an error. */
+const noTimeLimit: ShikiTransformer = {
+  name: 'no-time-limit',
+  preprocess(_code, options) {
+    options.tokenizeTimeLimit = 0;
+  },
+};
+
 /** The Content-Security-Policy permits no `style` attribute, so each color becomes a class. */
 const colorsToClasses: ShikiTransformer = {
   name: 'colors-to-classes',
@@ -88,6 +96,7 @@ const colorsToClasses: ShikiTransformer = {
 export const CODE_STYLE = {
   theme,
   transformers: [
+    noTimeLimit,
     transformerColorizedBrackets({ themes: { [NAME]: BRACKETS }, bracketPairs: PAIRS }),
     colorsToClasses,
   ],
