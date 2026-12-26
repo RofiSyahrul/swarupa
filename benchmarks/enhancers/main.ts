@@ -5,15 +5,18 @@
  */
 import { join } from 'node:path';
 import { describeRun, readOptions, writeResults } from '../shared/command.ts';
+import { watchPrograms } from '../shared/programs.ts';
 import { type CaseResult, findLibraries, runCases } from './run.ts';
 
 const options = readOptions();
 const rounds = options.quick ? 1 : 25;
+const watcher = options.quick ? undefined : watchPrograms();
 
 const { date, commit, computer } = describeRun();
 const { chrome, packages, sizes, results } = await runCases({
   libraries: findLibraries(join(import.meta.dirname, 'libraries')),
   rounds,
+  watcher,
 });
 
 const tableOf = (unit: CaseResult['unit']) =>
@@ -44,6 +47,7 @@ console.log(
 );
 console.table({ size: sizes });
 
+if (watcher) console.log(watcher.report());
 const file = writeResults(
   'enhancers',
   { date, commit, packages, sizes, runtime: { chrome }, computer, rounds, cases: results },
