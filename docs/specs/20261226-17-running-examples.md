@@ -1,0 +1,54 @@
+# A reader can run an example on its documentation page
+
+**Status:** planned. **Issue:** #17
+**ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0014](../adr/0014-lint-package.md)
+
+A page of the documentation could show code, but not run it. Now a link to a folder in `examples/` becomes the running example with its code. `pnpm check` finds missing examples and incomplete API pages.
+
+## Decisions
+
+1. **An example has `index.html`, `<name>.ts` and an optional `<name>.css`.** `index.html` has only the markup of the component. Another file is an error. The reader thus sees each file that runs, and the CSS also works without JavaScript.
+2. **A paragraph with only a link to the folder becomes the example.** The text of the link is its name. In a sentence, the link stays a link to the folder on GitHub.
+3. **The site reads the files when it builds the page, not when it renders the Markdown.** Astro keeps rendered Markdown in a cache, so a changed example could show its old code.
+4. **The example has the result, one tab for each file, and the link "Open the folder".** The script is the first tab. The arrow keys, Home and End move between the tabs.
+5. **Without JavaScript, there are no tabs.** All files are visible, one below the other, with their names.
+6. **A Swarupa component runs the tabs and loads the script of its example.** A page loads only the scripts of its own examples.
+7. **The same example two times on one page is an error.** Its ids would not be unique.
+8. **`examples/` is a private workspace package.** Its scripts import from `swarupa` as a user does. `pnpm check` checks their types, their selectors and `use-define`.
+9. **The browser test of an example is `apps/docs/e2e/examples/<name>.test.ts`.** It uses the example on the built site. `pnpm check` fails when an example has no test, or when no page shows it.
+10. **Each function that `swarupa` exports has one API page: `docs/site/api/<group>/<name>.md`.** The name is in kebab-case. A page in `api/` without such a function is an error. The page of a function explains its types.
+11. **A list has the 20 functions that have no page yet.** A new function without a page fails. A name in the list that has a page also fails, so the list can only become shorter. #18 deletes it.
+12. **An API page has compulsory parts, in this sequence:** the title `` `name()` ``, a paragraph, a code block with the call, `## Parameters` and `## Example`. A call without parameters needs no "Parameters". "Example" must have a running example. Other sections are optional, because a compulsory one would get text without value. Guides have no fixed parts.
+13. **`selectors` reads `.html` markup with `parse5` 8.1.1 or later.** It follows the HTML standard, so the rule sees the same elements as a browser. It also reads the content of a `<template>`. `ultrahtml` lost attributes, and the parser of Astro reads `{` as code.
+14. **This issue has one example, `save-button`.** The pages "define()" and "Getting started" show it.
+15. **This issue deletes the mockup `guide.html`.** `api.html` stays until #18, because its table and its note have no real page yet.
+
+## Design
+
+```
+docs/site/…/define.md      [Save button](../../../../examples/save-button/)
+  → Markdown plugin        <doc-example data-name="save-button" data-title="Save button">
+  → features/docs/         splits the HTML there, and puts running-example.astro in
+  → browser                <running-example> starts the tabs, then imports save-button.ts
+```
+
+The rules for examples and API pages are in `scripts/docs-check/`, next to the rules for links.
+
+## Out of scope
+
+- The other API pages, the guides and their examples → #18
+- The styles for tables and notes → #18
+- The demos → #19
+- An editor for the code of an example → #25
+
+## Checks
+
+| Acceptance criterion | Check | Evidence |
+|---|---|---|
+| Pages in `docs/site/` render without MDX. | The browser tests open each page. No file of the site is MDX, and no package for MDX is a dependency. | |
+| A link to an example on its own line shows the result and the code. The site runs the same files that it shows. | Browser tests: the result works, and each tab has the text of its file on the disk. Without JavaScript, all files are visible. | |
+| On GitHub the link opens the folder. | `docs-check` finds the folder from the path of the page. After the push, open the link on GitHub. | |
+| A test runs each example in a browser. | `save-button.test.ts` clicks the button in three browsers. Without this file, `pnpm check` fails. | |
+| If the examples have `.html` markup, `selectors` of `swarupa-lint` reads it and checks them. | Unit tests with `.html` in ESLint, Oxlint and the command. A wrong selector in `save-button.ts` makes `pnpm check` fail. | |
+| `pnpm check` fails when an example is missing, or when a public export has no API page. | Unit tests of the rules. Then delete the example, and add an export: both fail. | |
+| `pnpm check` fails when an API page does not have its compulsory parts. | One unit test for each part and for the sequence. | |
