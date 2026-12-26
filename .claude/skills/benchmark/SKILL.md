@@ -20,7 +20,7 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
    pnpm bench:compare .scratch/benchmarks/first/<name>.json .scratch/benchmarks/<name>.json
    ```
 
-   If a median differs, find the cause. Then run again. A disturbed run does not count (see "A disturbed run"). *Done when:* two runs in sequence agree for each benchmark, and no program disturbed them.
+   If a median differs, find the cause. Then run again. A disturbed run does not count (see "A disturbed run"). The runs before and after it are then in sequence. *Done when:* two runs in sequence agree for each benchmark, and no program disturbed them.
 4. **Compare with the last results.** Run `pnpm bench:compare benchmarks/results/<name>.json .scratch/benchmarks/<name>.json` for each benchmark. Explain each median that differs: a new version of a library, a new browser, or a change in Swarupa. Find the commit if Swarupa is slower.
    If a benchmark has no file in `benchmarks/results/`, skip its comparison. The pull request then says that these are its first results.
 5. **Run `pnpm bench --record`.** It measures again, and writes one file for each benchmark to `benchmarks/results/`. Change no number by hand. Compare each file with the last run of step 3.
@@ -43,8 +43,8 @@ Before its last line, each full run prints the other programs that used 50% or m
    - **A program of the user, or work of another agent:** ask the user to end it. Wait for the answer.
    - **A system program,** such as `mobileassetd` or `corespotlightd`: let it finish its work. Look at its use with `top -l 2 -o cpu -n 10`, in the second list. Continue when it stays below 50% for one minute.
 2. **Run the disturbed benchmark again:** `pnpm bench <name>`, with `--record` in step 5. In step 3, copy a file to `first/` only if no program disturbed its run.
-3. **After three disturbed runs of one benchmark, stop.** In step 5, remove the new files first. Give the user the programs and the cases. The user decides what to do.
+3. **After three disturbed runs of one benchmark, stop.** In step 5, remove all new files first. Give the user the programs and the cases. The user decides what to do.
 
 If the run says that its search is not complete, correct the cause and run again.
 
-Keep the names of the programs in the chat. The files, commits and pull requests are public. They can say that a system program disturbed a run.
+Keep the names of the programs in the chat. The files, commits and pull requests are public. They can say only that another program disturbed a run.
