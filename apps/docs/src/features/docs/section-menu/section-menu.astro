@@ -1,5 +1,6 @@
 ---
 import type { DocPage } from '#lib/doc-pages.ts';
+import { sectionOf } from '#lib/sections.shared.ts';
 import { groupsOf } from './section-menu.ts';
 
 interface Props {
@@ -8,28 +9,60 @@ interface Props {
 }
 
 const { pages, path } = Astro.props;
+const section = sectionOf(path)?.name;
 ---
 
-<nav aria-label="Section">
-  {groupsOf(pages, path).map(({ name, links }) => (
-    <div>
-      <h2>{name}</h2>
-      <ul>
-        {links.map((link) => (
-          <li>
-            <a href={link.path} aria-current={link.isCurrent ? 'page' : undefined}>
-              {link.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  ))}
-</nav>
+<section-menu id="section-menu" tabindex="-1" transition:persist={`section-menu-${section}`}>
+  <nav aria-label="Section">
+    {groupsOf(pages, path).map(({ name, links }) => (
+      <div>
+        <h2>{name}</h2>
+        <ul>
+          {links.map((link) => (
+            <li>
+              <a href={link.path} aria-current={link.isCurrent ? 'page' : undefined}>
+                <span data-title>{link.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+</section-menu>
+
+<script>
+  import './section-menu.client.ts';
+</script>
 
 <style>
+  section-menu {
+    position: sticky;
+    top: var(--menu-top);
+    display: block;
+    align-self: start;
+    max-height: calc(100dvh - var(--menu-top));
+    /* The text of a group is below the logo, and the mark of a link starts before it. */
+    margin-left: calc(var(--space-sm) * -1);
+    padding-block: var(--space-xl) var(--space-md);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    view-transition-name: section-menu;
+  }
+
+  section-menu:focus {
+    outline: none;
+  }
+
+  /* The links scroll in the menu, where no header covers them. */
+  nav {
+    --scroll-distance: 0px;
+  }
+
   h2 {
     margin-bottom: var(--space-2xs);
+    padding-left: var(--space-sm);
     font: 600 var(--text-sm) / 1.5 var(--font-text);
     letter-spacing: 0;
   }
@@ -42,7 +75,6 @@ const { pages, path } = Astro.props;
 
   a {
     display: block;
-    margin-left: calc(var(--space-sm) * -1);
     padding: var(--space-2xs) var(--space-sm);
     border-radius: var(--radius);
     color: var(--color-ink);
@@ -55,6 +87,10 @@ const { pages, path } = Astro.props;
     background: var(--color-tint);
   }
 
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
   a[aria-current] {
     background: var(--color-accent);
     color: var(--color-on-accent);
@@ -62,18 +98,36 @@ const { pages, path } = Astro.props;
     view-transition-name: current-page;
   }
 
-  /* On a phone, the menu of the header shows and hides this one. */
+  a[aria-current]:focus-visible {
+    outline-color: var(--color-on-accent);
+    outline-offset: -4px;
+  }
+
+  /* On a phone, this is the second part of the panel of the header. */
   @media (max-width: 860px) {
-    nav {
+    section-menu {
+      position: fixed;
+      top: calc(var(--header-height) + var(--target));
+      right: 0;
+      left: 0;
+      z-index: 1;
       display: none;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 var(--space-lg);
-      padding-block: var(--space-md);
-      border-block: 1px solid var(--color-control);
+      max-height: calc(100dvh - var(--header-height) - var(--target));
+      margin-left: 0;
+      padding: var(--space-md) var(--space-xs);
+      border-bottom: 1px solid var(--color-line);
+      background: var(--color-paper);
+      box-shadow: var(--shadow-header);
     }
 
-    :global(body:has(site-menu [aria-expanded="true"])) nav {
+    :global(body:has(site-menu [aria-expanded="true"])) section-menu {
+      display: block;
+    }
+
+    nav {
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--space-xs);
     }
 
     h2 {
@@ -81,30 +135,24 @@ const { pages, path } = Astro.props;
     }
 
     a {
-      margin-left: 0;
       padding: var(--space-xs);
-    }
-
-    a[aria-current] {
-      background: none;
-      color: var(--color-accent-strong);
-      view-transition-name: none;
-    }
-
-    a[aria-current]::before {
-      display: inline-block;
-      width: 12px;
-      height: 6px;
-      margin-right: var(--space-xs);
-      background: var(--color-accent);
-      content: "";
-      vertical-align: middle;
     }
   }
 
   @media (max-width: 860px) and (scripting: none) {
-    nav {
-      display: grid;
+    section-menu {
+      position: static;
+      display: block;
+      max-height: none;
+      padding-inline: 0;
+      box-shadow: none;
+    }
+  }
+
+  @media print {
+    section-menu {
+      position: static;
+      max-height: none;
     }
   }
 </style>

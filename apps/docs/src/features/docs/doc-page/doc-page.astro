@@ -3,13 +3,13 @@ import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type { MarkdownHeading } from 'astro';
 import Button from '#components/button.astro';
+import CommandTabs from '#components/command-tabs/command-tabs.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
-import PageMenu from '../page-menu.astro';
+import PageMenu from '../page-menu/page-menu.astro';
 import RunningExample from '../running-example/running-example.astro';
-import { splitExamples, stylesOf } from '../running-example/running-example.ts';
 import SectionMenu from '../section-menu/section-menu.astro';
-import { neighborsOf } from './doc-page.ts';
+import { neighborsOf, splitPage, stylesOf } from './doc-page.ts';
 
 interface Props {
   page: DocPage;
@@ -19,7 +19,7 @@ interface Props {
 
 const { page, pages, headings } = Astro.props;
 const { previous, next } = neighborsOf(pages, page.path);
-const parts = splitExamples(await Astro.slots.render('default'));
+const parts = splitPage(await Astro.slots.render('default'));
 const sheets = import.meta.glob<string>('@examples/*/*.css', {
   query: '?url',
   import: 'default',
@@ -33,10 +33,13 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
   </Fragment>
   <div class="wrap columns">
     <SectionMenu pages={pages} path={page.path} />
+    <PageMenu headings={headings} />
     <article>
-      {parts.map((part) =>
-        'name' in part ? <RunningExample {...part} /> : <Fragment set:html={part.html} />,
-      )}
+      {parts.map((part, index) => {
+        if ('name' in part) return <RunningExample {...part} />;
+        if ('command' in part) return <CommandTabs {...part} id={`command-${index}`} />;
+        return <Fragment set:html={part.html} />;
+      })}
       {(previous || next) && (
         <nav aria-label="Previous and next page">
           {previous && (
@@ -56,7 +59,6 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
         </nav>
       )}
     </article>
-    <PageMenu headings={headings} />
   </div>
 </PageShell>
 
@@ -64,11 +66,19 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
   .columns {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr) 180px;
-    gap: var(--space-2xl);
-    padding-top: var(--space-xl);
+    column-gap: var(--space-2xl);
+  }
+
+  /* The menu comes before the text in the HTML, because it is the bar of a narrow screen. */
+  .columns > :global(page-menu) {
+    grid-row: 1;
+    grid-column: 3;
   }
 
   article {
+    grid-row: 1;
+    grid-column: 2;
+    padding-top: var(--space-xl);
     max-width: 720px;
     overflow-wrap: break-word;
   }
@@ -185,11 +195,15 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
   }
 
   article > :global(pre),
-  article > :global(ol pre) {
+  article > :global(ol li > pre) {
     margin-top: var(--space-lg);
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  article :global(command-tabs) {
+    margin-top: var(--space-lg);
   }
 
   article > nav {
@@ -208,16 +222,66 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
 
   @media (max-width: 1080px) {
     .columns {
+      grid-template-rows: var(--bar-height) auto;
       grid-template-columns: 180px minmax(0, 1fr);
-      gap: var(--space-xl);
+      column-gap: var(--space-xl);
+    }
+
+    /* Each part needs its place, because the area of the bar has all rows and columns. */
+    .columns > :global(section-menu) {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    article {
+      grid-row: 2;
+    }
+
+    /* The bar is sticky on the full page only if its area has all rows. */
+    .columns > :global(page-menu) {
+      grid-row: 1 / span 2;
+      grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 860px) {
     .columns {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-lg);
-      padding-top: var(--space-md);
+    }
+
+    article {
+      grid-column: 1;
+      padding-top: var(--space-lg);
+    }
+  }
+
+  /* Both lists are in the page, above the text. On a phone, they are in one column. */
+  @media (max-width: 1080px) and (scripting: none) {
+    .columns {
+      grid-template-rows: var(--bar-height) auto auto auto;
+    }
+
+    .columns > :global(section-menu) {
+      grid-row: 2 / span 3;
+    }
+
+    .columns :global(#page-sections) {
+      grid-row: 3;
+      grid-column: 2;
+    }
+
+    article {
+      grid-row: 4;
+    }
+  }
+
+  @media (max-width: 860px) and (scripting: none) {
+    .columns > :global(section-menu) {
+      grid-row: 2;
+    }
+
+    .columns :global(#page-sections) {
+      grid-column: 1;
     }
   }
 </style>

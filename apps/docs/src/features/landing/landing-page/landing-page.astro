@@ -1,5 +1,6 @@
 ---
 import Button from '#components/button.astro';
+import CommandTabs from '#components/command-tabs/command-tabs.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import ScriptSwitch from '../script-switch/script-switch.astro';
@@ -22,7 +23,7 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
           everything included.
         </p>
         <div class="actions">
-          <Button href="/start/getting-started" isMain>Get started</Button>
+          <Button href="/start/getting-started" isMain><span data-title>Get started</span></Button>
           <Button href="#limits">Compare libraries</Button>
         </div>
       </div>
@@ -69,8 +70,8 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
       </ul>
     </section>
     <div class="install" data-reveal>
-      <pre tabindex="0"><code>npm install swarupa</code></pre>
-      <Button href="/start/getting-started" isMain>Get started</Button>
+      <CommandTabs command="npm install swarupa" id="install" />
+      <Button href="/start/getting-started" isMain><span data-title>Get started</span></Button>
     </div>
   </landing-page>
 </PageShell>
@@ -189,9 +190,8 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
     margin-top: var(--space-3xl);
   }
 
-  .install pre {
-    padding: 0;
-    font-size: var(--text-xl);
+  .install > :global(command-tabs) {
+    flex: 0 1 26rem;
   }
 
   /* The first screen moves at once, without a script. Its text is visible from the start. */

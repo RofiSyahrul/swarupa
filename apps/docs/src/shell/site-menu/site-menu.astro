@@ -1,6 +1,7 @@
 ---
 import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
+import PanelButton from '#components/panel-button/panel-button.astro';
 import { REPO } from '#lib/links.ts';
 import { SECTIONS } from '#lib/sections.shared.ts';
 import ExternalLink from '../external-link.astro';
@@ -15,15 +16,15 @@ const { path } = Astro.props;
 ---
 
 <site-menu>
-  <button class="control" type="button" aria-expanded="false" aria-controls="main-menu">
+  <PanelButton class="control" controls="main-menu section-menu">
     <Menu class="closed" />
     <X class="opened" />
     <span class="visually-hidden">Menu</span>
-  </button>
-  <nav id="main-menu" aria-label="Main">
+  </PanelButton>
+  <nav id="main-menu" aria-label="Main" tabindex="-1">
     {SECTIONS.map((section) => (
       <a class="section" href={section.path} aria-current={currentOf(section.path, path)}>
-        {section.name}
+        <span data-title>{section.name}</span>
       </a>
     ))}
     <ExternalLink href={REPO}>GitHub</ExternalLink>
@@ -40,15 +41,15 @@ const { path } = Astro.props;
     display: contents;
   }
 
-  button {
+  site-menu :global(button) {
     display: none;
     place-items: center;
     width: var(--target);
     padding: 0;
   }
 
-  button[aria-expanded="false"] > :global(.opened),
-  button[aria-expanded="true"] > :global(.closed) {
+  site-menu :global([aria-expanded="false"] > .opened),
+  site-menu :global([aria-expanded="true"] > .closed) {
     display: none;
   }
 
@@ -73,48 +74,37 @@ const { path } = Astro.props;
   }
 
   @media (max-width: 860px) {
-    button {
+    site-menu :global(button) {
       display: grid;
     }
 
+    /* The first row of the panel. The section menu is below it. */
     nav {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
       display: none;
-      flex-basis: 100%;
-      margin: var(--space-xs) 0 0;
+      padding-inline: var(--space-md);
+      background: var(--color-paper);
+      box-shadow:
+        inset 0 1px var(--color-line),
+        inset 0 -1px var(--color-line);
     }
 
-    button[aria-expanded="true"] + nav {
-      display: block;
-    }
-
-    nav > :global(a) {
-      display: block;
-      border-top: 1px solid var(--color-line);
-    }
-
-    a[aria-current] {
-      box-shadow: none;
-      color: var(--color-accent-strong);
-    }
-
-    a[aria-current]::before {
-      display: inline-block;
-      width: 12px;
-      height: 6px;
-      margin-right: var(--space-xs);
-      background: var(--color-accent);
-      content: "";
-      vertical-align: middle;
+    :global(panel-button:has([aria-expanded="true"])) + nav {
+      display: flex;
     }
   }
 
+  /* The other controls of the header are not there, so the links have space next to the logo. */
   @media (max-width: 860px) and (scripting: none) {
-    button {
-      display: none;
-    }
-
     nav {
-      display: block;
+      position: static;
+      display: flex;
+      gap: var(--space-sm);
+      padding: 0;
+      box-shadow: none;
     }
   }
 </style>

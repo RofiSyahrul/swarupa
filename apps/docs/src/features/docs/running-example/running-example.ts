@@ -1,15 +1,11 @@
-const PLACE = /<doc-example data-name="([^"]+)">([\s\S]*?)<\/doc-example>/g;
 /** The tags at the start of the markup that load the CSS and the script. The site loads these files itself. */
 const LOAD_TAGS = /^(?:<link [^>]*>\s*|<script [^>]*><\/script>\s*)+/;
 
 interface ExampleFile {
   name: string;
-  lang: string;
+  lang: 'ts' | 'html' | 'css';
   code: string;
 }
-
-/** A part of a page: HTML from the Markdown, or an example with the HTML of its name. */
-type PagePart = { html: string } | { name: string; title: string };
 
 /** The files of an example in the sequence of the tabs. A key of `sources` is the path of a file. */
 export function readExample(name: string, sources: Record<string, string>) {
@@ -30,25 +26,3 @@ export function readExample(name: string, sources: Record<string, string>) {
   if (css !== undefined) files.push({ name: `${name}.css`, lang: 'css', code: css });
   return { html: need('index.html').replace(LOAD_TAGS, ''), files };
 }
-
-/** The Markdown plugin leaves a `<doc-example>` where an example must be. */
-export function splitExamples(html: string): PagePart[] {
-  const parts: PagePart[] = [];
-  let end = 0;
-  for (const { 0: place, 1: name = '', 2: title = '', index } of html.matchAll(PLACE)) {
-    parts.push({ html: html.slice(end, index) }, { name, title });
-    end = index + place.length;
-  }
-  parts.push({ html: html.slice(end) });
-  return parts.filter((part) => !('html' in part) || part.html);
-}
-
-/** The addresses of the CSS for the examples on a page. A key of `sheets` is the path of a file. */
-export const stylesOf = (parts: PagePart[], sheets: Record<string, string>) =>
-  Object.entries(sheets)
-    .filter(([path]) =>
-      parts.some(
-        (part) => 'name' in part && path.endsWith(`/examples/${part.name}/${part.name}.css`),
-      ),
-    )
-    .map(([, address]) => address);

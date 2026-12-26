@@ -210,13 +210,21 @@ test.describe('the menu on a phone', () => {
     await expect(cross).toBeVisible();
   });
 
-  test('Escape in the search does not close the menu', async ({ page }) => {
+  test('the search closes the menu', async ({ page }) => {
     await open(page, guide);
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await searchButton(page).click();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    const main = page.getByRole('navigation', { name: 'Main' });
+    for (const openSearch of [
+      () => searchButton(page).click(),
+      () => page.keyboard.press('ControlOrMeta+k'),
+    ]) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await expect(main).toBeVisible();
+      await openSearch();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(main).toBeHidden();
+    }
   });
 
   test('it closes when the reader opens a page', async ({ page }) => {
@@ -318,12 +326,41 @@ test.describe('a navigation', () => {
     await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
   });
 
+  test('the left menu stays in a section, and only its mark moves', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await open(page, api);
+    const menu = page.locator('section-menu');
+    const element = await menu.elementHandle();
+    await menu.evaluate((area) => area.scrollTo(0, 150));
+    await menu.getByRole('link', { name: 'signal()', exact: true }).click();
+    await expect(page).toHaveURL('/api/signals/signal');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('signal()');
+    const marked = menu.locator('a[aria-current]');
+    await expect(marked).toHaveText('signal()');
+    expect(await menu.evaluate((area) => area.scrollTop)).toBe(150);
+    expect(await element?.evaluate((area) => area.isConnected)).toBe(true);
+
+    // The mark goes out of the visible part, so the menu scrolls to it.
+    await menu.evaluate((area) => area.scrollTo(0, 0));
+    await page.getByRole('main').getByRole('link', { name: 'readFromParent()' }).first().click();
+    await expect(marked).toHaveText('readFromParent()');
+    await expect(marked).toBeInViewport({ ratio: 1 });
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Guide' })
+      .click();
+    await expect(page).toHaveURL(guide);
+    await expect(marked).toHaveText('Getting started');
+    expect(await element?.evaluate((area) => area.isConnected)).toBe(false);
+  });
+
   test.describe('with the texts of the links', () => {
     /** The text of the element that has the name of the title, before and after the swap. */
     const watchTitle = (page: Page) =>
       page.evaluate(() => {
         const named = () =>
-          [...document.querySelectorAll<HTMLElement>('a, h1, [data-title]')]
+          [...document.querySelectorAll<HTMLElement>('a, h1, h2, h3, [data-title]')]
             .filter(
               (element) =>
                 element.checkVisibility() &&
@@ -384,17 +421,109 @@ test.describe('a navigation', () => {
       expect(await seenIn(page, 3)).toEqual([['link: define()'], title, title]);
     });
 
-    test('the title does not move to a link outside the screen', async ({ page }) => {
-      const link = page.getByRole('main').getByRole('link', { name: 'define()' });
-      await expect(link).not.toBeInViewport();
-      await page.getByRole('link', { name: 'API', exact: true }).click();
+    test('the title moves back to the link that the reader selected', async ({ page }) => {
+      const main = page.getByRole('navigation', { name: 'Main' });
+      await main.getByRole('link', { name: 'API' }).click();
       await expect(page).toHaveURL(api);
       await watchTitle(page);
       await page.goBack();
       await expect(page).toHaveURL('/');
-      const landing = ['title: The HTML keeps its form.'];
-      expect(await seenIn(page, 3)).toEqual([['title: define()'], landing, landing]);
-      await expect(link).not.toBeInViewport();
+      expect((await seenIn(page, 3))[1]).toEqual(['link: API']);
+
+      // The text and the menu have a link to this page.
+      await page.goto(guide);
+      const menu = page.getByRole('navigation', { name: 'Section' });
+      await menu.getByRole('link', { name: 'Components' }).click();
+      await expect(page).toHaveURL('/guide/components');
+      await watchTitle(page);
+      await page.goBack();
+      await expect(page).toHaveURL(guide);
+      const title = ['title: Components'];
+      expect((await seenIn(page, 3)).slice(0, 2)).toEqual([title, ['link: Components']]);
+    });
+
+    test.describe('on a phone', () => {
+      test.use({ viewport: PHONE });
+
+      test('a link in the panel moves, and the title does not move back to a closed panel', async ({
+        page,
+      }) => {
+        const link = page.getByRole('main').getByRole('link', { name: 'define()' });
+        await expect(link).not.toBeInViewport();
+        await watchTitle(page);
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await page.getByRole('link', { name: 'API', exact: true }).click();
+        await expect(page).toHaveURL(api);
+        const title = ['title: define()'];
+        expect(await seenIn(page, 3)).toEqual([['link: API'], title, title]);
+        await page.goBack();
+        await expect(page).toHaveURL('/');
+        const landing = ['title: The HTML keeps its form.'];
+        expect((await seenIn(page, 6)).slice(3)).toEqual([title, landing, landing]);
+      });
+
+      test('the title does not move to a link that the header covers', async ({ page }) => {
+        const link = page.getByRole('main').getByRole('link', { name: 'define()' });
+        await link.evaluate((element) => scrollBy(0, element.getBoundingClientRect().top - 20));
+        await page.keyboard.press('ControlOrMeta+k');
+        await page.keyboard.type('define');
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(api);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('define()');
+        await watchTitle(page);
+        await page.goBack();
+        await expect(page).toHaveURL('/');
+        expect((await seenIn(page, 3))[1]).toEqual(['title: The HTML keeps its form.']);
+        const { top, bottom } = await link.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return { top: box.top, bottom: box.bottom };
+        });
+        expect(top).toBeGreaterThan(0);
+        expect(bottom).toBeLessThan(60);
+      });
+    });
+
+    for (const viewport of [PHONE, DESKTOP]) {
+      test(`a link in the left menu moves at ${viewport.width} px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(guide);
+        await waitForExample(page, 'save-button');
+        await watchTitle(page);
+        if (viewport === PHONE) await page.getByRole('button', { name: 'Menu' }).click();
+        const menu = page.getByRole('navigation', { name: 'Section' });
+        await menu.getByRole('link', { name: 'Forms' }).click();
+        await expect(page).toHaveURL('/guide/forms');
+        const title = ['title: Forms'];
+        expect(await seenIn(page, 3)).toEqual([['link: Forms'], title, title]);
+      });
+    }
+
+    test('a link to a section of another page moves to its heading', async ({ page }) => {
+      await page.goto(guide);
+      await waitForExample(page, 'save-button');
+      await watchTitle(page);
+      await page.getByRole('contentinfo').getByRole('link', { name: 'Known limits' }).click();
+      await expect(page).toHaveURL('/#limits');
+      expect((await seenIn(page, 3)).slice(0, 2)).toEqual([
+        ['link: Known limits'],
+        ['title: When to use something else'],
+      ]);
+      await page.goBack();
+      await expect(page).toHaveURL(guide);
+      expect((await seenIn(page, 6)).slice(3, 5)).toEqual([
+        ['title: When to use something else'],
+        ['link: Known limits'],
+      ]);
+    });
+
+    test('a link in the same page only scrolls', async ({ page }) => {
+      await watchTitle(page);
+      await page.getByRole('link', { name: 'Compare libraries' }).click();
+      await expect(page).toHaveURL('/#limits');
+      await expect(page.locator('#limits')).toBeInViewport();
+      await page.getByRole('contentinfo').getByRole('link', { name: 'Known limits' }).click();
+      await page.waitForTimeout(200);
+      expect(await seenIn(page, 0)).toEqual([]);
     });
 
     test('"Get started" and a link in a text move too', async ({ page }) => {
@@ -436,11 +565,15 @@ test.describe('a navigation', () => {
       expect(await seenIn(page, 3)).toEqual([['link: Get started'], title, title]);
     });
 
-    test('a link with another text does not move', async ({ page }) => {
+    test('a link with another text moves, and the logo does not', async ({ page }) => {
       await watchTitle(page);
       await page.getByRole('link', { name: 'Guide', exact: true }).click();
       await expect(page).toHaveURL(guide);
-      expect((await seenIn(page, 3))[0]).toEqual(['title: The HTML keeps its form.']);
+      const title = ['title: Getting started'];
+      expect(await seenIn(page, 3)).toEqual([['link: Guide'], title, title]);
+      await page.getByRole('link', { name: 'Swarupa, start page' }).click();
+      await expect(page).toHaveURL('/');
+      expect((await seenIn(page, 6))[3]).toEqual(title);
     });
   });
 
@@ -490,7 +623,11 @@ test.describe('a navigation', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const moved = await movedParts();
     expect(moved).toContain('page-title');
-    expect(moved).toContain('current-page');
+    expect(moved).toContain('page-menu');
+    expect(moved).toContain('page-sections');
+    // The text of the link is visible at the start, and the title at the end.
+    expect(moved).toContain('::view-transition-old(page-title)');
+    expect(moved).toContain('::view-transition-new(page-title)');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await movedParts()).toBe('');
   });

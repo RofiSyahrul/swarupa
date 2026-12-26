@@ -1,4 +1,4 @@
-> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 7 (the example of the landing page is in `examples/`, and the page also shows its real markup).
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md) and [#89](./20261226-89-menus-and-code-colors.md):** decisions 7, 10, 12 and 13. The example of the landing page is in `examples/`, and the page also shows its real markup. The text of each link moves, also with other words than the title. Without JavaScript, the lists are in the page, and sticky links go to them. Shiki replaces Prism.
 
 # A reader can move through the site and search it
 

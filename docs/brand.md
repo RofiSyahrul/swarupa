@@ -31,17 +31,27 @@ The CSS variables in [`design/tokens.css`](design/tokens.css) are the source of 
 | Background of the page, and of the logo | `--color-paper` | `#f7f6f5` | `#191715` |
 | Background of panels, fields and buttons | `--color-surface` | `#fdfcfb` | `#22201d` |
 | Background of the bar of a panel, and of notes | `--color-tint` | `#efe7df` | `#2e2924` |
-| Text, and the hyphen and name of the logo | `--color-ink` | `#1d1a18` | `#f2efec` |
-| Text of less importance | `--color-muted` | `#625a53` | `#b0a79f` |
+| Text, variables in code, and the hyphen and name of the logo | `--color-ink` | `#1d1a18` | `#f2efec` |
+| Text of less importance, comments and punctuation in code | `--color-muted` | `#625a53` | `#b0a79f` |
 | Lines between parts of a page | `--color-line` | `#cbbfb3` | `#4a423b` |
 | Edges of fields | `--color-control` | `#6f6257` | `#a0958a` |
-| Sandalwood: letters of the logo, main button, edges of buttons, code | `--color-accent` | `#86644a` | `#cda988` |
+| Sandalwood: letters of the logo, main button, edges of buttons, strings in code | `--color-accent` | `#86644a` | `#cda988` |
 | Links, text of buttons, main button under the pointer | `--color-accent-strong` | `#694b35` | `#e2c3a6` |
 | Text on sandalwood | `--color-on-accent` | `#fdfcfb` | `#191715` |
 | Icon of the theme button: the sun, and the moon | `--color-theme` | `#a35200` | `#a9bdf0` |
-| Errors | `--color-error` | `#a3231b` | `#ff9d90` |
+| Errors, and a bracket without its partner in code | `--color-error` | `#a3231b` | `#ff9d90` |
+| Keywords and tags in code | `--color-code-keyword` | `#3b559c` | `#a9bdf0` |
+| Functions in code | `--color-code-function` | `#22695a` | `#86cdb8` |
+| Types in code | `--color-code-type` | `#6b489c` | `#cbb2f2` |
+| Numbers in code | `--color-code-number` | `#a35200` | `#f0b36b` |
+| Parameters in code | `--color-code-parameter` | `#9a3560` | `#f2a7c3` |
+| Properties and attributes in code | `--color-code-property` | `#55651f` | `#c3cf8c` |
+| Brackets in code, depth 1 | `--color-code-bracket-first` | `#8f5a00` | `#eac06b` |
+| Brackets in code, depth 2 | `--color-code-bracket-second` | `#8a3f9a` | `#e0a3ec` |
+| Brackets in code, depth 3 | `--color-code-bracket-third` | `#1f6699` | `#86c5ef` |
 
 - Use sandalwood for the things that a reader can click, and for small details.
+- The colors of code are only for code samples, on the background of a panel. Tags are also bold. The three colors of the brackets repeat.
 - Use red for errors only. Add an icon and a text, because color is not sufficient.
 - Text has a contrast of 4.5:1 or more.
 - The edge of a control has a contrast of 3:1 or more. WCAG 2.2 AA requires these two values.

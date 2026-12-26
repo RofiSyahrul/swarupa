@@ -2,6 +2,16 @@ import cloudflare from '@astrojs/cloudflare';
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
+import { CODE_STYLE } from './src/lib/code-style.ts';
+
+const build = {
+  format: 'file',
+  assets: '_astro',
+  // A strict Content-Security-Policy permits no inline style and no inline script.
+  inlineStylesheets: 'never',
+} as const;
+/** The names of the files in the browser do not show the names of the source files. */
+const ASSET_NAMES = `${build.assets}/[ext]/[hash].[ext]`;
 
 export default defineConfig({
   // The canonical addresses and the social images need the full address. `astro:env` does not work here.
@@ -13,13 +23,30 @@ export default defineConfig({
     // The social images use fonts and sharp, which do not run in the Worker.
     prerenderEnvironment: 'node',
   }),
-  // A strict Content-Security-Policy permits no inline style and no inline script.
-  build: { format: 'file', inlineStylesheets: 'never' },
-  markdown: { syntaxHighlight: 'prism', processor: satteri({ hastPlugins }) },
+  build,
+  markdown: {
+    syntaxHighlight: 'shiki',
+    shikiConfig: CODE_STYLE,
+    processor: satteri({ hastPlugins }),
+  },
   vite: {
-    build: { assetsInlineLimit: 0 },
-    // Prism loads its languages with require(), which does not work in a bundle.
-    environments: { prerender: { resolve: { external: ['prismjs'] } } },
+    build: {
+      assetsInlineLimit: 0,
+      rolldownOptions: { output: { assetFileNames: ASSET_NAMES } },
+    },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              entryFileNames: `${build.assets}/js/_[hash].js`,
+              chunkFileNames: `${build.assets}/js/c_[hash].js`,
+              assetFileNames: ASSET_NAMES,
+            },
+          },
+        },
+      },
+    },
     plugins: [
       {
         // Vite preloads the library for the script of an example, but the page has it already.

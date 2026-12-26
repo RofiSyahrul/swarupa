@@ -42,7 +42,8 @@ These rules are for each folder in `apps/`.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
 - Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
-- Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files. `src/browser-code.test.ts` checks this.
+- Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files.
+- Put code that uses Swarupa or the DOM, and that two scripts share, in `<name>.browser.ts`. Only `.client.ts` files, other browser files and tests import it. `src/browser-code.test.ts` checks the imports of both kinds.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
@@ -52,6 +53,8 @@ These rules are for each folder in `apps/`.
 - Take an icon from Lucide, by its own path. A link to another site opens in a new tab, and its name says so.
 - Show no motion to a reader who prefers less motion. Do not hide content in the HTML or CSS to animate it later.
 - Make each page useful without JavaScript. Hide a control that cannot work with `@media (scripting: none)`.
+- Write each command in `docs/site/` for npm, in a code block with the language `sh`. The site adds the tabs for pnpm and yarn. A command that it cannot change is an error in the build.
+- If a link to another page of the site has an icon or a background, put its text in an element with `data-title`. Only this text moves to the title of the new page.
 
 ## Tests
 

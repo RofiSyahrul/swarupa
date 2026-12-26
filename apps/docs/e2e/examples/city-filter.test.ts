@@ -1,6 +1,8 @@
-import { expect, open, test } from '../site.ts';
+import { DESKTOP, expect, open, test } from '../site.ts';
 
 test('a keyboard can scroll the list of cities', async ({ page }) => {
+  // The full list must be on the screen. Below it, the last city is not visible at the end of the list.
+  await page.setViewportSize(DESKTOP);
   await open(page, '/');
   const list = page.getByRole('list', { name: 'Cities' });
   await list.focus();

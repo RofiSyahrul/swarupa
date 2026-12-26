@@ -39,6 +39,16 @@
   --color-theme: light-dark(#a35200, #a9bdf0);
   --color-error: light-dark(#a3231b, #ff9d90);
 
+  --color-code-keyword: light-dark(#3b559c, #a9bdf0);
+  --color-code-function: light-dark(#22695a, #86cdb8);
+  --color-code-type: light-dark(#6b489c, #cbb2f2);
+  --color-code-number: light-dark(#a35200, #f0b36b);
+  --color-code-parameter: light-dark(#9a3560, #f2a7c3);
+  --color-code-property: light-dark(#55651f, #c3cf8c);
+  --color-code-bracket-first: light-dark(#8f5a00, #eac06b);
+  --color-code-bracket-second: light-dark(#8a3f9a, #e0a3ec);
+  --color-code-bracket-third: light-dark(#1f6699, #86c5ef);
+
   --font-display: "Red Hat Display", sans-serif;
   --font-text: "Red Hat Text", sans-serif;
   --font-code: "Red Hat Mono", monospace;
@@ -61,6 +71,7 @@
   --space-3xl: 96px;
 
   --radius: 4px;
+  --shadow-header: 0 1px var(--color-line), 0 8px 16px -8px light-dark(#1d1a1833, #000000b3);
   --target: 44px;
 }
 

@@ -30,7 +30,13 @@ The configs here are for scripts with the name `<name>.client.ts` next to `<name
 
 ## ESLint
 
-Put this in `eslint.config.js`. ESLint needs `typescript-eslint` to read TypeScript, so install both: `npm install --save-dev eslint typescript-eslint`.
+ESLint needs `typescript-eslint` to read TypeScript, so install both:
+
+```sh
+npm install --save-dev eslint typescript-eslint
+```
+
+Put this in `eslint.config.js`:
 
 ```js
 import swarupa from 'swarupa-lint';

@@ -134,7 +134,11 @@ The examples of this site are in TypeScript. For a CDN, remove the types and imp
    </html>
    ```
 
-5. Run `npx astro dev`, and open the address that it shows.
+5. Start Astro, and open the address that it shows:
+
+   ```sh
+   npx astro dev
+   ```
 
 A larger component is in [`examples/city-filter`](../../../examples/city-filter/). The server and the script use the same filter there, so the form also works without JavaScript. The start page of this site runs it.
 

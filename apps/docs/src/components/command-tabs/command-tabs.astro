@@ -1,0 +1,123 @@
+---
+import { Code } from 'astro:components';
+import { CODE_STYLE } from '#lib/code-style.ts';
+import { convertCommands, MANAGERS } from './command-tabs.ts';
+
+interface Props {
+  /** One line of npm commands or more. */
+  command: string;
+  /** The start of each id. It is unique on the page. */
+  id: string;
+}
+
+const { command, id } = Astro.props;
+const commands = convertCommands(command);
+---
+
+<command-tabs>
+  <div class="tabs" role="tablist" aria-label="Package manager">
+    {MANAGERS.map((manager, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${id}-tab-${manager}`}
+        aria-controls={`${id}-panel-${manager}`}
+        aria-selected={String(index === 0)}
+        tabindex={index === 0 ? 0 : -1}
+        data-manager={manager}
+      >
+        {manager}
+      </button>
+    ))}
+  </div>
+  {MANAGERS.map((manager, index) => (
+    <div
+      class:list={['panel', { 'is-selected': index === 0 }]}
+      role="tabpanel"
+      id={`${id}-panel-${manager}`}
+      aria-label={manager}
+      tabindex="0"
+    >
+      <p>{manager}</p>
+      <Code lang="sh" code={commands[manager]} {...CODE_STYLE} />
+    </div>
+  ))}
+</command-tabs>
+
+<script>
+  import './command-tabs.client.ts';
+</script>
+
+<style>
+  command-tabs {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .tabs {
+    display: flex;
+    gap: var(--space-lg);
+    padding-inline: var(--space-md);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-tint);
+  }
+
+  button {
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-strong);
+    font: var(--text-sm) var(--font-code);
+  }
+
+  [aria-selected="true"] {
+    box-shadow: inset 0 -4px var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .panel {
+    overflow-x: auto;
+  }
+
+  .panel:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* The panel around it scrolls, because a keyboard can reach the panel. */
+  .panel > :global(pre) {
+    width: max-content;
+    overflow: visible;
+  }
+
+  p {
+    display: none;
+    padding: var(--space-md) var(--space-md) 0;
+    font: 500 var(--text-sm) / 1.4 var(--font-code);
+  }
+
+  /* Without a script, the reader sees all commands, and no tabs. */
+  @media not (scripting: none) {
+    .panel:not(.is-selected) {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .tabs {
+      display: none;
+    }
+
+    p {
+      display: block;
+    }
+
+    .panel + .panel {
+      border-top: 1px solid var(--color-line);
+    }
+  }
+</style>

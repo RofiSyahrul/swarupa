@@ -23,6 +23,15 @@ const TEXT = {
   'accent-strong': ['paper', 'surface', 'tint'],
   'on-accent': ['accent', 'accent-strong'],
   error: ['paper', 'surface'],
+  'code-keyword': ['surface'],
+  'code-function': ['surface'],
+  'code-type': ['surface'],
+  'code-number': ['surface'],
+  'code-parameter': ['surface'],
+  'code-property': ['surface'],
+  'code-bracket-first': ['surface'],
+  'code-bracket-second': ['surface'],
+  'code-bracket-third': ['surface'],
 };
 const EDGES = {
   ink: ['paper', 'surface', 'tint'],

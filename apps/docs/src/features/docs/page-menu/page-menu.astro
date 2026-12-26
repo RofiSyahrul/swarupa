@@ -1,0 +1,305 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import type { MarkdownHeading } from 'astro';
+import PanelButton from '#components/panel-button/panel-button.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
+const hasSections = headings.length > 0;
+---
+
+<page-menu class:list={{ 'has-sections': hasSections }}>
+  <p>
+    <a class="pages" href="#section-menu">Pages</a>
+    {hasSections && <a href="#page-sections">On this page</a>}
+  </p>
+  {hasSections && (
+    <>
+      <PanelButton controls="page-sections">
+        On this page <span class="current" />
+        <ChevronDown />
+      </PanelButton>
+      <nav id="page-sections" tabindex="-1" aria-labelledby="page-menu-title">
+        <h2 id="page-menu-title">On this page</h2>
+        <ul>
+          {headings.map(({ slug, text }) => (
+            <li>
+              <a href={`#${slug}`}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  )}
+</page-menu>
+
+<script>
+  import './page-menu.client.ts';
+</script>
+
+<style>
+  page-menu {
+    position: sticky;
+    top: var(--menu-top);
+    display: block;
+    align-self: start;
+    font-size: var(--text-sm);
+    view-transition-name: page-menu;
+  }
+
+  p,
+  page-menu > :global(panel-button) {
+    display: none;
+  }
+
+  nav {
+    max-height: calc(100dvh - var(--menu-top));
+    padding-block: var(--space-xl) var(--space-md);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  nav:focus {
+    outline: none;
+  }
+
+  /* These parts are sticky, or scroll in the list, where no header covers them. */
+  page-menu > :global(panel-button),
+  nav > * {
+    --scroll-distance: 0px;
+  }
+
+  h2 {
+    margin-bottom: var(--space-2xs);
+    padding-left: var(--space-sm);
+    font: 600 var(--text-sm) / 1.5 var(--font-text);
+    letter-spacing: 0;
+  }
+
+  /* The title of the menu stays, and only its list changes. */
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: "";
+    view-transition-name: page-sections;
+  }
+
+  li a {
+    display: block;
+    padding: var(--space-2xs) var(--space-sm);
+    color: var(--color-muted);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  li a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  li a[aria-current] {
+    box-shadow: inset 3px 0 var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* The bar below the header. Its list opens over the text. */
+  @media (max-width: 1080px) {
+    page-menu {
+      top: var(--header-height);
+      z-index: 1;
+      height: var(--target);
+      margin-inline: calc(var(--space-xl) * -1);
+      background: var(--color-paper);
+      box-shadow: inset 0 -1px var(--color-line);
+      transition: transform 200ms ease-out;
+    }
+
+    page-menu:not(.has-sections) {
+      display: none;
+    }
+
+    /* It goes away together with the header. */
+    :global(body:has(site-header.is-away)) page-menu {
+      transform: translateY(calc(-100% - var(--header-height)));
+    }
+
+    page-menu > :global(panel-button) {
+      display: contents;
+    }
+
+    page-menu :global(button) {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding-inline: var(--space-xl);
+      border: 0;
+      background: none;
+      color: var(--color-muted);
+    }
+
+    page-menu :global(button:focus-visible) {
+      outline-offset: -2px;
+    }
+
+    page-menu :global(button > .lucide) {
+      margin-left: auto;
+    }
+
+    page-menu :global([aria-expanded="true"] > .lucide) {
+      transform: rotate(180deg);
+    }
+
+    .current {
+      overflow: hidden;
+      color: var(--color-ink);
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    nav {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      padding: var(--space-xs) calc(var(--space-xl) - var(--space-sm));
+      background: var(--color-paper);
+      box-shadow: var(--shadow-header);
+    }
+
+    :global(panel-button:has([aria-expanded="true"])) + nav {
+      display: block;
+    }
+
+    /* The button has this text. */
+    h2 {
+      display: none;
+    }
+
+    li a {
+      padding-block: var(--space-xs);
+    }
+  }
+
+  @media (max-width: 860px) {
+    page-menu {
+      margin-inline: calc(var(--space-md) * -1);
+    }
+
+    page-menu :global(button) {
+      padding-inline: var(--space-md);
+    }
+
+    nav {
+      padding-inline: var(--space-2xs);
+    }
+  }
+
+  /* Without a script, the bar has links to the lists, and the lists are above the text. */
+  @media (max-width: 1080px) and (scripting: none) {
+    page-menu {
+      display: contents;
+    }
+
+    page-menu > :global(panel-button) {
+      display: none;
+    }
+
+    p {
+      position: sticky;
+      top: var(--header-height);
+      z-index: 1;
+      display: flex;
+      grid-row: 1 / span 4;
+      grid-column: 1 / -1;
+      gap: var(--space-lg);
+      align-self: start;
+      height: var(--target);
+      margin-inline: calc(var(--space-xl) * -1);
+      padding-inline: var(--space-xl);
+      background: var(--color-paper);
+      box-shadow: inset 0 -1px var(--color-line);
+      line-height: var(--target);
+    }
+
+    .pages {
+      display: none;
+    }
+
+    page-menu:not(.has-sections) p {
+      display: none;
+    }
+
+    nav {
+      position: static;
+      display: block;
+      max-height: none;
+      padding: var(--space-md) 0 0;
+      box-shadow: none;
+    }
+
+    h2 {
+      display: block;
+      padding-left: 0;
+    }
+
+    li a {
+      padding-inline: 0;
+    }
+  }
+
+  @media (max-width: 860px) and (scripting: none) {
+    p,
+    page-menu:not(.has-sections) p {
+      display: flex;
+      margin-inline: calc(var(--space-md) * -1);
+      padding-inline: var(--space-md);
+    }
+
+    .pages {
+      display: inline;
+    }
+  }
+
+  @media (scripting: none) and (max-height: 479px) {
+    p {
+      position: static;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    page-menu {
+      transition: none;
+    }
+  }
+
+  @media print {
+    page-menu {
+      position: static;
+      transform: none;
+    }
+
+    nav {
+      max-height: none;
+    }
+  }
+
+  /* The bar has only a button, or links that do not work on paper. */
+  @media print and (max-width: 1080px) {
+    page-menu {
+      display: none;
+    }
+  }
+</style>

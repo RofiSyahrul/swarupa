@@ -94,8 +94,6 @@ define('site-search', ({ get, queryAll }) => {
     queryAll('.results a')[0]?.click();
   });
   on(dialog, 'keydown', (event) => {
-    // The menu also listens to this key.
-    if (event.key === 'Escape') event.stopPropagation();
     const step = STEPS[event.key];
     if (!step) return;
     const stops: HTMLElement[] = [input, ...queryAll('.results a')];

@@ -1,0 +1,379 @@
+import type { Page } from '@playwright/test';
+import { DESKTOP, expect, open, PHONE, test } from './site.ts';
+
+const TABLET = { width: 1000, height: 800 };
+/** A long page with more sections than fit on a low screen. */
+const LONG = '/api/page/each';
+
+const header = (page: Page) => page.locator('site-header');
+const bar = (page: Page) => page.locator('page-menu');
+const barButton = (page: Page) => page.getByRole('button', { name: 'On this page' });
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
+const sections = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+const pages = (page: Page) => page.getByRole('navigation', { name: 'Section' });
+
+const scrollPageTo = (page: Page, top: number) => page.evaluate((y) => scrollTo(0, y), top);
+const scrollToEnd = (page: Page) => scrollPageTo(page, 1e6);
+const topOf = async (page: Page, selector: string) =>
+  page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().top));
+/** The height that the header and the bar cover. */
+const coveredBy = (width: number) => (width > 1080 ? 76 : width > 860 ? 120 : 104);
+
+for (const viewport of [PHONE, TABLET, DESKTOP]) {
+  test.describe(`at ${viewport.width} px`, () => {
+    test.use({ viewport });
+    const isWide = viewport.width > 1080;
+
+    test('the header stays at the top, and gets a shadow after the reader scrolls', async ({
+      page,
+    }) => {
+      await open(page, LONG);
+      await expect(header(page)).toHaveCSS('box-shadow', 'none');
+      await scrollToEnd(page);
+      await expect(header(page)).not.toHaveCSS('box-shadow', 'none');
+      const box = await header(page).boundingBox();
+      expect(box).toEqual({
+        x: 0,
+        y: 0,
+        width: viewport.width,
+        height: viewport.width > 860 ? 76 : 60,
+      });
+      await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeInViewport();
+      await scrollPageTo(page, 0);
+      await expect(header(page)).toHaveCSS('box-shadow', 'none');
+    });
+
+    test('a link to a section puts its heading below the header and the bar', async ({ page }) => {
+      await open(page, LONG);
+      const names = await page.locator('page-menu li a').allTextContents();
+      expect(names.length).toBeGreaterThan(3);
+      for (let index = 0; index < names.length; index++) {
+        if (!isWide) await barButton(page).click();
+        const link = page
+          .getByRole('navigation', { name: 'On this page' })
+          .getByRole('link')
+          .nth(index);
+        await link.click();
+        // The panel is closed now, so its links have no role.
+        const current = page.locator('page-menu li a[aria-current]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveText(names[index] ?? '');
+        const id = (await current.getAttribute('href')) ?? '';
+        expect(await topOf(page, id)).toBeGreaterThanOrEqual(coveredBy(viewport.width));
+        await expect(page.locator(id)).toBeInViewport();
+      }
+    });
+
+    test('an address with a section opens below the header and the bar', async ({ page }) => {
+      await open(page, `${LONG}#example`);
+      await expect.poll(() => topOf(page, '#example')).toBe(coveredBy(viewport.width) + 16);
+    });
+
+    test('an element that gets the focus is not behind the header or the bar', async ({ page }) => {
+      await open(page, LONG);
+      const stops = page.locator('article :is(a[href], button, input, [tabindex="0"]):visible');
+      await scrollToEnd(page);
+      await stops.last().focus();
+      /** The place of the element with the focus, or undefined outside the text. */
+      const bottomOfFocus = () =>
+        page.evaluate(() => {
+          const { activeElement } = document;
+          if (!activeElement?.closest('article')) return undefined;
+          return activeElement.getBoundingClientRect().bottom;
+        });
+      const count = await stops.count();
+      for (let step = 1; step < count; step++) {
+        await page.keyboard.press('Shift+Tab');
+        if ((await bottomOfFocus()) === undefined) break;
+        // WebKit on Linux can scroll a moment after the focus moved.
+        await expect.poll(bottomOfFocus).toBeGreaterThan(coveredBy(viewport.width));
+      }
+    });
+
+    test('the marked section follows the reader', async ({ page }) => {
+      await open(page, LONG);
+      const current = page.locator('page-menu li a[aria-current]');
+      await expect(current).toHaveCount(0);
+      const place = await topOf(page, '#the-html');
+      await scrollPageTo(page, place - coveredBy(viewport.width) - 16);
+      await expect(current).toHaveText('The HTML');
+      if (!isWide) await expect(barButton(page)).toHaveText(/^\s*On this page\s+The HTML\s*$/);
+      await scrollToEnd(page);
+      await expect(current).toHaveText('Limits');
+    });
+  });
+}
+
+test.describe('on a wide screen', () => {
+  test('both menus stay visible, and a long list scrolls in its own area', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await open(page, LONG);
+    await scrollToEnd(page);
+    const link = pages(page).getByRole('link', { name: 'each()' });
+    await expect(link).toBeInViewport();
+    expect(await topOf(page, 'section-menu')).toBeLessThanOrEqual(76);
+    const top = await page.evaluate(() => scrollY);
+    const last = pages(page).getByRole('link', { name: 'readFromParent()' });
+    await expect(last).not.toBeInViewport();
+    await page.mouse.move(240, 300);
+    await page.mouse.wheel(0, 2000);
+    await expect(last).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    await expect(sections(page).getByRole('link', { name: 'Limits' })).toBeInViewport();
+  });
+
+  test('the areas that scroll have a scrollbar in the colors of the site', async ({ page }) => {
+    for (const [colorScheme, color] of [
+      ['light', 'rgb(111, 98, 87)'],
+      ['dark', 'rgb(160, 149, 138)'],
+    ] as const) {
+      await page.emulateMedia({ colorScheme });
+      await open(page, LONG);
+      const isSupported = await page.evaluate(() => CSS.supports('scrollbar-color', 'red blue'));
+      test.skip(!isSupported, 'This browser shows its normal scrollbar');
+      for (const area of ['html', 'section-menu', '#page-sections', 'article pre', 'dialog']) {
+        const value = await page
+          .locator(area)
+          .first()
+          .evaluate((element) => getComputedStyle(element).scrollbarColor);
+        expect(value, area).toContain(color);
+      }
+    }
+  });
+});
+
+test.describe('the bar of the sections', () => {
+  for (const viewport of [PHONE, TABLET]) {
+    test(`it is 44 px high at ${viewport.width} px, and its list lies over the text`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page, LONG);
+      await scrollPageTo(page, 1200);
+      const top = coveredBy(viewport.width) - 44;
+      await expect.poll(async () => (await bar(page).boundingBox())?.y).toBe(top);
+      expect(await bar(page).boundingBox()).toMatchObject({ width: viewport.width, height: 44 });
+
+      const place = await topOf(page, 'h1');
+      await expect(sections(page)).toBeHidden();
+      await barButton(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(sections(page)).toBeVisible();
+      expect(await topOf(page, 'h1')).toBe(place);
+      expect(await topOf(page, '#page-sections')).toBe(top + 44);
+
+      // Safari moves to links with the Tab key only with a setting of macOS.
+      await sections(page).getByRole('link').first().focus();
+      await expect(sections(page)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(sections(page)).toBeHidden();
+      await expect(barButton(page)).toBeFocused();
+    });
+  }
+
+  test('a long list scrolls in its panel', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 300 });
+    await open(page, LONG);
+    await barButton(page).click();
+    const last = sections(page).getByRole('link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+});
+
+test.describe('the panels on a phone', () => {
+  test.use({ viewport: PHONE });
+
+  test('the menu opens below the header at each scroll position', async ({ page }) => {
+    await open(page, LONG);
+    await scrollToEnd(page);
+    await menuButton(page).click();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
+    await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
+    expect(await topOf(page, '#main-menu')).toBe(60);
+    expect(await topOf(page, '#section-menu')).toBe(104);
+
+    await page.setViewportSize({ width: 390, height: 400 });
+    const last = pages(page).getByRole('link', { name: 'readFromParent()' });
+    const top = await page.evaluate(() => scrollY);
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+  });
+
+  test('only one is open, and a click outside closes it', async ({ page }) => {
+    await open(page, LONG);
+    await scrollPageTo(page, 600);
+    await menuButton(page).click();
+    await expect(pages(page)).toBeVisible();
+    // The panel covers the bar, so only a keyboard reaches its button.
+    await barButton(page).focus();
+    await expect(pages(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(sections(page)).toBeVisible();
+    await menuButton(page).click();
+    await expect(pages(page)).toBeVisible();
+    await expect(sections(page)).toBeHidden();
+    await menuButton(page).click();
+    await expect(pages(page)).toBeHidden();
+
+    await barButton(page).click();
+    await expect(sections(page)).toBeVisible();
+    await page.mouse.click(200, 800);
+    await expect(sections(page)).toBeHidden();
+  });
+
+  test('the button of the bar closes its panel, also after a press in the panel', async ({
+    page,
+  }) => {
+    await open(page, LONG);
+    await barButton(page).click();
+    await page.mouse.click(380, 107);
+    await expect(sections(page)).toBeVisible();
+    await barButton(page).click();
+    await expect(sections(page)).toBeHidden();
+  });
+
+  test('a press on a heading of the panel does not close it', async ({ page }) => {
+    await open(page, LONG);
+    await menuButton(page).click();
+    await pages(page).getByRole('heading', { name: 'Setup' }).click();
+    await expect(pages(page)).toBeVisible();
+  });
+
+  test('a link to a section closes the panel', async ({ page }) => {
+    await open(page, LONG);
+    await barButton(page).click();
+    await sections(page).getByRole('link', { name: 'Example' }).click();
+    await expect(sections(page)).toBeHidden();
+    await expect(page).toHaveURL(`${LONG}#example`);
+  });
+});
+
+test.describe('on a low screen', () => {
+  for (const width of [390, 1000]) {
+    test(`the header and the bar go away at ${width} px, and come back`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 400 });
+      await open(page, LONG);
+      await page.mouse.move(width - 100, 300);
+      await page.mouse.wheel(0, 700);
+      await expect(header(page)).not.toBeInViewport();
+      await expect(bar(page)).not.toBeInViewport();
+      // The left menu gets the space of the header.
+      if (width > 860) await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+      await page.mouse.wheel(0, -100);
+      await expect(header(page)).toBeInViewport({ ratio: 1 });
+      await expect(bar(page)).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test('the header does not move for a reader who prefers less motion', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    for (const [reducedMotion, duration] of [
+      ['no-preference', '0.2s'],
+      ['reduce', '0s'],
+    ] as const) {
+      await page.emulateMedia({ reducedMotion });
+      await open(page, LONG);
+      await expect(header(page)).toHaveCSS('transition-duration', duration);
+      await expect(bar(page)).toHaveCSS('transition-duration', duration);
+    }
+  });
+
+  test('the header stays while a panel is open or while it has the focus', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    await open(page, LONG);
+    await scrollPageTo(page, 300);
+    await scrollPageTo(page, 250);
+    await barButton(page).click();
+    await scrollPageTo(page, 900);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+    await expect(header(page)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await scrollPageTo(page, 1200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(1200);
+    await expect(header(page)).toBeInViewport({ ratio: 1 });
+
+    await page.mouse.click(200, 390);
+    await scrollPageTo(page, 1500);
+    await expect(header(page)).not.toBeInViewport();
+    await menuButton(page).focus();
+    await expect(header(page)).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test('nothing is sticky on paper', async ({ page }) => {
+  for (const viewport of [PHONE, TABLET, DESKTOP]) {
+    await page.setViewportSize(viewport);
+    await open(page, LONG);
+    await page.emulateMedia({ media: 'print' });
+    await expect(barButton(page)).toBeHidden();
+    const sticky = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((element) => ['sticky', 'fixed'].includes(getComputedStyle(element).position))
+        .filter((element) => element.checkVisibility())
+        .map(({ localName }) => localName),
+    );
+    expect(sticky).toEqual([]);
+    await page.emulateMedia({ media: 'screen' });
+  }
+});
+
+test('a page without a list of sections has no bar', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  for (const path of ['/', '/404']) {
+    await open(page, path);
+    await expect(bar(page)).toHaveCount(0);
+  }
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const width of [320, 390, 1000]) {
+    test(`the lists are above the text at ${width} px, and the bar has links to them`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(LONG);
+      const title = await topOf(page, 'h1');
+      await expect(pages(page)).toBeVisible();
+      await expect(sections(page)).toBeVisible();
+      const box = await sections(page).boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(title);
+      await expect(page.getByRole('button', { name: 'On this page' })).toBeHidden();
+
+      await page.locator('h2#limits').scrollIntoViewIfNeeded();
+      expect((await header(page).boundingBox())?.y).toBe(0);
+      expect((await header(page).boundingBox())?.height).toBe(width > 860 ? 76 : 60);
+      const guide = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Guide' });
+      await expect(guide).toBeInViewport({ ratio: 1 });
+      await expect(sections(page)).not.toBeInViewport();
+      await page.getByRole('link', { name: 'On this page' }).click();
+      await expect(sections(page).getByRole('link', { name: 'Parameters' })).toBeInViewport();
+      if (width > 860) return;
+      await page.getByRole('link', { name: 'Pages', exact: true }).click();
+      await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
+    });
+  }
+
+  test('both lists are sticky on a wide screen, and the header has its line', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto(LONG);
+    await page.locator('h2#limits').scrollIntoViewIfNeeded();
+    await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
+    await expect(sections(page)).toBeInViewport();
+    await expect(header(page)).not.toHaveCSS('box-shadow', 'none');
+  });
+
+  test('nothing is sticky on a low screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    await page.goto(LONG);
+    await page.locator('h2#limits').scrollIntoViewIfNeeded();
+    await expect(header(page)).not.toBeInViewport();
+    await expect(page.locator('page-menu p')).not.toBeInViewport();
+  });
+});
