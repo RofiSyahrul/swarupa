@@ -74,16 +74,19 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
       const stops = page.locator('article :is(a[href], button, input, [tabindex="0"]):visible');
       await scrollToEnd(page);
       await stops.last().focus();
-      const count = await stops.count();
-      for (let step = 1; step < count; step++) {
-        await page.keyboard.press('Shift+Tab');
-        const top = await page.evaluate(() => {
+      /** The place of the element with the focus, or undefined outside the text. */
+      const bottomOfFocus = () =>
+        page.evaluate(() => {
           const { activeElement } = document;
           if (!activeElement?.closest('article')) return undefined;
           return activeElement.getBoundingClientRect().bottom;
         });
-        if (top === undefined) break;
-        expect(top).toBeGreaterThan(coveredBy(viewport.width));
+      const count = await stops.count();
+      for (let step = 1; step < count; step++) {
+        await page.keyboard.press('Shift+Tab');
+        if ((await bottomOfFocus()) === undefined) break;
+        // WebKit on Linux can scroll a moment after the focus moved.
+        await expect.poll(bottomOfFocus).toBeGreaterThan(coveredBy(viewport.width));
       }
     });
 
