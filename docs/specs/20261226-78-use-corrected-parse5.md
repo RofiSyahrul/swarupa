@@ -12,7 +12,7 @@ The user skipped both gates. The agent made all these decisions, and the user di
 1. **An override in `pnpm-workspace.yaml` corrects the version.** On 26 December 2026, no version of `@lit-labs/ssr` permits `parse5` 8.
 2. **The override names the two packages that need `parse5` 7: `@lit-labs/ssr` and `@parse5/tools`.** `@arethetypeswrong/cli` thus keeps its versions 5.1.1 and 6.0.1, which the advisory does not include.
 3. **The override permits `^8.1.1`, and not only 8.1.1.** A later correction in version 8 then needs no change of the override.
-4. **A comment at the override says when to remove it.** This is when `@lit-labs/ssr` permits `parse5` 8.1.1 or later.
+4. **A comment at the override says when to remove it.** Each line goes away when its package permits `parse5` 8.1.1 or later.
 5. **The comparison of the HTML is a check by hand, and not a new test.** A saved copy of the HTML would fail after each normal update of Lit. `html.test.ts` already checks the structure.
 
 ## Out of scope
