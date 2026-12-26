@@ -6,7 +6,7 @@ import smallFavicon from '@brand/favicon-32.png?url';
 import displayFont from '@design/fonts/red-hat-display.woff2?url';
 import textFont from '@design/fonts/red-hat-text.woff2?url';
 import SiteFooter from '../site-footer.astro';
-import SiteHeader from '../site-header.astro';
+import SiteHeader from '../site-header/site-header.astro';
 import ThemeScript from '../theme-script/theme-script.astro';
 import { metaOf, type PageInfo } from './page-shell.ts';
 
@@ -70,8 +70,51 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
 </html>
 
 <style is:global>
+  /* The header and the bar of the sections cover `--sticky-height` of the screen. */
+  :root {
+    --header-height: 76px;
+    --bar-height: 0px;
+    --sticky-height: calc(var(--header-height) + var(--bar-height));
+
+    --scroll-distance: calc(var(--sticky-height) + var(--space-md));
+
+    scrollbar-color: var(--color-control) transparent;
+  }
+
+  @media (max-width: 1080px) {
+    :root:has(page-menu.has-sections) {
+      --bar-height: var(--target);
+    }
+  }
+
+  @media (max-width: 860px) {
+    :root {
+      --header-height: 60px;
+    }
+  }
+
+  @media (max-width: 860px) and (scripting: none) {
+    :root:has(page-menu) {
+      --bar-height: var(--target);
+    }
+  }
+
+  @media (scripting: none) and (max-height: 479px) {
+    :root {
+      --scroll-distance: var(--space-md);
+    }
+  }
+
   * {
     box-sizing: border-box;
+  }
+
+  /*
+   * A heading or a control that the browser scrolls to is then not behind the header. With
+   * `scroll-padding` on the page, a control in the header also scrolls the page when it gets the focus.
+   */
+  main * {
+    scroll-margin-top: var(--scroll-distance);
   }
 
   body {
@@ -268,7 +311,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   }
 
   /* The search makes the page behind it dim. The page then goes away in this form, in one piece. */
-  body:has(dialog[open]) :is(#content, #content *) {
+  body:has(dialog[open]) :is(site-header, #content, #content *) {
     view-transition-name: none;
   }
 
@@ -289,7 +332,7 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     position: absolute;
     top: var(--space-xs);
     left: var(--space-md);
-    z-index: 1;
+    z-index: 2;
     padding: var(--space-xs) var(--space-md);
     border: 2px solid var(--color-accent);
     border-radius: var(--radius);
@@ -316,6 +359,11 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   ::view-transition-group(*) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The title passes over the header and the menus. */
+  ::view-transition-group(page-title) {
+    z-index: 1;
   }
 
   ::view-transition-old(content),

@@ -1,0 +1,42 @@
+---
+/**
+ * A button that opens a panel. The markup around it decides how the open panel looks, with
+ * `[aria-expanded="true"]`. Each panel needs `tabindex="-1"`: Safari does not focus a link that the
+ * reader presses, and the focus then goes to the next element around it.
+ */
+interface Props {
+  /** The ids of the parts of the panel. */
+  controls: string;
+  class?: string;
+}
+
+const { controls, class: className } = Astro.props;
+---
+
+<panel-button>
+  <button class={className} type="button" aria-expanded="false" aria-controls={controls}>
+    <slot />
+  </button>
+</panel-button>
+
+<script>
+  import './panel-button.client.ts';
+</script>
+
+<style>
+  panel-button {
+    display: contents;
+  }
+
+  @media (scripting: none) {
+    panel-button {
+      display: none;
+    }
+  }
+
+  @media print {
+    panel-button {
+      display: none;
+    }
+  }
+</style>

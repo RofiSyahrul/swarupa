@@ -105,6 +105,7 @@ test.describe('a part below the first screen', () => {
       }
     });
     const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
-    expect(Math.abs(top)).toBeLessThan(2);
+    // The header covers 76 pixels, and there are 16 pixels below it.
+    expect(Math.abs(top - 92)).toBeLessThan(2);
   });
 });

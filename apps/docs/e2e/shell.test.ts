@@ -210,13 +210,21 @@ test.describe('the menu on a phone', () => {
     await expect(cross).toBeVisible();
   });
 
-  test('Escape in the search does not close the menu', async ({ page }) => {
+  test('the search closes the menu', async ({ page }) => {
     await open(page, guide);
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await searchButton(page).click();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    const main = page.getByRole('navigation', { name: 'Main' });
+    for (const openSearch of [
+      () => searchButton(page).click(),
+      () => page.keyboard.press('ControlOrMeta+k'),
+    ]) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await expect(main).toBeVisible();
+      await openSearch();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(main).toBeHidden();
+    }
   });
 
   test('it closes when the reader opens a page', async ({ page }) => {
