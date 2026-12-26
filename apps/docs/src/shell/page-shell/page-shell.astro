@@ -145,8 +145,8 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     text-decoration-thickness: 3px;
   }
 
-  button,
-  input {
+  /* Each other rule for a control wins over this one. */
+  :where(button, input) {
     color: inherit;
     font: inherit;
   }

@@ -51,6 +51,14 @@ test('the keyboard moves between the tabs', async ({ page }) => {
   await expect(exampleOf(page).locator('[role=tab][tabindex="0"]')).toHaveCount(1);
 });
 
+test('a button of an example looks like a button of the site', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open(page, PATH);
+  const button = exampleOf(page).getByRole('button', { name: 'Save' });
+  await expect(button).toHaveCSS('color', 'rgb(105, 75, 53)');
+  await expect(button).toHaveCSS('font-weight', '600');
+});
+
 test('the example links to its folder', async ({ page }) => {
   await open(page, PATH);
   await expect(exampleOf(page).getByRole('link', { name: 'Open the folder' })).toHaveAttribute(
