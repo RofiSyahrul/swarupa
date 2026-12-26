@@ -1,4 +1,4 @@
-import { basename, dirname, resolve } from 'node:path';
+import { basename, dirname, extname, resolve } from 'node:path';
 import type {
   Argument,
   ArrowFunctionExpression,
@@ -134,7 +134,8 @@ export const selectors: Rule = {
       if (markup.problems.length > 0) return;
       for (const name of namesInSelector(selector)) {
         if (markup.names.has(name)) continue;
-        const message = `"${selector.replaceAll(DYNAMIC, '…')}" has ${name}, which is not in ${basename(path)} or the .astro files that it imports.`;
+        const files = `${basename(path)}${extname(path) === '.astro' ? ' or the .astro files that it imports' : ''}`;
+        const message = `"${selector.replaceAll(DYNAMIC, '…')}" has ${name}, which is not in ${files}.`;
         context.report({ node: argument ?? node, message });
       }
     };
