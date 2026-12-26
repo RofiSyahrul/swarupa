@@ -20,7 +20,7 @@ The important line is `signal(input.value)`. It starts the signal from the value
 | `type="number"`, `type="range"` | `'valueAsNumber'` | `number` |
 | One checkbox | `'checked'` | `boolean` |
 
-An empty number input gives `NaN`. Write `quantity.value || 0` in a calculation.
+An empty number input gives `NaN`. Write `quantity.value || 0` in a calculation. The user can also type a number below `min`, so check it before you use it: `Math.max(0, quantity.value || 0)`.
 
 Do not use [`bindAttr()`](../api/page/bind-attr.md) with `value` or `checked` of an input that the user changes. These attributes are only the values at the start.
 

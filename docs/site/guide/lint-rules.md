@@ -26,7 +26,7 @@ Install your linter too.
 
 A plugin of Biome cannot read a second file, and `selectors` needs the markup.
 
-The configs here are for scripts with the name `<name>.client.ts` next to `<name>.astro`. Change the paths for your project. For the files of [the bundler path](../start/getting-started.md#with-a-bundler), use `**/*.ts` for the scripts and `{dir}/index.html` for the markup.
+The configs here are for scripts with the name `<name>.client.ts` next to `<name>.astro`. Change the paths for your project.
 
 ## ESLint
 
@@ -100,7 +100,7 @@ npx biome check && npx swarupa-lint
 - The command does not look in `node_modules`.
 - A pattern that finds no script is an error.
 
-The command also works without a linter.
+The command also works without a linter. It checks only `selectors`.
 
 ## The option `markup`
 
@@ -109,7 +109,44 @@ The command also works without a linter.
 - `{dir}` is the folder of the script.
 - `{name}` is its file name without `.ts` or `.client.ts`. It is the same for `.js`.
 
-For an `index.html` next to each script, write `{dir}/index.html`.
+## Scripts without `.client.ts`
+
+In [the bundler path](../start/getting-started.md#with-a-bundler), `save-button.ts` is next to `index.html`. The markup is then `{dir}/index.html`.
+
+The rule needs the markup of each script that you select. A test or a file with a token has no markup, and gives an error. Leave these files out. In ESLint, use `ignores`:
+
+```js
+import swarupa from 'swarupa-lint';
+import tseslint from 'typescript-eslint';
+
+export default [
+  {
+    files: ['**/*.ts'],
+    ignores: ['**/*.test.ts', '**/*-token.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { swarupa },
+    rules: {
+      'swarupa/use-define': 'error',
+      'swarupa/selectors': ['error', { markup: '{dir}/index.html' }],
+    },
+  },
+];
+```
+
+For the command, use a `!`:
+
+```json
+{
+  "swarupa-lint": {
+    "selectors": [
+      {
+        "scripts": ["**/*.ts", "!**/*.test.ts", "!**/*-token.ts"],
+        "markup": "{dir}/index.html"
+      }
+    ]
+  }
+}
+```
 
 ## What `selectors` reads
 

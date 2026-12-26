@@ -22,6 +22,8 @@ order: 70
 - **Read the rows,** as the example does. This is good for a row with one or two values.
 - **Send the data as JSON** next to the list, and read it with [`getJson()`](../api/setup/get-json.md). This is better for a row with more data.
 
+Read the value of an input always from the input, also if the other data comes from JSON. The user can change it before the script runs.
+
 > **Do not start with an empty array.** `signal([])` removes all rows of the server.
 
 ## Change the list
@@ -111,6 +113,8 @@ define('number-list', ({ get, queryAll }) => {
   bindText(get('output'), () => sum.value);
 });
 ```
+
+The input in the template needs no value, because the signal wins at the start.
 
 `queryAll('li')` does not find the row in the `<template>`. The browser keeps the content of a template outside the page.
 

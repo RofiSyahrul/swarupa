@@ -112,7 +112,22 @@ node --import ./setup-tests.js --test
 - **The browser globals of happy-dom.** If your test runner has a `document` already, the import keeps it.
 - **`reportError()`.** Swarupa gives it each error in a setup, an effect or a cleanup.
 
-Node 22.18 and later run TypeScript files directly. To check their types with `tsc`, install `@types/node`, and set `allowImportingTsExtensions` and `noEmit` in `tsconfig.json`.
+Node 22.18 and later run TypeScript files directly. To check their types with `tsc`, install `typescript` and `@types/node`. This `tsconfig.json` is for the components and the tests:
+
+```json
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  }
+}
+```
 
 The setup file must load before the tests. Libraries such as `user-event` look for the page when they load.
 

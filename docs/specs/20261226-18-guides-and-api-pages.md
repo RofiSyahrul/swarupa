@@ -1,6 +1,6 @@
 # A reader can learn Swarupa from its documentation
 
-**Status:** planned. **Issue:** #18
+**Status:** implemented. **Issue:** #18
 **ADRs:** [0006](../adr/0006-bind-and-the-signal-wins.md), [0012](../adr/0012-docs-in-markdown.md), [0014](../adr/0014-lint-package.md)
 **Supersedes:** [#17](./20261226-17-running-examples.md) decisions 1 and 11, [#16](./20261225-16-docs-site-shell.md) decision 7
 
@@ -94,11 +94,11 @@ examples/city-filter/
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Getting started has a path for a bundler, for a CDN and for Astro. | Follow each path in a project outside the repo, with the packed package. The button works in a browser. For the CDN, a local server gives the packed file, because npm does not have it yet. | |
-| There are guides for components, elements, events, signals, bindings, forms, lists, shared values and tests. | `pages.test.ts` opens each page in three browsers, in both themes, at 320, 390 and 1440 pixels. | |
-| Each public export has an API page with at least one running example. | `docs-check` without the list. Each example has a browser test. The types of `swarupa` are on the page of a function. | |
-| A page explains the rules of `swarupa-lint` and the config for ESLint, Oxlint and Biome. | Copy each config from the page to a project outside the repo. Each linter finds a class component and a wrong selector, where the page says so. | |
-| "How it works" explains the internals. The package README links to it and is short. | `docs-check` checks the link. The README has fewer than 60 lines. | |
-| The form guide starts a signal from the value of the server. | `name-field.test.ts`: the input keeps the value of the server, and the signal has it. | |
-| An agent without other context builds a small component from the pages. Each problem that it finds is fixed. | Decision 15. Run its component in a browser: change a quantity, remove a product, and compare the total. | |
-| The example of the landing page is a folder in `examples/`, and the page shows the files that it runs. | `landing.test.ts` compares the code with the files on the disk. The form and the script find the same cities. | |
+| Getting started has a path for a bundler, for a CDN and for Astro. | Follow each path in a project outside the repo, with the packed package. The button works in a browser. For the CDN, a local server gives the packed file, because npm does not have it yet. | | The three paths ran outside the repo with the packed package: Vite, Astro, and the CDN page. In each, the mark `✓` comes after a click, without an error. The first try showed `âœ“` in Vite and Astro, so the CSS now uses `\2713`. |
+| There are guides for components, elements, events, signals, bindings, forms, lists, shared values and tests. | `pages.test.ts` opens each page in three browsers, in both themes, at 320, 390 and 1440 pixels. | | `pages.test.ts` and `no-javascript.test.ts` pass for each page in the three browsers. The full run has 1,197 passed and 3 skipped. |
+| Each public export has an API page with at least one running example. | `docs-check` without the list. Each example has a browser test. The types of `swarupa` are on the page of a function. | | `docs-check`: "104 Markdown files are correct", without the list. The 17 examples have browser tests, and all pass. Each of the four types is on the page of a function. |
+| A page explains the rules of `swarupa-lint` and the config for ESLint, Oxlint and Biome. | Copy each config from the page to a project outside the repo. Each linter finds a class component and a wrong selector, where the page says so. | | ESLint and Oxlint reported both defects. Biome reported the class, and the command reported `.missing`. The configs came from the page by a script. |
+| "How it works" explains the internals. The package README links to it and is short. | `docs-check` checks the link. The README has fewer than 60 lines. | | `docs-check` passes. The README of `swarupa` has 37 lines. |
+| The form guide starts a signal from the value of the server. | `name-field.test.ts`: the input keeps the value of the server, and the signal has it. | | `name-field.test.ts`: "the input keeps the value of the server, and a reset gives it back" and "the input keeps a text that the user typed before the script ran". |
+| An agent without other context builds a small component from the pages. Each problem that it finds is fixed. | Decision 15. Run its component in a browser: change a quantity, remove a product, and compare the total. | | Two agents built the basket, and each component worked at the first try. The first one found 15 gaps, and the second one 3 problems. The pages have the corrections. In Chromium, the second basket shows 19.25, then 28.25 for 4 notebooks, then 27.00 without the eraser. |
+| The example of the landing page is a folder in `examples/`, and the page shows the files that it runs. | `landing.test.ts` compares the code with the files on the disk. The form and the script find the same cities. | | `landing.test.ts`: "the page shows the files that it runs". `city-filter.test.ts`: "the script and the server find the same cities". |
