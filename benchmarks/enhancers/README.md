@@ -3,7 +3,7 @@
 This benchmark compares libraries that add behavior to HTML from the server. It runs in the installed Chrome. [ADR 0011](../../docs/adr/0011-honest-benchmarks.md) has the rules for the results.
 
 ```sh
-pnpm bench enhancers           # A full run: 25 rounds
+pnpm bench enhancers           # A full run: 25 rounds, about 8 minutes on a quiet Apple M2
 pnpm bench enhancers --quick   # Only checks that all cases work
 ```
 
@@ -69,7 +69,7 @@ A visitor gets this code for the same work. It has the components of both pages,
 6. The runner clicks each button, sends the event, and compares the page again.
 7. The runner waits for a later task, because an error can come late. A library can also write its error to the console.
 
-Each turn measures all cases and libraries one time. If another program works for a short time, it thus changes only a few rounds of each case. In each case, the libraries take turns: each turn starts with another library.
+Each turn measures all cases and libraries one time. If another program works for a short time, it thus changes only a few rounds of each case. The sequence of the libraries changes: each turn starts with another library.
 
 The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
 
