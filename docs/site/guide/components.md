@@ -20,7 +20,7 @@ The HTML must be useful before the script runs, and also without it. For example
 ## The life of a component
 
 1. The browser reads the HTML of the page. No component starts before that.
-2. The setups run in the order of the page, so a parent is before its children.
+2. The setups run in the order of the page, so a parent is before its children if their scripts load together.
 3. When an element leaves the page, its work stops: listeners, bindings, effects and lists.
 4. When the element comes on the page again, its setup runs again.
 
@@ -61,4 +61,4 @@ Here, the form uses the property `value` of the stars:
 
 ## Errors
 
-If the setup of one component throws an error, its HTML stays on the page and the other components continue. The browser shows the error in the console. The message has the element, so you can find it.
+If the setup of one component throws an error, its HTML stays on the page and the other components continue. The browser shows the error in the console. An error of `get()` or `query()` has the element, the selector and the number of matches. For an error in your own code, look at the stack trace.

@@ -35,5 +35,5 @@ The browser changes the attribute `open` of the `<details>`. The text follows it
 ## Limits
 
 - The browser reports a change in a microtask. [`flush()`](../signals/flush.md) does not wait for it.
-- Do not write a new value to the same attribute in an effect that follows it. This is an endless loop without an error.
+- Do not write a new value to the same attribute in an effect that follows it. This is an endless loop. Swarupa stops it after 10,000 runs, with an error.
 - Outside a setup, nothing stops the signal. It lives as long as the element.

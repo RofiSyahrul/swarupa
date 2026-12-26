@@ -24,6 +24,6 @@ Write a note: the last line does not change. Then change the state: the line sho
 
 ## Details
 
-- Without `untracked()`, each letter of the note would change the last line.
+- Without `untracked()`, each letter of the note changes the last line.
 - Use it also around code that you do not know. The effect then does not follow the signals that this code reads.
 - Outside an effect or a computed value, it only calls `fn`.

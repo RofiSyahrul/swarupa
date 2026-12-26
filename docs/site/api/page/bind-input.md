@@ -28,16 +28,16 @@ Start the signal from the value of the server. The text of the user then stays.
 
 > **The signal wins at the start.** `signal('')` deletes the text that the user typed before the script ran. Write `signal(input.value)`.
 
-## Change the value on its way
+## Change the value before the signal gets it
 
-`signal` can be an object with a getter and a setter. This one permits only capital letters:
+`signal` can be an object with a getter and a setter. This one changes the text to capital letters:
 
 ```ts
 import { bindInput, define, signal } from 'swarupa';
 
 define('code-field', ({ get }) => {
   const input = get('input');
-  const code = signal(input.value);
+  const code = signal(input.value.toUpperCase());
   bindInput(input, 'value', {
     get value() {
       return code.value;
@@ -49,7 +49,7 @@ define('code-field', ({ get }) => {
 });
 ```
 
-The input shows the changed value when the user leaves it. The cursor thus stays in its place while the user types.
+The input shows the changed value at the event `change`: when the user leaves the input or presses Enter. The cursor thus stays in its place while the user types.
 
 ## Details
 
@@ -63,5 +63,6 @@ The input shows the changed value when the user leaves it. The cursor thus stays
 
 - It does not support groups of radio buttons or checkboxes, `<select multiple>` and file inputs. Use [`on()`](../setup/on.md) with the event `change`.
 - It does not see code that writes `input.value`. Write the signal.
+- Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.
 - [`flush()`](../signals/flush.md) does not wait for a form reset or for new options.
 - Call it when the input is on the page. It does not see a form reset without that, or after a move into another shadow root.

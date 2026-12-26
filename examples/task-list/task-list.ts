@@ -34,6 +34,8 @@ define('task-list', ({ get, queryAll }) => {
       bindAttr(button, 'aria-label', () => `Remove ${task.value.name}`);
       on(button, 'click', () => {
         tasks.value = tasks.value.filter(({ id }) => id !== task.value.id);
+        // The button goes away, so the focus needs a new place.
+        input.focus();
       });
     },
   );

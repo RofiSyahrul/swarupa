@@ -14,7 +14,7 @@ effect(fn)
 
 | Parameter | Description |
 |---|---|
-| `fn` | A function that reads signals. It gets no arguments, and its result is not used. |
+| `fn` | A function that reads signals. It gets no arguments, and `effect()` ignores its result. |
 
 ## Example
 

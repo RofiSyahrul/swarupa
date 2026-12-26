@@ -10,7 +10,7 @@ order: 60
 
 The important line is `signal(input.value)`. It starts the signal from the value of the server.
 
-> **Never start with `signal('')`.** The signal wins at the start. It would delete the value of the server, and a text that the user typed before the script ran.
+> **Never start with `signal('')`.** The signal wins at the start. It then deletes the value of the server, and a text that the user typed before the script ran.
 
 ## The property for each input
 
@@ -22,7 +22,7 @@ The important line is `signal(input.value)`. It starts the signal from the value
 
 An empty number input gives `NaN`. Write `quantity.value || 0` in a calculation.
 
-Do not use [`bindAttr()`](../api/page/bind-attr.md) with `value` or `checked`. These attributes are only the values at the start.
+Do not use [`bindAttr()`](../api/page/bind-attr.md) with `value` or `checked` of an input that the user changes. These attributes are only the values at the start.
 
 ## Send the form
 
@@ -53,6 +53,8 @@ define('contact-form', ({ get }) => {
 });
 ```
 
+`FormData` sends the form as `multipart/form-data`. For the same format without the script, write `enctype="multipart/form-data"` in the HTML.
+
 You do not need a signal for each input. `FormData` reads the values of the form. Use a signal only if another part of the page follows the input.
 
 ## Check the values
@@ -78,7 +80,7 @@ define('password-fields', ({ get }) => {
 
 ## Radio buttons and files
 
-`bindInput()` does not support a group of radio buttons or checkboxes, a `<select multiple>` or a file input. Listen to the event `change` of the form, and read its data:
+`bindInput()` does not support a group of radio buttons or checkboxes, a `<select multiple>` or a file input. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:
 
 ```ts
 import { define, on, signal } from 'swarupa';
@@ -92,3 +94,5 @@ define('size-form', ({ get }) => {
   });
 });
 ```
+
+For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. For a file, `get()` returns a `File`, and not a text. A form reset sends the event `reset`, and not `change`.

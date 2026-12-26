@@ -34,7 +34,7 @@ A CSS variable connects a number with the CSS:
 
 ## The first run
 
-A binding also runs one time at the start. If the server sent the correct state, the first run changes nothing, and the page does not jump. The server and the first value of the signal must thus agree. The best way is to [read the value from the page](components.md#start-from-the-html-of-the-server).
+A binding also runs one time at the start. If the server sent the correct state, the user sees no change. The server and the first value of the signal must thus agree. The best way is to [read the value from the page](components.md#start-from-the-html-of-the-server). For a price or a date, use the same format on the server and in the script, for example `total.value.toFixed(2)`.
 
 ## Several bindings
 

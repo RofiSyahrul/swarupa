@@ -4,7 +4,7 @@ order: 10
 
 # How it works
 
-This page explains the parts inside Swarupa. You do not need it to write a component. Each limit of a function is on the page of this function.
+This page explains the parts inside Swarupa. You do not need it to write a component. The page of each function has its most important limits.
 
 ## The full path of a click
 
@@ -26,7 +26,7 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 2. `scope.run(fn)` makes this owner the current one, then calls `fn`.
 3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none.
 4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
-5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so the last work is undone first.
+5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so it undoes the last work first.
 6. If a cleanup throws an error, `undoWork()` gives the error to `reportError()` and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
 
 ## Components and the queue
@@ -42,9 +42,9 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 
 While the browser loads the HTML, a component can be on the page without its content. The components thus wait in the queue until `document.readyState` is no longer `loading`. A script with `async`, or an `import()` in a classic script, can run this early. A normal `<script type="module">` runs later, so its components do not wait.
 
-**Limit:** on a slow page, no component starts before the last part of the HTML comes. If the user stops the loading, WebKit keeps the state `loading`, and the components do not start. After `document.open()`, components wait until `document.close()`.
+**Limit:** if the user stops the loading, WebKit keeps the state `loading`, and the components do not start. After `document.open()`, components wait until `document.close()`.
 
-**Limit:** the order is correct only in one batch. Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. [Shared values](#shared-values) work in each sequence.
+The order is correct only in one batch. Two script files can make two batches, as the page of [`define()`](../api/setup/define.md#limits) says. [Shared values](#shared-values) work in each sequence.
 
 ## Flush
 
@@ -111,7 +111,7 @@ One broken component must not stop the others.
 2. When the element comes into view, its functions run and the observation stops.
 3. A function that throws an error does not stop the others. The error goes to `reportError()`.
 4. `fn` runs in the scope of the caller. `onCleanup()` in `fn` thus works.
-5. When a scope goes away, only its function is removed. The observation stops when the element has no functions left.
+5. When a scope goes away, `onVisible()` removes only its function. The observation stops when the element has no functions left.
 
 ## Signals and effects
 
@@ -220,7 +220,7 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 4. For each item, it uses the row with the same key. If there is none, it copies the template. It also uses the rows from the server, so the first run writes nothing when they are correct.
 5. A row has a signal with its item. A change of the item goes into this signal, and the bindings write only the parts that differ. The setup does not run again.
 6. A row has its own scope. It stops when the row goes away, and when the component goes away.
-7. The setup of a row gets the same context as a component, but `host` is the row. `get('.name')` thus finds the element in this row only.
+7. The setup of a row gets the same setup context as a component, but `host` is the row. `get('.name')` thus finds the element in this row only.
 8. The setup runs without a current reader. A signal that it reads outside a binding does not start the list again.
 9. If the setup of a row throws an error, the error goes to `reportError()` and the other rows continue. The row stays on the page as it is.
 10. If a cleanup of a row throws an error, the error goes to `reportError()` and the list completes its change.
@@ -228,4 +228,8 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 
 A row can contain a list with its own `<template>`.
 
-A row that moves keeps the keyboard focus, because `each()` uses the browser function `moveBefore()`.
+A row that moves keeps the keyboard focus if the browser has the function `moveBefore()`.
+
+## Speed
+
+[The benchmarks](../../../benchmarks/enhancers/README.md) compare Swarupa with other libraries and with plain JavaScript. Plain JavaScript is faster in most cases, and Swarupa also loses some cases against other libraries.

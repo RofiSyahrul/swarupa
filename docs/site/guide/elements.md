@@ -26,6 +26,8 @@ define('user-card', ({ get, query, queryAll }) => {
 - Use `query()` for an element that the server sends only sometimes.
 - The functions search only inside the component, and not in `host` itself. They also find elements in a nested component. If a selector finds too many, write a longer one.
 - Each call searches again.
+- The three names and their results are the same as in Testing Library.
+- One match can also be the incorrect element. Look at the result on the page.
 
 ## Select a good selector
 
@@ -62,6 +64,6 @@ Some elements change without your code. The browser opens a `<details>`, for exa
 
 ## Wait until an element is in view
 
-[`onVisible()`](../api/setup/on-visible.md) runs a function one time, when the reader scrolls to an element. Use it to load data late, or to start an animation:
+[`onVisible()`](../api/setup/on-visible.md) runs a function one time, when the user scrolls to an element. Use it to load data late, or to start an animation:
 
 [Seen mark](../../../examples/seen-mark/)

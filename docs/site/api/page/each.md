@@ -16,8 +16,8 @@ each(list, items, key, setup)
 |---|---|
 | `list` | The element that contains the rows, such as a `<ul>` or a `<tbody>`. |
 | `items` | A function that reads signals and returns the array. |
-| `key` | A function that gets an item and returns its key: a text or a number that no other item has. |
-| `setup` | A function that adds the behavior of one row. It gets the context of the row, and a signal with its item. |
+| `key` | A function that gets an item and returns its key: a text or a number that no other item has. `1` and `'1'` are the same key. |
+| `setup` | A function that adds the behavior of one row. It gets the setup context of the row, and a signal with its item. |
 
 ## Example
 
@@ -50,7 +50,7 @@ The server sends two tasks. The user can add and remove tasks.
 
 ## Details
 
-- A row with the same key keeps its element, its focus and its state when it moves.
+- A row with the same key keeps its element and its state when it moves. In most browsers, it also keeps the focus.
 - Two items with the same key are an error, and a list without a `<template>` too.
 - A row can contain a list with its own `<template>`.
 - If the setup of one row throws an error, the other rows continue.

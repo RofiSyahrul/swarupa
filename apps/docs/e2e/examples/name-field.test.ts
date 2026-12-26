@@ -7,6 +7,8 @@ test('the input keeps the value of the server, and a reset gives it back', async
   await expect(field).toHaveValue('Ada');
   await expect(output).toHaveText('Ada');
   await field.fill('Alan');
+  await field.press('Enter');
+  await expect(page).toHaveURL('/api/page/bind-input');
   await expect(output).toHaveText('Alan');
   await field.fill('');
   await expect(output).toHaveText('you');

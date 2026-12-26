@@ -1,10 +1,10 @@
 import { bindText, define, effect, on, onCleanup, signal } from 'swarupa';
 
-define('count-down', ({ get }) => {
+define('count-down', ({ host, get }) => {
   const text = get('.left');
   const button = get('button');
-  const start = Number(text.textContent);
-  const left = signal(start);
+  const start = Number(host.dataset.seconds);
+  const left = signal(Number(text.textContent));
   const isRunning = signal(false);
 
   effect(() => {

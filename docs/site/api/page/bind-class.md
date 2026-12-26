@@ -16,7 +16,7 @@ bindClass(element, name, fn)
 |---|---|
 | `element` | The element that has the class. |
 | `name` | The name of one class, without a dot. |
-| `fn` | A function that reads signals. The class is there if the result is `true`. |
+| `fn` | A function that reads signals. It returns `true` for the class, and `false` without it. Do not return `undefined`. |
 
 ## Example
 

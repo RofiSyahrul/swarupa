@@ -10,7 +10,7 @@ Swarupa adds behavior to HTML that your server renders. You need the HTML of a c
 
 This component has three parts:
 
-- **The HTML comes from the server.** A reader can use the page before the script runs. Each server language can write it.
+- **The HTML comes from the server.** A user can use the page before the script runs. Each server language can write it.
 - **The script gives `<save-button>` its behavior.** [`define()`](../api/setup/define.md) gets the name of the element and a setup function. The browser runs the setup when the element comes on the page.
 - **The CSS shows a mark** if the element has the class `saved`.
 
@@ -22,10 +22,11 @@ Now select the path for your project: [a bundler](#with-a-bundler), [a CDN](#wit
 
 This path is for a project with Vite, or another tool that builds TypeScript or JavaScript.
 
-1. Install the package:
+1. Install the package, and Vite if your project does not have it:
 
    ```sh
    npm install swarupa
+   npm install --save-dev vite
    ```
 
 2. Put the three files of the example in one folder: `index.html`, `save-button.ts` and `save-button.css`.
@@ -135,7 +136,7 @@ The examples of this site are in TypeScript. For a CDN, remove the types and imp
 
 5. Run `npx astro dev`, and open the address that it shows.
 
-A larger component is in [`examples/city-filter`](../../../examples/city-filter/). The server and the script use the same filter there, so the form also works without JavaScript. The [start page](https://github.com/RofiSyahrul/swarupa/blob/main/apps/docs/src/features/landing/landing-page/landing-page.astro) of this site runs it.
+A larger component is in [`examples/city-filter`](../../../examples/city-filter/). The server and the script use the same filter there, so the form also works without JavaScript. The start page of this site runs it.
 
 ## Next steps
 

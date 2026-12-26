@@ -50,7 +50,12 @@ define('user-search', ({ get }) => {
   on(get('button'), 'click', async () => {
     request?.abort();
     request = new AbortController();
-    await fetch('/users', { signal: request.signal });
+    const { signal } = request;
+    try {
+      await fetch('/users', { signal });
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    }
   });
 });
 ```

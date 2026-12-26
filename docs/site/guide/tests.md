@@ -29,8 +29,33 @@ test('a click adds one', () => {
 1. Import the script of the component. It calls `define()`.
 2. Give [`mount()`](#the-helpers) the HTML that the server sends.
 3. Use the component as a user does.
-4. Call [`flush()`](../api/signals/flush.md). The page changes only after that.
+4. Call [`flush()`](../api/signals/flush.md). Without it, the page changes later, in a microtask.
 5. Check what the user sees.
+
+## Type in an input
+
+[`bindInput()`](../api/page/bind-input.md) listens to the event `input`, and not to a change of `value` by code. Send the event, as a browser does:
+
+```ts
+import { flush } from 'swarupa';
+import { mount } from 'swarupa-testing';
+import '../src/order-total.ts';
+
+const order = mount(`
+  <order-total>
+    <data value="12"></data>
+    <input class="tickets" type="number" value="2" />
+    <input class="gift" type="checkbox" />
+    <output>24</output>
+  </order-total>
+`);
+const tickets = order.querySelector<HTMLInputElement>('.tickets');
+if (tickets) tickets.value = '3';
+tickets?.dispatchEvent(new Event('input', { bubbles: true }));
+flush();
+```
+
+[user-event](https://testing-library.com/docs/user-event/intro) does this for you, with each key and the focus.
 
 ## The helpers
 
@@ -87,11 +112,13 @@ node --import ./setup-tests.js --test
 - **The browser globals of happy-dom.** If your test runner has a `document` already, the import keeps it.
 - **`reportError()`.** Swarupa gives it each error in a setup, an effect or a cleanup.
 
+Node 22.18 and later run TypeScript files directly. To check their types with `tsc`, install `@types/node`, and set `allowImportingTsExtensions` and `noEmit` in `tsconfig.json`.
+
 The setup file must load before the tests. Libraries such as `user-event` look for the page when they load.
 
 ## Errors in components
 
-An error in a setup does not go to the caller of `mount()`. As in a browser, the window gets an `error` event. If no listener prevents the event, the test run fails.
+An error in a setup does not go to the caller of `mount()`. As in a browser, the window gets an `error` event. If no listener prevents the event, the test run fails. For a test that is not `async`, `node:test` reports the file, and not the test.
 
 To test such an error, listen to the event:
 
@@ -120,4 +147,4 @@ happy-dom has no layout. Test these things in a browser, for example with [Playw
 - The focus, and rows that move.
 - A form reset, and the options of a `<select>`.
 
-In a browser, call `mount()` after the HTML loaded, for example from a normal `<script type="module">`. Components do not start before that.
+In a browser, call `mount()` after the HTML loaded, for example from a normal `<script type="module">`. Components do not start or stop before that.

@@ -8,8 +8,8 @@ A signal is a value that remembers which code read it. When the value changes, o
 
 [Click counter](../../../examples/click-counter/)
 
-- `signal(3)` makes the value. Read and write it with `.value`.
-- [`bindText()`](../api/page/bind-text.md) read `count.value`, so it follows the signal.
+- `signal(…)` makes the value, here from the number that the server sent. Read and write it with `.value`.
+- [`bindText()`](../api/page/bind-text.md) reads `count.value`, so it follows the signal.
 - The handler only changes the value. It does not write to the page.
 
 ## Calculate a value
@@ -29,7 +29,8 @@ import { bindInput, define, effect, signal } from 'swarupa';
 
 define('draft-field', ({ get }) => {
   const input = get('textarea');
-  const text = signal(input.value);
+  // The draft of the last visit, or the text of the server
+  const text = signal(localStorage.getItem('draft') ?? input.value);
   bindInput(input, 'value', text);
   effect(() => {
     localStorage.setItem('draft', text.value);
@@ -63,7 +64,7 @@ An effect or a binding follows each signal that it reads. [`untracked()`](../api
 
 ## When the page changes
 
-A change of a signal does not change the page immediately. The bindings and effects run together in a microtask: after your code, and before the browser paints. Three changes in one handler thus cause one update.
+A change of a signal does not change the page immediately. The bindings and effects run together in a microtask: after your code, and before the browser paints. Three changes in one handler thus cause one update, and you need no function to group them.
 
 Sometimes the next line needs the new page, for example to measure an element. Call [`flush()`](../api/signals/flush.md) first:
 

@@ -4,18 +4,20 @@ order: 100
 
 # Lint rules
 
-The package `swarupa-lint` finds two mistakes before you open the browser.
+The package `swarupa-lint` finds two mistakes before you open the browser. It needs Node 24 or later.
 
 ```sh
 npm install --save-dev swarupa-lint
 ```
 
+Install your linter too.
+
 | Rule | It reports |
 |---|---|
 | `use-define` | A component that is a class. Make it with [`define()`](../api/setup/define.md), so that it cleans up when it goes away. |
-| `selectors` | A selector with a name that is not in the markup of the component. |
+| `selectors` | A selector with a name that is not in the markup of the component. Also a selector that is not a text in the call, because the rule cannot read it. |
 
-`selectors` needs the markup in an `.astro` or `.html` file next to the script. If your server uses other templates, use only `use-define`.
+`selectors` needs the markup in an `.astro` or `.html` file. [The option `markup`](#the-option-markup) gives its path. If your server uses other templates, use only `use-define`.
 
 | Linter | `use-define` | `selectors` |
 |---|---|---|
@@ -24,11 +26,11 @@ npm install --save-dev swarupa-lint
 
 A plugin of Biome cannot read a second file, and `selectors` needs the markup.
 
-The configs here are for scripts with the name `<name>.client.ts` next to `<name>.astro`. Change the paths for your project.
+The configs here are for scripts with the name `<name>.client.ts` next to `<name>.astro`. Change the paths for your project. For the files of [the bundler path](../start/getting-started.md#with-a-bundler), use `**/*.ts` for the scripts and `{dir}/index.html` for the markup.
 
 ## ESLint
 
-Put this in `eslint.config.js`. ESLint needs `typescript-eslint` to read TypeScript:
+Put this in `eslint.config.js`. ESLint needs `typescript-eslint` to read TypeScript, so install both: `npm install --save-dev eslint typescript-eslint`.
 
 ```js
 import swarupa from 'swarupa-lint';
@@ -118,7 +120,7 @@ It checks each tag, class, id and attribute name in the selectors of `get()`, `q
 
 ## Limits
 
-- The rule checks the setup of `define()` and `each()`. It does not check another function that gets the context from a setup.
+- The rule checks the setup of `define()` and `each()`. It does not check another function that gets the setup context.
 - It does not check the position of an element. `get()` reports that in the browser.
 - It cannot find a name that comes from a variable, for example `class:list={[tone]}`, or that a script adds. Use a different selector for that element.
 - It cannot find an import through `paths` in `tsconfig.json`. This is an error, because the markup is then not complete.

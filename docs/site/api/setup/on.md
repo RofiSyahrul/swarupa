@@ -36,9 +36,11 @@ import { define, on } from 'swarupa';
 
 define('page-header', ({ host }) => {
   const wide = matchMedia('(min-width: 60rem)');
-  on(wide, 'change', () => {
+  const update = () => {
     host.classList.toggle('is-wide', wide.matches);
-  });
+  };
+  update();
+  on(wide, 'change', update);
   on(window, 'scroll', () => {
     host.classList.toggle('is-small', scrollY > 100);
   }, { passive: true });
@@ -47,6 +49,6 @@ define('page-header', ({ host }) => {
 
 ## Details
 
-- TypeScript knows the event from its name: a `click` gives a `MouseEvent`. The type of an event with your own name is `Event`.
+- For an element, the `document`, the `window` and a media query, TypeScript knows the event from its name. A `click` gives a `MouseEvent`. All other events have the type `Event`.
 - Outside a setup, nothing removes the listener. Call the function that `on()` returns.
 - For many children, or for children that come later, use [`delegate()`](delegate.md).

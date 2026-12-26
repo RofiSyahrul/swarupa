@@ -38,7 +38,7 @@ The guide [Elements](../../guide/elements.md) explains the selectors and their t
 
 ## Types
 
-`SetupContext<Host>` is the type of this object. Use it for a function that gets the context from a setup.
+`SetupContext<Host>` is the type of this object. Use it for a function that gets the setup context.
 
 ```ts
 import { define, on, type SetupContext } from 'swarupa';
@@ -60,9 +60,11 @@ define('info-box', (context) => {
 - When the element leaves the page, Swarupa removes the listeners, bindings and effects of the setup. If the element returns later, the setup runs again.
 - If a setup throws an error, the HTML stays on the page and the other components continue. The browser shows the error in the console.
 - A setup returns nothing. Use [`onCleanup()`](on-cleanup.md) to undo other work.
-- A setup cannot be `async`. Swarupa does not wait for it, and work after `await` has no cleanup.
+- Do not make a setup `async`. Swarupa does not wait for it and does not handle its errors. Work after `await` has no cleanup.
 
 ## Limits
 
 - No component starts before the browser read all the HTML of the page. On a slow page, the first component thus waits for the last part.
 - Two script files can define a parent and its child at different times. Do not write a component that requires its parent to be ready first. Use a [shared value](../../guide/shared-values.md).
+- If the user stops the loading of the page, WebKit starts no component.
+- A setup that adds two copies of its own component blocks the page.

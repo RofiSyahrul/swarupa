@@ -48,3 +48,5 @@ TypeScript then checks the value in the parent and in the child. Put the token i
 ## Limits
 
 - Two copies of the library on one page do not share values.
+- A component in a shadow root does not get the value of a parent outside it.
+- Outside a setup, nothing stops the value.

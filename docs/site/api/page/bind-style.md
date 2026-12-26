@@ -31,5 +31,5 @@ The slider changes the CSS variable `--volume`. The CSS uses it for the width of
 - Write the unit: `` `${width.value}px` ``.
 - The empty text `''` removes the style.
 - A CSS variable is often better than a style. The CSS then decides what changes.
-- A strict Content-Security-Policy permits it. It forbids only the attribute `style` in the HTML.
+- A strict Content-Security-Policy permits it. It forbids the attribute `style`, also through [`bindAttr()`](bind-attr.md).
 - For a fixed set of forms, use [`bindClass()`](bind-class.md).

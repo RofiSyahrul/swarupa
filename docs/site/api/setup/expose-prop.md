@@ -46,6 +46,7 @@ declare global {
 ## Details
 
 - Other code can set the property before the setup runs. `exposeProp()` keeps this value.
+- Do not use a name that each HTML element has already, such as `title`. An earlier value is then lost.
 - If the element leaves the page and returns, it keeps the last value.
 - An effect that reads the property follows its signal.
 

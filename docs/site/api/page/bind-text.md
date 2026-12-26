@@ -31,4 +31,4 @@ The output shows the count.
 - The text is never HTML. A `<` in it is safe.
 - For a text with a changing part, put this part in its own element: `Total: <output>24</output>`.
 
-> **The element must not have child elements.** New text would delete them, so `bindText()` throws an error. The selector is probably incorrect.
+> **The element must not have child elements.** New text deletes them, so `bindText()` throws an error. The selector is probably incorrect.

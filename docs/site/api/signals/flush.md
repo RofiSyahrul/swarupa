@@ -18,7 +18,7 @@ The handler opens the panel, and then measures its height.
 
 ## When to use it
 
-Swarupa collects changes, and updates the page in a microtask. The browser paints after that, so the reader never sees an old page. You need `flush()` only in two cases:
+Swarupa collects changes, and updates the page in a microtask. The browser paints after that, so the user never sees an old page. You need `flush()` only in two cases:
 
 - **You measure or focus an element after a change.** Without `flush()`, the element has its old form.
 - **You check the page in a test.** `mount()` and `cleanup()` of [`swarupa-testing`](../../guide/tests.md) call it for you.

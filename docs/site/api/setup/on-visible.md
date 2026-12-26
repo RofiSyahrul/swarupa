@@ -30,4 +30,4 @@ Scroll to the end of the text in the box. The first line then changes.
 - One visible pixel is sufficient. An element that is in view already also counts.
 - An element with `hidden` or `display: none` is never in view.
 - You can use `on()`, `effect()` and `onCleanup()` in `fn`. They stop with the component.
-- In a test with happy-dom, `fn` does not run, because happy-dom has no layout. Test it in a real browser.
+- In a test with happy-dom, `fn` does not run, because happy-dom has no layout. Test it in a real browser. Without `IntersectionObserver`, `fn` runs immediately.

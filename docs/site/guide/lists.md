@@ -11,14 +11,15 @@ order: 70
 ## Write the HTML
 
 1. Put one `<template>` first in the list, with the markup of one row.
-2. Give each row from the server a `data-key`. It is the key of its item, for example an id from the database.
+2. Give each row from the server a `data-key`. It is the key of its item, for example an id from the database. `each()` adds it to new rows.
 3. Write the same markup in the template and in the rows. In most server languages, one function or partial can write both.
+4. Leave the changing texts and labels empty in the template. The bindings of the row fill them, as `aria-label` in the example.
 
 ## Start from the rows of the server
 
 `each()` removes a row whose key is not in the array. The array must thus have all rows of the server at the start. There are two ways:
 
-- **Read the rows,** as the example does. This is good for a row with little data.
+- **Read the rows,** as the example does. This is good for a row with one or two values.
 - **Send the data as JSON** next to the list, and read it with [`getJson()`](../api/setup/get-json.md). This is better for a row with more data.
 
 > **Do not start with an empty array.** `signal([])` removes all rows of the server.
@@ -44,6 +45,8 @@ tasks.value = tasks.value.toSorted((a, b) => a.name.localeCompare(b.name));
 
 A row with the same key keeps its element. Only the parts that are different change.
 
+A new item needs a key that no other item has. Use the id from the server, or a counter as in the example.
+
 To filter or sort only the view, do it in the second argument: `() => tasks.value.filter((task) => !task.isDone)`.
 
 ## Write the setup of a row
@@ -51,6 +54,8 @@ To filter or sort only the view, do it in the second argument: `() => tasks.valu
 - `get()` of the row searches only in this row. Take it from the first argument: `({ get }, task) => …`.
 - `task` is a signal that you can only read. Write `task.value.name` in a binding or a handler. Do not keep it in a variable: `const { name } = task.value` stays old after a change.
 - To change the item, change the array.
+- For a value of one row, use a function in the binding: `() => task.value.price * task.value.quantity`. You can also use `computed()` and `effect()` in the setup of a row. They stop with the row.
+- A removed row takes the keyboard focus with it. Move the focus to another element, as the example does after "Remove".
 
 ## An input in a row
 
@@ -118,3 +123,5 @@ ul:not(:has(li))::after {
   content: "There are no tasks.";
 }
 ```
+
+For a normal text, put it next to the list with `hidden`, and bind this attribute: `bindAttr(get('.empty'), 'hidden', () => tasks.value.length > 0)`.

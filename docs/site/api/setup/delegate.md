@@ -35,5 +35,5 @@ One listener works for each tag, also for the tags that come after a click on "M
 
 ## Limits
 
-- An event that does not bubble, such as `focus` or `mouseenter`, does not reach `root`. Use `focusin`, or [`on()`](on.md) on each child.
+- An event that does not bubble, such as `focus` or `mouseenter`, does not reach `root`. Use `focusin` or `mouseover`, or [`on()`](on.md) on each child.
 - For the rows of [`each()`](../page/each.md), use `on()` in the setup of the row. It has the item of the row.
