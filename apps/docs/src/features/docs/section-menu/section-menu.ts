@@ -1,4 +1,5 @@
-import { type DocPage, sectionOf } from '#lib/doc-pages.ts';
+import type { DocPage } from '#lib/doc-pages.ts';
+import { sectionOf } from '#lib/sections.shared.ts';
 
 /** `api/shared-values` is "Shared values". */
 function nameOf(folder: string): string {

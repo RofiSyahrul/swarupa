@@ -78,11 +78,14 @@ Biome 2.6 or later is necessary. For `selectors`, add this field to `package.jso
 
 ## What `selectors` reads
 
-It checks each tag, class, id and attribute name in the selectors of `get()`, `query()`, `queryAll()` and `delegate()`. A name must be in the `.astro` file of the component, or in an `.astro` file that it imports, at any depth. The paths in `imports` of `package.json` work.
+It checks each tag, class, id and attribute name in the selectors of `get()`, `query()`, `queryAll()` and `delegate()`. The option `markup` names an `.astro` or `.html` file:
+
+- **`.astro`:** a name must be in this file, or in an `.astro` file that it imports, at any depth. The paths in `imports` of `package.json` work.
+- **`.html`:** a name must be in this file. The rule sees the same elements as a browser, and the content of each `<template>`.
 
 **Limits:**
 
-- The rule reads only `.astro` markup.
+- The rule reads only `.astro` and `.html` markup.
 - It checks the setup of `define()` and `each()`. It does not check another function that gets the context from a setup.
 - It does not check the position of an element. `get()` reports that in the browser.
 - It cannot find a name that comes from a variable, for example `class:list={[tone]}`, or that a script adds. Use a different selector for that element.

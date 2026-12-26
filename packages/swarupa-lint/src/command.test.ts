@@ -50,11 +50,11 @@ test('each pair has its own scripts and markup, and "!" leaves out scripts', () 
     'src/card.test.ts': "get('.gone');",
     'src/card.astro': '<p></p>',
     'examples/save/script.js': SCRIPT.replace(': SetupContext', ''),
-    'examples/save/page.astro': '<p></p>',
+    'examples/save/index.html': '<p></p>',
   };
   const selectors = [
     { ...pair, scripts: ['src/**/*.ts', '!src/**/*.test.ts'] },
-    { scripts: 'examples/*/script.js', markup: '{dir}/page.astro' },
+    { scripts: 'examples/*/script.js', markup: '{dir}/index.html' },
   ];
   const { status, stdout, stderr } = check(files, { selectors });
   assert.equal(stderr, '');
@@ -94,13 +94,16 @@ test('incorrect settings are an error that shows the correct form', () => {
   }
 });
 
-test('markup that is not .astro is an error', () => {
-  const files = { 'src/card.ts': SCRIPT, 'src/card.html': '<p></p>' };
+test('markup that is not .astro or .html is an error', () => {
+  const files = { 'src/card.ts': SCRIPT, 'src/card.vue': '<p></p>' };
   const { status, stderr } = check(files, {
-    selectors: [{ ...pair, markup: '{dir}/{name}.html' }],
+    selectors: [{ ...pair, markup: '{dir}/{name}.vue' }],
   });
   assert.equal(status, 1);
-  assert.equal(stderr, 'src/card.ts:1: This rule reads only .astro markup, not card.html\n');
+  assert.equal(
+    stderr,
+    'src/card.ts:1: This rule reads only .astro and .html markup, not card.vue\n',
+  );
 });
 
 test('a script or markup with a syntax error is an error', () => {

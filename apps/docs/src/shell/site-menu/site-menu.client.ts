@@ -1,5 +1,5 @@
 import { bindAttr, define, on, signal } from 'swarupa';
-import { currentOf } from './site-menu.ts';
+import { currentOf } from './site-menu.shared.ts';
 
 define('site-menu', ({ get, queryAll }) => {
   const button = get('button');

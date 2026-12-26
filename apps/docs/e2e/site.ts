@@ -84,4 +84,9 @@ export async function open(page: Page, path: string) {
   await page.waitForFunction(() => customElements.get('site-search') && document.fonts.ready);
 }
 
+/** Waits until the script of an example is ready. It comes after the scripts of the page. */
+export async function waitForExample(page: Page, name: string) {
+  await page.waitForFunction((tag) => customElements.get(tag) !== undefined, name);
+}
+
 export { expect };

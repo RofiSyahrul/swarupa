@@ -22,6 +22,8 @@ The numbers have these reasons:
 
 Each turn measures all engines and cases one time. If another program works for a short time, it thus changes only a few processes of each case.
 
+Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file.
+
 ## Cases with two levels
 
 In some cases, each process gets one of two times. V8 compiles the code in the background while the case runs. This ends at a different moment in each process, so the compiled code is also different. With the V8 option `--no-concurrent-recompilation`, each case below has only one level, except one.

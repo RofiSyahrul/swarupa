@@ -21,6 +21,7 @@ The user skipped both gates for this issue. The agent made all these decisions, 
 9. **`benchmarks/signals/README.md` explains the levels, and the skill `/benchmark` links to it.** The table and the JSON file show both levels of a case if they are more than 8% apart. A smaller distance does not make two runs differ.
 10. **`pnpm bench:compare` finds a change of level, and marks it with `level`.** Both files must have the same two groups of times, with at least two processes in each. The skill accepts such a difference without a new run. A first version of the skill gave this decision to the agent, and its rule accepted code that was 11% slower.
 11. **The recorded results stay as they are.** `--record` refuses a commit that is not on `main`.
+12. **The search for other programs (#74) adds the parts of a case from all turns.** The limit of 50% is thus for the average of all its turns. A program that works for a short time changes only a few processes, so the run does not name it.
 
 ## Out of scope
 

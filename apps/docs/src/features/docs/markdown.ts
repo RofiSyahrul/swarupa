@@ -1,11 +1,18 @@
 /** Plugins for the Markdown of the documentation. */
 import { posix } from 'node:path';
-import type { SatteriProcessorOptions } from '@astrojs/markdown-satteri';
+import { pathToFileURL } from 'node:url';
+import {
+  createSatteriMarkdownProcessor,
+  type SatteriProcessorOptions,
+} from '@astrojs/markdown-satteri';
 import { NEW_TAB, REPO } from '#lib/links.ts';
 
 const PAGES = 'docs/site/';
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const MARKDOWN = /\.md$/;
+const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
+const FOLDER = /\/$/;
+const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
 const EXTERNAL = /^https?:/i;
 const NEW_TAB_ELEMENT = {
   type: 'element' as const,
@@ -19,6 +26,9 @@ export function siteHref(from: string, href: string): string {
   if (NOT_RELATIVE.test(href)) return href;
   const [file = '', hash] = href.split('#');
   const path = posix.join(posix.dirname(from), file);
+  if (FOLDER.test(path) || EXAMPLE.test(path)) {
+    return `${REPO}/tree/main/${path.replace(FOLDER, '')}`;
+  }
   const target =
     path.startsWith(PAGES) && MARKDOWN.test(path)
       ? `/${path.slice(PAGES.length).replace(MARKDOWN, '')}`
@@ -26,17 +36,44 @@ export function siteHref(from: string, href: string): string {
   return hash ? `${target}#${hash}` : target;
 }
 
+/** The path of the file in the repo. */
+function pathOf(fileURL: URL | undefined): string {
+  const file = fileURL?.pathname ?? '';
+  return file.slice(file.lastIndexOf(`/${PAGES}`) + 1);
+}
+
 export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
+  {
+    // `doc-page.astro` puts the example there. It must come before the plugin that changes the links.
+    name: 'examples',
+    element: {
+      filter: ['p'],
+      visit(node, ctx) {
+        const [link, ...others] = node.children;
+        if (link?.type !== 'element' || link.tagName !== 'a' || others.length > 0) return;
+        if (ctx.parent(node)?.type !== 'root') return;
+        const { href } = link.properties;
+        if (typeof href !== 'string' || NOT_RELATIVE.test(href)) return;
+        const path = posix.join(posix.dirname(pathOf(ctx.fileURL)), href);
+        const [, name] = EXAMPLE.exec(path) ?? [];
+        if (!name) return;
+        ctx.replaceNode(node, {
+          type: 'element',
+          tagName: 'doc-example',
+          properties: { 'data-name': name },
+          children: link.children,
+        });
+      },
+    },
+  },
   {
     name: 'site-links',
     element: {
       filter: ['a'],
       visit(node, ctx) {
         const { href } = node.properties;
-        const file = ctx.fileURL?.pathname ?? '';
-        const from = file.slice(file.lastIndexOf(`/${PAGES}`) + 1);
         if (typeof href !== 'string') return;
-        const target = siteHref(from, href);
+        const target = siteHref(pathOf(ctx.fileURL), href);
         ctx.setProperty(node, 'href', target);
         if (!EXTERNAL.test(target)) return;
         ctx.setProperty(node, 'target', '_blank');
@@ -55,3 +92,11 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
     },
   },
 ];
+
+const processor = createSatteriMarkdownProcessor({ syntaxHighlight: false, hastPlugins });
+
+/** The names of the examples that a text shows on the site. `from` is the path of its file in the repo. */
+export async function readExampleNames(from: string, markdown: string): Promise<string[]> {
+  const { code } = await (await processor).render(markdown, { fileURL: pathToFileURL(from) });
+  return [...code.matchAll(EXAMPLE_PLACE)].map(([, name = '']) => name);
+}

@@ -1,10 +1,7 @@
 /** The rules for specs, ADRs and links in Markdown files. `docs/agents/specs.md` explains them. */
 import { posix } from 'node:path';
+import { type Docs, linkTargets, type Problem } from './markdown.ts';
 
-const FENCE = /^\s*(`{3,}|~{3,})/;
-const INLINE_CODE = /`[^`]*`/g;
-const LINK = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
-const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const HEADING = /^## (.+?)\s*$/;
 const SPEC_NAME = /^\d{8}-(\d+(?:-\d+)*)-[a-z][a-z0-9]*(?:-[a-z0-9]+){1,4}\.md$/;
 const ADR_NAME = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
@@ -14,40 +11,6 @@ const TOP_LEVEL_ITEM = /^- /;
 const OWNER = /→ (?:\[?#\d+\]?(?:\([^)]*\))?|not planned)$/;
 const SUPERSEDES = /^\*\*Supersedes:\*\* .*$/m;
 const SUPERSEDED_BY = /^> \*\*Superseded(?: in part)? by .*$/m;
-
-export interface Problem {
-  file: string;
-  message: string;
-}
-
-/** The Markdown files of the repo: the text by path. A path starts at the repo root. */
-export type Docs = ReadonlyMap<string, string>;
-
-/** The lines without code blocks and inline code, because a code sample can contain an example link. */
-function proseLines(markdown: string): string[] {
-  let fence: string | null = null;
-  return markdown.split('\n').map((line) => {
-    const mark = FENCE.exec(line)?.[1];
-    if (mark && !fence) {
-      fence = mark;
-      return '';
-    }
-    if (fence) {
-      if (mark?.startsWith(fence)) fence = null;
-      return '';
-    }
-    return line.replace(INLINE_CODE, '');
-  });
-}
-
-/** The paths that the relative links in `markdown` point to, from the repo root. */
-function linkTargets(file: string, markdown: string): string[] {
-  return proseLines(markdown)
-    .flatMap((line) => [...line.matchAll(LINK)].map((match) => match[1] ?? ''))
-    .filter((url) => !EXTERNAL.test(url))
-    .map((url) => decodeURI(url.split('#')[0] ?? ''))
-    .map((path) => posix.normalize(posix.join(posix.dirname(file), path)));
-}
 
 function checkLinks(docs: Docs, exists: (path: string) => boolean): Problem[] {
   return [...docs].flatMap(([file, markdown]) =>

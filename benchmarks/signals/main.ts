@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describeRun, readOptions, writeResults } from '../shared/command.ts';
+import { watchPrograms } from '../shared/programs.ts';
 import { takeTurns } from '../shared/statistics.ts';
 import { cases } from './cases.ts';
 import { engines } from './engines.ts';
@@ -18,6 +19,7 @@ const processes = options.quick ? 1 : 15;
 const warmUp = options.quick ? 0 : 500;
 const rounds = options.quick ? 5 : 500;
 const engineNames = Object.keys(engines);
+const watcher = options.quick ? undefined : watchPrograms();
 
 function installedVersion(name: string): string {
   const file = join(import.meta.dirname, '..', 'node_modules', name, 'package.json');
@@ -34,9 +36,11 @@ function measureAll(): Map<string, EngineMeasurement[]> {
   const all = new Map(Object.keys(cases).map((name) => [name, [] as EngineMeasurement[]]));
   for (let turn = 0; turn < processes; turn++) {
     for (const [name, measurements] of all) {
+      watcher?.start(name);
       for (const engine of takeTurns(engineNames, turn)) {
         measurements.push({ engine, ...measureInProcess(engine, name, { warmUp, rounds }) });
       }
+      watcher?.look();
       checkResults(name, measurements);
     }
   }
@@ -78,5 +82,6 @@ console.table(
   ),
 );
 
+if (watcher) console.log(watcher.report());
 const file = writeResults('signals', results, options);
 console.log(`✓ All engines calculated the same results: ${file}`);

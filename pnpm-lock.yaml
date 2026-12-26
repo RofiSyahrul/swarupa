@@ -38,6 +38,9 @@ importers:
       rolldown-plugin-dts:
         specifier: ^0.31.3
         version: 0.31.3(rolldown@1.5.1)(typescript@7.1.2)
+      swarupa-docs:
+        specifier: workspace:*
+        version: link:apps/docs
       swarupa-lint:
         specifier: workspace:*
         version: link:packages/swarupa-lint
@@ -140,6 +143,19 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
 
+  examples:
+    dependencies:
+      swarupa:
+        specifier: workspace:*
+        version: link:../packages/swarupa
+    devDependencies:
+      swarupa-lint:
+        specifier: workspace:*
+        version: link:../packages/swarupa-lint
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
   packages/swarupa:
     devDependencies:
       '@happy-dom/global-registrator':
@@ -160,6 +176,9 @@ importers:
       oxc-parser:
         specifier: ^0.164.0
         version: 0.164.0
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.12

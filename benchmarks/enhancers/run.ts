@@ -2,6 +2,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
+import type { Watcher } from '../shared/programs.ts';
 import { median, takeTurns } from '../shared/statistics.ts';
 import { bundle, measureSize } from './bundle.ts';
 import { type Case, cases } from './cases.ts';
@@ -39,6 +40,8 @@ interface RunOptions {
   rounds: number;
   /** The names of the cases. Without it, all cases. */
   names?: string[];
+  /** Looks for other programs between the measurements. */
+  watcher?: Watcher | undefined;
 }
 
 // A page is cross-origin isolated only with https. No request goes to the network.
@@ -147,7 +150,12 @@ function summarize(rounds: Round[]): LibraryResult {
   return { ...(Object.fromEntries(medians) as Round), rounds };
 }
 
-export async function runCases({ libraries, rounds, names = Object.keys(cases) }: RunOptions) {
+export async function runCases({
+  libraries,
+  rounds,
+  names = Object.keys(cases),
+  watcher,
+}: RunOptions) {
   const loaded = new Map<string, Loaded>();
   for (const [name, folder] of Object.entries(libraries)) loaded.set(name, await load(folder));
 
@@ -158,6 +166,7 @@ export async function runCases({ libraries, rounds, names = Object.keys(cases) }
       const one = cases[name];
       if (!one) throw new Error(`There is no case "${name}"`);
       const byLibrary = new Map<string, Round[]>([...loaded.keys()].map((key) => [key, []]));
+      watcher?.start(name);
       for (let turn = 0; turn < rounds; turn++) {
         for (const library of takeTurns([...loaded.keys()], turn)) {
           try {
@@ -167,6 +176,7 @@ export async function runCases({ libraries, rounds, names = Object.keys(cases) }
             throw new Error(`${library}, "${name}": ${(error as Error).message}`, { cause: error });
           }
         }
+        watcher?.look();
       }
       const summaries = [...byLibrary].map(([key, all]) => [key, summarize(all)] as const);
       results.push({ name, unit: one.unit, libraries: Object.fromEntries(summaries) });

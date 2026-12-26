@@ -735,11 +735,6 @@ article > .note {
   overflow-wrap: anywhere;
 }
 
-.saved .button::after {
-  margin-left: var(--space-xs);
-  content: "✓" / "";
-}
-
 .example-bar {
   display: flex;
   flex-wrap: wrap;
@@ -806,15 +801,6 @@ article > .note {
 .note h2 {
   margin: 0 0 var(--space-2xs);
   font-size: var(--text-lg);
-}
-
-.next-pages {
-  display: flex;
-  gap: var(--space-lg);
-  justify-content: space-between;
-  margin-top: var(--space-2xl);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-line);
 }
 
 /* The page with the states */

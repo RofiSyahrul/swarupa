@@ -1,12 +1,14 @@
-/** Read the names that a selector can have from `.astro` markup. */
+/** Read the names that a selector can have from `.astro` or `.html` markup. */
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, extname } from 'node:path';
 import { parse } from '@astrojs/compiler-rs';
 import type { ImportDeclaration, JSXOpeningElement, TemplateElement } from 'oxc-parser';
+import { type DefaultTreeAdapterTypes, parseFragment, parse as parsePage } from 'parse5';
 
 const HTML_TAG = /^[a-z]/;
 const WORD = /[\w-]+/g;
+const PAGE_TAGS = new Set(['html', 'head', 'body']);
 
 interface AnyNode {
   type: string;
@@ -65,8 +67,15 @@ function namesOfTag({ name: tagName, attributes }: JSXOpeningElement): string[] 
   return names;
 }
 
-function parseAstro(path: string) {
-  const { ast, diagnostics } = parse(readFileSync(path, 'utf8'));
+interface File {
+  names: string[];
+  /** The other files that have a part of the markup. */
+  imports: string[];
+  error?: string | undefined;
+}
+
+function readAstro(code: string): File {
+  const { ast, diagnostics } = parse(code);
   const error = diagnostics.find(({ severity }) => severity === 'error');
   const names = [...nodesIn(ast.body)]
     .filter(({ type }) => type === 'JSXOpeningElement')
@@ -77,6 +86,44 @@ function parseAstro(path: string) {
     .filter((source) => source.endsWith('.astro'));
   return { names, imports, error: error?.text };
 }
+
+function* elementsIn(
+  node: DefaultTreeAdapterTypes.ParentNode,
+): Generator<DefaultTreeAdapterTypes.Element> {
+  for (const child of node.childNodes) {
+    if (!('tagName' in child)) continue;
+    yield child;
+    yield* elementsIn('content' in child ? child.content : child);
+  }
+}
+
+/** Reads HTML as a browser does. It thus has no syntax errors. */
+function readHtml(code: string): File {
+  const options = { sourceCodeLocationInfo: true };
+  const page = parsePage(code, options);
+  // The parser adds elements such as <body> and <tbody>. They have no position in the file.
+  const isInFile = ({ sourceCodeLocation }: DefaultTreeAdapterTypes.Element) =>
+    Boolean(sourceCodeLocation);
+  // A page loses a table row that is outside a table, and a fragment loses the tag <body>.
+  const isPage = [...elementsIn(page)].some(
+    (element) => PAGE_TAGS.has(element.tagName) && isInFile(element),
+  );
+  const tree = isPage ? page : parseFragment(code, options);
+  const names = [...elementsIn(tree)].filter(isInFile).flatMap(({ tagName, attrs }) => [
+    `<${tagName}>`,
+    ...attrs.flatMap(({ name, prefix, value }) => {
+      const words = value.match(WORD) ?? [];
+      return [
+        `[${prefix ? `${prefix}:` : ''}${name}]`,
+        ...(name === 'id' ? words.map((id) => `#${id}`) : []),
+        ...(name === 'class' ? words.map((className) => `.${className}`) : []),
+      ];
+    }),
+  ]);
+  return { names, imports: [] };
+}
+
+const READERS: Record<string, (code: string) => File> = { '.astro': readAstro, '.html': readHtml };
 
 /** Node finds the file in the same way as an import, so `imports` in `package.json` works. */
 function resolveImport(from: string, source: string): string | null {
@@ -91,8 +138,10 @@ function resolveImport(from: string, source: string): string | null {
 export function readMarkup(path: string): Markup {
   const names = new Set<string>();
   const problems: string[] = [];
-  if (extname(path) !== '.astro') {
-    return { names, problems: [`This rule reads only .astro markup, not ${basename(path)}`] };
+  const read = READERS[extname(path)];
+  if (!read) {
+    const message = `This rule reads only .astro and .html markup, not ${basename(path)}`;
+    return { names, problems: [message] };
   }
   if (!existsSync(path)) {
     return { names, problems: [`The markup of this script is missing: ${basename(path)}`] };
@@ -101,7 +150,7 @@ export function readMarkup(path: string): Markup {
   // The loop also visits the paths that it adds.
   for (const current of paths) {
     const file = basename(current);
-    const markup = parseAstro(current);
+    const markup = read(readFileSync(current, 'utf8'));
     if (markup.error) problems.push(`${file} has a syntax error: ${markup.error}`);
     for (const name of markup.names) names.add(name);
     for (const source of markup.imports) {

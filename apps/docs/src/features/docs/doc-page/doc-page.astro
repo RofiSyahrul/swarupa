@@ -6,6 +6,8 @@ import Button from '#components/button.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import PageMenu from '../page-menu.astro';
+import RunningExample from '../running-example/running-example.astro';
+import { splitExamples, stylesOf } from '../running-example/running-example.ts';
 import SectionMenu from '../section-menu/section-menu.astro';
 import { neighborsOf } from './doc-page.ts';
 
@@ -17,13 +19,24 @@ interface Props {
 
 const { page, pages, headings } = Astro.props;
 const { previous, next } = neighborsOf(pages, page.path);
+const parts = splitExamples(await Astro.slots.render('default'));
+const sheets = import.meta.glob<string>('@examples/*/*.css', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
 ---
 
 <PageShell title={page.title} description={page.description} path={page.path} type="article">
+  <Fragment slot="head">
+    {stylesOf(parts, sheets).map((href) => <link rel="stylesheet" href={href} />)}
+  </Fragment>
   <div class="wrap columns">
     <SectionMenu pages={pages} path={page.path} />
     <article>
-      <slot />
+      {parts.map((part) =>
+        'name' in part ? <RunningExample {...part} /> : <Fragment set:html={part.html} />,
+      )}
       {(previous || next) && (
         <nav aria-label="Previous and next page">
           {previous && (
