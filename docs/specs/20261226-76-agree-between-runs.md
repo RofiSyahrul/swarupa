@@ -12,13 +12,14 @@ The user skipped both gates for this issue. The agent made all these decisions, 
 
 1. **Each process does 500 rounds as a warm-up, and the times do not include them.** V8 replaces the compiled code of a case at a different round in each process. After 500 rounds, this is complete in almost all cases.
 2. **Each process then measures 500 rounds.** With 100 or 200 rounds, a short disturbance by another program changes the median of a process.
-3. **A full run has 15 processes for each engine and case.** Some processes are slower during all rounds, so a warm-up does not help there. The median of 15 processes changes less than the median of 5. A full run is thus longer.
+3. **A full run has 15 processes for each engine and case.** In three cases, a process keeps one of two levels during all rounds, so a warm-up does not help. The median of 15 processes changes less than the median of 5. A full run is thus longer.
 4. **Each turn measures all cases, and not all processes of one case.** Another program that works for a short time then changes only a few processes of each case, and the median stays the same. In the first version, it changed a case for all engines.
 5. **The benchmark itself causes no new compilation.** The sum of the seen values stays below 2^30, because V8 discards its code when an integer becomes too large. A plain loop calls the rounds, because the callback of `Array.from()` made one case slower after 500 rounds.
 6. **The checks of the results include the warm-up.** The number of runs and the sum are thus from all rounds.
-7. **The limits of `pnpm bench:compare` stay the same.** Higher limits would hide a real change.
-8. **`benchmarks/signals/README.md` explains the levels, and the skill `/benchmark` links to it.** The JSON file has the median of each process, so a reader can see the levels.
-9. **The recorded results stay as they are.** `--record` refuses a commit that is not on `main`.
+7. **The benchmark uses no option of V8.** `--no-concurrent-recompilation` removes the last levels, but a normal page or server does not have it.
+8. **The limits of `pnpm bench:compare` stay the same.** Higher limits would hide a real change.
+9. **`benchmarks/signals/README.md` explains the levels, and the skill `/benchmark` links to it.** The JSON file has the median of each process, so a reader can see the levels. If both files have both levels, the skill accepts the difference and does not run again.
+10. **The recorded results stay as they are.** `--record` refuses a commit that is not on `main`.
 
 ## Out of scope
 
