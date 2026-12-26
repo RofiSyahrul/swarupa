@@ -29,6 +29,10 @@ test('a link to a folder of the repo opens the folder on GitHub', () => {
   assert.equal(siteHref(from, '../../../examples/save-button/'), folder);
 });
 
+test('a link to the folder of a demo opens the demo', () => {
+  assert.equal(siteHref(from, '../../../examples/planet-table/'), '/demos/table');
+});
+
 const processor = await createSatteriMarkdownProcessor({ syntaxHighlight: false, hastPlugins });
 const render = async (markdown: string) => {
   const fileURL = new URL(`file:///repo/${from}`);

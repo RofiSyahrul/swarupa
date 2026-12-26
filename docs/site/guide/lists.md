@@ -8,6 +8,8 @@ order: 70
 
 [Task list](../../../examples/task-list/)
 
+Two demos show larger lists: a [table with filter and sort](../../../examples/planet-table/), and a [task list without a database](../../../examples/task-board/).
+
 ## Write the HTML
 
 1. Put one [`<template>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template) first in the list, with the markup of one row.

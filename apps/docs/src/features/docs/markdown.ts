@@ -7,6 +7,7 @@ import {
 } from '@astrojs/markdown-satteri';
 import type { Element } from 'hast';
 import { convertCommands, hasPackageManager } from '#components/command-tabs/command-tabs.ts';
+import { DEMOS } from '#lib/demos.ts';
 import { NEW_TAB, REPO } from '#lib/links.ts';
 
 const PAGES = 'docs/site/';
@@ -26,11 +27,13 @@ const NEW_TAB_ELEMENT = {
   children: [{ type: 'text' as const, value: NEW_TAB }],
 };
 
-/** On GitHub, a relative link opens a file. On the site, it opens the page of this file. */
+/** On GitHub, a relative link opens a file. On the site, it opens the page of this file, or the demo. */
 export function siteHref(from: string, href: string): string {
   if (NOT_RELATIVE.test(href)) return href;
   const [file = '', hash] = href.split('#');
   const path = posix.join(posix.dirname(from), file);
+  const demo = DEMOS.find(({ example }) => example === EXAMPLE.exec(path)?.[1]);
+  if (demo) return demo.path;
   if (FOLDER.test(path) || EXAMPLE.test(path)) {
     return `${REPO}/tree/main/${path.replace(FOLDER, '')}`;
   }

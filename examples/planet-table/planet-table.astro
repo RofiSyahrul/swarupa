@@ -1,0 +1,175 @@
+---
+import {
+  countOf,
+  directionOf,
+  nextSort,
+  planetsOf,
+  textOf,
+  type View,
+} from './planet-table.shared.ts';
+import { COLUMNS, PLANETS } from './planets.ts';
+
+interface Props {
+  view: View;
+}
+
+const { view } = Astro.props;
+const planets = planetsOf(PLANETS, view);
+const [first, ...others] = COLUMNS.map(({ name }) => name);
+---
+
+<planet-table>
+  <script
+    is:inline
+    type="application/json"
+    data-json="planets"
+    set:html={JSON.stringify(PLANETS)}
+  ></script>
+  <form id="planet-form" action="/demos/table">
+    <label for="planet">Planet</label>
+    <input id="planet" name="planet" value={view.text} maxlength="100" autocomplete="off">
+    <button class="filter" type="submit" name="sort" value={view.sort}>Filter</button>
+    <p role="status">{countOf(planets.length)}</p>
+  </form>
+  <section class="area" aria-label="Planets" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          {COLUMNS.map(({ name, title }) => (
+            <th scope="col" data-column={name} aria-sort={directionOf(view.sort, name)}>
+              <button
+                type="submit"
+                form="planet-form"
+                name="sort"
+                value={nextSort(view.sort, name)}
+              >
+                {title}
+              </button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <template>
+          <tr>
+            <th scope="row" data-cell={first}></th>
+            {others.map((name) => <td data-cell={name} />)}
+          </tr>
+        </template>
+        {planets.map((planet) => (
+          <tr data-key={planet.name}>
+            <th scope="row" data-cell={first}>
+              {planet.name}
+            </th>
+            {others.map((name) => (
+              <td data-cell={name}>{textOf(planet[name])}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="empty" hidden={planets.length > 0}>No planet has this name. Change the filter.</p>
+  </section>
+</planet-table>
+
+<script>
+  import './planet-table.client.ts';
+</script>
+
+<style>
+  planet-table {
+    display: block;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-line, #ccc);
+    background: var(--color-tint, #eee);
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    flex: 0 1 16rem;
+  }
+
+  form p {
+    margin: 0 0 0 auto;
+  }
+
+  .area {
+    overflow-x: auto;
+  }
+
+  .area:focus-visible {
+    outline-offset: -2px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-line, #ccc);
+    text-align: right;
+  }
+
+  :is(th, td):first-child {
+    text-align: left;
+  }
+
+  thead th {
+    padding-block: 0;
+    border-top: 0;
+    white-space: nowrap;
+  }
+
+  thead button {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+  }
+
+  thead button:hover {
+    background: none;
+    text-decoration: underline;
+  }
+
+  thead button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* The empty text after "/" keeps the arrow from a screen reader, which reads `aria-sort`. */
+  thead button::after {
+    display: inline-block;
+    width: 1em;
+    margin-left: 0.25rem;
+    content: "↕" / "";
+    font-weight: 400;
+  }
+
+  [aria-sort="ascending"] button::after {
+    content: "↑" / "";
+    font-weight: 700;
+  }
+
+  [aria-sort="descending"] button::after {
+    content: "↓" / "";
+    font-weight: 700;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+  }
+</style>

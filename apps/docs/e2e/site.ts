@@ -6,12 +6,14 @@ import { test as base, expect, type Page } from '@playwright/test';
 const HTML = /(?:^index)?\.html$/;
 const assets = join(import.meta.dirname, '../.cloudflare/output/v1/workers/default/assets');
 
-/** The address of each page in the build, and of the page that the Worker renders. */
+/** The address of each page in the build, and of the pages that the Worker renders. */
 export const PAGES = [
   ...readdirSync(assets, { recursive: true, encoding: 'utf8' })
     .filter((file) => HTML.test(file))
     .map((file) => `/${file.replaceAll('\\', '/').replace(HTML, '')}`),
   '/cities?city=an',
+  '/demos/table?planet=ar&sort=-diameter',
+  '/demos/tasks?task=Buy+bread&done=Call+Ada',
 ].sort();
 
 /** The addresses of all files that Vite built for the browser. */

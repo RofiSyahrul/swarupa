@@ -1,5 +1,4 @@
-/** The tags at the start of the markup that load the CSS and the script. The site loads these files itself. */
-const LOAD_TAGS = /^(?:<link [^>]*>\s*|<script [^>]*><\/script>\s*)+/;
+import { markupOf } from '#lib/examples.ts';
 
 interface ExampleFile {
   name: string;
@@ -24,5 +23,5 @@ export function readExample(name: string, sources: Record<string, string>) {
   ];
   const css = read(`${name}.css`);
   if (css !== undefined) files.push({ name: `${name}.css`, lang: 'css', code: css });
-  return { html: need('index.html').replace(LOAD_TAGS, ''), files };
+  return { html: markupOf(need('index.html')), files };
 }

@@ -1,0 +1,16 @@
+---
+import PlanetTable from 'swarupa-examples/planet-table/planet-table.astro';
+import code from 'swarupa-examples/planet-table/planet-table.client.ts?highlight';
+import { readView } from 'swarupa-examples/planet-table/planets.ts';
+import { demoAt } from '#lib/demos.ts';
+import DemoPage from '../../features/demos/demo-page.astro';
+
+// The Worker filters and sorts the rows, so the demo works without JavaScript.
+export const prerender = false;
+
+const view = readView(Astro.url.searchParams);
+---
+
+<DemoPage demo={demoAt('/demos/table')} code={code}>
+  <PlanetTable view={view} />
+</DemoPage>

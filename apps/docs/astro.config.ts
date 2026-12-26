@@ -3,6 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
 import { CODE_STYLE } from './src/lib/code-style.ts';
+import { highlight } from './src/lib/highlight.ts';
 
 const build = {
   format: 'file',
@@ -48,6 +49,7 @@ export default defineConfig({
       },
     },
     plugins: [
+      highlight(),
       {
         // Vite preloads the library for the script of an example, but the page has it already.
         // Only a plugin can set this, because Astro replaces the option of the browser code.

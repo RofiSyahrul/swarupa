@@ -1,0 +1,22 @@
+---
+import { readBooking } from 'swarupa-examples/booking-form/booking-form.shared.ts';
+import { answerTo } from '#features/demos/booking-answer.ts';
+import BookingResultPage from '#features/demos/booking-result-page.astro';
+import { demoAt } from '#lib/demos.ts';
+
+export const prerender = false;
+
+/** Undefined for a request without a form, for example when a reader opens the address. */
+const form = await Astro.request.formData().catch(() => undefined);
+if (!form) return Astro.redirect(demoAt('/demos/form').path);
+
+const answer = answerTo(readBooking(form));
+const status = answer.message ? 200 : 422;
+// The script of the form asks for JSON.
+if (Astro.request.headers.get('accept') === 'application/json') {
+  return Response.json(answer, { status });
+}
+Astro.response.status = status;
+---
+
+<BookingResultPage answer={answer} />

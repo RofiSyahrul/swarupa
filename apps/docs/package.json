@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./demos": "./src/lib/demos.ts",
     "./markdown": "./src/features/docs/markdown.ts"
   },
   "imports": {
+    "#features/*": "./src/features/*",
     "#shell/*": "./src/shell/*",
     "#components/*": "./src/components/*",
     "#lib/*": "./src/lib/*"

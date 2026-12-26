@@ -114,7 +114,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../../*/**", "../../../**"],
+                    "group": ["../../*/**", "../../../**", "#features/**"],
                     "message": "A feature does not import another feature. Put shared code in src/components/ or src/lib/."
                   }
                 ]
@@ -134,7 +134,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../**"],
+                    "group": ["../**", "#features/**"],
                     "message": "A feature does not import another feature. Put shared code in src/components/ or src/lib/."
                   }
                 ]
@@ -154,7 +154,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../../../**", "**/features/**", "**/pages/**"],
+                    "group": ["../../../**", "**/features/**", "#features/**", "**/pages/**"],
                     "message": "Shared code does not import a feature or a page."
                   }
                 ]
@@ -177,6 +177,7 @@
                     "group": [
                       "../../../**",
                       "**/features/**",
+                      "#features/**",
                       "**/pages/**",
                       "**/shell/**",
                       "#shell/**"

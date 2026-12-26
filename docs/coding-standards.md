@@ -37,7 +37,7 @@ These rules are for each folder in `apps/`.
 - Keep code in the folder of the only component or feature that uses it. When a second feature needs it, move a component to `src/components/`, and other code to `src/lib/`.
 - `src/pages/` has only routes. `src/shell/` has what each page has. `src/features/<name>/` has the rest. A feature can have more than one page.
 - Imports go in one direction: `pages`, `features`, `shell`, then `components` and `lib`. A feature does not import another feature. Biome checks this.
-- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too.
+- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too. Only a deep route in `src/pages/` needs `#features/…`.
 - Import the variables and the fonts from the package `swarupa-design`, for example `swarupa-design/tokens.css`.
 - Import the logos with `@brand/…`. `tsconfig.json` defines this name, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use it.
 - Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.

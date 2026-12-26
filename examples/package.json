@@ -12,7 +12,7 @@
       {
         "scripts": [
           "*/*.ts",
-          "!city-filter/*"
+          "!{city-filter,planet-table,task-board}/*"
         ],
         "markup": "{dir}/index.html"
       },

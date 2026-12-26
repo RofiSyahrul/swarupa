@@ -12,11 +12,11 @@ const LOAD_CSS = '<link rel="stylesheet" href="./save-button.css" />\n';
 const MARKUP = '\n<save-button></save-button>\n';
 
 /** Without `html`, the markup loads the files that are there. */
-const messages = async (page: string, files: string[], html?: string) => {
+const messages = async (page: string, files: string[], html?: string, demos: string[] = []) => {
   const correct = `${files.includes(CSS) ? LOAD_CSS : ''}${LOAD_SCRIPT}${MARKUP}`;
   const texts = files.map((file) => [file, file === HTML ? (html ?? correct) : ''] as const);
   const docs = new Map([['docs/site/start/events.md', page]]);
-  return (await checkExamples(docs, new Map(texts))).map(
+  return (await checkExamples(docs, new Map(texts), demos)).map(
     ({ file, message }) => `${file}: ${message}`,
   );
 };
@@ -76,6 +76,7 @@ test('a Markdown file outside the site does not show an example', async () => {
           ['examples/save-button/save-button.ts', ''],
           [TEST, ''],
         ]),
+        [],
       )
     ).length,
     1,
@@ -113,5 +114,22 @@ test('a page links to an example with an Astro component, and does not run it', 
   ]);
   assert.deepEqual(await messages(PAGE, [...ASTRO, TEST]), [
     'docs/site/start/events.md: cannot run examples/save-button, because it is an Astro component. Put the link in a sentence',
+  ]);
+});
+
+test('an example can have a file that its script shares with the server', async () => {
+  const shared = 'examples/save-button/save-button.shared.ts';
+  assert.deepEqual(await messages(PAGE, [...FILES, shared]), []);
+});
+
+test('an example that a demo runs needs only a link', async () => {
+  const demos = ['save-button'];
+  assert.deepEqual(await messages(ASTRO_PAGE, FILES, undefined, demos), []);
+  assert.deepEqual(await messages('# Events\n\nText.\n', FILES, undefined, demos), [
+    'examples/save-button: no page links to this example',
+  ]);
+  const withoutTest = FILES.filter((file) => file !== TEST);
+  assert.deepEqual(await messages(ASTRO_PAGE, withoutTest, undefined, demos), [
+    `examples/save-button: ${TEST} is missing`,
   ]);
 });
