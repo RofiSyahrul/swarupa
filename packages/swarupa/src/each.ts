@@ -91,10 +91,13 @@ export function each<T>(
       attempt(scope.dispose);
       rows.delete(id);
     }
+    // It is slow to read the key of each element, so a row that started gives its own.
+    const startedKeys = new Map<Element, string>();
+    for (const [id, { element }] of rows) startedKeys.set(element, id);
     // The rows on the page can come from the server, or from an earlier setup of the component.
     const elements = new Map<string, HTMLElement>();
     for (const element of list.querySelectorAll<HTMLElement>(':scope > [data-key]')) {
-      const id = element.dataset.key ?? '';
+      const id = startedKeys.get(element) ?? element.dataset.key ?? '';
       const row = rows.get(id);
       const isRow = row ? row.element === element : next.has(id) && !elements.has(id);
       if (isRow) elements.set(id, element);
