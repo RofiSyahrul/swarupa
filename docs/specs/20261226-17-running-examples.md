@@ -1,6 +1,6 @@
 # A reader can run an example on its documentation page
 
-**Status:** planned. **Issue:** #17
+**Status:** implemented. **Issue:** #17
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0014](../adr/0014-lint-package.md)
 
 A page of the documentation could show code, but not run it. Now a link to a folder in `examples/` becomes the running example with its code. `pnpm check` finds missing examples and incomplete API pages.
@@ -47,10 +47,10 @@ The rules for examples and API pages are in `scripts/docs-check/`, next to the r
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Pages in `docs/site/` render without MDX. | The browser tests open each page. No file of the site is MDX, and no package for MDX is a dependency. | |
-| A link to an example on its own line shows the result and the code. The site runs the same files that it shows. | Browser tests: the result works, and each tab has the text of its file on the disk. Without JavaScript, all files are visible. | |
-| On GitHub the link opens the folder. | `docs-check` finds the folder from the path of the page. After the push, open the link on GitHub. | |
-| A test runs each example in a browser. | `save-button.test.ts` clicks the button in three browsers. Without this file, `pnpm check` fails. | |
-| If the examples have `.html` markup, `selectors` of `swarupa-lint` reads it and checks them. | Unit tests with `.html` in ESLint, Oxlint and the command. A wrong selector in `save-button.ts` makes `pnpm check` fail. | |
-| `pnpm check` fails when an example is missing, or when a public export has no API page. | Unit tests of the rules. Then delete the example, and add an export: both fail. | |
-| `pnpm check` fails when an API page does not have its compulsory parts. | One unit test for each part and for the sequence. | |
+| Pages in `docs/site/` render without MDX. | The browser tests open each page. No file of the site is MDX, and no package for MDX is a dependency. | `pages.test.ts` opens each page in three browsers, in both themes, at 320, 390 and 1440 pixels. There is no `.mdx` file and no `@astrojs/mdx`. |
+| A link to an example on its own line shows the result and the code. The site runs the same files that it shows. | Browser tests: the result works, and each tab has the text of its file on the disk. Without JavaScript, all files are visible. | `running-example.test.ts`: "each tab shows its file", "the keyboard moves between the tabs", "the example works after a navigation in the site" and "all files are visible with their names, and there are no tabs". Each compares the text with the file on the disk. |
+| On GitHub the link opens the folder. | `docs-check` finds the folder from the path of the page. After the push, open the link on GitHub. | `docs-check` fails for a wrong folder. The GitHub API finds the folder `examples/save-button` at the commit of the branch. |
+| A test runs each example in a browser. | `save-button.test.ts` clicks the button in three browsers. Without this file, `pnpm check` fails. | `save-button.test.ts` passes in Chromium, Firefox and WebKit, 8 of 8 times. Without it: "apps/docs/e2e/examples/save-button.test.ts is missing". |
+| If the examples have `.html` markup, `selectors` of `swarupa-lint` reads it and checks them. | Unit tests with `.html` in ESLint, Oxlint and the command. A wrong selector in `save-button.ts` makes `pnpm check` fail. | `selectors.test.ts` has 7 cases with `.html`, in each of the three linters. With `a.gone`: "`a.gone` has .gone, which is not in index.html". `pnpm test:package`: 32 passed. |
+| `pnpm check` fails when an example is missing, or when a public export has no API page. | Unit tests of the rules. Then delete the example, and add an export: both fail. | `examples.test.ts` and `api-pages.test.ts`. Without the folder: "link to a missing file: examples/save-button/". With a new export: "added() has no page docs/site/api/<group>/added.md". |
+| `pnpm check` fails when an API page does not have its compulsory parts. | One unit test for each part and for the sequence. | `api-pages.test.ts` has a test for each part and for the sequence. Without the section: `"## Parameters" is missing`. |
