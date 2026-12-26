@@ -15,8 +15,9 @@ const MARKDOWN = /\.md$/;
 const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
 const FOLDER = /\/$/;
 const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
-const SHELL = /\b(?:sh|bash|shell|console)$/;
-const COMMAND = /^(?:npm|npx|pnpm|yarn) /;
+/** Also a block without a language, which Shiki calls `plaintext`. */
+const SHELL = /(?:^|-)(?:sh|bash|shell|console|text|plaintext|undefined)$/;
+const COMMAND = /(?:^|\s)(?:npm|npx|pnpm|yarn) /;
 const EXTERNAL = /^https?:/i;
 const NEW_TAB_ELEMENT = {
   type: 'element' as const,

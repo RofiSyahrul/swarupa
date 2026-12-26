@@ -483,6 +483,21 @@ test.describe('a navigation', () => {
       });
     });
 
+    for (const viewport of [PHONE, DESKTOP]) {
+      test(`a link in the left menu moves at ${viewport.width} px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(guide);
+        await waitForExample(page, 'save-button');
+        await watchTitle(page);
+        if (viewport === PHONE) await page.getByRole('button', { name: 'Menu' }).click();
+        const menu = page.getByRole('navigation', { name: 'Section' });
+        await menu.getByRole('link', { name: 'Forms' }).click();
+        await expect(page).toHaveURL('/guide/forms');
+        const title = ['title: Forms'];
+        expect(await seenIn(page, 3)).toEqual([['link: Forms'], title, title]);
+      });
+    }
+
     test('a link to a section of another page moves to its heading', async ({ page }) => {
       await page.goto(guide);
       await waitForExample(page, 'save-button');

@@ -38,10 +38,10 @@ const section = sectionOf(path)?.name;
 <style>
   section-menu {
     position: sticky;
-    top: var(--sticky-height);
+    top: var(--menu-top);
     display: block;
     align-self: start;
-    max-height: calc(100dvh - var(--sticky-height));
+    max-height: calc(100dvh - var(--menu-top));
     /* The text of a group is below the logo, and the mark of a link starts before it. */
     margin-left: calc(var(--space-sm) * -1);
     padding-block: var(--space-xl) var(--space-md);

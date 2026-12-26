@@ -1,9 +1,6 @@
 import { bindAttr, bindText, define, delegate, effect, on, signal } from 'swarupa';
-import { showInArea } from '#lib/scroll.shared.ts';
-import { currentSection } from './page-menu.shared.ts';
-
-/** Browsers round the scroll position to parts of a pixel. */
-const TOLERANCE = 2;
+import { showInArea } from '../scroll.shared.ts';
+import { currentSection, TOLERANCE } from './page-menu.shared.ts';
 
 define('page-menu', ({ get, queryAll }) => {
   const links = queryAll('li a');
@@ -11,17 +8,22 @@ define('page-menu', ({ get, queryAll }) => {
   const list = get('nav');
   const current = signal(-1);
 
+  const headings = links
+    .map(({ hash }) => document.getElementById(decodeURIComponent(hash.slice(1))))
+    .filter((heading) => heading !== null);
+  const [first] = headings;
+  if (!first) return;
+  // This object is live, so it also has the value after a change of the width.
+  const style = getComputedStyle(first);
+
   function follow() {
-    const headings = links
-      .map(({ hash }) => document.getElementById(decodeURIComponent(hash.slice(1))))
-      .filter((heading) => heading !== null);
-    if (!headings[0]) return;
     const end = document.documentElement.scrollHeight - innerHeight;
     current.value = currentSection({
       tops: headings.map((heading) => heading.getBoundingClientRect().top),
       // A link to a heading scrolls it to this position.
-      line: Number.parseFloat(getComputedStyle(headings[0]).scrollMarginTop) + TOLERANCE,
-      isAtEnd: scrollY > 0 && scrollY >= end - TOLERANCE,
+      line: Number.parseFloat(style.scrollMarginTop),
+      isAtEnd: scrollY >= end - TOLERANCE,
+      isScrolled: scrollY > 0,
       selected: links.findIndex(({ hash }) => hash === location.hash),
     });
   }

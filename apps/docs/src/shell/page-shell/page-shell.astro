@@ -76,9 +76,15 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     --bar-height: 0px;
     --sticky-height: calc(var(--header-height) + var(--bar-height));
 
+    --menu-top: var(--sticky-height);
     --scroll-distance: calc(var(--sticky-height) + var(--space-md));
 
     scrollbar-color: var(--color-control) transparent;
+  }
+
+  /* On a low screen, the menus get the space of the hidden header. */
+  :root:has(site-header.is-away) {
+    --menu-top: 0px;
   }
 
   @media (max-width: 1080px) {
@@ -307,6 +313,8 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
   }
 
   main {
+    /* The parts of the page stay below the header, also in a browser without view transitions. */
+    isolation: isolate;
     view-transition-name: content;
   }
 

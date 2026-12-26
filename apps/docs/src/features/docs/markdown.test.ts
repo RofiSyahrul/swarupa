@@ -78,6 +78,11 @@ test('a command becomes the place of its tabs also after Shiki colored it', asyn
   assert.match((await colored.render('```sh\nnode a.js\n```')).code, /^<pre [\s\S]*code-string/);
 });
 
+test('a command in a block without a language gets tabs too', async () => {
+  assert.equal(await render(NPX.replace('sh', '')), place);
+  assert.equal(await render(NPX.replace('sh', 'text')), place);
+});
+
 test('other code stays a code block', async () => {
   assert.match(await render('```sh\nnode a.js\n```'), /^<pre tabindex="0">/);
   assert.match(await render('```json\n{ "test": "npx a" }\n```'), /^<pre /);
@@ -87,6 +92,7 @@ test('a command that the site cannot change, or in a sentence, is an error with 
   await assert.rejects(render('```sh\nnpm run dev\n```'), /getting-started\.md.*"npm run dev"/);
   await assert.rejects(render('```bash\nyarn add a\n```'), /getting-started\.md.*"yarn add a"/);
   await assert.rejects(render('Run `npx a` now.'), /getting-started\.md.*"npx a".*code block/);
+  await assert.rejects(render('Run `cd a && npm install b`.'), /code block/);
   assert.match(await render('Use `npm` for it.'), /<code>npm<\/code>/);
 });
 

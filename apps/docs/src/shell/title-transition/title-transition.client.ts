@@ -16,15 +16,20 @@ function headingOf(page: Document, { hash }: URL): HTMLElement | null {
   return section?.matches('h2, h3') ? section : page.querySelector('h1');
 }
 
+/** The height that the header and the bar cover now. On a low screen, they can be away. */
+function coveredHeight(): number {
+  const header = document.querySelector('site-header')?.getBoundingClientRect().bottom ?? 0;
+  const root = getComputedStyle(document.documentElement);
+  return header > 0 ? header + Number.parseFloat(root.getPropertyValue('--bar-height')) : 0;
+}
+
 /** Tells if the reader sees the element. The header can cover it, or it can be outside its menu. */
 function isInView(element: Element): boolean {
   const { top, bottom, width } = element.getBoundingClientRect();
   const area = element.closest('section-menu')?.getBoundingClientRect();
-  // This is the height that the header and the bar cover. In the menus, it is zero.
-  const covered = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
   return (
     width > 0 &&
-    bottom > Math.max(covered, area?.top ?? 0) &&
+    bottom > Math.max(area?.top ?? 0, element.closest('site-header') ? 0 : coveredHeight()) &&
     top < Math.min(innerHeight, area?.bottom ?? innerHeight)
   );
 }

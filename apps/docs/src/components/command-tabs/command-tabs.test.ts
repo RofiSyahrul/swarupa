@@ -35,6 +35,8 @@ test('a command that has no other form is an error with its text', () => {
     'npm run dev',
     'npx',
     'npx --yes vite',
+    'npx vite@8 build',
+    'npx create-astro',
     'pnpm add swarupa',
     'npx vite; npx b',
     'npm install a | cat',

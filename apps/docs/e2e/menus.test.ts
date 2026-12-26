@@ -45,15 +45,20 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
 
     test('a link to a section puts its heading below the header and the bar', async ({ page }) => {
       await open(page, LONG);
-      const count = await page.locator('page-menu li a').count();
-      expect(count).toBeGreaterThan(3);
-      for (let index = 0; index < count; index++) {
-        const link = page.locator('page-menu li a').nth(index);
+      const names = await page.locator('page-menu li a').allTextContents();
+      expect(names.length).toBeGreaterThan(3);
+      for (let index = 0; index < names.length; index++) {
         if (!isWide) await barButton(page).click();
+        const link = page
+          .getByRole('navigation', { name: 'On this page' })
+          .getByRole('link')
+          .nth(index);
         await link.click();
-        await expect(link).toHaveAttribute('aria-current', 'true');
-        await expect(page.locator('page-menu li a[aria-current]')).toHaveCount(1);
-        const id = (await link.getAttribute('href')) ?? '';
+        // The panel is closed now, so its links have no role.
+        const current = page.locator('page-menu li a[aria-current]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveText(names[index] ?? '');
+        const id = (await current.getAttribute('href')) ?? '';
         expect(await topOf(page, id)).toBeGreaterThanOrEqual(coveredBy(viewport.width));
         await expect(page.locator(id)).toBeInViewport();
       }
@@ -216,6 +221,17 @@ test.describe('the panels on a phone', () => {
     await expect(sections(page)).toBeHidden();
   });
 
+  test('the button of the bar closes its panel, also after a press in the panel', async ({
+    page,
+  }) => {
+    await open(page, LONG);
+    await barButton(page).click();
+    await page.mouse.click(380, 107);
+    await expect(sections(page)).toBeVisible();
+    await barButton(page).click();
+    await expect(sections(page)).toBeHidden();
+  });
+
   test('a press on a heading of the panel does not close it', async ({ page }) => {
     await open(page, LONG);
     await menuButton(page).click();
@@ -241,6 +257,8 @@ test.describe('on a low screen', () => {
       await page.mouse.wheel(0, 700);
       await expect(header(page)).not.toBeInViewport();
       await expect(bar(page)).not.toBeInViewport();
+      // The left menu gets the space of the header.
+      if (width > 860) await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
       await page.mouse.wheel(0, -100);
       await expect(header(page)).toBeInViewport({ ratio: 1 });
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
@@ -287,6 +305,7 @@ test('nothing is sticky on paper', async ({ page }) => {
     await page.setViewportSize(viewport);
     await open(page, LONG);
     await page.emulateMedia({ media: 'print' });
+    await expect(barButton(page)).toBeHidden();
     const sticky = await page.evaluate(() =>
       [...document.querySelectorAll('body *')]
         .filter((element) => ['sticky', 'fixed'].includes(getComputedStyle(element).position))
@@ -330,10 +349,10 @@ test.describe('without JavaScript', () => {
         .getByRole('link', { name: 'Guide' });
       await expect(guide).toBeInViewport({ ratio: 1 });
       await expect(sections(page)).not.toBeInViewport();
-      await page.locator('page-menu p a', { hasText: 'On this page' }).click();
+      await page.getByRole('link', { name: 'On this page' }).click();
       await expect(sections(page).getByRole('link', { name: 'Parameters' })).toBeInViewport();
       if (width > 860) return;
-      await page.locator('page-menu p a', { hasText: 'Pages' }).click();
+      await page.getByRole('link', { name: 'Pages', exact: true }).click();
       await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
     });
   }

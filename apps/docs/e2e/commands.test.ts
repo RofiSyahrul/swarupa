@@ -24,7 +24,7 @@ for (const viewport of [PHONE, { width: 1000, height: 800 }, DESKTOP]) {
 
     await page.reload();
     await expectAll(page, /yarn /);
-    await page.locator('header a[href="/"]').click();
+    await page.getByRole('link', { name: 'Swarupa, start page' }).click();
     await expect(page).toHaveURL('/');
     await expectAll(page, /yarn add swarupa/);
   });

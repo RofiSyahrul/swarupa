@@ -23,13 +23,18 @@ define('panel-button', ({ get }) => {
   on(button, 'click', () => {
     isOpen.value = !isOpen.value;
   });
-  on(document, 'click', (event) => {
-    const target = event.target as Element;
-    const link = target.closest<HTMLAnchorElement>('a[href]');
-    if (!isInside(target) || (link && !opensPage(link, event))) close();
-  });
-  on(document, 'focusin', ({ target }) => {
+  // Safari on a phone sends no click for a press on a text.
+  on(document, 'pointerdown', ({ target }) => {
     if (!isInside(target as Element)) close();
+  });
+  on(document, 'click', (event) => {
+    const link = (event.target as Element).closest('a');
+    if (link && !opensPage(link, event)) close();
+  });
+  on(document, 'focusin', (event) => {
+    const target = event.target as Element;
+    // Safari does not focus a pressed button, but the next element around it that can have the focus.
+    if (!isInside(target) && !target.contains(button)) close();
   });
   on(document, 'keydown', ({ key }) => {
     if (key !== 'Escape' || !isOpen.value) return;

@@ -2,7 +2,8 @@
 
 const PACKAGE_MANAGER = /(?:^|\s)(?:npm|npx|pnpm|yarn)(?:\s|$)/;
 const INSTALL = /^npm install (--save-dev )?([^-\s;|&][^\s;|&]*(?: [^-\s;|&][^\s;|&]*)*)$/;
-const RUN = /^npx ([^-\s;|&][^;|&]*)$/;
+/** `npx` also downloads a program, such as `create-astro@latest`. The other two only run an installed one. */
+const RUN = /^npx (?!create-)([^-\s;|&][^\s;|&@]*(?: [^;|&]*)?)$/;
 const AND = ' && ';
 
 export const MANAGERS = ['npm', 'pnpm', 'yarn'] as const;

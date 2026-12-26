@@ -34,6 +34,11 @@ import Button from '#components/button.astro';
 </script>
 
 <style>
+  /* On a very narrow screen, the text of the button is cut, and the header does not become wider. */
+  site-search {
+    min-width: var(--target);
+  }
+
   .open {
     display: flex;
     gap: var(--space-xs);
@@ -134,8 +139,10 @@ import Button from '#components/button.astro';
 
   @media (max-width: 860px) {
     .open {
+      width: 100%;
       min-width: 0;
       padding-inline: var(--space-xs);
+      overflow: hidden;
       color: var(--color-ink);
     }
 
