@@ -1,4 +1,4 @@
-> **Superseded in part by [#76](./20261226-76-agree-between-runs.md):** decision 4 (two runs must agree in all medians).
+> **Superseded in part by [#76](./20261226-76-agree-between-runs.md) and [#79](./20261227-79-record-with-warm-up.md):** decision 4 (two runs must agree in all medians), and decision 7 (new results have new explanations).
 
 # The repo has the first benchmark results
 
