@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { DESKTOP, expect, open, PHONE, test } from './site.ts';
+import { DESKTOP, expect, open, PHONE, test, waitForExample } from './site.ts';
 
 const PATH = '/api/setup/define';
 const FILES = ['save-button.ts', 'index.html', 'save-button.css'];
@@ -64,6 +64,7 @@ test('the example works after a navigation in the site', async ({ page }) => {
   await page.getByRole('main').getByRole('link', { name: 'Getting started' }).first().click();
   await expect(page).toHaveURL('/start/getting-started');
   const button = exampleOf(page).getByRole('button', { name: 'Save' });
+  await waitForExample(page, 'save-button');
   await button.click();
   await expect(page.locator('save-button')).toHaveClass('saved');
   await exampleOf(page).getByRole('tab', { name: 'index.html' }).click();

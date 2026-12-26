@@ -1,7 +1,8 @@
-import { expect, open, test } from '../site.ts';
+import { expect, open, test, waitForExample } from '../site.ts';
 
 test('the button shows a mark after a click', async ({ page }) => {
   await open(page, '/api/setup/define');
+  await waitForExample(page, 'save-button');
   const button = page
     .getByRole('region', { name: 'Save button' })
     .getByRole('button', { name: 'Save' });

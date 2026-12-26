@@ -23,6 +23,7 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 14. **This issue has one example, `save-button`.** The pages "define()" and "Getting started" show it.
 15. **This issue deletes the mockup `guide.html`.** `api.html` stays until #18, because its table and its note have no real page yet.
 16. **The search also finds the code of the examples.** The reader sees this code on the page. Without this, the search would lose words that it found before.
+17. **The build makes `search-pages.json`, and the Worker reads this file for the search.** The text does not change after the build. The Worker thus has no Markdown and no rendered pages in its code. The browser still gets no index. The user added this decision in the review of the code.
 
 ## Design
 
