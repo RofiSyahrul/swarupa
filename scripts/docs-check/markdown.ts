@@ -5,8 +5,6 @@ const FENCE = /^\s*(`{3,}|~{3,})/;
 const INLINE_CODE = /`[^`]*`/g;
 const LINK = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
-const ONLY_LINK = /^\[[^\]]*\]\([^)]*\)\s*$/;
-const EXAMPLE = /^examples\/([^/]+)\/?$/;
 
 export interface Problem {
   file: string;
@@ -40,12 +38,4 @@ export function linkTargets(file: string, markdown: string): string[] {
     .filter((url) => !EXTERNAL.test(url))
     .map((url) => decodeURI(url.split('#')[0] ?? ''))
     .map((path) => posix.normalize(posix.join(posix.dirname(file), path)));
-}
-
-/** The names of the examples that a page shows. Each one is a link in its own paragraph. */
-export function shownExamples(file: string, lines: string[]): string[] {
-  return lines
-    .filter((line, index) => ONLY_LINK.test(line) && !lines[index - 1] && !lines[index + 1])
-    .flatMap((line) => linkTargets(file, line))
-    .flatMap((target) => EXAMPLE.exec(target)?.[1] ?? []);
 }

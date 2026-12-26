@@ -40,6 +40,9 @@ test('the text of a page has the code of its examples, because the reader sees i
     "Text. Save button on(get('a'), 'click'); // *c* <save-button></save-button> End.",
   );
   assert.equal(read(`# A\n\nText with ${link}.`), 'Text with Save button.');
+  assert.equal(read(`# A\n\nText with\n${link}`), 'Text with Save button');
+  const sample = `# A\n\nText.\n\n\`\`\`md\n\n${link}\n\n\`\`\``;
+  assert.equal(read(sample), `Text. ${link}`);
 });
 
 test('a comment in a code block is not a heading', () => {

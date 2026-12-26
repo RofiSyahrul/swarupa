@@ -7,7 +7,7 @@ const HEADING = /^##+ (.+)$/gm;
 const FIRST_PARAGRAPH = /^\s*# .+\n\s*\n(?!#|```|[-*|>] |\|)([\s\S]+?)(?:\n\s*\n|\s*$)/;
 const LINK = /\[([^\]]*)\]\([^)]*\)/g;
 /** A link to an example in its own paragraph. The page shows the files of the example there. */
-const EXAMPLE = /^\[[^\]]*\]\([./]*\/examples\/([a-z0-9-]+)\/?\)$/gm;
+const EXAMPLE = /(?<=\n\s*\n)\[[^\]]*\]\([./]*\/examples\/([a-z0-9-]+)\/?\)(?=\s*\n\s*\n|\s*$)/g;
 const LINE_MARKS = /^\s*(?:#+|[-*]|\d+\.|>) /gm;
 const INLINE_MARKS = /[`*]/g;
 const SPACE = /\s+/g;
@@ -62,12 +62,21 @@ function plainText(markdown: string): string {
     .trim();
 }
 
-/** Adds the files of each example as code blocks. */
+/** Adds the files of each example after its link, as code blocks. */
 const withExamples = (markdown: string, sources: Record<string, string>) =>
-  markdown.replace(EXAMPLE, (link, name: string) => {
-    const files = Object.keys(sources).filter((path) => path.includes(`/examples/${name}/`));
-    return [link, ...files.map((path) => `\`\`\`\n${sources[path]}\`\`\``)].join('\n\n');
-  });
+  markdown
+    .split(CODE_BLOCK)
+    .map((part) =>
+      part.startsWith('```')
+        ? part
+        : part.replace(EXAMPLE, (link, name: string) => {
+            const files = Object.keys(sources).filter((path) =>
+              path.includes(`/examples/${name}/`),
+            );
+            return [link, ...files.map((path) => `\`\`\`\n${sources[path]}\`\`\``)].join('\n\n');
+          }),
+    )
+    .join('');
 
 function readDocPage({ id, body = '', data }: DocEntry, sources: Record<string, string>): DocPage {
   const folder = folderOf(id);

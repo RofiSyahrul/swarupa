@@ -1,5 +1,6 @@
 /** The rules for the folders in `examples/`. */
-import { type Docs, type Problem, proseLines, shownExamples } from './markdown.ts';
+import { readExampleNames } from '../../apps/docs/src/features/docs/markdown.ts';
+import type { Docs, Problem } from './markdown.ts';
 
 const EXAMPLE_FILE = /^examples\/([^/]+)\/(.+)$/;
 const PAGES = 'docs/site/';
@@ -7,7 +8,7 @@ const PAGES = 'docs/site/';
 const testOf = (name: string) => `apps/docs/e2e/examples/${name}.test.ts`;
 
 /** `files` has the paths of the examples and of their browser tests. */
-export function checkExamples(docs: Docs, files: readonly string[]): Problem[] {
+export async function checkExamples(docs: Docs, files: readonly string[]): Promise<Problem[]> {
   const examples = Map.groupBy(
     files.flatMap((path) => {
       const [, name = '', file = ''] = EXAMPLE_FILE.exec(path) ?? [];
@@ -15,9 +16,11 @@ export function checkExamples(docs: Docs, files: readonly string[]): Problem[] {
     }),
     ({ name }) => name,
   );
-  const shown = [...docs]
-    .filter(([file]) => file.startsWith(PAGES))
-    .map(([file, markdown]) => ({ file, names: shownExamples(file, proseLines(markdown)) }));
+  const shown = await Promise.all(
+    [...docs]
+      .filter(([file]) => file.startsWith(PAGES))
+      .map(async ([file, markdown]) => ({ file, names: await readExampleNames(file, markdown) })),
+  );
   const onPages = new Set(shown.flatMap(({ names }) => names));
 
   return [

@@ -31,7 +31,9 @@ define('running-example', ({ host, get, queryAll }) => {
   const { example } = host.dataset;
   const path = Object.keys(scripts).find((key) => key.endsWith(`/${example}/${example}.ts`));
   if (!path) return;
-  scripts[path]?.().catch(() => {
+  scripts[path]?.().catch((error) => {
+    // The browser also stops a script when the reader leaves the page. That is not an error.
+    console.info(error);
     get('[data-load-error]').hidden = false;
   });
 });

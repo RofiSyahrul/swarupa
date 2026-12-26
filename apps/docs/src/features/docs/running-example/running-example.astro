@@ -25,8 +25,9 @@ const { html, files } = readExample(name, sources);
     <span id={`${name}-title`} hidden set:html={title} />
     <div class="result" set:html={html} />
     <p class="load-error" role="alert" data-load-error hidden>
-      The script of this example did not load. Load the page again.
+      The script of this example did not start. Load the page again.
     </p>
+    <p class="no-script">JavaScript is off, so this example shows only its HTML and CSS.</p>
     <div class="bar">
       <div class="tabs" role="tablist" aria-labelledby={`${name}-title`}>
         {files.map((file, index) => (
@@ -80,8 +81,11 @@ const { html, files } = readExample(name, sources);
     border-bottom: 1px solid var(--color-line);
   }
 
-  /* An example has no classes for its look, so its controls get the look of the site here. */
-  .result :global(button) {
+  /*
+   * An example has no classes for its look, so its buttons get the look of the site here. `:where()`
+   * keeps this rule weak, so the CSS of an example can change it.
+   */
+  :global(button:where(running-example .result *)) {
     min-height: var(--target);
     padding-inline: var(--space-md);
     border: 2px solid var(--color-accent);
@@ -91,8 +95,14 @@ const { html, files } = readExample(name, sources);
     font-weight: 600;
   }
 
-  .result :global(button:hover) {
+  :global(button:where(running-example .result *):where(:hover)) {
     background: var(--color-tint);
+  }
+
+  .no-script {
+    display: none;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--color-line);
   }
 
   .load-error {
@@ -172,6 +182,7 @@ const { html, files } = readExample(name, sources);
       display: none;
     }
 
+    .no-script,
     .file-name {
       display: block;
     }

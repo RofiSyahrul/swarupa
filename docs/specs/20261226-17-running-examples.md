@@ -8,10 +8,10 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 ## Decisions
 
 1. **An example has `index.html`, `<name>.ts` and an optional `<name>.css`.** `index.html` has only the markup of the component. Another file is an error. The reader thus sees each file that runs, and the CSS also works without JavaScript.
-2. **A paragraph with only a link to the folder becomes the example.** The text of the link is its name. In a sentence, the link stays a link to the folder on GitHub.
+2. **A paragraph with only a link to the folder becomes the example.** The text of the link is its name. In a sentence, the link stays a link to the folder on GitHub. `docs-check` finds examples with the renderer of the site, so the two always agree.
 3. **The site reads the files when it builds the page, not when it renders the Markdown.** Astro keeps rendered Markdown in a cache, so a changed example could show its old code.
 4. **The example has the result, one tab for each file, and the link "Open the folder".** The script is the first tab. The arrow keys, Home and End move between the tabs.
-5. **Without JavaScript, there are no tabs.** All files are visible, one below the other, with their names.
+5. **Without JavaScript, there are no tabs.** All files are visible, one below the other, with their names. A text says that JavaScript is off.
 6. **A Swarupa component runs the tabs and loads the script of its example.** A page loads only the scripts of its own examples.
 7. **The same example two times on one page is an error.** Its ids would not be unique.
 8. **`examples/` is a private workspace package.** Its scripts import from `swarupa` as a user does. `pnpm check` checks their types, their selectors and `use-define`.
@@ -22,6 +22,7 @@ A page of the documentation could show code, but not run it. Now a link to a fol
 13. **`selectors` reads `.html` markup with `parse5` 8.1.1 or later.** It follows the HTML standard, so the rule sees the same elements as a browser. It also reads the content of a `<template>`. `ultrahtml` lost attributes, and the parser of Astro reads `{` as code.
 14. **This issue has one example, `save-button`.** The pages "define()" and "Getting started" show it.
 15. **This issue deletes the mockup `guide.html`.** `api.html` stays until #18, because its table and its note have no real page yet.
+16. **The search also finds the code of the examples.** The reader sees this code on the page. Without this, the search would lose words that it found before.
 
 ## Design
 

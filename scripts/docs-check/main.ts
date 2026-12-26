@@ -54,8 +54,8 @@ const functions = Object.keys(await import(library.href));
 const docs = new Map(files.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 const problems = [
   ...checkDocs(docs, (path) => existsSync(join(root, path))),
-  ...checkExamples(docs, listFiles('examples/', 'apps/docs/e2e/examples/')),
-  ...checkApiPages(docs, functions, WITHOUT_PAGE),
+  ...(await checkExamples(docs, listFiles('examples/', 'apps/docs/e2e/examples/'))),
+  ...(await checkApiPages(docs, functions, WITHOUT_PAGE)),
 ];
 
 for (const { file, message } of problems) console.error(`${file}: ${message}`);

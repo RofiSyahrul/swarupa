@@ -1,6 +1,10 @@
 /** Plugins for the Markdown of the documentation. */
 import { posix } from 'node:path';
-import type { SatteriProcessorOptions } from '@astrojs/markdown-satteri';
+import { pathToFileURL } from 'node:url';
+import {
+  createSatteriMarkdownProcessor,
+  type SatteriProcessorOptions,
+} from '@astrojs/markdown-satteri';
 import { NEW_TAB, REPO } from '#lib/links.ts';
 
 const PAGES = 'docs/site/';
@@ -8,6 +12,7 @@ const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const MARKDOWN = /\.md$/;
 const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
 const FOLDER = /\/$/;
+const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
 const EXTERNAL = /^https?:/i;
 const NEW_TAB_ELEMENT = {
   type: 'element' as const,
@@ -87,3 +92,11 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
     },
   },
 ];
+
+const processor = createSatteriMarkdownProcessor({ syntaxHighlight: false, hastPlugins });
+
+/** The names of the examples that a text shows on the site. `from` is the path of its file in the repo. */
+export async function readExampleNames(from: string, markdown: string): Promise<string[]> {
+  const { code } = await (await processor).render(markdown, { fileURL: pathToFileURL(from) });
+  return [...code.matchAll(EXAMPLE_PLACE)].map(([, name = '']) => name);
+}

@@ -83,7 +83,7 @@ test('a page without an example does not load its script or its CSS', async ({ p
 test('the example says when its script does not load', async ({ page, errors }) => {
   await page.route('**/_astro/save-button.*.js', (route) => route.abort());
   await open(page, PATH);
-  await expect(exampleOf(page).getByRole('alert')).toContainText('did not load');
+  await expect(exampleOf(page).getByRole('alert')).toContainText('did not start');
   // The browser reports the request that the test stopped, and nothing else.
   expect(errors.filter((error) => !/failed to load|save-button/i.test(error))).toEqual([]);
   errors.length = 0;
@@ -96,6 +96,7 @@ test.describe('without JavaScript', () => {
     await page.goto(PATH);
     const example = exampleOf(page);
     await expect(example.getByRole('button', { name: 'Save' })).toBeVisible();
+    await expect(example.getByText('JavaScript is off')).toBeVisible();
     await expect(example.getByRole('tab')).toHaveCount(0);
     for (const name of FILES) {
       const panel = example.getByRole('tabpanel', { name });
