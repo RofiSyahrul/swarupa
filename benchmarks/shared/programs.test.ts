@@ -53,10 +53,12 @@ test('the processes of one program count together, also when they start or end d
 });
 
 test('a new process with the pid of an old one counts from its own start', () => {
-  const watcher = watch([program(7, 'old', 500)], [program(7, 'new', 0.8)]);
-  watcher.start('Diamond');
-  watcher.look();
-  assert.match(watcher.report(), /"Diamond": new 80%/);
+  for (const before of [program(7, 'old', 0.4), program(7, 'new', 500)]) {
+    const watcher = watch([before], [program(7, 'new', 0.8)]);
+    watcher.start('Diamond');
+    watcher.look();
+    assert.match(watcher.report(), /"Diamond": new 80%/);
+  }
 });
 
 test('the processes that the run started are not other programs', () => {
@@ -86,7 +88,7 @@ test('the program with the largest use comes first', () => {
   assert.match(watcher.report(), /"Diamond": updater 150%, indexer 60%/);
 });
 
-test('a search that fails does not stop the run, and the report has the reason', () => {
+test('a search that fails does not stop the run, and the report has the case and the reason', () => {
   let reads = 0;
   const watcher = watchPrograms({
     read: () => {
@@ -99,7 +101,7 @@ test('a search that fails does not stop the run, and the report has the reason',
   watcher.look();
   watcher.look();
   const report = watcher.report();
-  assert.match(report, /spawn ps ENOENT/);
+  assert.match(report, /not complete.*\n {2}"Diamond": spawn ps ENOENT/);
   assert.doesNotMatch(report, /✓/);
 });
 
@@ -109,6 +111,24 @@ test('the list of macOS has minutes, and paths with spaces', () => {
   assert.deepEqual(parsePrograms(text), [
     { pid: 791, parent: 1, seconds: 4716.52, name: 'Some Helper (GPU)' },
     { pid: 7, parent: 791, seconds: 0.05, name: '(zsh)' },
+  ]);
+});
+
+test('the parts of an app on macOS have the name of the app', () => {
+  const app = '/Applications/Some Browser.app/Contents';
+  const text = [
+    `7 1 0:01.00 ${app}/MacOS/Some Browser`,
+    `8 7 0:01.00 ${app}/Frameworks/Helpers/Some Helper (GPU).app/Contents/MacOS/Some Helper (GPU)`,
+  ].join('\n');
+  assert.deepEqual(
+    parsePrograms(text).map(({ name }) => name),
+    ['Some Browser', 'Some Browser'],
+  );
+});
+
+test('a process without a name does not stop the search', () => {
+  assert.deepEqual(parsePrograms('  7     1   0:01.00 \n'), [
+    { pid: 7, parent: 1, seconds: 1, name: 'without a name' },
   ]);
 });
 

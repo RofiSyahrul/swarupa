@@ -71,7 +71,7 @@ A visitor gets this code for the same work. It has the components of both pages,
 
 The libraries take turns. The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
 
-Between the turns, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core during a case. The names are only in the terminal, and not in the JSON file.
+Between the turns, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core during a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends during one turn.
 
 A memory case has no clock. It collects the garbage before and after the start, and compares the used JavaScript memory.
 

@@ -7,7 +7,9 @@ const MUCH = 0.5;
 const LIMIT = `${MUCH * 100}% or more of one core`;
 
 /** The columns of `ps`: the pid, the parent, the time as `[[days-]hours:]minutes:seconds`, the program. */
-const ROW = /^ *(\d+) +(\d+) +(?:(\d+)-)?([\d:]+(?:\.\d+)?) +(.+?) *$/;
+const ROW = /^ *(\d+) +(\d+) +(?:(\d+)-)?([\d:]+(?:\.\d+)?)(?: +(.*?))? *$/;
+/** The first app in a path. Its other processes are often in apps inside it. */
+const APP = /\/([^/]+)\.app\//;
 
 export interface Program {
   pid: number;
@@ -49,8 +51,7 @@ export function parsePrograms(text: string): Program[] {
         pid: Number(pid),
         parent: Number(parent),
         seconds: Number(days) * 86_400 + seconds,
-        // macOS prints the path. The name of a program on Linux can have a slash.
-        name: command.startsWith('/') ? basename(command) : command,
+        name: nameOf(command),
       };
     });
 }
@@ -63,6 +64,12 @@ export function readPrograms(): Program[] {
     stdio: 'pipe',
   });
   return parsePrograms(output);
+}
+
+/** macOS prints the path. The name of a program on Linux can have a slash. */
+function nameOf(command: string): string {
+  if (!command.startsWith('/')) return command || 'without a name';
+  return APP.exec(command)?.[1] ?? basename(command);
 }
 
 /** The run, and all processes below it. */
@@ -86,7 +93,7 @@ export function watchPrograms({
 }: Sources = {}) {
   const cases: CaseUse[] = [];
   let last: Look | undefined;
-  let problem: string | undefined;
+  const problems = new Map<string, string>();
 
   function look() {
     let programs: Program[];
@@ -94,7 +101,7 @@ export function watchPrograms({
       programs = read();
     } catch (error) {
       // The times are correct without the search, and a run needs many minutes.
-      problem = (error as Error).message;
+      problems.set(cases.at(-1)?.name ?? '', (error as Error).message);
       last = undefined;
       return;
     }
@@ -105,9 +112,10 @@ export function watchPrograms({
       const own = findOwn(self, programs);
       for (const { pid, seconds, name } of programs) {
         if (own.has(pid)) continue;
-        const before = last.programs.get(pid)?.seconds ?? 0;
+        const before = last.programs.get(pid);
         // The system can give the pid of an ended process to a new one.
-        const used = seconds < before ? seconds : seconds - before;
+        const isSame = before?.name === name && before.seconds <= seconds;
+        const used = isSame ? seconds - before.seconds : seconds;
         current.byProgram.set(name, (current.byProgram.get(name) ?? 0) + used);
       }
     }
@@ -132,7 +140,10 @@ export function watchPrograms({
         return much.length > 0 ? [`  "${name}": ${much.join(', ')}`] : [];
       });
       if (lines.length > 0) lines.unshift(`Other programs that used ${LIMIT}:`);
-      if (problem) lines.push(`The search for other programs is not complete: ${problem}`);
+      if (problems.size > 0) {
+        lines.push('The search for other programs is not complete in these cases:');
+        for (const [name, message] of problems) lines.push(`  "${name}": ${message}`);
+      }
       return lines.join('\n') || `✓ No other program used ${LIMIT} during a case`;
     },
   };
