@@ -1,6 +1,6 @@
 # Two runs of the signals benchmark agree
 
-**Status:** planned. **Issue:** #76
+**Status:** implemented. **Issue:** #76
 **ADRs:** [0011](../adr/0011-honest-benchmarks.md)
 **Supersedes:** [#11](./20261225-11-compare-signal-engines.md) decision 4, [#14](./20261225-14-record-first-benchmark-results.md) decision 4
 

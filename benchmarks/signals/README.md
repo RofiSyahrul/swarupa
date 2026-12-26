@@ -56,6 +56,7 @@ If the levels of a case are more than 8% apart, the table shows both, as in `0.3
 | 10,000 signals change, 1 effect each | Swarupa | 0.30 and 0.36 |
 | 10,000 signals change, 1 effect each | Preact Signals | 0.38 and 0.42 |
 | 1 of 1,000 signals changes, 1 computed value reads all | Swarupa | 0.011 and 0.013 |
+| Same result, 10,000 effects | Swarupa | 0.16 and 0.18 |
 | Same result, 10,000 effects | alien-signals | 0.13 and 0.14 |
 | An effect switches between 1,000 sources | alien-signals | 0.028 and 0.030 |
 
