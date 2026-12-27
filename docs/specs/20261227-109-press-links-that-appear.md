@@ -1,6 +1,6 @@
 # A click on a link of the landing page opens its page while a part appears
 
-**Status:** planned. **Issue:** #109
+**Status:** implemented. **Issue:** #109
 **Supersedes:** [#16](./20261225-16-docs-site-shell.md) decision 22
 
 The links of the landing page moved while a part came into view, while the page loaded, and while the reader pressed a button. The browser then sent the `click` event to another element, and no page opened. Now the page does not move its links at these times.
@@ -29,12 +29,15 @@ A press of 100 ms on the built site before the change, at one position. The resu
 ## Out of scope
 
 - A click on a link during the transition between two pages, on each page of the site → #114
+- The missing space before three links, which the pictures show → #115
 - A pause of the motion during a press → not planned
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A press and a release at one position of a link open its page, also while its part comes into view. | `landing.test.ts`: "a link opens its page while its part appears" | |
-| The same, for the buttons of the first screen | `landing.test.ts`: "a press on the top edge of a button opens its page while the page loads", and the same for the bottom edge | |
-| The motion still stops for a reader who prefers less motion. | `landing.test.ts`: "it is visible at once for less motion, and on paper". The page has no animation. | |
+| A press and a release at one position of a link open its page, also while its part comes into view. | `landing.test.ts`: "a link opens its page while its part appears" | The test passes in the three browsers, and fails in each one with the old motion. The presses of "Design" after the change: 12 of 12 opened "limits" in the first 150 ms, in each browser. |
+| The same, for the buttons of the first screen | `landing.test.ts`: "a press on the top edge of a button opens its page while the page loads", and the same for the bottom edge | Both tests pass in the three browsers. The bottom edge fails in each one with the old motion. The top edge fails only in Firefox when the button moves again. |
+| The motion still stops for a reader who prefers less motion. | `landing.test.ts`: "it is visible at once for less motion, and on paper". The page has no animation. | The test passes in the three browsers. |
+
+`pnpm test:browser` has `1968 passed`. A press and a release on "limits" also open the page in Chromium at 390 and 1440 px, in light and dark. These pages have no console error and no horizontal scrolling.
