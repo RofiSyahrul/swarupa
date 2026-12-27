@@ -1,5 +1,6 @@
 ---
 import 'swarupa-design/tokens.css';
+import { SITE_PREVIEW } from 'astro:env/server';
 import { ClientRouter } from 'astro:transitions';
 import favicon from '@brand/favicon.svg?url';
 import smallFavicon from '@brand/favicon-32.png?url';
@@ -12,8 +13,6 @@ import { metaOf, type PageInfo } from './page-shell.ts';
 
 interface Props extends PageInfo {
   type?: 'article' | 'website';
-  /** A search engine does not show the page. */
-  isHidden?: boolean;
   /** The page has only its content, without the header and the footer of the site. */
   isBare?: boolean;
 }
@@ -37,7 +36,11 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{meta.title}</title>
     <meta name="description" content={description}>
-    {isHidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={meta.url} />}
+    {isHidden || SITE_PREVIEW ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={meta.url} />
+    )}
     <link rel="icon" href={smallFavicon} sizes="32x32" type="image/png">
     <link rel="icon" href={favicon} type="image/svg+xml">
     <meta property="og:site_name" content="Swarupa">

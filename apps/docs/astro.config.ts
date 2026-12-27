@@ -1,6 +1,6 @@
 import cloudflare from '@astrojs/cloudflare';
 import { satteri } from '@astrojs/markdown-satteri';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
 import { CODE_STYLE } from './src/lib/code-style.ts';
 import { highlight } from './src/lib/highlight.ts';
@@ -19,6 +19,12 @@ export default defineConfig({
   // The canonical addresses and the social images need the full address. `astro:env` does not work here.
   site: process.env.SITE_URL ?? 'http://localhost:4521',
   trailingSlash: 'never',
+  env: {
+    schema: {
+      // The build for a preview sets it. Each page then has `noindex`.
+      SITE_PREVIEW: envField.boolean({ context: 'server', access: 'public', default: false }),
+    },
+  },
   redirects: REDIRECTS,
   session: false,
   adapter: cloudflare({

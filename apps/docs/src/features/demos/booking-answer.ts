@@ -9,6 +9,7 @@ export const BOOKING_RESULT = {
   title: 'Answer to your booking',
   description: 'The server checked the booking of the demo form. It stored nothing.',
   path: '/demos/form/result',
+  isHidden: true,
 };
 
 /** Only the server knows which workshops are full. A real one reads this from its database. */

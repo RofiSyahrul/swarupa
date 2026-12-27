@@ -13,7 +13,7 @@ const { errors, message } = Astro.props.answer;
 const form = demoAt('/demos/form').path;
 ---
 
-<PageShell {...BOOKING_RESULT} isHidden>
+<PageShell {...BOOKING_RESULT}>
   <div class="wrap">
     <h1>{BOOKING_RESULT.title}</h1>
     {message ? (

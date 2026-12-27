@@ -8,6 +8,8 @@ interface OwnPage {
   example: string;
   /** The section of the documentation that explains the example. */
   docs: { title: string; path: string };
+  /** The documentation has the text about the example, so a search engine does not show this page. */
+  isHidden: true;
 }
 
 export const OWN_PAGES: OwnPage[] = [
@@ -18,6 +20,7 @@ export const OWN_PAGES: OwnPage[] = [
     path: '/examples/page-header',
     example: 'page-header',
     docs: { title: 'on()', path: '/api/setup/on#listen-outside-the-component' },
+    isHidden: true,
   },
 ];
 

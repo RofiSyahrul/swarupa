@@ -52,6 +52,7 @@ These rules are for each folder in `apps/`.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
 - Define an environment variable in `env.schema` of `astro.config.ts`, and import it from `astro:env`. Only the config file itself reads `process.env`.
 - Give each page its own title, description and social image.
+- Add a new page to `src/site-pages.ts`, with `isHidden` if a search engine must not show it. The sitemap and the social images use this list. A new file in `docs/site/` is in it already.
 - Give each page landmarks and one `h1`. Its address has no slash at its end.
 - Take an icon from Lucide, by its own path. A link to another site opens in a new tab, and its name says so.
 - Show no motion to a reader who prefers less motion. Do not hide content in the HTML or CSS to animate it later.
