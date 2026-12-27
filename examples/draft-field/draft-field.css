@@ -1,0 +1,9 @@
+draft-field textarea {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+}
+
+draft-field p {
+  margin: 0.75rem 0 0;
+}

@@ -1,0 +1,64 @@
+page-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 7rem;
+  padding-inline: 1rem;
+  border-bottom: 1px solid;
+  background: var(--color-surface, #fff);
+}
+
+/*
+ * The margin takes the space that the header loses. Without it, the page becomes shorter, the browser
+ * corrects the scroll position, and the header changes its size again and again.
+ */
+page-header.is-small {
+  height: 4.5rem;
+  margin-bottom: 2.5rem;
+}
+
+/* A wide window has space for the links next to the name. */
+page-header.is-wide {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+page-header .name {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+page-header.is-small .name {
+  font-size: 1.25rem;
+}
+
+page-header nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.page-text {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+}
+
+/* Each section is almost as high as the window, so there is always enough text to scroll. */
+.page-text section {
+  min-height: 80vh;
+  padding-top: 2rem;
+}
+
+.page-text h2 {
+  scroll-margin-top: 6rem;
+}
+
+.page-text p {
+  margin: 1rem 0 0;
+}

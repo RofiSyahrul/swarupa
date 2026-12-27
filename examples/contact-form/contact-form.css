@@ -1,0 +1,21 @@
+contact-form form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 30rem;
+}
+
+contact-form label {
+  width: 100%;
+}
+
+contact-form :is(input, textarea) {
+  display: block;
+  width: 100%;
+}
+
+/* The text has its space from the start, so the page does not move. */
+contact-form p {
+  min-height: 1.6em;
+  margin: 0.75rem 0 0;
+}

@@ -16,6 +16,9 @@ export const PAGES = [
   '/demos/tasks?task=Buy+bread&done=Call+Ada',
 ].sort();
 
+/** The pages of the examples that need the full window. They have no header, and `noindex`. */
+export const OWN_PAGES = ['/examples/page-header'];
+
 /** The addresses of all files that Vite built for the browser. */
 export const BUILT_FILES = readdirSync(join(assets, '_astro'), {
   recursive: true,
@@ -104,7 +107,11 @@ export const test = base.extend<{ errors: string[] }>({
 /** Opens a page, and waits until its components are ready. */
 export async function open(page: Page, path: string) {
   await page.goto(path);
-  await page.waitForFunction(() => customElements.get('site-search') && document.fonts.ready);
+  const needsSearch = !OWN_PAGES.includes(path);
+  await page.waitForFunction(
+    (tag) => (!tag || customElements.get(tag)) && document.fonts.ready,
+    needsSearch ? 'site-search' : '',
+  );
 }
 
 /** Waits until the script of an example is ready. It comes after the scripts of the page. */

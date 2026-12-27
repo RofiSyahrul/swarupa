@@ -1,0 +1,18 @@
+color-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+color-page p {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.75rem 0 0;
+}
+
+color-page .sample {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid;
+}

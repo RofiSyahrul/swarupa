@@ -5,6 +5,7 @@ import {
   DESKTOP,
   expect,
   extraWidthOf,
+  OWN_PAGES,
   open,
   PAGES,
   PHONE,
@@ -21,6 +22,8 @@ test('the build has the pages of the shell and of the Markdown', () => {
       '/404',
       '/api',
       '/api/setup/define',
+      '/examples',
+      '/examples/page-header',
       '/guide',
       '/start/getting-started',
     ]),
@@ -84,7 +87,7 @@ for (const path of PAGES) {
     const pathname = path.split('?')[0] ?? '';
     const address = await content('og:url');
     expect(new URL(address ?? '').pathname).toBe(pathname);
-    if (pathname === '/404') expect(await content('robots')).toBe('noindex');
+    if (['/404', ...OWN_PAGES].includes(pathname)) expect(await content('robots')).toBe('noindex');
     else expect(await page.locator('link[rel=canonical]').getAttribute('href')).toBe(address);
 
     const image = await content('og:image');

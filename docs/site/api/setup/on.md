@@ -31,21 +31,12 @@ The setup listens to the click of the button.
 
 The listener goes away with the component, also for the `window` or a media query:
 
-```ts
-import { define, on } from 'swarupa';
+[Page header](../../../../examples/page-header/)
 
-define('page-header', ({ host }) => {
-  const wide = matchMedia('(min-width: 60rem)');
-  const update = () => {
-    host.classList.toggle('is-wide', wide.matches);
-  };
-  update();
-  on(wide, 'change', update);
-  on(window, 'scroll', () => {
-    host.classList.toggle('is-small', scrollY > 100);
-  }, { passive: true });
-});
-```
+- The events come only after a change. `update()` thus also runs one time in the setup, for the width and the scroll position at the start.
+- The media query sends `change` when the window becomes wider or narrower than `60rem`. Its `matches` has the current state.
+- `scrollY` is the scroll position of the window. After 100 pixels, the header becomes small.
+- `passive: true` tells the browser that the handler does not stop the scroll.
 
 ## Details
 

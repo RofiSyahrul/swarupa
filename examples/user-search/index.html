@@ -1,0 +1,13 @@
+<link rel="stylesheet" href="./user-search.css" />
+<script type="module" src="./user-search.ts"></script>
+
+<user-search data-url="/examples/user-search/users">
+  <label>Search a user <input type="search" maxlength="50" autocomplete="off" /></label>
+  <p><output>Type a name, such as “an”.</output></p>
+  <ul aria-label="Users">
+    <template>
+      <li></li>
+    </template>
+  </ul>
+  <p>Stopped requests: <span class="stopped">0</span></p>
+</user-search>

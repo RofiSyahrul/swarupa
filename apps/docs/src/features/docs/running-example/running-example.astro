@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import { CODE_STYLE } from '#lib/code-style.ts';
 import { REPO } from '#lib/links.ts';
+import { ownPageOf } from '#lib/own-pages.ts';
 import ExternalLink from '#shell/external-link.astro';
 import { readExample } from './running-example.ts';
 
@@ -19,16 +20,23 @@ const sources = import.meta.glob<string>('@examples/*/*.{html,ts,css}', {
   eager: true,
 });
 const { html, files } = readExample(name, sources);
+const ownPage = ownPageOf(name);
 ---
 
 <running-example data-example={name}>
   <section aria-labelledby={`${name}-title`}>
     <span id={`${name}-title`} hidden set:html={title} />
-    <div class="result example-result" set:html={html} />
-    <p class="load-error" role="alert" data-load-error hidden>
-      The script of this example did not start. Load the page again.
-    </p>
-    <p class="no-script">JavaScript is off, so this example shows only its HTML and CSS.</p>
+    {ownPage ? (
+      <p class="result">
+        This example needs the full window. <a href={ownPage.path}>Open it on its own page</a>
+      </p>
+    ) : (
+        <div class="result example-result" set:html={html} />
+        <p class="load-error" role="alert" data-load-error hidden>
+          The script of this example did not start. Load the page again.
+        </p>
+        <p class="no-script">JavaScript is off, so this example shows only its HTML and CSS.</p>
+    )}
     <div class="bar">
       <div class="tabs" role="tablist" aria-labelledby={`${name}-title`}>
         {files.map((file, index) => (

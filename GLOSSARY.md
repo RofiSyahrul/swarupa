@@ -103,7 +103,7 @@ The text that connects an item with its row.
 ## Project
 
 **Example**:
-A small folder in `examples/` that a documentation page runs and shows. A test runs it too.
+A small folder in `examples/` that a documentation page runs and shows. If it needs the full window, it runs on its own page. A test runs it too.
 _Avoid_: Snippet
 
 **Demo**:

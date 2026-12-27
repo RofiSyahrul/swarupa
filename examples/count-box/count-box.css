@@ -1,0 +1,10 @@
+count-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+count-box p {
+  margin: 0;
+}

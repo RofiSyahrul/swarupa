@@ -1,0 +1,52 @@
+import type { Page } from '@playwright/test';
+import { expect, openExample, test } from '../site.ts';
+
+const ADDRESS = '/examples/user-search/users';
+
+const openSearch = (page: Page) =>
+  openExample(page, '/api/setup/on-cleanup', 'user-search', 'User search');
+
+test('the server finds the users, and nothing stops a single search', async ({ page }) => {
+  const example = await openSearch(page);
+  const users = example.getByRole('list', { name: 'Users' }).getByRole('listitem');
+  await expect(users).toHaveCount(0);
+  await example.getByLabel('Search a user').fill('an');
+  await expect(example.getByRole('status')).toHaveText('Searching …');
+  await expect(users).toHaveText(['Alan', 'Dana', 'Hana', 'Ivan', 'Joan', 'Sanjay', 'Yolanda']);
+  await expect(example.getByRole('status')).toHaveText('Users: 7');
+  // The last search is complete, so the next one stops nothing.
+  await example.getByLabel('Search a user').fill('Ada');
+  await expect(users).toHaveText(['Ada']);
+  await expect(example.locator('.stopped')).toHaveText('0');
+});
+
+test('a new search stops the old request, and the page counts it', async ({ page }) => {
+  const example = await openSearch(page);
+  const stopped: string[] = [];
+  page.on('requestfailed', (request) => stopped.push(new URL(request.url()).search));
+  const field = example.getByLabel('Search a user');
+  await field.fill('a');
+  await field.fill('gr');
+  await expect(example.locator('.stopped')).toHaveText('1');
+  await expect(example.getByRole('listitem')).toHaveText(['Grace']);
+  expect(stopped).toEqual(['?name=a']);
+  await field.fill('');
+  await expect(example.getByRole('listitem')).toHaveCount(0);
+  await expect(example.getByRole('status')).toHaveText('Users: 0');
+});
+
+test('the request stops when the component leaves the page', async ({ page }) => {
+  const example = await openSearch(page);
+  await example.getByLabel('Search a user').fill('a');
+  const failed = page.waitForEvent('requestfailed');
+  await example.locator('user-search').evaluate((element) => element.remove());
+  expect(new URL((await failed).url()).pathname).toBe(ADDRESS);
+});
+
+test('the page says when the search does not work', async ({ page, errors }) => {
+  const example = await openSearch(page);
+  await page.route(`**${ADDRESS}*`, (route) => route.abort());
+  await example.getByLabel('Search a user').fill('a');
+  await expect(example.getByRole('status')).toHaveText('The search does not work now. Try again.');
+  errors.length = 0;
+});

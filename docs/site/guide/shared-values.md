@@ -60,24 +60,11 @@ bindText(host, () => theme.value ?? 'none');
 
 Share the signal itself, and not its value. The child can then write it:
 
-```ts
-import { define, on, readFromParent, shareWithChildren, type Signal, signal, type Token } from 'swarupa';
+[Count box](../../../examples/count-box/)
 
-const countToken: Token<Signal<number>> = Symbol('count');
-
-define('count-box', ({ host }) => {
-  const count = signal(0);
-  shareWithChildren(host, countToken, () => count);
-});
-
-define('count-button', ({ host, get }) => {
-  const shared = readFromParent(host, countToken);
-  on(get('button'), 'click', () => {
-    const count = shared.value;
-    if (count) count.value++;
-  });
-});
-```
+- `() => count` shares the signal. In the first example, `() => theme.value` shares only its value.
+- `Token<Signal<number>>` tells TypeScript that a child can write the value.
+- `shared` is a signal that has the signal of the parent. The child thus reads `shared.value` first, and then changes `count.value`.
 
 ## Select the correct way
 
