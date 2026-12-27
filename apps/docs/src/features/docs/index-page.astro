@@ -8,7 +8,7 @@ import { groupsOf } from './groups.ts';
 /** All pages of a section, in their groups. */
 interface Props {
   page: PageInfo;
-  pages: DocPage[];
+  pages: readonly DocPage[];
 }
 
 const { page, pages } = Astro.props;

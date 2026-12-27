@@ -15,7 +15,7 @@ import { neighborsOf, splitPage, stylesOf } from './doc-page.ts';
 
 interface Props {
   page: DocPage;
-  pages: DocPage[];
+  pages: readonly DocPage[];
   headings: MarkdownHeading[];
 }
 

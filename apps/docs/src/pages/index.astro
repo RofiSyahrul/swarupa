@@ -1,9 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
-import { readDocPages } from '#lib/doc-pages.ts';
+import { loadDocPages } from '#lib/load-doc-pages.ts';
 import LandingPage from '../features/landing/landing-page/landing-page.astro';
 
-const pages = readDocPages(await getCollection('docs'));
+const pages = await loadDocPages();
 ---
 
 <LandingPage pages={pages} />

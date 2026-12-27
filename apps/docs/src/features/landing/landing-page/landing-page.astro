@@ -9,7 +9,7 @@ import ScriptSwitch from '../script-switch/script-switch.astro';
 import { FUNCTIONS, LANDING } from './landing-page.ts';
 
 interface Props {
-  pages: DocPage[];
+  pages: readonly DocPage[];
 }
 
 const groups = linkFunctions(FUNCTIONS, Astro.props.pages);

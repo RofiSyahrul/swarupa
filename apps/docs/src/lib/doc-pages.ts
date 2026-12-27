@@ -24,15 +24,15 @@ export interface DocEntry {
 }
 
 export interface DocPage {
-  id: string;
-  path: string;
-  folder: string;
-  order: number;
-  title: string;
-  description: string;
-  headings: string[];
+  readonly id: string;
+  readonly path: string;
+  readonly folder: string;
+  readonly order: number;
+  readonly title: string;
+  readonly description: string;
+  readonly headings: readonly string[];
   /** All words of the page after the title. */
-  text: string;
+  readonly text: string;
 }
 
 function plainText(markdown: string): string {
@@ -85,7 +85,10 @@ function readDocPage({ id, body = '', data }: DocEntry, sources: Record<string, 
 }
 
 /** The pages in the sequence of the menu. `sources` has the files of the examples, for the search. */
-export function readDocPages(entries: DocEntry[], sources: Record<string, string> = {}): DocPage[] {
+export function readDocPages(
+  entries: DocEntry[],
+  sources: Record<string, string> = {},
+): readonly DocPage[] {
   const pages = entries
     .map((entry) => readDocPage(entry, sources))
     .sort(
