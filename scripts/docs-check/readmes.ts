@@ -1,13 +1,12 @@
 /** The rules for full addresses in all Markdown files, and for the README files that users read first. */
-import { REPO } from 'swarupa-docs/links';
-import { codeBlocks, type Docs, linkTargets, type Problem, readLinks } from './markdown.ts';
+import { REPO, SITE } from 'swarupa-docs/links';
+import { codeBlocks, type Docs, type Problem, readLinks } from './markdown.ts';
 
-/** The address of the site. */
-const SITE = 'https://swarupa.sr0f.workers.dev';
 /** A file or a folder on `main`. An address with a commit never changes, so it needs no check. */
-const REPO_FILE = /^\/(?:blob|tree)\/main\/([^#]+?)\/?(?:#.*)?$/;
-const README = /^(?:packages\/[^/]+\/)?README\.md$/;
-const EXAMPLE = /^examples\/([^/]+)\/?$/;
+const REPO_FILE = /^\/(?:blob|raw|tree)\/main\/([^?#]+?)\/?(?:[?#].*)?$/;
+const PACKAGE_README = /^packages\/[^/]+\/README\.md$/;
+/** npm shows a link to a heading and a full address correctly. */
+const WORKS_ON_NPM = /^(?:#|[a-z][a-z0-9+.-]*:)/i;
 /** The lines that load the CSS and the script of an example. */
 const LOAD_LINES = /^(?:<(?:link|script) .*\n)+\n/;
 
@@ -17,6 +16,8 @@ interface Repo {
   examples: ReadonlyMap<string, string>;
   /** The addresses of the pages that do not come from `docs/site/`. */
   sitePaths: readonly string[];
+  /** The name of the example that a README shows, by the path of the README. */
+  shown: ReadonlyMap<string, string>;
 }
 
 /** The part of `url` after `base`, or null for a different address. */
@@ -25,40 +26,35 @@ function pathAfter(base: string, url: string): string | null {
   return url.startsWith(base) && (path === '' || path[0] === '/' || path[0] === '#') ? path : null;
 }
 
-const repoPath = (url: string) => REPO_FILE.exec(pathAfter(REPO, url) ?? '')?.[1];
-
 function linkProblems(markdown: string, { exists, sitePaths }: Repo): string[] {
   return readLinks(markdown).flatMap((url) => {
-    const file = repoPath(url);
-    if (file && !exists(file)) return [`link to a missing file: ${file}`];
+    const file = REPO_FILE.exec(pathAfter(REPO, url) ?? '')?.[1];
+    if (file && !exists(decodeURI(file))) return [`link to a missing file: ${file}`];
     const page = pathAfter(SITE, url)?.split('#')[0];
     if (!page || sitePaths.includes(page) || exists(`docs/site${page}.md`)) return [];
-    return [`link to a missing page of the site: ${page}`];
+    return [`link to an address that is not a page of the site: ${page}`];
   });
 }
 
-function readmeProblems(file: string, markdown: string, { examples }: Repo): string[] {
-  const relative = linkTargets(file, markdown).filter((path) => path !== file);
-  const shown = codeBlocks(markdown);
-  const names = [...relative, ...readLinks(markdown).map((url) => repoPath(url) ?? '')].flatMap(
-    (path) => EXAMPLE.exec(path)?.[1] ?? [],
-  );
-  return [
-    ...(file.startsWith('packages/')
-      ? relative.map((path) => `a relative link does not work on npm: ${path}`)
-      : []),
-    ...[...new Set(names)]
-      .flatMap((name) => [`examples/${name}/index.html`, `examples/${name}/${name}.ts`])
-      .filter((path) => !shown.includes((examples.get(path) ?? '').replace(LOAD_LINES, '')))
-      .map((path) => `must show the code of ${path}`),
-  ];
+function exampleProblems(markdown: string, name: string, { examples }: Repo): string[] {
+  const blocks = codeBlocks(markdown);
+  return [`examples/${name}/index.html`, `examples/${name}/${name}.ts`].flatMap((path) => {
+    const code = examples.get(path)?.replace(LOAD_LINES, '');
+    if (code === undefined) return [`shows a missing example: ${path}`];
+    return blocks.includes(code) ? [] : [`must show the code of ${path}`];
+  });
 }
 
 export function checkReadmes(docs: Docs, repo: Repo): Problem[] {
-  return [...docs].flatMap(([file, markdown]) =>
-    [
+  return [...docs].flatMap(([file, markdown]) => {
+    const example = repo.shown.get(file);
+    const relative = PACKAGE_README.test(file)
+      ? readLinks(markdown).filter((url) => !WORKS_ON_NPM.test(url))
+      : [];
+    return [
       ...linkProblems(markdown, repo),
-      ...(README.test(file) ? readmeProblems(file, markdown, repo) : []),
-    ].map((message) => ({ file, message })),
-  );
+      ...relative.map((url) => `a relative link does not work on npm: ${url}`),
+      ...(example ? exampleProblems(markdown, example, repo) : []),
+    ].map((message) => ({ file, message }));
+  });
 }

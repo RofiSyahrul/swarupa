@@ -56,4 +56,4 @@ Swarupa has signals, bindings, lists, form inputs and shared values. All of it i
 
 ## Support
 
-There is no promise of support. Report a bug in an [issue](https://github.com/RofiSyahrul/swarupa/issues/new/choose), and a security problem in the [private form](https://github.com/RofiSyahrul/swarupa/security/advisories/new).
+There is no promise of support. Report a bug in an [issue](https://github.com/RofiSyahrul/swarupa/issues/new/choose). Report a security problem in the [private form](https://github.com/RofiSyahrul/swarupa/security/advisories/new).

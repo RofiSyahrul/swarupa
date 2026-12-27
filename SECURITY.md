@@ -18,6 +18,6 @@ Only you and the maintainer can read the report. The maintainer answers in the s
 
 ## What is a security problem
 
-A security problem is a way to make Swarupa do something that the page did not ask for. An example is text in `bindText()` that runs as HTML.
+A security problem is a way to make Swarupa run code that is not from the page or its scripts. An example is text in `bindText()` that runs as HTML.
 
 Swarupa trusts the HTML of your server and the code of your components. A page that renders the input of a user without escaping has a security problem of its own.

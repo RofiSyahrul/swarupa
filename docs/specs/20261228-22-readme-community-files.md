@@ -15,7 +15,7 @@ The README has no links to the documentation, and the links of the package READM
 3. **`docs-check` checks these addresses.** A link to the site needs its page, and a link to GitHub needs its file. A relative link in a package README is an error.
 4. **The root README shows `examples/click-counter`, and the README of `swarupa` shows `examples/name-field`.** `docs-check` compares the code with the files of the example, without the lines that load the script and the CSS.
 5. **The root README has this sequence:** logo, badges, purpose, example, size, when to use something else, documentation, packages, development, support, license.
-6. **There are two badges: the result of `Check` on `main`, and "under 5 KB".** The second one is a fixed text and not a measured number, because CI enforces the limit. It works before the release, and always agrees with the promise of ADR 0008.
+6. **There are two badges: the result of `Check` on `main`, and "under 5 KB".** The second one is a fixed text and not a measured number, because CI enforces the limit. It is a file of the repo, so it needs no other service. It works before the release, and always agrees with the promise of ADR 0008.
 7. **Each `package.json` has `repository`, `homepage` and `bugs`.** npm shows them, and #23 needs `repository` for provenance.
 
 ### Community files
@@ -29,7 +29,7 @@ The README has no links to the documentation, and the links of the package READM
 
 ### Private data
 
-14. **The personal Gmail address in the merge commits stays.** `AGENTS.md` permits it. A new history would break the links to commits, and GitHub keeps the old commits in the pull requests.
+14. **The personal Gmail address in the commits on `main` stays.** `AGENTS.md` permits it. A new history would break the links to commits, and GitHub keeps the old commits in the pull requests.
 15. **The spec names the kinds of search terms, and not the terms.** The terms are private too.
 
 The user approved all decisions. The rules in 3, and 15, are details of the agent, approved with the spec.
@@ -47,7 +47,7 @@ The user approved all decisions. The rules in 3, and 15, are details of the agen
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
 | The README shows the purpose, a small example, the size and the links to the documentation. | Look at the README on GitHub, in light and dark. `docs-check` accepts it, and rejects changed code. | |
-| The package has a README for npm. | `pnpm test:package`: the packed README of each package has no relative link. Each address of a file on GitHub opens. | |
+| The package has a README for npm. | `pnpm test:package`: each packed package has a README. `docs-check`: it has no relative link. Each address of a file on GitHub opens. | |
 | Each link to the site opens (decision 1). | Open each address on the live site after #21. Before that, on the built site. | |
 | `docs-check` finds a wrong address, a relative link and old code (decisions 2 to 4). | Unit tests, and one run with each defect. | |
 | `CONTRIBUTING.md` explains the workflow and says that there is no promise of support. | Read it. Run its commands in a new clone. | |

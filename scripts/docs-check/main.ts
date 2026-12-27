@@ -15,6 +15,10 @@ import { checkExamples } from './examples.ts';
 import { checkReadmes } from './readmes.ts';
 import { checkDocs } from './rules.ts';
 
+const README_EXAMPLES = new Map([
+  ['README.md', 'click-counter'],
+  ['packages/swarupa/README.md', 'name-field'],
+]);
 const root = join(import.meta.dirname, '..', '..');
 
 /** The files that Git has or will have. A deleted file can still be in its list. */
@@ -39,7 +43,12 @@ const exists = (path: string) => existsSync(join(root, path));
 const examples = readAll(listFiles('examples/', 'apps/docs/e2e/examples/'));
 const problems = [
   ...checkDocs(docs, exists),
-  ...checkReadmes(docs, { exists, examples, sitePaths: sitePages([]).map(({ path }) => path) }),
+  ...checkReadmes(docs, {
+    exists,
+    examples,
+    sitePaths: sitePages([]).map(({ path }) => path),
+    shown: README_EXAMPLES,
+  }),
   ...(await checkExamples(
     docs,
     examples,

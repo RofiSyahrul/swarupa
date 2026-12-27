@@ -21,6 +21,7 @@ Five words describe the character: exact, calm, whole, small, honest.
 - [`favicon.svg`](brand/favicon.svg) is a simpler drawing for small sizes. It follows the color mode of the browser. The PNG files have [16](brand/favicon-16.png) and [32](brand/favicon-32.png) pixels.
 - [`icon.svg`](brand/icon.svg) and [`icon-512.png`](brand/icon-512.png) are the mark on a square background.
 - [`social-preview.png`](brand/social-preview.png) is the preview image for GitHub. [`social-preview.svg`](brand/social-preview.svg) is its source.
+- [`size-badge.svg`](brand/size-badge.svg) is the badge in the README. It has a fixed text, so it needs no service.
 
 ## Colors
 

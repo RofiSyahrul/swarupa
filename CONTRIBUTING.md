@@ -1,6 +1,6 @@
 # Contributing
 
-Swarupa has two goals: good engineering, and use in the maintainer's own projects. There is no promise of support. The maintainer can answer late or not at all, and can close an issue or a pull request without a long explanation.
+Swarupa has two goals: good engineering, and use in the maintainer's own projects. There is no promise of support. The maintainer can answer late or not at all. The maintainer can also close an issue or a pull request without a long explanation. Only a report about conduct always gets a review.
 
 The [code of conduct](CODE_OF_CONDUCT.md) applies to each contribution.
 
@@ -14,9 +14,9 @@ Report a security problem as [`SECURITY.md`](SECURITY.md) says, not in an issue.
 
 ## Before you write code
 
-Each pull request needs an issue with the label `ready-for-agent` or `ready-for-human`. The maintainer adds this label when the issue is complete. Write a comment in the issue before you start, so that two people do not do the same work.
+A change needs an issue with the label `ready-for-agent` or `ready-for-human`. The maintainer adds this label when the issue is complete. Write a comment in the issue before you start, so that two people do not do the same work.
 
-A small correction of text needs no issue.
+Only a small correction of text needs no issue.
 
 ## Make a change
 
@@ -48,7 +48,7 @@ The files in `docs/specs/` and the command `/dev` are for the work of the mainta
 
 1. Give the pull request a title in the form of a Conventional Commit. It becomes the commit on `main`.
 2. Complete the template. It asks for the issue, the change and your checks.
-3. Correct the failed checks. The maintainer merges only with green checks.
+3. Correct the failed checks. The maintainer merges only when all checks pass.
 
 You can use an AI tool. You must understand each line, and answer the questions yourself.
 

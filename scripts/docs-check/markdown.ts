@@ -2,9 +2,10 @@
 import { posix } from 'node:path';
 
 const FENCE = /^\s*(`{3,}|~{3,})/;
-const CODE_BLOCK = /^```.*\n([\s\S]*?)^```$/gm;
 const INLINE_CODE = /`[^`]*`/g;
 const LINK = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
+/** An address in HTML, or in a list of links at the end of a file. */
+const OTHER_LINK = /\b(?:href|src|srcset)="([^"\s]+)"|^\[[^\]]+\]:\s+(\S+)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 
 export interface Problem {
@@ -15,17 +16,24 @@ export interface Problem {
 /** The Markdown files of the repo: the text by path. A path starts at the repo root. */
 export type Docs = ReadonlyMap<string, string>;
 
-/** The lines of a Markdown file. The lines that start and end a code block are a part of it. */
-function readLines(markdown: string): { line: string; isCode: boolean }[] {
+interface Line {
+  line: string;
+  /** Also for the lines that start and end a code block. */
+  isCode: boolean;
+  isFence: boolean;
+}
+
+function readLines(markdown: string): Line[] {
   let fence: string | null = null;
   return markdown.split('\n').map((line) => {
     const mark = FENCE.exec(line)?.[1];
     if (!fence) {
       fence = mark ?? null;
-      return { line, isCode: mark !== undefined };
+      return { line, isCode: mark !== undefined, isFence: mark !== undefined };
     }
-    if (mark?.startsWith(fence)) fence = null;
-    return { line, isCode: true };
+    const isEnd = mark?.startsWith(fence) ?? false;
+    if (isEnd) fence = null;
+    return { line, isCode: true, isFence: isEnd };
   });
 }
 
@@ -38,12 +46,29 @@ export const codeLines = (markdown: string): string[] =>
   readLines(markdown).flatMap(({ line, isCode }) => (isCode ? [line] : []));
 
 /** The text of each code block, without the lines that start and end it. */
-export const codeBlocks = (markdown: string): string[] =>
-  [...markdown.matchAll(CODE_BLOCK)].map(([, text = '']) => text);
+export function codeBlocks(markdown: string): string[] {
+  const blocks: string[] = [];
+  let text: string | null = null;
+  for (const { line, isFence } of readLines(markdown)) {
+    if (!isFence) {
+      if (text !== null) text += `${line}\n`;
+    } else if (text === null) {
+      text = '';
+    } else {
+      blocks.push(text);
+      text = null;
+    }
+  }
+  return blocks;
+}
 
-/** The addresses of all links in `markdown`, as they are in the file. */
+/** The addresses of all links and images in `markdown`, as they are in the file. */
 export const readLinks = (markdown: string): string[] =>
-  proseLines(markdown).flatMap((line) => [...line.matchAll(LINK)].map((match) => match[1] ?? ''));
+  proseLines(markdown).flatMap((line) =>
+    [...line.matchAll(LINK), ...line.matchAll(OTHER_LINK)].map(
+      ([, first, second]) => first ?? second ?? '',
+    ),
+  );
 
 /** The paths that the relative links in `markdown` point to, from the repo root. */
 export function linkTargets(file: string, markdown: string): string[] {

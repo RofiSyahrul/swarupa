@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="20" viewBox="0 0 112 20" role="img" aria-label="Size: under 5 KB">
+  <clipPath id="corners"><rect width="112" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#corners)">
+    <path fill="#1d1a18" d="M0 0H37V20H0z"/>
+    <path fill="#86644a" d="M37 0H112V20H37z"/>
+  </g>
+  <g fill="#fdfcfb" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="18.5" y="14">Size</text>
+    <text x="74.5" y="14">under 5 KB</text>
+  </g>
+</svg>

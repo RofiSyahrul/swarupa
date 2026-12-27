@@ -6,7 +6,7 @@
 </h1>
 
 [![Check](https://github.com/RofiSyahrul/swarupa/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/RofiSyahrul/swarupa/actions/workflows/check.yml?query=branch%3Amain)
-[![Size: under 5 KB](https://img.shields.io/badge/size-under_5_KB-86644a)](docs/adr/0008-size-and-dependencies.md)
+[![Size: under 5 KB](docs/brand/size-badge.svg)](docs/adr/0008-size-and-dependencies.md)
 
 A tiny UI framework for HTML that the server renders. Your server writes the page, in any language. Swarupa adds only the behavior.
 
@@ -41,7 +41,7 @@ define('click-counter', ({ get }) => {
 });
 ```
 
-Without the script, the reader still sees the 3. The code is in [`examples/click-counter`](examples/click-counter/). The site has [larger demos](https://swarupa.sr0f.workers.dev/demos), with and without JavaScript.
+Without the script, the user still sees the 3. The code is in [`examples/click-counter`](examples/click-counter/). The site has [larger demos](https://swarupa.sr0f.workers.dev/demos), with and without JavaScript.
 
 ## Size
 
@@ -53,7 +53,7 @@ Swarupa is under 5 KB, minified, with gzip. This includes all functions: compone
 - **You support old browsers.** Swarupa works in all browsers of [Baseline Widely Available](https://web.dev/baseline), without polyfills.
 - **You need a promise of support.** There is none.
 
-The [comparison](https://swarupa.sr0f.workers.dev/more/comparison) names a better library for each case. The [benchmarks](https://swarupa.sr0f.workers.dev/more/benchmarks) also show the cases that Swarupa loses.
+The [comparison](https://swarupa.sr0f.workers.dev/more/comparison) says when another library is the better choice. The [benchmarks](https://swarupa.sr0f.workers.dev/more/benchmarks) also show the cases that Swarupa loses.
 
 ## Documentation
 

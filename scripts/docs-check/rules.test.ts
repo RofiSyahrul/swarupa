@@ -106,3 +106,12 @@ test('ADRs need a number that no other ADR has', () => {
   });
   assert.equal(found.length, 2);
 });
+
+test('an image in HTML and a link at the end of a file need their file', () => {
+  const markdown = '<source srcset="dark.svg"><img src="logo.svg">\n\n[notes]: notes.md\n';
+  assert.deepEqual(messages({ 'README.md': markdown }), [
+    'link to a missing file: dark.svg',
+    'link to a missing file: logo.svg',
+    'link to a missing file: notes.md',
+  ]);
+});
