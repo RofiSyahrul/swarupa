@@ -12,17 +12,15 @@ export const BOOKING_RESULT = {
 };
 
 /** Only the server knows which workshops are full. A real one reads this from its database. */
-export const WORKSHOPS: Record<string, { title: string; isFull: boolean }> = {
-  basket: { title: 'Basket weaving', isFull: true },
-  bookbinding: { title: 'Bookbinding', isFull: false },
-  bread: { title: 'Bread baking', isFull: false },
-};
+export const WORKSHOPS = new Map([
+  ['basket', { title: 'Basket weaving', isFull: true }],
+  ['bookbinding', { title: 'Bookbinding', isFull: false }],
+  ['bread', { title: 'Bread baking', isFull: false }],
+]);
 
 /** The answer of the server to a booking. It uses the rules of the browser and its own data. */
 export function answerTo(booking: Booking): Answer {
-  const workshop = Object.hasOwn(WORKSHOPS, booking.workshop)
-    ? WORKSHOPS[booking.workshop]
-    : undefined;
+  const workshop = WORKSHOPS.get(booking.workshop);
   const errors: Errors = checkBooking({ ...booking, workshop: workshop ? booking.workshop : '' });
   if (workshop?.isFull) errors.workshop = 'This workshop is full. Select another one.';
   if (!workshop || Object.keys(errors).length > 0) return { errors, message: '' };

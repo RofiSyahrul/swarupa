@@ -85,6 +85,6 @@ test('the form has each workshop of the server', () => {
   const options = [...markup.matchAll(OPTION)].map(([, value, title]) => [value, title]);
   assert.deepEqual(
     options,
-    Object.entries(WORKSHOPS).map(([value, { title }]) => [value, title]),
+    [...WORKSHOPS].map(([value, { title }]) => [value, title]),
   );
 });

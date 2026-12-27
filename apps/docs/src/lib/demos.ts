@@ -71,8 +71,10 @@ export const DEMOS: Demo[] = [
   },
 ];
 
+const DEMO_BY_PATH = new Map(DEMOS.map((demo) => [demo.path, demo]));
+
 export function demoAt(path: string): Demo {
-  const demo = DEMOS.find((other) => other.path === path);
+  const demo = DEMO_BY_PATH.get(path);
   if (!demo) throw new Error(`${path} is not a demo`);
   return demo;
 }

@@ -16,6 +16,8 @@ export const VIEWS: { show: Show; title: string }[] = [
   { show: 'done', title: 'Done' },
 ];
 
+const isShow = (text: string | undefined): text is Show => VIEWS.some(({ show }) => show === text);
+
 /** A name that has the same length in each address. An emoji can have more than one character. */
 const shorten = (name: string) => [...name.trim()].slice(0, MAX_NAME).join('').trim();
 
@@ -33,7 +35,7 @@ export function readBoard(parameters: URLSearchParams): Board {
   const tasks = sent.slice(0, MAX_TASKS).map((task, index) => ({ ...task, id: String(index) }));
   // A button for a view comes after the hidden field with the old one.
   const last = parameters.getAll('show').at(-1);
-  const show = VIEWS.find((view) => view.show === last)?.show ?? 'all';
+  const show = isShow(last) ? last : 'all';
 
   const changed = tasks
     .filter(({ id }) => id !== parameters.get('remove'))

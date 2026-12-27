@@ -13,6 +13,8 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 
 - Mark a private class member with `#`. It is private at runtime, and the minifier makes its name short. Biome checks this. A class field without `#` is for functions outside the class.
 - Use an object map for three or more results that depend on one key. Two results can be an `if` or a ternary. Biome rejects each `switch`.
+- Use an object map if the code knows each key. Use a `Map` if the key can be any text, such as a text from a request. A `Map` has no inherited names, such as `toString`.
+- Use a `Map` to look up an item by its exact key in a list of constants. Do the same for many lookups in one function. Use `find()` for a condition, or for one lookup in a list that can change.
 - Put a static regex in a constant at the top of the file. Biome checks this. Tests can keep a regex in an assertion.
 - Delete code, exports, files and dependencies that nothing uses. knip checks this.
 - Write a comment only for a reason that the code cannot show.

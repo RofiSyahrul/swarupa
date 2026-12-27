@@ -20,6 +20,8 @@ const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
 const SHELL = /(?:^|-)(?:sh|bash|shell|console|text|plaintext|undefined)$/;
 const COMMAND = /(?:^|\s)(?:npm|npx|pnpm|yarn) /;
 const EXTERNAL = /^https?:/i;
+/** The address of each demo, by the name of its folder in `examples/`. */
+const DEMO_PATHS = new Map(DEMOS.map(({ example, path }) => [example, path]));
 const NEW_TAB_ELEMENT = {
   type: 'element' as const,
   tagName: 'span',
@@ -32,15 +34,16 @@ export function siteHref(from: string, href: string): string {
   if (NOT_RELATIVE.test(href)) return href;
   const [file = '', hash] = href.split('#');
   const path = posix.join(posix.dirname(from), file);
-  const demo = DEMOS.find(({ example }) => example === EXAMPLE.exec(path)?.[1]);
-  if (demo) return demo.path;
-  if (FOLDER.test(path) || EXAMPLE.test(path)) {
+  const [, example = ''] = EXAMPLE.exec(path) ?? [];
+  const demoPath = DEMO_PATHS.get(example);
+  if (!demoPath && (example || FOLDER.test(path))) {
     return `${REPO}/tree/main/${path.replace(FOLDER, '')}`;
   }
-  const target =
+  const page =
     path.startsWith(PAGES) && MARKDOWN.test(path)
       ? `/${path.slice(PAGES.length).replace(MARKDOWN, '')}`
       : `${REPO}/blob/main/${path}`;
+  const target = demoPath ?? page;
   return hash ? `${target}#${hash}` : target;
 }
 
