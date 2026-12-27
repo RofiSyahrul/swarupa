@@ -118,6 +118,51 @@ test('each page has its own title and description', async ({ request }) => {
   expect(new Set(heads.map(([, description]) => description)).size).toBe(PAGES.length);
 });
 
+test('no word touches a link or a code', async ({ page, request, baseURL }) => {
+  // The Worker renders the answer to the booking, so it is not in the list of pages.
+  const answers = ['bread', 'basket'].map((workshop) =>
+    request.post('/demos/form/result', {
+      // The server refuses a form from another site.
+      headers: { origin: baseURL ?? '' },
+      form: { name: 'Ada', email: 'ada@example.com', workshop, seats: '2' },
+    }),
+  );
+  const responses = await Promise.all([
+    ...PAGES.map((path) => request.get(path, { failOnStatusCode: false })),
+    ...answers,
+  ]);
+  const documents = await Promise.all(responses.map((response) => response.text()));
+  expect(documents.filter((html) => html.includes('Answer to your booking'))).toHaveLength(2);
+
+  const touching = await page.evaluate(
+    (all) =>
+      all.flatMap((html) =>
+        [
+          ...new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelectorAll(':is(a, code, strong, em):not(pre *)'),
+        ]
+          .map(({ previousSibling, nextSibling, textContent }) => {
+            // Two links in a menu touch only in the HTML.
+            const textOf = (node: Node | null) =>
+              node instanceof Text ||
+              (node instanceof Element &&
+                node.matches(':is(p, li, td) > :is(a, code, strong, em):not(page-menu *)'))
+                ? (node.textContent ?? '')
+                : '';
+            return [textOf(previousSibling), textContent ?? '', textOf(nextSibling)] as const;
+          })
+          .filter(
+            ([before, , after]) =>
+              /[\p{L}\p{N}.,:;!?)]$/u.test(before) || /^[\p{L}\p{N}(]/u.test(after),
+          )
+          .map(([before, text, after]) => `${before.slice(-20)}[${text}]${after.slice(0, 20)}`),
+      ),
+    documents,
+  );
+  expect(touching).toEqual([]);
+});
+
 test('the names of the built files do not show the names of the source files', () => {
   expect(BUILT_FILES.length).toBeGreaterThan(20);
   for (const file of BUILT_FILES) {
