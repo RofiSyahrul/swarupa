@@ -64,6 +64,10 @@ const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
 const isNotFoundPage = (url: string) => new URL(url).pathname === '/404';
 
 export const test = base.extend<{ errors: string[] }>({
+  // A part of the landing page rises when Playwright scrolls to it. The link in it can then move away
+  // between the press and the release of the mouse button, and the click misses it. A test of a motion
+  // asks for `no-preference`.
+  contextOptions: { reducedMotion: 'reduce' },
   // Each test fails if its page has an error, except when the test expects one and empties the list.
   errors: [
     async ({ page, browserName }, use) => {

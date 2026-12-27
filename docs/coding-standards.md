@@ -67,6 +67,7 @@ These rules are for each folder in `apps/`.
 - Find an element that a user sees by its role and name. Simulate the user with `user-event`.
 - Compare two elements with `assert.ok(a === b)`. When `assert.equal()` fails, it prints the full DOM, which takes minutes.
 - Test focus, form values, moved elements, visibility and layout in real browsers with Playwright, in the folder `e2e/` of the package or app. happy-dom does not have them, or has them differently.
+- The browser tests of the site ask for less motion, because a click can miss a link that moves. A test of a motion calls `page.emulateMedia({ reducedMotion: 'no-preference' })` first.
 
 ## Writing
 
