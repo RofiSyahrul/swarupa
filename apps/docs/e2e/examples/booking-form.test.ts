@@ -148,6 +148,8 @@ for (const workshop of ['bread', 'basket']) {
       document.querySelector<HTMLFormElement>('booking-form form')?.submit(),
     );
     await expect(page).toHaveURL(RESULT);
+    // The address changes before the browser has the full page.
+    await page.waitForLoadState('load');
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       for (const viewport of [{ width: 320, height: 640 }, PHONE, DESKTOP]) {
