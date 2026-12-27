@@ -17,6 +17,26 @@ Two demos show larger lists: a [table with filter and sort](../../../examples/pl
 3. Write the same markup in the template and in the rows. In most server languages, one function or partial can write both.
 4. Leave the changing texts and labels empty in the template. The bindings of the row fill them, as [`aria-label`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) in the example.
 
+## Put the list outside its form
+
+A form can add rows to a list, as in the example. If the rows have buttons or inputs, put the list next to the `<form>`, and not in it:
+
+```html
+<task-list>
+  <form>
+    <label>New task <input name="task" /></label>
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    <!-- The template and the rows -->
+  </ul>
+</task-list>
+```
+
+Some versions of WebKit, the engine of Safari, have a defect. The page can stop when the user presses Enter in a field, and the handler of `submit` adds a control to the form. A click on the button works.
+
+A control with the [`form`](https://developer.mozilla.org/docs/Web/HTML/Reference/Attributes/form) attribute is also a part of the form, at each place on the page. Do not use this attribute in the `<template>`.
+
 ## Start from the rows of the server
 
 `each()` removes a row whose key is not in the array. The array must thus have all rows of the server at the start. There are two ways:
