@@ -24,7 +24,7 @@ Five words describe the character: exact, calm, whole, small, honest.
 
 ## Colors
 
-The CSS variables in [`design/tokens.css`](design/tokens.css) are the source of the colors. `pnpm check` compares this table with them.
+The CSS variables in [`design/tokens.css`](../design/tokens.css) are the source of the colors. `pnpm check` compares this table with them.
 
 | Role | Variable | Light | Dark |
 |---|---|---|---|
@@ -85,8 +85,8 @@ The site uses three fonts of the same family, with the same license:
 - **Text:** Red Hat Text
 - **Code:** Red Hat Mono
 
-The files are in [`design/fonts/`](design/fonts/). The site serves them itself.
+The files are in [`design/fonts/`](../design/fonts/). The site serves them itself.
 
 ## Site
 
-The site is in [`apps/docs/`](../apps/docs/). The mockup of the page that is not complete there is in [`design/`](design/): [`demo.html`](design/demo.html). [`states.html`](design/states.html) shows the states of the controls. Open them in a browser.
+The site is in [`apps/docs/`](../apps/docs/). A mockup of a new page goes in `docs/design/`, and links to `../../design/tokens.css`. It opens from the disk, without a build. Delete it when the page is complete.

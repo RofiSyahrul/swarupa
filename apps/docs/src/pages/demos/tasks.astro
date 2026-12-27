@@ -1,0 +1,22 @@
+---
+import { hasBoard, readBoard } from 'swarupa-examples/task-board/read-board.ts';
+import TaskBoard from 'swarupa-examples/task-board/task-board.astro';
+import code from 'swarupa-examples/task-board/task-board.client.ts?highlight';
+import { queryOf } from 'swarupa-examples/task-board/task-board.shared.ts';
+import { demoAt } from '#lib/demos.ts';
+import DemoPage from '../../features/demos/demo-page.astro';
+
+// The Worker renders the tasks of the address, so the demo works without JavaScript.
+export const prerender = false;
+
+const demo = demoAt('/demos/tasks');
+const { search, searchParams } = Astro.url;
+const board = readBoard(searchParams);
+const query = queryOf(board);
+// The new address has only the result. A reload thus does not add the same task again.
+if (hasBoard(searchParams) && search !== query) return Astro.redirect(demo.path + query, 303);
+---
+
+<DemoPage demo={demo} code={code}>
+  <TaskBoard board={board} />
+</DemoPage>

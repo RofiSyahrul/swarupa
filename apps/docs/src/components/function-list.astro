@@ -1,0 +1,58 @@
+---
+import type { linkFunctions } from '#lib/functions.ts';
+
+/** The functions of the library in groups, with links to their pages. */
+interface Props {
+  groups: ReturnType<typeof linkFunctions>;
+}
+---
+
+<dl>
+  {Astro.props.groups.map(({ functions, text }) => (
+    <div data-reveal>
+      <dt>
+        {functions.map(({ name, path }) => (
+          <a href={path}>{name}</a>
+        ))}
+      </dt>
+      <dd>{text}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-xl);
+    margin: 0;
+  }
+
+  dl > div {
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--color-line);
+  }
+
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    font-family: var(--font-code);
+    font-weight: 500;
+  }
+
+  dt a {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 860px) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

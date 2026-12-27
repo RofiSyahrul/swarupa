@@ -1,0 +1,184 @@
+---
+import FunctionList from '#components/function-list.astro';
+import { DEMOS, type Demo } from '#lib/demos.ts';
+import { linkFunctions } from '#lib/functions.ts';
+import { REPO } from '#lib/links.ts';
+import { SEARCH_PAGES } from '#lib/search-pages.ts';
+import ExternalLink from '#shell/external-link.astro';
+import PageShell from '#shell/page-shell/page-shell.astro';
+import DemoList from './demo-list.astro';
+
+/** The page around a demo. The demo is in the slot. */
+interface Props {
+  demo: Demo;
+  /** The HTML of the code of its script. */
+  code: string;
+}
+
+const { demo, code } = Astro.props;
+const groups = linkFunctions(demo.functions, SEARCH_PAGES);
+---
+
+<PageShell title={demo.title} description={demo.description} path={demo.path}>
+  <div class="wrap">
+    <div class="intro">
+      <h1>{demo.title}</h1>
+      <p>{demo.intro}</p>
+    </div>
+    <section class="panel" aria-label="Demo">
+      <div class="demo example-result"><slot /></div>
+      <div class="bar">
+        <details>
+          <summary>
+            <span class="closed">Show the code</span>
+            <span class="opened">Hide the code</span>
+          </summary>
+          <section class="code" aria-label="Code" tabindex="0">
+            <p>This is the script. The HTML and the CSS are in the folder.</p>
+            <Fragment set:html={code} />
+          </section>
+        </details>
+        <ExternalLink href={`${REPO}/tree/main/examples/${demo.example}`}>
+          Open the folder
+        </ExternalLink>
+      </div>
+    </section>
+    <section class="split">
+      <h2>What it uses</h2>
+      <FunctionList groups={groups} />
+    </section>
+    <section class="split">
+      <h2>Other demos</h2>
+      <DemoList demos={DEMOS.filter((other) => other !== demo)} />
+    </section>
+  </div>
+</PageShell>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: end;
+    padding-block: var(--space-xl);
+  }
+
+  h1 {
+    max-width: 12ch;
+  }
+
+  .panel {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .bar {
+    position: relative;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-tint);
+    font-size: var(--text-sm);
+  }
+
+  .bar > :global(a) {
+    position: absolute;
+    top: 0;
+    right: var(--space-md);
+    color: var(--color-accent-strong);
+    line-height: var(--target);
+  }
+
+  summary {
+    width: fit-content;
+    padding-inline: var(--space-md);
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    line-height: var(--target);
+    cursor: pointer;
+  }
+
+  summary:hover {
+    text-decoration: underline;
+  }
+
+  details[open] .closed,
+  details:not([open]) .opened {
+    display: none;
+  }
+
+  .code {
+    max-height: 32rem;
+    overflow: auto;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  summary:focus-visible,
+  .code:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .code p {
+    padding: var(--space-md) var(--space-md) 0;
+    color: var(--color-muted);
+  }
+
+  /* The area around it scrolls, because a keyboard can reach the area. */
+  .code :global(pre) {
+    width: max-content;
+    overflow: visible;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+    margin-top: var(--space-3xl);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  /* The code is next to the demo, and as high. The bar stays below both, so its button does not move away. */
+  @media (min-width: 1081px) {
+    .bar {
+      position: static;
+    }
+
+    .bar > :global(a) {
+      top: auto;
+      bottom: 0;
+    }
+
+    .panel:has(details[open]) .demo {
+      width: 50%;
+      min-height: 32rem;
+    }
+
+    .code {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: calc(var(--target) + 1px);
+      width: 50%;
+      max-height: none;
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .intro,
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .split {
+      margin-top: var(--space-2xl);
+    }
+  }
+</style>

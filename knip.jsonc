@@ -1,7 +1,5 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  // The pages of the mockups load these files. knip does not read HTML.
-  "ignore": ["docs/design/mockup.js", "docs/design/theme.js"],
   "workspaces": {
     ".": {
       // The agent starts this script as page.md of the skill says.

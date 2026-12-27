@@ -21,6 +21,9 @@ const OTHERS = ['swarupa', 'astro:actions', '@examples/*/*.ts'];
 /** The one script that is not a component. It must run before the first paint. */
 const THEME_SCRIPT = join('shell', 'theme-script', 'theme-script.client.ts');
 
+/** A script tag loads one component: its own one, or an example that has no Astro component. */
+const COMPONENT_IMPORT = /^import '(?:\.\/[a-z-]+\.client|swarupa-examples\/([a-z-]+)\/\1)\.ts';$/;
+
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
 /** The files and packages that the code of a file loads. */
 const importsOf = (file: string) =>
@@ -82,7 +85,7 @@ test('the markup has no other script, except the one that applies the theme', ()
   for (const file of filesOf('**/*.astro')) {
     const markup = read(file);
     for (const [, code = ''] of markup.matchAll(SCRIPT)) {
-      assert.match(code.trim(), /^import '\.\/[a-z-]+\.client\.ts';$/, file);
+      assert.match(code.trim(), COMPONENT_IMPORT, file);
     }
     const inline = markup.match(/<script[^>]*is:inline[^>]*>/g) ?? [];
     assert.ok(

@@ -1,0 +1,179 @@
+---
+import { MAX_NAME, VIEWS } from './read-board.ts';
+import { type Board, isShown, statusOf } from './task-board.shared.ts';
+
+interface Props {
+  board: Board;
+}
+
+const { tasks, show } = Astro.props.board;
+---
+
+<task-board>
+  {/* The list is not in the form. In Safari, the page can stop if the Enter key adds a control to it. */}
+  <form id="task-form" action="/demos/tasks">
+    <label for="new-task">New task</label>
+    <input id="new-task" name="new" maxlength={MAX_NAME} required autocomplete="off">
+    <button type="submit" name="add" value="new">Add</button>
+    <input type="hidden" name="show" value={show}>
+  </form>
+  <fieldset class="views" aria-label="View">
+    {VIEWS.map((view) => (
+      <button
+        type="submit"
+        form="task-form"
+        formnovalidate
+        name="show"
+        value={view.show}
+        aria-pressed={String(view.show === show)}
+      >
+        {view.title}
+      </button>
+    ))}
+    <p role="status">{statusOf(tasks)}</p>
+  </fieldset>
+  <ul aria-label="Tasks">
+    <template>
+      <li>
+        <button class="toggle" type="button" aria-pressed="false"></button>
+        <button class="remove" type="button">Remove</button>
+      </li>
+    </template>
+    {tasks.map((task) => (
+      <li data-key={task.id} hidden={!isShown(task, show)}>
+        <input
+          type="hidden"
+          form="task-form"
+          name={task.isDone ? 'done' : 'task'}
+          value={task.name}
+        >
+        <button
+          class="toggle"
+          type="submit"
+          form="task-form"
+          formnovalidate
+          aria-label={`Done: ${task.name}`}
+          aria-pressed={String(task.isDone)}
+          name="toggle"
+          value={task.id}
+        >
+          {task.name}
+        </button>
+        <button
+          class="remove"
+          type="submit"
+          form="task-form"
+          formnovalidate
+          name="remove"
+          value={task.id}
+          aria-label={`Remove ${task.name}`}
+        >
+          Remove
+        </button>
+      </li>
+    ))}
+  </ul>
+  <p class="empty" hidden={tasks.some((task) => isShown(task, show))}>This view has no tasks.</p>
+</task-board>
+
+<script>
+  import './task-board.client.ts';
+</script>
+
+<style>
+  task-board {
+    display: block;
+    padding: 1rem;
+  }
+
+  form,
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+  }
+
+  label {
+    flex-basis: 100%;
+    font-weight: 600;
+  }
+
+  form input {
+    flex: 1;
+  }
+
+  .views {
+    margin: 1rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .views button[aria-pressed="true"] {
+    background: var(--color-accent, #555);
+    color: var(--color-on-accent, #fff);
+  }
+
+  .views p {
+    margin: 0 0 0 auto;
+  }
+
+  ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: "";
+  }
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--color-line, #ccc);
+  }
+
+  .toggle {
+    display: flex;
+    flex: 1;
+    gap: 0.75rem;
+    align-items: center;
+    min-width: 0;
+    padding-inline: 0.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  /* A screen reader does not read the mark, because the button has an `aria-label`. */
+  .toggle::before {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--color-control, #666);
+    border-radius: 4px;
+    content: "";
+    font-weight: 700;
+  }
+
+  .toggle[aria-pressed="true"] {
+    text-decoration: line-through;
+  }
+
+  .toggle[aria-pressed="true"]::before {
+    border-color: var(--color-accent, #555);
+    background: var(--color-accent, #555);
+    color: var(--color-on-accent, #fff);
+    content: "\2713";
+  }
+
+  .empty {
+    margin: 0;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-line, #ccc);
+  }
+</style>

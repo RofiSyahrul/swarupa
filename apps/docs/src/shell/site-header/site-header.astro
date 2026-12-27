@@ -111,6 +111,17 @@ interface Props {
     }
   }
 
+  /* Four links are next to the logo. */
+  @media (max-width: 389px) and (scripting: none) {
+    header {
+      gap: var(--space-2xs);
+    }
+
+    .logo > svg {
+      height: 20px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     site-header {
       transition: none;

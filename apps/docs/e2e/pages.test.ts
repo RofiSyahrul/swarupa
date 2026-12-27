@@ -1,14 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { BUILT_FILES, DESKTOP, expect, open, PAGES, PHONE, test, waitForExample } from './site.ts';
+import {
+  BUILT_FILES,
+  DESKTOP,
+  expect,
+  extraWidthOf,
+  open,
+  PAGES,
+  PHONE,
+  test,
+  waitForExample,
+} from './site.ts';
 
-async function expectNoHorizontalScroll(page: Page) {
-  const extra = await page.evaluate(() => {
-    const { scrollWidth, clientWidth } = document.documentElement;
-    return scrollWidth - clientWidth;
-  });
-  expect(extra).toBe(0);
-}
+const expectNoHorizontalScroll = async (page: Page) => expect(await extraWidthOf(page)).toBe(0);
 
 test('the build has the pages of the shell and of the Markdown', () => {
   expect(PAGES).toEqual(

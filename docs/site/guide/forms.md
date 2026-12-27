@@ -78,6 +78,8 @@ define('password-fields', ({ get }) => {
 });
 ```
 
+The demo [Form with validation](../../../examples/booking-form/) shows each error next to its field. The browser and the server use the same rules.
+
 ## Radio buttons and files
 
 `bindInput()` does not support a group of radio buttons or checkboxes, a `<select multiple>` or a file input. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:

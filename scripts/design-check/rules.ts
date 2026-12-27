@@ -1,4 +1,4 @@
-/** The rules for the CSS of the design. The variables are in `docs/design/tokens.css`. */
+/** The rules for the CSS of the design. The variables are in `design/tokens.css`. */
 
 const COLOR_TOKEN = /--color-([a-z-]+):\s*light-dark\(\s*(#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\s*\)/g;
 const COMMENT = /\/\*[\s\S]*?\*\//g;

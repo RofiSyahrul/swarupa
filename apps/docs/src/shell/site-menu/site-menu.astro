@@ -102,9 +102,17 @@ const { path } = Astro.props;
     nav {
       position: static;
       display: flex;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
       padding: 0;
       box-shadow: none;
+      white-space: nowrap;
+    }
+  }
+
+  /* There is no space for the fourth link. The footer also has a link to GitHub. */
+  @media (max-width: 359px) and (scripting: none) {
+    nav > :global([target]) {
+      display: none;
     }
   }
 </style>

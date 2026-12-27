@@ -3,6 +3,7 @@ packages:
   - apps/*
   - benchmarks
   - examples
+  - design
 allowBuilds:
   esbuild: true
   lefthook: true

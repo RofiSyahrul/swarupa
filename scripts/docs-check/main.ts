@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { DEMOS } from 'swarupa-docs/demos';
 import { checkApiPages } from './api-pages.ts';
 import { checkExamples } from './examples.ts';
 import { checkDocs } from './rules.ts';
@@ -32,7 +33,11 @@ const readAll = (paths: string[]) =>
 const docs = readAll(files);
 const problems = [
   ...checkDocs(docs, (path) => existsSync(join(root, path))),
-  ...(await checkExamples(docs, readAll(listFiles('examples/', 'apps/docs/e2e/examples/')))),
+  ...(await checkExamples(
+    docs,
+    readAll(listFiles('examples/', 'apps/docs/e2e/examples/')),
+    DEMOS.map(({ example }) => example),
+  )),
   ...(await checkApiPages(docs, functions)),
 ];
 

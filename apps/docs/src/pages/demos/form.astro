@@ -1,0 +1,16 @@
+---
+import 'swarupa-examples/booking-form/booking-form.css';
+import code from 'swarupa-examples/booking-form/booking-form.ts?highlight';
+import html from 'swarupa-examples/booking-form/index.html?raw';
+import { demoAt } from '#lib/demos.ts';
+import { markupOf } from '#lib/examples.ts';
+import DemoPage from '../../features/demos/demo-page.astro';
+---
+
+<DemoPage demo={demoAt('/demos/form')} code={code}>
+  <Fragment set:html={markupOf(html)} />
+</DemoPage>
+
+<script>
+  import 'swarupa-examples/booking-form/booking-form.ts';
+</script>

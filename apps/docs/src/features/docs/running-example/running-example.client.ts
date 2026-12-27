@@ -2,10 +2,13 @@ import { define, signal } from 'swarupa';
 import { bindTabs } from '#lib/tabs.browser.ts';
 
 /**
- * The build makes one file for each script, so a page loads only the scripts of its examples. An
- * example with an Astro component does not run here.
+ * The build makes one file for each script, so a page loads only the scripts of its examples. The
+ * examples of the landing page and of the demos do not run here.
  */
-const scripts = import.meta.glob(['@examples/*/*.ts', '!@examples/city-filter/*']);
+const scripts = import.meta.glob([
+  '@examples/*/*.ts',
+  '!@examples/{city-filter,planet-table,task-board,booking-form}/*',
+]);
 
 define('running-example', ({ host, get, queryAll }) => {
   const selected = signal(0);

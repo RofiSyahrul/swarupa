@@ -13,6 +13,8 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 
 - Mark a private class member with `#`. It is private at runtime, and the minifier makes its name short. Biome checks this. A class field without `#` is for functions outside the class.
 - Use an object map for three or more results that depend on one key. Two results can be an `if` or a ternary. Biome rejects each `switch`.
+- Use an object map if the code knows each key. Use a `Map` if the key can be any text, such as a text from a request. A `Map` has no inherited names, such as `toString`.
+- Use a `Map` to look up an item by its exact key in a list of constants. Do the same for many lookups in one function. Use `find()` for a condition, or for one lookup in a list that can change.
 - Put a static regex in a constant at the top of the file. Biome checks this. Tests can keep a regex in an assertion.
 - Delete code, exports, files and dependencies that nothing uses. knip checks this.
 - Write a comment only for a reason that the code cannot show.
@@ -37,9 +39,10 @@ These rules are for each folder in `apps/`.
 - Keep code in the folder of the only component or feature that uses it. When a second feature needs it, move a component to `src/components/`, and other code to `src/lib/`.
 - `src/pages/` has only routes. `src/shell/` has what each page has. `src/features/<name>/` has the rest. A feature can have more than one page.
 - Imports go in one direction: `pages`, `features`, `shell`, then `components` and `lib`. A feature does not import another feature. Biome checks this.
-- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too.
-- Import the variables, fonts and logos with `@design/…` and `@brand/…`. `tsconfig.json` defines these names, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use them.
-- Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
+- Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too. Only a deep route in `src/pages/` needs `#features/…`.
+- Import the variables and the fonts from the package `swarupa-design`, for example `swarupa-design/tokens.css`.
+- Import the logos with `@brand/…`. `tsconfig.json` defines this name, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use it.
+- Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`. A demo page imports its own files from `swarupa-examples/…`, with `?raw`, or with `?highlight` for code with its colors.
 - Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files.
@@ -58,7 +61,7 @@ These rules are for each folder in `apps/`.
 
 ## Tests
 
-- Put a test next to its code: `each.ts` and `each.test.ts`. The Node test runner runs it with happy-dom.
+- Put a test next to its code: `each.ts` and `each.test.ts`. The tests of an example are in `apps/docs/`, because a reader of the folder sees only the files that run. The Node test runner runs it with happy-dom.
 - Test behavior through the public API. Count runs and calculations; do not measure time.
 - Find an element that a user sees by its role and name. Simulate the user with `user-event`.
 - Compare two elements with `assert.ok(a === b)`. When `assert.equal()` fails, it prints the full DOM, which takes minutes.

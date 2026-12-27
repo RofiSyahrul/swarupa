@@ -1,4 +1,4 @@
-import type { DocPage } from '#lib/doc-pages.ts';
+import type { FunctionGroup } from '#lib/functions.ts';
 
 export const LANDING = {
   title: 'Swarupa: a tiny UI framework for HTML that the server renders',
@@ -7,13 +7,6 @@ export const LANDING = {
   path: '/',
   headline: 'The HTML keeps its form.',
 };
-
-interface FunctionGroup {
-  names: string[];
-  text: string;
-  /** The page for the names that have no API page. */
-  path?: string;
-}
 
 export const FUNCTIONS: FunctionGroup[] = [
   { names: ['define()'], text: 'Register a component and its setup' },
@@ -33,14 +26,3 @@ export const FUNCTIONS: FunctionGroup[] = [
     text: 'Share a value with nested components',
   },
 ];
-
-/** Add the address of its page to each function. The API page comes before the page of the group. */
-export const linkFunctions = (groups: FunctionGroup[], pages: Pick<DocPage, 'title' | 'path'>[]) =>
-  groups.map(({ names, text, path }) => ({
-    functions: names.map((name) => {
-      const address = pages.find(({ title }) => title === name)?.path ?? path;
-      if (!address) throw new Error(`${name} on the landing page has no page`);
-      return { name, path: address };
-    }),
-    text,
-  }));

@@ -1,0 +1,55 @@
+---
+import { type Answer, FIELDS } from 'swarupa-examples/booking-form/booking-form.shared.ts';
+import { demoAt } from '#lib/demos.ts';
+import PageShell from '#shell/page-shell/page-shell.astro';
+import { BOOKING_RESULT } from './booking-answer.ts';
+
+/** The answer to the form for a browser without JavaScript. */
+interface Props {
+  answer: Answer;
+}
+
+const { errors, message } = Astro.props.answer;
+const form = demoAt('/demos/form').path;
+---
+
+<PageShell {...BOOKING_RESULT} isHidden>
+  <div class="wrap">
+    <h1>{BOOKING_RESULT.title}</h1>
+    {message ? (
+        <p>{message} The server stored nothing and sent no email.</p>
+        <p>
+          <a href={form}>Back to the form</a>
+        </p>
+    ) : (
+        <p>The server did not accept the booking:</p>
+        <ul>
+          {FIELDS.filter((field) => errors[field]).map((field) => (
+            <li>{errors[field]}</li>
+          ))}
+        </ul>
+        <p>
+          To keep your values, go back in your browser. You can also
+          <a href={form}>start a new booking</a>.
+        </p>
+    )}
+  </div>
+</PageShell>
+
+<style>
+  .wrap {
+    padding-top: var(--space-xl);
+  }
+
+  p,
+  ul {
+    max-width: 66ch;
+    margin-top: var(--space-md);
+    overflow-wrap: anywhere;
+  }
+
+  li {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+</style>

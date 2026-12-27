@@ -21,7 +21,7 @@ function partsOf(name: string, own: string[]) {
     };
   }
   const needed = ['index.html', `${name}.ts`];
-  const known = [...needed, `${name}.css`];
+  const known = [...needed, `${name}.shared.ts`, `${name}.css`];
   return {
     needed,
     isKnown: (file: string) => known.includes(file),
@@ -33,10 +33,14 @@ function partsOf(name: string, own: string[]) {
   };
 }
 
-/** `files` has the text of each file in `examples/`, and of the browser tests. */
+/**
+ * `files` has the text of each file in `examples/`, and of the browser tests. `demos` has the names of
+ * the examples that a demo page runs.
+ */
 export async function checkExamples(
   docs: Docs,
   files: ReadonlyMap<string, string>,
+  demos: readonly string[],
 ): Promise<Problem[]> {
   const examples = Map.groupBy(
     [...files.keys()].flatMap((path) => {
@@ -46,6 +50,7 @@ export async function checkExamples(
     ({ name }) => name,
   );
   const isAstro = (name: string) => files.has(`examples/${name}/${name}.astro`);
+  const needsLink = (name: string) => isAstro(name) || demos.includes(name);
   const pages = await Promise.all(
     [...docs]
       .filter(([file]) => file.startsWith(PAGES))
@@ -61,7 +66,7 @@ export async function checkExamples(
     const { needed, isKnown, rule, start } = partsOf(name, own);
     const paths = [...needed.map((file) => `${folder}/${file}`), testOf(name)];
     const markup = files.get(`${folder}/index.html`);
-    const isOnPage = isAstro(name)
+    const isOnPage = needsLink(name)
       ? pages.some(({ links }) => links.includes(folder))
       : pages.some(({ names }) => names.includes(name));
     return [
@@ -79,7 +84,7 @@ export async function checkExamples(
         : [
             {
               file: folder,
-              message: `no page ${isAstro(name) ? 'links to' : 'shows'} this example`,
+              message: `no page ${needsLink(name) ? 'links to' : 'shows'} this example`,
             },
           ]),
     ];
@@ -97,9 +102,9 @@ export async function checkExamples(
         file,
         message: `shows examples/${name} more than one time`,
       })),
-      ...names.filter(isAstro).map((name) => ({
+      ...names.filter(needsLink).map((name) => ({
         file,
-        message: `cannot run examples/${name}, because it is an Astro component. Put the link in a sentence`,
+        message: `cannot run examples/${name}, because ${isAstro(name) ? 'it is an Astro component' : 'a demo runs it'}. Put the link in a sentence`,
       })),
     ]),
   ];

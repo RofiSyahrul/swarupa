@@ -1,0 +1,63 @@
+<link rel="stylesheet" href="./booking-form.css" />
+<script type="module" src="./booking-form.ts"></script>
+
+<booking-form>
+  <form action="/demos/form/result" method="post" enctype="multipart/form-data">
+    <div>
+      <label for="booking-name">Name</label>
+      <input
+        id="booking-name"
+        name="name"
+        required
+        maxlength="80"
+        autocomplete="name"
+        aria-describedby="booking-name-error"
+      />
+      <p class="error" id="booking-name-error"></p>
+    </div>
+    <div>
+      <label for="booking-email">Email</label>
+      <input
+        id="booking-email"
+        name="email"
+        type="email"
+        required
+        maxlength="100"
+        autocomplete="email"
+        aria-describedby="booking-email-error"
+      />
+      <p class="error" id="booking-email-error"></p>
+    </div>
+    <div>
+      <label for="booking-workshop">Workshop</label>
+      <select
+        id="booking-workshop"
+        name="workshop"
+        required
+        aria-describedby="booking-workshop-error"
+      >
+        <option value="">Select a workshop</option>
+        <option value="basket">Basket weaving</option>
+        <option value="bookbinding">Bookbinding</option>
+        <option value="bread">Bread baking</option>
+      </select>
+      <p class="error" id="booking-workshop-error"></p>
+    </div>
+    <div>
+      <label for="booking-seats">Seats, 1 to 4</label>
+      <input
+        id="booking-seats"
+        name="seats"
+        type="number"
+        required
+        min="1"
+        max="4"
+        value="1"
+        aria-describedby="booking-seats-error"
+      />
+      <p class="error" id="booking-seats-error"></p>
+    </div>
+    <button type="submit">Book</button>
+    <p class="answer" role="status"></p>
+  </form>
+</booking-form>

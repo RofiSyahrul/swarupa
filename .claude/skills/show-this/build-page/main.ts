@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { addBrand, findMainWorktree, isPageName } from './rules.ts';
 
-const DESIGN = join(import.meta.dirname, '..', '..', '..', '..', 'docs', 'design');
+const DESIGN = join(import.meta.dirname, '..', '..', '..', '..', 'design');
 const PHONE = 390;
 const WIDTHS = [PHONE, 1440];
 const OWN_DATA = /^(?:data|blob):/;

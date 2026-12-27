@@ -1,3 +1,5 @@
+> **Superseded in part by [#19](./20261227-19-build-the-demos.md):** decision 14 (`tokens.css` and the fonts are in `design/`).
+
 # The site has a brand and an approved visual design
 
 **Status:** implemented. **Issue:** #15
