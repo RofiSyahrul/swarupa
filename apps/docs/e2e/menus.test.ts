@@ -10,6 +10,7 @@ const bar = (page: Page) => page.locator('page-menu');
 const barButton = (page: Page) => page.getByRole('button', { name: 'On this page' });
 const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
 const sections = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+const currentSection = (page: Page) => page.locator('page-menu li a[aria-current]');
 const pages = (page: Page) => page.getByRole('navigation', { name: 'Section' });
 
 const scrollPageTo = (page: Page, top: number) => page.evaluate((y) => scrollTo(0, y), top);
@@ -55,10 +56,9 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
           .nth(index);
         await link.click();
         // The panel is closed now, so its links have no role.
-        const current = page.locator('page-menu li a[aria-current]');
-        await expect(current).toHaveCount(1);
-        await expect(current).toHaveText(names[index] ?? '');
-        const id = (await current.getAttribute('href')) ?? '';
+        await expect(currentSection(page)).toHaveCount(1);
+        await expect(currentSection(page)).toHaveText(names[index] ?? '');
+        const id = (await currentSection(page).getAttribute('href')) ?? '';
         expect(await topOf(page, id)).toBeGreaterThanOrEqual(coveredBy(viewport.width));
         await expect(page.locator(id)).toBeInViewport();
       }
@@ -92,14 +92,13 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
 
     test('the marked section follows the reader', async ({ page }) => {
       await open(page, LONG);
-      const current = page.locator('page-menu li a[aria-current]');
-      await expect(current).toHaveCount(0);
+      await expect(currentSection(page)).toHaveCount(0);
       const place = await topOf(page, '#the-html');
       await scrollPageTo(page, place - coveredBy(viewport.width) - 16);
-      await expect(current).toHaveText('The HTML');
+      await expect(currentSection(page)).toHaveText('The HTML');
       if (!isWide) await expect(barButton(page)).toHaveText(/^\s*On this page\s+The HTML\s*$/);
       await scrollToEnd(page);
-      await expect(current).toHaveText('Limits');
+      await expect(currentSection(page)).toHaveText('Limits');
     });
   });
 }
@@ -120,6 +119,24 @@ test.describe('on a wide screen', () => {
     await expect(last).toBeInViewport();
     expect(await page.evaluate(() => scrollY)).toBe(top);
     await expect(sections(page).getByRole('link', { name: 'Limits' })).toBeInViewport();
+  });
+
+  test('the page menu scrolls to show the full mark of each section', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await open(page, '/more/how-it-works');
+    const names = await sections(page).getByRole('link').allTextContents();
+    const showEach = async (order: string[]) => {
+      for (const name of order) {
+        const heading = page.getByRole('main').getByRole('heading', { name, exact: true });
+        await heading.evaluate((element) => element.scrollIntoView());
+        await expect(currentSection(page)).toHaveText(name);
+        await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+      }
+      return sections(page).evaluate((area) => area.scrollTop);
+    };
+    const lowest = await showEach(names);
+    expect(lowest).toBeGreaterThan(0);
+    expect(await showEach(names.toReversed())).toBeLessThan(lowest);
   });
 
   test('the areas that scroll have a scrollbar in the colors of the site', async ({ page }) => {
