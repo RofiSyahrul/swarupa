@@ -9,7 +9,14 @@ allowBuilds:
   lefthook: true
   sharp: true
   workerd: true
-# @lit-labs/ssr needs parse5 7, which has the advisory GHSA-wp8c-jm64-5g84.
-# Remove this when a new @lit-labs/ssr needs no parse5 7, also not through @parse5/tools.
 overrides:
+  # @lit-labs/ssr needs parse5 7, which has the advisory GHSA-wp8c-jm64-5g84.
+  # Remove this when a new @lit-labs/ssr needs no parse5 7, also not through @parse5/tools.
   parse5@7: ^8.1.1
+  # svgo needs css-select 6, which needs domutils 3. The advisories of domutils 3, such as
+  # GHSA-42h4-gpjh-8xhf, have a correction only in 4.1.0. css-select 7 permits it.
+  # Remove this when a new svgo needs css-select 7.
+  css-select@6: ^7.0.0
+  # svgo also needs css-what 7. Its advisories, such as GHSA-4x64-245j-54h4, have a correction only in 8.1.0.
+  # Remove this when a new svgo needs css-what 8.
+  css-what@7: ^8.1.0
