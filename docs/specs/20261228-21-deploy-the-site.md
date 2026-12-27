@@ -49,13 +49,14 @@ apps/docs/src/middleware.ts            the headers of the pages from the Worker
 apps/docs/live/                        the check after a deploy, with its own Playwright configuration
 ```
 
-`pnpm test:live <address>` starts the check. It needs the build of the deployed version.
+`pnpm test:live` starts the check. It reads the address from `SITE_URL`, as the build does. It needs the build of the deployed version.
 
 ## Out of scope
 
 - The domain `swarupa.dev` → #27
 - The link to the site in the README → #22
 - A preview for a pull request from a fork → not planned
+- The headers of decision 10 on the `403` text of Astro for a form from another site. Astro answers before the middleware, and the text has no HTML. → not planned
 
 ## Checks
 

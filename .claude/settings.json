@@ -24,7 +24,10 @@
       "Bash(npx wrangler:*)",
       "Bash(pnpm wrangler:*)",
       "Bash(pnpm exec wrangler:*)",
-      "Bash(pnpm dlx wrangler:*)"
+      "Bash(pnpm dlx wrangler:*)",
+      "Bash(*cf deploy*)",
+      "Bash(*cf previews*)",
+      "Bash(*cf workers*)"
     ]
   },
   "hooks": {
