@@ -34,6 +34,7 @@
     "@lucide/astro": "^1.96.0",
     "@shikijs/colorized-brackets": "^4.8.2",
     "astro": "^7.5.3",
+    "satteri": "^0.11.7",
     "swarupa": "workspace:*",
     "swarupa-benchmarks": "workspace:*",
     "swarupa-design": "workspace:*",

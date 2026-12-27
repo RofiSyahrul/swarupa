@@ -1,9 +1,8 @@
 ---
-import enhancers from 'swarupa-benchmarks/results/enhancers.json';
-import signals from 'swarupa-benchmarks/results/signals.json';
 import { REPO } from '#lib/links.ts';
 import ExternalLink from '#shell/external-link.astro';
 import { readResults } from './benchmark-results.ts';
+import { RESULT_FILES } from './result-files.ts';
 
 interface Props {
   /** The name of the file in `benchmarks/results/`, without `.json`. */
@@ -11,11 +10,8 @@ interface Props {
 }
 
 const { name } = Astro.props;
-const file = new Map([
-  ['enhancers', enhancers],
-  ['signals', signals],
-]).get(name);
-if (!file) throw new Error(`benchmark-results.astro has no file ${name}.json`);
+const file = RESULT_FILES.get(name);
+if (!file) throw new Error(`result-files.ts has no file ${name}.json`);
 const { sections, facts, commit } = readResults(file);
 ---
 

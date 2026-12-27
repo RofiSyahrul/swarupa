@@ -31,6 +31,7 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
 
 <PageShell title={page.title} description={page.description} path={page.path} type="article">
   <Fragment slot="head">
+    <link rel="alternate" type="text/markdown" href={new URL(`${page.path}.md`, Astro.site)}>
     {stylesOf(parts, sheets).map((href) => <link rel="stylesheet" href={href} />)}
   </Fragment>
   <div class="wrap columns">

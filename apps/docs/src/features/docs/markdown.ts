@@ -48,6 +48,13 @@ export function siteHref(from: string, href: string): string {
   return hash ? `${target}#${hash}` : target;
 }
 
+/** The name of the example, or of the file with results, that a link in its own paragraph shows. */
+export function placeOf(from: string, href: string): { example?: string; results?: string } {
+  if (NOT_RELATIVE.test(href)) return {};
+  const path = posix.join(posix.dirname(from), href);
+  return { example: EXAMPLE.exec(path)?.[1], results: RESULTS.exec(path)?.[1] };
+}
+
 /** The path of the file in the repo. */
 function pathOf(fileURL: URL | undefined): string {
   const file = fileURL?.pathname ?? '';
@@ -71,9 +78,8 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
         if (link?.type !== 'element' || link.tagName !== 'a' || others.length > 0) return;
         if (ctx.parent(node)?.type !== 'root') return;
         const { href } = link.properties;
-        if (typeof href !== 'string' || NOT_RELATIVE.test(href)) return;
-        const path = posix.join(posix.dirname(pathOf(ctx.fileURL)), href);
-        const [, results] = RESULTS.exec(path) ?? [];
+        if (typeof href !== 'string') return;
+        const { example, results } = placeOf(pathOf(ctx.fileURL), href);
         if (results) {
           ctx.replaceNode(node, {
             type: 'element',
@@ -83,12 +89,11 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
           });
           return;
         }
-        const [, name] = EXAMPLE.exec(path) ?? [];
-        if (!name) return;
+        if (!example) return;
         ctx.replaceNode(node, {
           type: 'element',
           tagName: 'doc-example',
-          properties: { 'data-name': name },
+          properties: { 'data-name': example },
           children: link.children,
         });
       },

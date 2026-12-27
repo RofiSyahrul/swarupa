@@ -4,7 +4,7 @@
 type Result =
   { script: number; total: number } | { bytes: number } | { ms: number; levels?: number[] };
 
-interface ResultFile {
+export interface ResultFile {
   date: string;
   commit: string;
   computer: { cpu: string; cores: number; memoryGB: number; os: string };
