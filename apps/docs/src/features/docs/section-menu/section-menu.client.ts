@@ -1,5 +1,5 @@
-import { bindAttr, define, effect, on, signal } from 'swarupa';
-import { showInArea } from '../scroll.browser.ts';
+import { bindAttr, define, on, signal } from 'swarupa';
+import { keepMarkInArea } from '../scroll.browser.ts';
 
 /* The menu stays on the page while the reader is in one section. */
 define('section-menu', ({ host, queryAll }) => {
@@ -10,10 +10,7 @@ define('section-menu', ({ host, queryAll }) => {
   for (const link of links) {
     bindAttr(link, 'aria-current', () => (link.pathname === path.value ? 'page' : null));
   }
-  effect(() => {
-    const current = links.find(({ pathname }) => pathname === path.value);
-    if (current) showInArea(host, current);
-  });
+  keepMarkInArea(host, () => links.find(({ pathname }) => pathname === path.value));
 
   // Not each browser keeps the scroll position of an element that moves to the new page.
   on(document, 'astro:before-swap', () => {
