@@ -1,6 +1,6 @@
 # A reader knows where to put a list that a form fills
 
-**Status:** planned. **Issue:** #95
+**Status:** implemented. **Issue:** #95
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md)
 
 In some versions of WebKit, a page can crash when the Enter key submits a form. This happens if a script adds a control to the form at that moment. The guide "Lists" now says to put such a list outside the `<form>`, and why.
@@ -29,6 +29,6 @@ The cause is in [`HTMLFormElement::submitImplicitly()`](https://github.com/WebKi
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The guide "Lists" says that such a list goes outside the `<form>`, and why. | Read the section on the built site. `pages.test.ts` opens the page in three browsers. In WebKit, a list in the form crashes the page, and a list outside does not. | |
-| The defect is in the bug tracker of WebKit, and the guide or this issue links to it. | A person files the bug, and adds the link to the issue. | |
-| A person tried the page in a released Safari, and the result is in this issue. | A person opens the page of the issue in Safari, and presses Enter. | |
+| The guide "Lists" says that such a list goes outside the `<form>`, and why. | Read the section on the built site. `pages.test.ts` opens the page in three browsers. In WebKit, a list in the form crashes the page, and a list outside does not. | `pages.test.ts`: "/guide/lists is correct" in light and dark, at 390 and 1440 px. `pnpm test:browser`: 1,581 passed, 3 skipped. The page of the issue crashed in WebKit 27.2 of Playwright with 15 controls and the Enter key. It worked with a click, and with the row outside the form. With `form` on the new controls outside, it crashed again. |
+| The defect is in the bug tracker of WebKit, and the guide or this issue links to it. | A person files the bug, and adds the link to the issue. | Not done yet. A search in the bug tracker on 2026-12-27 found no report of this defect. |
+| A person tried the page in a released Safari, and the result is in this issue. | A person opens the page of the issue in Safari, and presses Enter. | Not done yet. |
