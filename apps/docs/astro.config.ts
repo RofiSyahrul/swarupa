@@ -3,8 +3,13 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig, envField } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
 import { CODE_STYLE } from './src/lib/code-style.ts';
+import { headersFile } from './src/lib/headers.ts';
 import { highlight } from './src/lib/highlight.ts';
 import { REDIRECTS } from './src/lib/section-pages.ts';
+
+// `astro:env` does not work in this file.
+const site = process.env.SITE_URL ?? 'http://localhost:4521';
+const isPreview = process.env.SITE_PREVIEW === 'true';
 
 const build = {
   format: 'file',
@@ -16,8 +21,8 @@ const build = {
 const ASSET_NAMES = `${build.assets}/[ext]/[hash].[ext]`;
 
 export default defineConfig({
-  // The canonical addresses and the social images need the full address. `astro:env` does not work here.
-  site: process.env.SITE_URL ?? 'http://localhost:4521',
+  // The canonical addresses and the social images need the full address.
+  site,
   trailingSlash: 'never',
   env: {
     schema: {
@@ -64,6 +69,14 @@ export default defineConfig({
         name: 'no-preload',
         configEnvironment: (name) =>
           name === 'client' ? { build: { modulePreload: false } } : undefined,
+      },
+      {
+        name: 'headers-file',
+        applyToEnvironment: ({ name }) => name === 'client',
+        generateBundle() {
+          const source = headersFile({ site, isPreview });
+          this.emitFile({ type: 'asset', fileName: '_headers', source });
+        },
       },
     ],
   },

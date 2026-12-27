@@ -20,7 +20,8 @@
     "build": "astro build",
     "preview": "astro preview --ignore-lock --port 4521",
     "selectors": "swarupa-lint",
-    "typecheck": "astro sync --silent && tsc --noEmit && tsc --noEmit -p e2e"
+    "test:live": "playwright test -c live",
+    "typecheck": "astro sync --silent && tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p live"
   },
   "swarupa-lint": {
     "selectors": [
@@ -47,6 +48,7 @@
     "@playwright/test": "^1.66.1",
     "@types/hast": "^3.0.5",
     "@types/node": "^26.6.12",
+    "cf": "^1.4.0",
     "fontkit": "^3.1.1",
     "rolldown": "^1.5.1",
     "sharp": "^0.35.6",

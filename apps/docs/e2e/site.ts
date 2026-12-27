@@ -1,15 +1,16 @@
-/** Open the built site as #21 will serve it, and collect each error. */
+/** Open the built site, and collect each error. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { OWN_PAGES as OWN_PAGE_LIST } from '../src/lib/own-pages.ts';
 
 const HTML = /(?:^index)?\.html$/;
-const assets = join(import.meta.dirname, '../.cloudflare/output/v1/workers/default/assets');
+/** The folder with the static files of the build. */
+export const ASSETS = join(import.meta.dirname, '../.cloudflare/output/v1/workers/default/assets');
 
 /** The address of each page in the build, and of the pages that the Worker renders. */
 export const PAGES = [
-  ...readdirSync(assets, { recursive: true, encoding: 'utf8' })
+  ...readdirSync(ASSETS, { recursive: true, encoding: 'utf8' })
     .filter((file) => HTML.test(file))
     .map((file) => `/${file.replaceAll('\\', '/').replace(HTML, '')}`),
   '/cities?city=an',
@@ -21,20 +22,20 @@ export const PAGES = [
 export const OWN_PAGES = OWN_PAGE_LIST.map(({ path }) => path);
 
 /** The addresses of all files that Vite built for the browser. */
-export const BUILT_FILES = readdirSync(join(assets, '_astro'), {
+export const BUILT_FILES = readdirSync(join(ASSETS, '_astro'), {
   recursive: true,
   withFileTypes: true,
 })
   .filter((entry) => entry.isFile())
   .map(
-    ({ parentPath, name }) => `/${relative(assets, join(parentPath, name)).replaceAll('\\', '/')}`,
+    ({ parentPath, name }) => `/${relative(ASSETS, join(parentPath, name)).replaceAll('\\', '/')}`,
   );
 
 /** The address of the script or the CSS of an example. The name of the file does not show it. */
 export function fileOf(example: string, type: 'js' | 'css'): string {
   const text = type === 'js' ? `(\`${example}\`,` : example;
   const files = BUILT_FILES.filter(
-    (file) => file.endsWith(`.${type}`) && readFileSync(join(assets, file), 'utf8').includes(text),
+    (file) => file.endsWith(`.${type}`) && readFileSync(join(ASSETS, file), 'utf8').includes(text),
   );
   if (files.length !== 1)
     throw new Error(`${example} has ${files.length} files of the type ${type}`);
@@ -43,20 +44,6 @@ export function fileOf(example: string, type: 'js' | 'css'): string {
 
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };
-
-const POLICY = [
-  // Firefox uses this one for the prefetch of a page.
-  "default-src 'self'",
-  "object-src 'none'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self'",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "form-action 'self'",
-  "base-uri 'none'",
-  "frame-ancestors 'none'",
-].join('; ');
 
 /** The router preloads the CSS of the next page. WebKit looks for unused preloads only one time. */
 const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
@@ -85,20 +72,14 @@ export const test = base.extend<{ errors: string[] }>({
           errors.push(`${response.status()} ${response.url()}`);
         }
       });
-      await page.route('**/*', async (route) => {
-        const type = route.request().resourceType();
-        // The preview server sends `Vary: Origin`. WebKit then loads a preloaded font again.
-        if (type === 'font' && browserName === 'webkit') {
+      // The preview server sends `Vary: Origin`. WebKit then loads a preloaded font again.
+      if (browserName === 'webkit') {
+        await page.route('**/*.woff2', async (route) => {
           const response = await route.fetch();
           const { vary, ...headers } = response.headers();
           return route.fulfill(vary === 'Origin' ? { response, headers } : { response });
-        }
-        if (type !== 'document') return route.continue();
-        const response = await route.fetch({ maxRedirects: 0 });
-        if (response.status() >= 300 && response.status() < 400) return route.continue();
-        const headers = { ...response.headers(), 'content-security-policy': POLICY };
-        return route.fulfill({ response, headers });
-      });
+        });
+      }
       await use(errors);
       // A request can still wait when the test ends.
       await page.unrouteAll({ behavior: 'ignoreErrors' });

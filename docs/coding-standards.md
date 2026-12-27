@@ -50,7 +50,7 @@ These rules are for each folder in `apps/`.
 - Give the data to the logic as arguments. A Node test cannot import `astro:content`. No tool checks the types in the markup, so keep logic out of it.
 - Put the styles in the `.astro` file of the component. Astro then scopes them. Only the base styles in the page shell are global. Biome formats and checks these files.
 - Do not write an inline script or a `style` attribute. The Content-Security-Policy does not permit them.
-- Define an environment variable in `env.schema` of `astro.config.ts`, and import it from `astro:env`. Only the config file itself reads `process.env`.
+- Define an environment variable in `env.schema` of `astro.config.ts`, and import it from `astro:env`. Only the config file itself and the files of Playwright read `process.env`.
 - Give each page its own title, description and social image.
 - Add a new page to `src/site-pages.ts`, with `isHidden` if a search engine must not show it. The sitemap and the social images use this list. A new file in `docs/site/` is in it already.
 - Give each page landmarks and one `h1`. Its address has no slash at its end.
