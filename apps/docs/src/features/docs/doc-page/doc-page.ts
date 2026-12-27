@@ -1,20 +1,41 @@
 import type { DocPage } from '#lib/doc-pages.ts';
 import { sectionOf } from '#lib/sections.shared.ts';
 
-/** The Markdown plugins leave a `<doc-example>` or a `<doc-command>` where a component must be. */
-const PLACE =
-  /<doc-example data-name="([^"]+)">([\s\S]*?)<\/doc-example>|<doc-command data-text="([^"]+)"><\/doc-command>/g;
+/** The Markdown plugins leave one of these elements where a component must be. */
+const PLACE = new RegExp(
+  [
+    /<doc-example data-name="(?<name>[^"]+)">(?<title>[\s\S]*?)<\/doc-example>/,
+    /<doc-command data-text="(?<command>[^"]+)"><\/doc-command>/,
+    /<doc-table>(?<table>[\s\S]*?)<\/doc-table>/,
+    /<doc-results data-file="(?<results>[^"]+)"><\/doc-results>/,
+  ]
+    .map(({ source }) => source)
+    .join('|'),
+  'g',
+);
 
-/** A part of a page: HTML from the Markdown, an example with the HTML of its name, or a command. */
-type PagePart = { html: string } | { name: string; title: string } | { command: string };
+/**
+ * A part of a page: HTML from the Markdown, an example with the HTML of its name, a command, the HTML
+ * of a table, or the name of a file with results.
+ */
+type PagePart =
+  | { html: string }
+  | { name: string; title: string }
+  | { command: string }
+  | { table: string }
+  | { results: string };
 
 /** The parts of a page in their sequence. A part of HTML can end inside an element, such as a list. */
 export function splitPage(html: string): PagePart[] {
   const parts: PagePart[] = [];
   let end = 0;
-  for (const { 0: place, 1: name, 2: title = '', 3: command = '', index } of html.matchAll(PLACE)) {
+  for (const { 0: place, groups = {}, index } of html.matchAll(PLACE)) {
+    const { name, title = '', command, table, results } = groups;
     parts.push({ html: html.slice(end, index) });
-    parts.push(name ? { name, title } : { command: decodeURIComponent(command) });
+    if (name) parts.push({ name, title });
+    if (command) parts.push({ command: decodeURIComponent(command) });
+    if (table) parts.push({ table });
+    if (results) parts.push({ results });
     end = index + place.length;
   }
   parts.push({ html: html.slice(end) });

@@ -28,6 +28,21 @@ test('the HTML of a page has its parts before, between and after the examples', 
   assert.deepEqual(splitPage('<p>A</p>'), [{ html: '<p>A</p>' }]);
 });
 
+test('a table is a part of its own', () => {
+  assert.deepEqual(splitPage('<li>A<doc-table><table>B</table></doc-table></li>'), [
+    { html: '<li>A' },
+    { table: '<table>B</table>' },
+    { html: '</li>' },
+  ]);
+});
+
+test('the results of a benchmark are a part of their own', () => {
+  assert.deepEqual(splitPage('<p>A</p><doc-results data-file="signals"></doc-results>'), [
+    { html: '<p>A</p>' },
+    { results: 'signals' },
+  ]);
+});
+
 test('a page gets the CSS of its own examples only', () => {
   const sheets = {
     '../../examples/save-button/save-button.css': '/_astro/save-button.a1.css',

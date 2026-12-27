@@ -33,8 +33,9 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
 
    To remove the new files, put `benchmarks/results/` back to its state in `HEAD`. If `HEAD` does not have the folder, delete it.
    *Done when:* each benchmark has a new file that agrees with step 3, except for the mark `level`, no program disturbed its run, and all files have the same `commit`.
-6. **Read the benchmark page** of the documentation with the new results. Its text must still be true, also where Swarupa loses. Correct it in the same pull request.
-   If the page does not exist, continue without it. The pull request then has a text that explains each case that Swarupa loses. In such a case, another column of the table has a lower median. Plain JavaScript counts too.
+6. **Read [the benchmark page](../../../docs/site/more/benchmarks.md) and [the comparison](../../../docs/site/more/comparison.md)** with the new results. Their text must still be true. Correct it in the same pull request.
+   The site reads the numbers from the files, so type no number into the text. `pnpm check` fails if a lost case has no reason, or if a case with a reason is not lost. It cannot check if a reason is still correct, or a sentence such as "it needs the least memory".
+   Then run `pnpm test:browser`, because the build of the site also reads the files.
 7. **Open a pull request** with the new files and the explanations. Then report the cases that became faster or slower.
 
 ## A disturbed run

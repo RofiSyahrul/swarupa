@@ -68,6 +68,9 @@ importers:
       swarupa:
         specifier: workspace:*
         version: link:../../packages/swarupa
+      swarupa-benchmarks:
+        specifier: workspace:*
+        version: link:../../benchmarks
       swarupa-design:
         specifier: workspace:*
         version: link:../../design

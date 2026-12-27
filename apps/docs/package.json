@@ -35,6 +35,7 @@
     "@shikijs/colorized-brackets": "^4.8.2",
     "astro": "^7.5.3",
     "swarupa": "workspace:*",
+    "swarupa-benchmarks": "workspace:*",
     "swarupa-design": "workspace:*",
     "swarupa-examples": "workspace:*"
   },

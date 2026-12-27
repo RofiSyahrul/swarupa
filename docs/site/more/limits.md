@@ -1,0 +1,68 @@
+---
+order: 40
+---
+
+# Limits
+
+This page has the supported browsers, the known limits of Swarupa and the features that will not come. Read it before you select Swarupa for a project.
+
+## Supported browsers
+
+Swarupa works in each browser version that Baseline calls [Widely Available](https://developer.mozilla.org/docs/Glossary/Baseline/Compatibility). Baseline follows Chrome, Edge, Firefox and Safari, on computers and on phones. A feature is Widely Available 30 months after the last of them got it. The versions of these browsers from the last 30 months thus work.
+
+- **There are no polyfills.** They cost size for all users.
+- **A newer browser function is only an extra.** Swarupa also works without it. An example is a row that [keeps the focus when it moves](../api/page/each.md#limits).
+- **The tests run in Chromium, Firefox and WebKit.** They use current versions, and not old ones.
+- **Without JavaScript,** the page shows the HTML from the server, and the components do not start.
+
+## Known limits
+
+Each line has a link to the page with the details.
+
+### Start of a component
+
+- No component starts before the browser read [all the HTML of the page](../api/setup/define.md#limits).
+- A child can start [before its parent](../api/setup/define.md#limits). A [shared value](../guide/shared-values.md) works in both sequences.
+- If the user stops the loading of the page, WebKit starts [no component](../api/setup/define.md#limits).
+- A setup that adds two copies of its own component [blocks the page](how-it-works.md#endless-loops).
+
+### Signals
+
+- An effect does not follow signals that it reads [after `await` or in a timer](../api/signals/effect.md#limits).
+- A cleanup must be ready [before the first `await`](../api/setup/on-cleanup.md#limits).
+- A long chain of computed values [has a limit](../api/signals/computed.md#limits).
+- Swarupa stops an [endless loop](how-it-works.md#endless-loops) with an error, but it cannot find each one.
+
+### Lists and forms
+
+- In a browser without `moveBefore()`, a row that moves [loses the focus](../api/page/each.md#limits).
+- `bindInput()` does not support [groups of radio buttons or checkboxes](../guide/forms.md#groups-of-radio-buttons-and-checkboxes), and no `<select multiple>`. This can change.
+- `bindInput()` does not support [file inputs](../guide/forms.md#a-file-input), because a script can only clear their `value`. Use `on()`.
+
+### Shared values
+
+- [Two copies of the library](../api/shared-values/share-with-children.md#limits) on one page do not share values.
+- A component in a [shadow root](https://developer.mozilla.org/docs/Web/API/ShadowRoot) does not get [the value of a parent outside it](../api/shared-values/share-with-children.md#limits).
+
+### The project
+
+- Before 1.0, a new minor version [can change the API](../start/getting-started.md#with-a-cdn).
+- Some cases are slower than in other libraries. The [benchmarks](benchmarks.md) show them.
+
+## Features that will not come
+
+We decided against these features. Each one has its reason.
+
+| Feature | Reason |
+|---|---|
+| Templates in JavaScript, a virtual DOM, or rendering into a shadow DOM | [The server writes the HTML](../../adr/0001-enhance-server-html.md). A reader can thus see the page before the script runs. |
+| Components as classes | With a function, [the library owns the lifecycle](../../adr/0001-enhance-server-html.md), and you do not need `this`. |
+| `batch()` | Effects [always wait](../../adr/0004-own-signals.md) for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes start an effect only one time. `batch()` would do nothing. |
+| Polyfills and support for older browsers | [They cost size for all users](../../adr/0013-browser-support.md). |
+| Runtime dependencies, or a size of 5 KB or more | [The small size is a promise](../../adr/0008-size-and-dependencies.md), with all functions included. |
+| A guarantee that a parent starts first | [Two scripts can load in each sequence](../../adr/0007-inject-returns-a-signal.md). The page would then work only sometimes. |
+| A special attribute to find elements, such as `data-ref` | [Most elements have a tag or a class already](../../adr/0003-find-elements-with-selectors.md). |
+| CommonJS | [The code runs in browsers](../../adr/0009-esm-and-rolldown.md), and they use ES modules. |
+| A promise of support | The goals are good engineering and use in the projects of the maintainer. |
+
+If you need one of these, the [comparison](comparison.md) has other libraries.

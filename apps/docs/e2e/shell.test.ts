@@ -499,29 +499,31 @@ test.describe('a navigation', () => {
     }
 
     test('a link to a section of another page moves to its heading', async ({ page }) => {
-      await page.goto(guide);
-      await waitForExample(page, 'save-button');
+      await page.goto('/more/limits');
       await watchTitle(page);
-      await page.getByRole('contentinfo').getByRole('link', { name: 'Known limits' }).click();
-      await expect(page).toHaveURL('/#limits');
+      await page.getByRole('link', { name: 'file inputs' }).click();
+      await expect(page).toHaveURL('/guide/forms#a-file-input');
       expect((await seenIn(page, 3)).slice(0, 2)).toEqual([
-        ['link: Known limits'],
-        ['title: When to use something else'],
+        ['link: file inputs'],
+        ['title: A file input'],
       ]);
       await page.goBack();
-      await expect(page).toHaveURL(guide);
+      await expect(page).toHaveURL('/more/limits');
       expect((await seenIn(page, 6)).slice(3, 5)).toEqual([
-        ['title: When to use something else'],
-        ['link: Known limits'],
+        ['title: A file input'],
+        ['link: file inputs'],
       ]);
     });
 
     test('a link in the same page only scrolls', async ({ page }) => {
+      await page.goto('/more/how-it-works');
       await watchTitle(page);
-      await page.getByRole('link', { name: 'Compare libraries' }).click();
-      await expect(page).toHaveURL('/#limits');
-      await expect(page.locator('#limits')).toBeInViewport();
-      await page.getByRole('contentinfo').getByRole('link', { name: 'Known limits' }).click();
+      const text = page.getByRole('article');
+      await text.getByRole('link', { name: 'scope', exact: true }).click();
+      await expect(page).toHaveURL('/more/how-it-works#scopes');
+      await expect(page.locator('#scopes')).toBeInViewport();
+      await text.getByRole('link', { name: 'link', exact: true }).click();
+      await expect(page).toHaveURL('/more/how-it-works#links');
       await page.waitForTimeout(200);
       expect(await seenIn(page, 0)).toEqual([]);
     });
