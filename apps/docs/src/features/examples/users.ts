@@ -41,7 +41,7 @@ const USERS = [
   'Franky',
   'Brook',
   'Jinbe',
-  'Nefertari Vivi',
+  'Nefertari D. Vivi',
   'Boa Hancock',
   'Yamato',
   'Carrot',
