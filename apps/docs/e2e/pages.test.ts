@@ -34,8 +34,7 @@ for (const path of PAGES) {
   for (const colorScheme of ['light', 'dark'] as const) {
     for (const viewport of [PHONE, DESKTOP]) {
       test(`${path} is correct in ${colorScheme} at ${viewport.width} px`, async ({ page }) => {
-        // A text that fades in has a weak contrast for a moment.
-        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.emulateMedia({ colorScheme });
         await page.setViewportSize(viewport);
         await open(page, path);
         await expectNoHorizontalScroll(page);

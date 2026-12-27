@@ -88,7 +88,6 @@ test.describe('without JavaScript', () => {
 });
 
 test('the page with the answer is correct in each size and theme', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openForm(page);
   await fill(page, 'Hello');
   // This call sends the form without the script of the example.

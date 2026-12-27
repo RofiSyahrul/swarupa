@@ -103,6 +103,21 @@ test.describe('a part below the first screen', () => {
     expect(await opacityOf(page)).toBe(1);
   });
 
+  test('it is visible when the reader comes back to it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    await expect.poll(() => opacityOf(page)).toBe(0);
+    await lastPart(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => opacityOf(page)).toBe(1);
+    // This link does not rise.
+    await page.getByRole('link', { name: 'Guide', exact: true }).click();
+    await expect(page).toHaveURL('/guide');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guide');
+    await page.goBack();
+    await expect(lastPart(page)).toBeInViewport();
+    await expect.poll(() => opacityOf(page)).toBe(1);
+  });
+
   test('an address of a heading in it goes to the correct position', async ({ page }) => {
     // On a larger screen, the page ends before the heading is at the top.
     await page.setViewportSize({ width: 1280, height: 400 });

@@ -140,7 +140,6 @@ for (const workshop of ['bread', 'basket']) {
     page,
     errors,
   }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDemo(page);
     await fill(page, workshop);
     // This call sends the form without the script of the demo.
