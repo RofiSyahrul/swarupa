@@ -12,8 +12,17 @@ test('the server finds the users, and nothing stops a single search', async ({ p
   await expect(users).toHaveCount(0);
   await example.getByLabel('Search a user').fill('an');
   await expect(example.getByRole('status')).toHaveText('Searching …');
-  await expect(users).toHaveText(['Sanji', 'Franky', 'Shanks', 'Boa Hancock']);
-  await expect(example.getByRole('status')).toHaveText('Users: 4');
+  await expect(users).toHaveText([
+    'Shanks',
+    'Kuzan Aokiji',
+    'Figarland Garling',
+    'Figarland Shamrock',
+    'Scopper Gaban',
+    'Sanji',
+    'Franky',
+    'Boa Hancock',
+  ]);
+  await expect(example.getByRole('status')).toHaveText('Users: 8');
   // The last search is complete, so the next one stops nothing.
   await example.getByLabel('Search a user').fill('Nami');
   await expect(users).toHaveText(['Nami']);

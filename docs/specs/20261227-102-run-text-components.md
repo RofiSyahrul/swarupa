@@ -17,7 +17,7 @@ Eleven components in the text of the documentation were only code, and most had 
 ### Examples with a server
 
 5. **`user-search` sends a request at each change of its input, and the Worker answers after one second.** Fast typing thus stops requests, and a text counts them. The usual reason to stop a request is a search field.
-6. **`/examples/user-search/users` answers only with JSON.** Without JavaScript, this example shows only its HTML, as the other examples do. The users are characters of the manga One Piece, because the user wants no names of real people.
+6. **`/examples/user-search/users` answers only with JSON.** Without JavaScript, this example shows only its HTML, as the other examples do. The users are characters of the manga One Piece, because the user wants no names of real people. An answer has at most 10 of them, so the page does not become much longer.
 7. **`contact-form` also works without its script.** The Worker answers at `/examples/contact-form/result` with a small page, as for the demo `booking-form`. The script reads only the status of the answer.
 8. **The Worker refuses a message without an email address or a text.** The browser accepts a text of only spaces, so a reader can see both answers.
 
