@@ -10,7 +10,7 @@ const { tasks, show } = Astro.props.board;
 ---
 
 <task-board>
-  {/* The list is not in the form. In Safari, the page can stop if the Enter key adds a control to it. */}
+  {/* The list is not in the form. Some versions of WebKit crash if the Enter key adds a control to it. */}
   <form id="task-form" action="/demos/tasks">
     <label for="new-task">New task</label>
     <input id="new-task" name="new" maxlength={MAX_NAME} required autocomplete="off">
