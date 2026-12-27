@@ -61,6 +61,10 @@ const POLICY = [
 /** The router preloads the CSS of the next page. WebKit looks for unused preloads only one time. */
 const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
 
+/** Firefox writes this warning when it sees `localhost` as a site that only sends its visitors to another one. */
+const BOUNCE_TRACKER =
+  /^\[JavaScript Warning: "“localhost” has been classified as a bounce tracker\. If it does not receive user activation within the next [\d,]+ seconds it will have its state purged\."\]$/;
+
 const isNotFoundPage = (url: string) => new URL(url).pathname === '/404';
 
 export const test = base.extend<{ errors: string[] }>({
@@ -77,6 +81,13 @@ export const test = base.extend<{ errors: string[] }>({
         if (message.text().includes('debugger eval code')) return;
         // A navigation runs at the moment when WebKit looks. The page uses the CSS directly after it.
         if (browserName === 'webkit' && CSS_PRELOAD.test(message.text())) return;
+        if (
+          browserName === 'firefox' &&
+          message.type() === 'warning' &&
+          BOUNCE_TRACKER.test(message.text())
+        ) {
+          return;
+        }
         if (isNotFoundPage(page.url())) return;
         if (['error', 'warning'].includes(message.type())) errors.push(message.text());
       });
