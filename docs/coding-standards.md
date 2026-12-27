@@ -40,7 +40,7 @@ These rules are for each folder in `apps/`.
 - Import from another folder of `src/` with `#shell/…`, `#components/…` or `#lib/…`. `package.json` defines these names, so Node knows them too. Only a deep route in `src/pages/` needs `#features/…`.
 - Import the variables and the fonts from the package `swarupa-design`, for example `swarupa-design/tokens.css`.
 - Import the logos with `@brand/…`. `tsconfig.json` defines this name, because `package.json` cannot name a file outside its folder. Only an `.astro` file can use it.
-- Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`.
+- Read the files of the examples with `import.meta.glob('@examples/…')`. A file that a Node test imports cannot use it, and reads them with `node:fs`. A demo page imports its own files from `swarupa-examples/…`, with `?raw`, or with `?highlight` for code with its colors.
 - Import an example with an Astro component from the package: `swarupa-examples/<name>/<name>.astro`. `swarupa-lint` follows this import, and not one with `@examples/…`.
 - Put browser code in `<name>.client.ts`, and the logic of the frontmatter in `<name>.ts`. A component with one of these files has its own folder: `<name>/<name>.astro`.
 - Put the logic that a `.client.ts` file imports in `<name>.shared.ts`. The server, the build and the Node tests can import it too. A shared file imports only types and other shared files.
@@ -59,7 +59,7 @@ These rules are for each folder in `apps/`.
 
 ## Tests
 
-- Put a test next to its code: `each.ts` and `each.test.ts`. The Node test runner runs it with happy-dom.
+- Put a test next to its code: `each.ts` and `each.test.ts`. The tests of an example are in `apps/docs/`, because a reader of the folder sees only the files that run. The Node test runner runs it with happy-dom.
 - Test behavior through the public API. Count runs and calculations; do not measure time.
 - Find an element that a user sees by its role and name. Simulate the user with `user-event`.
 - Compare two elements with `assert.ok(a === b)`. When `assert.equal()` fails, it prints the full DOM, which takes minutes.

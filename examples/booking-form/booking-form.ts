@@ -8,7 +8,20 @@ import {
   readBooking,
 } from './booking-form.shared.ts';
 
-const NO_ANSWER: Answer = { errors: {}, message: '' };
+const NO_CONNECTION = 'The server did not answer. Try again later.';
+const CHANGED = 'You changed the form after you sent it. Send it again.';
+
+const messageOf = (message: string): Answer => ({ errors: {}, message });
+const NO_ANSWER = messageOf('');
+
+async function send(form: HTMLFormElement): Promise<Answer> {
+  const response = await fetch(form.action, {
+    method: 'POST',
+    body: new FormData(form),
+    headers: { accept: 'application/json' },
+  });
+  return response.json();
+}
 
 define('booking-form', ({ get }) => {
   const form = get('form');
@@ -57,21 +70,10 @@ define('booking-form', ({ get }) => {
     if (isSending.value || showErrors()) return;
     isSending.value = true;
     const sent = booking.value;
-    try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        body: new FormData(form),
-        headers: { accept: 'application/json' },
-      });
-      const next = (await response.json()) as Answer;
-      // The user can change a field before the answer comes.
-      if (booking.value !== sent) return;
-      answer.value = next;
-      showErrors();
-    } catch {
-      answer.value = { errors: {}, message: 'The server did not answer. Try again later.' };
-    } finally {
-      isSending.value = false;
-    }
+    const next = await send(form).catch(() => messageOf(NO_CONNECTION));
+    isSending.value = false;
+    // The user can change a field before the answer comes. The answer is then for the old values.
+    answer.value = booking.value === sent ? next : messageOf(CHANGED);
+    if (booking.value === sent) showErrors();
   });
 });

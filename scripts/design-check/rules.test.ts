@@ -118,9 +118,9 @@ test('the edges of the controls have the contrast of WCAG 2.2 AA', () => {
   checkContrast(EDGES, 3);
 });
 
-test('the CSS of the site takes its colors, fonts and distances from the variables', () => {
-  const files = globSync('apps/docs/src/**/*.astro', { cwd: root });
-  assert.ok(files.length > 0, 'the site has no .astro files');
+test('the CSS of the apps and the mockups takes its colors, fonts and distances from the variables', () => {
+  const files = globSync(['apps/*/src/**/*.astro', 'docs/design/*.html'], { cwd: root });
+  assert.ok(files.length > 0, 'the apps have no .astro files');
   for (const file of files) {
     for (const [, css = ''] of readFileSync(join(root, file), 'utf8').matchAll(STYLES)) {
       assert.deepEqual(findOwnValues(css), [], file);

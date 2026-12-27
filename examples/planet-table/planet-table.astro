@@ -149,23 +149,27 @@ const [first, ...others] = COLUMNS.map(({ name }) => name);
     outline-offset: -2px;
   }
 
-  /* The empty text after "/" keeps the arrow from a screen reader, which reads `aria-sort`. */
+  /* Shapes, not texts, because a screen reader reads `aria-sort`. */
   thead button::after {
     display: inline-block;
-    width: 1em;
-    margin-left: 0.25rem;
-    content: "↕" / "";
-    font-weight: 400;
+    width: 0.5rem;
+    height: 0.75rem;
+    margin-left: 0.5rem;
+    background: var(--color-control, #666);
+    clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
+    content: "";
+  }
+
+  [aria-sort] button::after {
+    background: var(--color-accent, #555);
   }
 
   [aria-sort="ascending"] button::after {
-    content: "↑" / "";
-    font-weight: 700;
+    clip-path: polygon(50% 0, 100% 40%, 0 40%);
   }
 
   [aria-sort="descending"] button::after {
-    content: "↓" / "";
-    font-weight: 700;
+    clip-path: polygon(100% 60%, 50% 100%, 0 60%);
   }
 
   .empty {

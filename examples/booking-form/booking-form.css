@@ -26,17 +26,21 @@ booking-form .error {
   font-weight: 600;
 }
 
+/* An exclamation mark in a circle. It is a shape, so a screen reader reads only the error. */
 booking-form .error:not(:empty)::before {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25em;
-  height: 1.25em;
+  --mark: linear-gradient(var(--color-surface, #fff) 0 0);
+
+  display: inline-block;
+  width: 1.125em;
+  height: 1.125em;
   margin-right: 0.375rem;
   border-radius: 50%;
-  background: var(--color-error, #a3231b);
-  color: var(--color-surface, #fff);
-  content: "!" / "";
-  font-size: 0.875em;
+  background:
+    var(--mark) 50% 28% / 2px 40% no-repeat,
+    var(--mark) 50% 78% / 2px 2px no-repeat,
+    var(--color-error, #a3231b);
+  content: "";
+  vertical-align: -0.2em;
 }
 
 booking-form .answer {

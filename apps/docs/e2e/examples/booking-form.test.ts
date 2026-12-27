@@ -1,6 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, open, test, waitForExample } from '../site.ts';
+import {
+  DESKTOP,
+  expect,
+  extraWidthOf,
+  open,
+  PHONE,
+  tabTo,
+  test,
+  waitForExample,
+} from '../site.ts';
 
 const PATH = '/demos/form';
 const RESULT = `${PATH}/result`;
@@ -28,7 +37,7 @@ test('an error comes when a keyboard user leaves a field, and goes when the valu
   await openDemo(page);
   const name = page.getByLabel('Name');
   const email = page.getByLabel('Email');
-  await name.focus();
+  await tabTo(page, name);
   await expect(name).not.toHaveAttribute('aria-invalid');
   await page.keyboard.press('Tab');
   await expect(email).toBeFocused();
@@ -94,6 +103,25 @@ test('the form says when the server does not answer', async ({ page, errors }) =
   errors.length = 0;
 });
 
+test('a change before the answer comes is not lost, and the form says so', async ({ page }) => {
+  await openDemo(page);
+  let release = () => {};
+  const isReleased = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**${RESULT}`, async (route) => {
+    await isReleased;
+    await route.continue();
+  });
+  await fill(page, 'bread');
+  await send(page);
+  await expect(page.getByRole('button', { name: 'Sending …' })).toBeVisible();
+  await page.getByLabel('Seats, 1 to 4').fill('3');
+  release();
+  await expect(statusOf(page)).toHaveText('You changed the form after you sent it. Send it again.');
+  await expect(page.getByLabel('Seats, 1 to 4')).toHaveValue('3');
+});
+
 test('the browser code does not know that a workshop is full', async ({ page }) => {
   const files: Promise<string>[] = [];
   page.on('response', (response) => {
@@ -106,6 +134,33 @@ test('the browser code does not know that a workshop is full', async ({ page }) 
   expect(code).toContain('Write your name.');
   expect(code).not.toContain('This workshop is full');
 });
+
+for (const workshop of ['bread', 'basket']) {
+  test(`the page with the answer for “${workshop}” is correct in each size`, async ({
+    page,
+    errors,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openDemo(page);
+    await fill(page, workshop);
+    // This call sends the form without the script of the demo.
+    await page.evaluate(() =>
+      document.querySelector<HTMLFormElement>('booking-form form')?.submit(),
+    );
+    await expect(page).toHaveURL(RESULT);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const viewport of [{ width: 320, height: 640 }, PHONE, DESKTOP]) {
+        await page.setViewportSize(viewport);
+        expect(await extraWidthOf(page)).toBe(0);
+      }
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id }) => id)).toEqual([]);
+    }
+    // The browser reports the status 422.
+    if (workshop === 'basket') errors.length = 0;
+  });
+}
 
 test('the address of the answer opens the form', async ({ page }) => {
   await page.goto(RESULT);

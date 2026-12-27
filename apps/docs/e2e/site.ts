@@ -1,7 +1,7 @@
 /** Open the built site as #21 will serve it, and collect each error. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 const HTML = /(?:^index)?\.html$/;
 const assets = join(import.meta.dirname, '../.cloudflare/output/v1/workers/default/assets');
@@ -118,5 +118,25 @@ export async function openExample(page: Page, path: string, name: string, title:
   await waitForExample(page, name);
   return page.getByRole('region', { name: title, exact: true }).locator('.result');
 }
+
+/** Moves with the keyboard until the element has the focus. */
+export async function tabTo(page: Page, target: Locator, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+  // Safari on a Mac moves to buttons only with the Option key, or with a setting.
+  const isSafari = page.context().browser()?.browserType().name() === 'webkit';
+  const press = isSafari && process.platform === 'darwin' ? `Alt+${key}` : key;
+  const isFocused = () => target.evaluate((element) => element === document.activeElement);
+  for (let count = 0; count < 40; count++) {
+    if (await isFocused()) return;
+    await page.keyboard.press(press);
+  }
+  await expect(target).toBeFocused();
+}
+
+/** The number of pixels that the page is wider than the screen. */
+export const extraWidthOf = (page: Page) =>
+  page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
 
 export { expect };

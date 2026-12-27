@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DESKTOP, expect, open, PHONE, test } from './site.ts';
+import type { Locator } from '@playwright/test';
+import { DESKTOP, expect, extraWidthOf, open, PHONE, test } from './site.ts';
 
 const DEMOS = [
   {
@@ -26,13 +27,20 @@ test('"Demos" in the menu opens the list of the demos, and marks the section', a
   await expect(link).toHaveAttribute('aria-current', 'true');
 });
 
-test('the search finds the demos', async ({ page }) => {
+test('the search finds a demo by its title, its description and its functions', async ({
+  page,
+}) => {
   await open(page, '/');
   await page.keyboard.press('ControlOrMeta+k');
-  await page.keyboard.type('demo');
   const search = page.getByRole('dialog', { name: 'Search' });
-  for (const { title, path } of DEMOS) {
-    await expect(search.locator(`a[href="${path}"]`)).toContainText(title);
+  const field = search.getByRole('searchbox');
+  for (const [text, title] of [
+    ['form with validation', 'Form with validation'],
+    ['without a database', 'Task list'],
+    ['planets getJson', 'Table with filter and sort'],
+  ] as const) {
+    await field.fill(text);
+    await expect(search.getByRole('link', { name: title })).toBeVisible();
   }
 });
 
@@ -64,16 +72,17 @@ for (const javaScriptEnabled of [true, false]) {
         expect(Math.abs((link?.y ?? 0) - (button?.y ?? 99))).toBeLessThan(12);
 
         // On a wide screen, the code is to the right of the demo. On a phone, it is below it.
-        const boxOf = async (selector: string) => {
-          const box = await demo.locator(selector).boundingBox();
-          if (!box) throw new Error(`${selector} is not visible`);
+        const boxOf = async (part: Locator) => {
+          const box = await part.boundingBox();
+          if (!box) throw new Error('a part of the demo is not visible');
           return box;
         };
-        const [left, right] = [await boxOf('.example-result'), await boxOf('.code')];
+        const result = demo.locator('.example-result');
+        const [left, right] = [await boxOf(result), await boxOf(code)];
         expect(Math.abs(left.x + left.width - right.x)).toBeLessThan(2);
         expect(Math.abs(left.y - right.y)).toBeLessThan(2);
         await page.setViewportSize(PHONE);
-        const [above, below] = [await boxOf('.example-result'), await boxOf('.code')];
+        const [above, below] = [await boxOf(result), await boxOf(code)];
         expect(below.y).toBeGreaterThan(above.y + above.height - 1);
       });
     }
@@ -87,10 +96,7 @@ test.describe('without JavaScript on a small phone', () => {
     await page.goto('/');
     const menu = page.getByRole('navigation', { name: 'Main' });
     await expect(menu.getByRole('link')).toHaveText(['Guide', 'API', 'Demos']);
-    const extra = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(extra).toBe(0);
+    expect(await extraWidthOf(page)).toBe(0);
     await expect(
       page.getByRole('contentinfo').getByRole('link', { name: 'Source code' }),
     ).toBeVisible();

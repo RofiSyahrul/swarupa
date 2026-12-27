@@ -1,4 +1,4 @@
-/** Color a file when the site gets built. The Worker renders some pages, and it is too small for Shiki. */
+/** Color a file when Astro builds the site. The Worker renders some pages, and it is too small for Shiki. */
 import { readFile } from 'node:fs/promises';
 import type { AstroUserConfig } from 'astro';
 import { codeToHtml } from 'shiki';

@@ -8,7 +8,6 @@ import {
   effect,
   getJson,
   on,
-  onCleanup,
   signal,
 } from 'swarupa';
 import {
@@ -23,6 +22,7 @@ import {
 } from './planet-table.shared.ts';
 
 define('planet-table', ({ host, get, queryAll }) => {
+  const form = get('form');
   const input = get('input');
   const filter = get('button.filter');
   // The page has only the rows that match. A new filter can need the other ones.
@@ -36,7 +36,7 @@ define('planet-table', ({ host, get, queryAll }) => {
   bindText(get('[role=status]'), () => countOf(visible.value.length));
   bindAttr(get('.empty'), 'hidden', () => visible.value.length > 0);
   // The rows follow each key, so the form has nothing to send.
-  on(get('form'), 'submit', (event) => event.preventDefault());
+  on(form, 'submit', (event) => event.preventDefault());
 
   for (const header of queryAll('thead th')) {
     const column = header.dataset.column as Column;
@@ -62,15 +62,13 @@ define('planet-table', ({ host, get, queryAll }) => {
     },
   );
 
-  // A reload or a shared link shows the same view. Safari limits how often a page changes its address.
-  let query = queryOf({ text: text.value, sort: sort.value });
+  // A reload or a shared link shows the same view. The user can type before the script runs.
+  let written = queryOf({ text: input.defaultValue, sort: sort.value });
   effect(() => {
-    const next = queryOf({ text: text.value, sort: sort.value });
-    if (next === query) return;
-    const timer = setTimeout(() => {
-      query = next;
-      history.replaceState(history.state, '', next || location.pathname);
-    }, 300);
-    onCleanup(() => clearTimeout(timer));
+    const query = queryOf({ text: text.value, sort: sort.value });
+    // During a navigation, the address can be the one of another page already.
+    if (query === written || !form.action.endsWith(location.pathname)) return;
+    history.replaceState(history.state, '', query || location.pathname);
+    written = query;
   });
 });

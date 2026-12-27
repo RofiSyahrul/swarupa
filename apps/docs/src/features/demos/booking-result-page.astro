@@ -1,7 +1,8 @@
 ---
 import { type Answer, FIELDS } from 'swarupa-examples/booking-form/booking-form.shared.ts';
-import { BOOKING_RESULT, demoAt } from '#lib/demos.ts';
+import { demoAt } from '#lib/demos.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
+import { BOOKING_RESULT } from './booking-answer.ts';
 
 /** The answer to the form for a browser without JavaScript. */
 interface Props {
@@ -28,7 +29,8 @@ const form = demoAt('/demos/form').path;
           ))}
         </ul>
         <p>
-          Go back in your browser to keep your values, or <a href={form}>start a new booking</a>.
+          To keep your values, go back in your browser. You can also
+          <a href={form}>start a new booking</a>.
         </p>
     )}
   </div>

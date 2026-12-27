@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { checkBooking, readBooking } from 'swarupa-examples/booking-form/booking-form.shared.ts';
 import { answerTo, WORKSHOPS } from './booking-answer.ts';
 
+const OPTION = /<option value="(\w+)">([^<]+)</g;
 const folder = join(import.meta.dirname, '../../../../../examples/booking-form');
 const correct = { name: 'Ada', email: 'ada@example.com', workshop: 'bread', seats: '2' };
 
@@ -81,9 +82,7 @@ test('the server also uses the rules of the browser', () => {
 
 test('the form has each workshop of the server', () => {
   const markup = readFileSync(join(folder, 'index.html'), 'utf8');
-  const options = [...markup.matchAll(/<option value="(\w+)">([^<]+)</g)].map(
-    ([, value, title]) => [value, title],
-  );
+  const options = [...markup.matchAll(OPTION)].map(([, value, title]) => [value, title]);
   assert.deepEqual(
     options,
     Object.entries(WORKSHOPS).map(([value, { title }]) => [value, title]),

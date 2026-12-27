@@ -133,3 +133,9 @@ test('an example that a demo runs needs only a link', async () => {
     `examples/save-button: ${TEST} is missing`,
   ]);
 });
+
+test('a page cannot run an example that a demo runs', async () => {
+  assert.deepEqual(await messages(PAGE, FILES, undefined, ['save-button']), [
+    'docs/site/start/events.md: cannot run examples/save-button, because a demo runs it. Put the link in a sentence',
+  ]);
+});

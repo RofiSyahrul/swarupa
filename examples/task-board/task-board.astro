@@ -14,7 +14,7 @@ const { tasks, show } = Astro.props.board;
   <form id="task-form" action="/demos/tasks">
     <label for="new-task">New task</label>
     <input id="new-task" name="new" maxlength={MAX_NAME} required autocomplete="off">
-    <button type="submit" name="action" value="add">Add</button>
+    <button type="submit" name="add" value="new">Add</button>
     <input type="hidden" name="show" value={show}>
   </form>
   <fieldset class="views" aria-label="View">
@@ -147,7 +147,7 @@ const { tasks, show } = Astro.props.board;
     text-align: left;
   }
 
-  /* The empty text after "/" keeps the mark from a screen reader, which reads `aria-pressed`. */
+  /* A screen reader does not read the mark, because the button has an `aria-label`. */
   .toggle::before {
     display: grid;
     flex: none;
@@ -156,7 +156,7 @@ const { tasks, show } = Astro.props.board;
     height: 1.5rem;
     border: 1px solid var(--color-control, #666);
     border-radius: 4px;
-    content: "" / "";
+    content: "";
     font-weight: 700;
   }
 
@@ -168,7 +168,7 @@ const { tasks, show } = Astro.props.board;
     border-color: var(--color-accent, #555);
     background: var(--color-accent, #555);
     color: var(--color-on-accent, #fff);
-    content: "\2713" / "";
+    content: "\2713";
   }
 
   .empty {

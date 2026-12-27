@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, open, test, waitForExample } from '../site.ts';
+import { expect, fileOf, open, tabTo, test, waitForExample } from '../site.ts';
 
 const PATH = '/demos/table';
 const START = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
@@ -20,7 +20,7 @@ test('a keyboard filters and sorts the table, and the same rows move', async ({ 
     .filter({ hasText: 'Earth' })
     .evaluate((cell) => cell.setAttribute('data-same', ''));
 
-  await fieldOf(page).focus();
+  await tabTo(page, fieldOf(page));
   await page.keyboard.type('ar');
   await expect(namesOf(page)).toHaveText(['Earth', 'Mars']);
   await expect(statusOf(page)).toHaveText('2 planets');
@@ -28,7 +28,7 @@ test('a keyboard filters and sorts the table, and the same rows move', async ({ 
   await page.keyboard.press('Enter');
 
   const diameter = page.getByRole('columnheader', { name: 'Diameter, km' });
-  await diameter.getByRole('button').focus();
+  await tabTo(page, diameter.getByRole('button'));
   await page.keyboard.press('Enter');
   await expect(namesOf(page)).toHaveText(['Mars', 'Earth']);
   await expect(diameter).toHaveAttribute('aria-sort', 'ascending');
@@ -88,6 +88,69 @@ test('the back button returns to the page before the demo', async ({ page }) => 
   await expect(page).toHaveURL('/demos');
   await page.goForward();
   await expect(namesOf(page)).toHaveText(['Mars']);
+});
+
+test('a change that comes directly before a reload or Back is not lost', async ({ page }) => {
+  await open(page, '/demos');
+  await page.getByRole('main').getByRole('link', { name: 'Table with filter and sort' }).click();
+  await waitForExample(page, 'planet-table');
+  // In one step, because the page can leave at each moment.
+  const typeAnd = (text: string, action: 'reload' | 'back') =>
+    page.evaluate(
+      ([value, next]) => {
+        const input = document.querySelector<HTMLInputElement>('planet-table input');
+        if (!input) throw new Error('the page has no table');
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        queueMicrotask(() => (next === 'reload' ? location.reload() : history.back()));
+      },
+      [text, action] as const,
+    );
+  const isReloaded = page.waitForEvent('load');
+  await typeAnd('ma', 'reload');
+  await isReloaded;
+  await expect(namesOf(page)).toHaveText(['Mars']);
+  await waitForExample(page, 'planet-table');
+  await typeAnd('nep', 'back');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Demos');
+  await expect(page).toHaveURL('/demos');
+  await page.goForward();
+  await expect(namesOf(page)).toHaveText(['Neptune']);
+});
+
+test('a change during a navigation does not change the address of the other page', async ({
+  page,
+}) => {
+  await open(page, '/demos');
+  await page.getByRole('main').getByRole('link', { name: 'Table with filter and sort' }).click();
+  await waitForExample(page, 'planet-table');
+  // The browser changes the address at once, but the table stays until the other page is there.
+  let release = () => {};
+  const isReleased = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/demos', async (route) => {
+    await isReleased;
+    await route.fallback();
+  });
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL('/demos');
+  await fieldOf(page).fill('ma');
+  await expect(namesOf(page)).toHaveText(['Mars']);
+  expect(new URL(page.url()).search).toBe('');
+  release();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Demos');
+  await expect(page).toHaveURL('/demos');
+});
+
+test('a text that the user typed before the script ran is in the address', async ({ page }) => {
+  await page.route(`**${fileOf('planet-table', 'js')}`, async (route) => {
+    await fieldOf(page).fill('ma');
+    await route.continue();
+  });
+  await openDemo(page);
+  await expect(namesOf(page)).toHaveText(['Mars']);
+  await expect(page).toHaveURL(`${PATH}?planet=ma`);
 });
 
 test.describe('without JavaScript', () => {

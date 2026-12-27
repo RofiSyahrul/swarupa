@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, open, test, waitForExample } from '../site.ts';
+import { expect, open, tabTo, test, waitForExample } from '../site.ts';
 
 const PATH = '/demos/tasks';
 
@@ -24,29 +24,29 @@ test('a keyboard adds, completes, shows and removes tasks', async ({ page }) => 
   await expect(toggles(page)).toHaveText(['Water the plants', 'Repair the lamp', 'Buy bread']);
   await expect(statusOf(page)).toHaveText('Open tasks: 2 of 3.');
 
-  await field.focus();
+  await tabTo(page, field);
   await page.keyboard.type('Call Ada');
   await page.keyboard.press('Enter');
   await expect(toggles(page).last()).toHaveText('Call Ada');
   await expect(field).toHaveValue('');
   await expect(field).toBeFocused();
 
-  await toggleOf(page, 'Call Ada').focus();
+  await tabTo(page, toggleOf(page, 'Call Ada'));
   await page.keyboard.press('Space');
   await expect(toggleOf(page, 'Call Ada')).toHaveAttribute('aria-pressed', 'true');
   await expect(toggleOf(page, 'Call Ada')).toBeFocused();
   await expect(statusOf(page)).toHaveText('Open tasks: 2 of 4.');
 
-  await viewOf(page, 'Open').focus();
+  await tabTo(page, viewOf(page, 'Open'), 'Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(viewOf(page, 'Open')).toHaveAttribute('aria-pressed', 'true');
   await expect(toggles(page)).toHaveText(['Water the plants', 'Buy bread']);
 
   // A row that goes away gives the focus to its neighbor, and the last one to the field.
-  await toggleOf(page, 'Water the plants').focus();
+  await tabTo(page, toggleOf(page, 'Water the plants'));
   await page.keyboard.press('Space');
   await expect(toggleOf(page, 'Buy bread')).toBeFocused();
-  await removeOf(page, 'Buy bread').focus();
+  await tabTo(page, removeOf(page, 'Buy bread'));
   await page.keyboard.press('Enter');
   await expect(toggles(page)).toHaveCount(0);
   await expect(field).toBeFocused();
@@ -76,6 +76,18 @@ test('a reload keeps the tasks, and the server renders the same list', async ({
     await expect(statusOf(view)).toHaveText('Open tasks: 1 of 3.');
   }
   await withoutScript.close();
+});
+
+test('a task that comes directly before a reload is not lost', async ({ page }) => {
+  await openDemo(page);
+  await page.getByLabel('New task').fill('Call Ada');
+  const isReloaded = page.waitForEvent('load');
+  await page.evaluate(() => {
+    document.querySelector<HTMLFormElement>('task-board form')?.requestSubmit();
+    queueMicrotask(() => location.reload());
+  });
+  await isReloaded;
+  await expect(toggles(page).last()).toHaveText('Call Ada');
 });
 
 test('the Enter key can fill the list', async ({ page }) => {

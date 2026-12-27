@@ -5,6 +5,12 @@ import {
   type Errors,
 } from 'swarupa-examples/booking-form/booking-form.shared.ts';
 
+export const BOOKING_RESULT = {
+  title: 'Answer to your booking',
+  description: 'The server checked the booking of the demo form. It stored nothing.',
+  path: '/demos/form/result',
+};
+
 /** Only the server knows which workshops are full. A real one reads this from its database. */
 export const WORKSHOPS: Record<string, { title: string; isFull: boolean }> = {
   basket: { title: 'Basket weaving', isFull: true },

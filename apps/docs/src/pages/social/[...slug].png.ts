@@ -1,10 +1,11 @@
 import { getCollection } from 'astro:content';
 import { join } from 'node:path';
 import type { APIRoute } from 'astro';
-import { BOOKING_RESULT, DEMOS, DEMOS_PAGE } from '#lib/demos.ts';
+import { DEMOS, DEMOS_PAGE } from '#lib/demos.ts';
 import { readDocPages } from '#lib/doc-pages.ts';
 import { type PageInfo, socialSlug } from '#shell/page-shell/page-shell.ts';
 import { createSocialImages } from '#shell/social-image/social-image.ts';
+import { BOOKING_RESULT } from '../../features/demos/booking-answer.ts';
 import { CITIES_PAGE } from '../../features/landing/cities-page/cities-page.ts';
 import { LANDING } from '../../features/landing/landing-page/landing-page.ts';
 import { NOT_FOUND } from '../../features/not-found/not-found-page/not-found-page.ts';

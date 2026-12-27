@@ -43,7 +43,7 @@ test('a list without tasks stays empty', () => {
 });
 
 test('a button of the form changes the tasks', () => {
-  assert.equal(after('task=A&new=+B+&action=add'), '?task=A&task=B');
+  assert.equal(after('task=A&new=+B+&add=new'), '?task=A&task=B');
   assert.equal(after('task=A&task=B&toggle=1'), '?task=A&done=B');
   assert.equal(after('done=A&task=B&toggle=0'), '?task=A&task=B');
   assert.equal(after('task=A&task=B&remove=0'), '?task=B');
@@ -53,14 +53,7 @@ test('a button of the form changes the tasks', () => {
 });
 
 test('a wrong number, an empty name or a wrong view changes nothing', () => {
-  for (const other of [
-    'toggle=9',
-    'remove=-1',
-    'remove=x',
-    'new=+&action=add',
-    'show=x',
-    'new=B',
-  ]) {
+  for (const other of ['toggle=9', 'remove=-1', 'remove=x', 'new=+&add=new', 'show=x', 'new=B']) {
     assert.equal(after(`task=A&${other}`), '?task=A', other);
   }
 });
@@ -68,7 +61,7 @@ test('a wrong number, an empty name or a wrong view changes nothing', () => {
 test('the board has at most 20 tasks of 80 characters', () => {
   assert.equal(read(many(30)).tasks.length, 20);
   assert.equal(read(`task=${'a'.repeat(200)}`).tasks[0]?.name.length, 80);
-  assert.equal(read(`${many(20)}&new=B&action=add`).tasks.length, 20);
+  assert.equal(read(`${many(20)}&new=B&add=new`).tasks.length, 20);
   const { tasks } = read(many(20));
   assert.equal(addTask(tasks, 'B', 'b'), tasks);
 });

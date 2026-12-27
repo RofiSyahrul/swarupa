@@ -102,9 +102,9 @@ export async function checkExamples(
         file,
         message: `shows examples/${name} more than one time`,
       })),
-      ...names.filter(isAstro).map((name) => ({
+      ...names.filter(needsLink).map((name) => ({
         file,
-        message: `cannot run examples/${name}, because it is an Astro component. Put the link in a sentence`,
+        message: `cannot run examples/${name}, because ${isAstro(name) ? 'it is an Astro component' : 'a demo runs it'}. Put the link in a sentence`,
       })),
     ]),
   ];

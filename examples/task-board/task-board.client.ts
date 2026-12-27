@@ -1,7 +1,8 @@
-import { bindAttr, bindText, computed, define, each, effect, on, onCleanup, signal } from 'swarupa';
+import { bindAttr, bindText, computed, define, each, effect, on, signal } from 'swarupa';
 import { addTask, isShown, queryOf, type Show, statusOf, type Task } from './task-board.shared.ts';
 
 define('task-board', ({ get, queryAll }) => {
+  const form = get('form');
   const input = get('input[name=new]');
   // The first tasks come from the rows of the server.
   const toggles = queryAll('li .toggle');
@@ -15,7 +16,7 @@ define('task-board', ({ get, queryAll }) => {
   const show = signal(get('input[name=show]').value as Show);
   let added = 0;
 
-  on(get('form'), 'submit', (event) => {
+  on(form, 'submit', (event) => {
     event.preventDefault();
     const next = addTask(tasks.value, input.value, `new-${++added}`);
     // A full list does not get the task, so the field keeps the text.
@@ -70,16 +71,13 @@ define('task-board', ({ get, queryAll }) => {
     },
   );
 
-  // A reload or a bookmark shows the same tasks. Safari limits how often a page changes its address.
+  // A reload or a bookmark shows the same tasks.
   const query = computed(() => queryOf({ tasks: tasks.value, show: show.value }));
   let written = query.value;
   effect(() => {
-    const next = query.value;
-    if (next === written) return;
-    const timer = setTimeout(() => {
-      written = next;
-      history.replaceState(history.state, '', next);
-    }, 300);
-    onCleanup(() => clearTimeout(timer));
+    // During a navigation, the address can be the one of another page already.
+    if (query.value === written || !form.action.endsWith(location.pathname)) return;
+    history.replaceState(history.state, '', query.value);
+    written = query.value;
   });
 });

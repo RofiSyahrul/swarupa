@@ -40,6 +40,6 @@ export function readBoard(parameters: URLSearchParams): Board {
     .map((task) =>
       task.id === parameters.get('toggle') ? { ...task, isDone: !task.isDone } : task,
     );
-  const name = parameters.get('action') === 'add' ? shorten(parameters.get('new') ?? '') : '';
+  const name = parameters.has('add') ? shorten(parameters.get('new') ?? '') : '';
   return { tasks: addTask(changed, name, 'new'), show };
 }

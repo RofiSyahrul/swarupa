@@ -1,4 +1,4 @@
-/** The demos. The menu, the search, the social images, `docs-check` and the pages use this list. */
+/** The demos. The search, the social images, `docs-check` and the pages use this list. */
 
 import type { FunctionGroup } from './functions.ts';
 
@@ -16,7 +16,7 @@ export interface Demo {
 
 export const DEMOS_PAGE = {
   title: 'Demos',
-  description: 'Three small apps that use many parts of Swarupa together, with their code.',
+  description: 'Three pages that use many parts of Swarupa together, with their code.',
   path: '/demos',
 };
 
@@ -34,7 +34,7 @@ export const DEMOS: Demo[] = [
       { names: ['getJson()'], text: 'Reads the planets that the first page does not show' },
       { names: ['bindInput()'], text: 'Connects the filter field' },
       { names: ['bindAttr()'], text: 'Tells a screen reader the direction of the sort' },
-      { names: ['effect()', 'onCleanup()'], text: 'Keep the address equal to the view' },
+      { names: ['effect()'], text: 'Keeps the address equal to the view' },
     ],
   },
   {
@@ -52,7 +52,7 @@ export const DEMOS: Demo[] = [
         names: ['bindText()', 'bindAttr()'],
         text: 'Keep the names, the states and the status correct',
       },
-      { names: ['effect()', 'onCleanup()'], text: 'Keep the address equal to the tasks' },
+      { names: ['effect()'], text: 'Keeps the address equal to the tasks' },
     ],
   },
   {
@@ -71,13 +71,6 @@ export const DEMOS: Demo[] = [
   },
 ];
 
-export const BOOKING_RESULT = {
-  title: 'Answer to your booking',
-  description: 'The server checked the booking of the demo form. It stored nothing.',
-  path: '/demos/form/result',
-};
-
-/** The demo at an address. */
 export function demoAt(path: string): Demo {
   const demo = DEMOS.find((other) => other.path === path);
   if (!demo) throw new Error(`${path} is not a demo`);
@@ -92,6 +85,10 @@ export const DEMOS_FOR_SEARCH = [
     description,
     path,
     headings: ['Demo'],
-    text: [intro, ...functions.map(({ names, text }) => `${names.join(', ')}: ${text}.`)].join(' '),
+    text: [
+      description,
+      intro,
+      ...functions.map(({ names, text }) => `${names.join(', ')}: ${text}.`),
+    ].join(' '),
   })),
 ];
