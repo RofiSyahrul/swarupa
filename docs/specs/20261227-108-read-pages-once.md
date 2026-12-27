@@ -1,6 +1,6 @@
 # A build reads the list of documentation pages one time
 
-**Status:** planned. **Issue:** #108
+**Status:** implemented. **Issue:** #108
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md)
 
 Seven files of the site read the list of documentation pages with the same code, so a build reads it 8 times for the routes. Now one function reads it, and all routes share the result. A reader of the site sees no difference.
@@ -26,6 +26,6 @@ The user approved all decisions. The user skipped the approval of this spec.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A build reads the list of documentation pages one time for all routes. | Unit test of decision 7. In one build, each read writes a line to the log. The log has one line for the routes. | |
-| In development, a changed title or a new page shows without a restart. | With the development server, add, change and delete a page. After each step, open the index page, the page and its Markdown. Also open `llms.txt`, `llms-full.txt` and the sitemap. | |
-| The built site has the same files and the same content as before. | The files of a build of `main` and of the branch are equal. The browser tests pass. | |
+| A build reads the list of documentation pages one time for all routes. | Unit test of decision 7. In one build, each read writes a line to the log. The log has one line for the routes. | `load-doc-pages.test.ts`: "only the shared list and the search file read the pages from their Markdown". It failed with the old code. The log of one build has one read from `load-doc-pages` and one from `search-file.ts`. On `main` it has 8 for the routes. `doc-pages.test.ts`: "no route can change the list, because all routes share it". With `pages.reverse()` in `index.astro`, the build stopped with a `TypeError`. |
+| In development, a changed title or a new page shows without a restart. | With the development server, add, change and delete a page. After each step, open the index page, the page and its Markdown. Also open `llms.txt`, `llms-full.txt` and the sitemap. | A new page, its changed title and its removal showed on each address without a restart. The results are equal to those of `main`. |
+| The built site has the same files and the same content as before. | The files of a build of `main` and of the branch are equal. The browser tests pass. | 268 of 269 files are equal. The other file has a random key, which also differs between two builds of `main`. The computer was too busy for a full run of the browser tests. The browser job of the pull request runs all of them. |
