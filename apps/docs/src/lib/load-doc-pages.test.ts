@@ -13,5 +13,9 @@ test('only the shared list and the search file read the pages from their Markdow
     .filter((file) => !file.endsWith('.test.ts') && file !== 'lib/doc-pages.ts')
     .filter((file) => READ.test(readFileSync(join(SRC, file), 'utf8')))
     .sort();
-  assert.deepEqual(files, ['lib/load-doc-pages.ts', 'shell/search/search-file.ts']);
+  assert.deepEqual(
+    files,
+    ['lib/load-doc-pages.ts', 'shell/search/search-file.ts'],
+    `A route gets the pages from loadDocPages(). These files use readDocPages(): ${files.join(', ')}`,
+  );
 });

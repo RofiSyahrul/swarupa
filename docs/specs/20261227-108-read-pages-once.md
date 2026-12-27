@@ -12,7 +12,7 @@ Seven files of the site read the list of documentation pages with the same code,
 3. **The search file keeps its own read.** It reads the pages while the collection loads, and adds the code of the examples. The Markdown files for LLMs call `getCollection()` for the full text, but they use the shared list. A build thus has one read for the routes and one for the search file.
 4. **The function is `loadDocPages()` in `src/lib/load-doc-pages.ts`.** `readDocPages()` stays the pure function that makes the list from the Markdown.
 5. **The function keeps the promise, and not the finished list.** Two routes that ask at the same time then share one read.
-6. **The list, the fields of `DocPage` and its `headings` are `readonly`.** All routes share the list, so no route can change it. There is no `Object.freeze()`, because the type check finds the mistake.
+6. **The list, the fields of `DocPage` and its `headings` are `readonly`.** All routes share the list, so no route can change it. `readDocPages()` also freezes them, because no tool checks the types in an `.astro` file. A change there stops the build. The decision first had only the types, and the user approved the change after the review.
 7. **A unit test permits only `load-doc-pages.ts` and `search-file.ts` to use `readDocPages()`.** Without it, a new route can add its own read, and nobody sees it.
 8. **The number of reads, the built files and the development server have a manual check.** A permanent test needs one more full build, or a development server in CI. The risk is too small for this cost.
 
@@ -26,6 +26,6 @@ The user approved all decisions. The user skipped the approval of this spec.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A build reads the list of documentation pages one time for all routes. | Unit test of decision 7. Write a line to the log for each read, build one time, and count the lines. | |
-| In development, a changed title or a new page shows without a restart. | Start the development server. Add, change and delete a page, and open the index page, the page, its Markdown, `llms.txt`, `llms-full.txt` and the sitemap after each step. | |
-| The built site has the same files and the same content as before. | Build `main` and the branch, and compare all files. The browser tests pass. | |
+| A build reads the list of documentation pages one time for all routes. | Unit test of decision 7. In one build, each read writes a line to the log. The log has one line for the routes. | |
+| In development, a changed title or a new page shows without a restart. | With the development server, add, change and delete a page. After each step, open the index page, the page and its Markdown. Also open `llms.txt`, `llms-full.txt` and the sitemap. | |
+| The built site has the same files and the same content as before. | The files of a build of `main` and of the branch are equal. The browser tests pass. | |

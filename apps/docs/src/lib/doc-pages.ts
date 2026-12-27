@@ -72,19 +72,24 @@ function readDocPage({ id, body = '', data }: DocEntry, sources: Record<string, 
     throw new Error(`${id}.md: add its folder to SECTIONS in sections.shared.ts`);
   if (!title || !description) throw new Error(`${id}.md needs a "# title", then a paragraph`);
   const prose = body.split(CODE_BLOCK).filter((part) => !part.startsWith('```'));
-  return {
+  return Object.freeze({
     id,
     path: `/${id}`,
     folder,
     order: data.order,
     title: plainText(title),
     description: plainText(description),
-    headings: [...prose.join('\n').matchAll(HEADING)].map(([, text = '']) => plainText(text)),
+    headings: Object.freeze(
+      [...prose.join('\n').matchAll(HEADING)].map(([, text = '']) => plainText(text)),
+    ),
     text: plainText(withExamples(body.replace(TITLE, ''), sources)),
-  };
+  });
 }
 
-/** The pages in the sequence of the menu. `sources` has the files of the examples, for the search. */
+/**
+ * The pages in the sequence of the menu. `sources` has the files of the examples, for the search.
+ * All routes share the list. It is frozen, because no tool checks the types in an `.astro` file.
+ */
 export function readDocPages(
   entries: DocEntry[],
   sources: Record<string, string> = {},
@@ -103,5 +108,5 @@ export function readDocPages(
       throw new Error(`${page.id}.md and ${next.id}.md have the same order`);
     }
   }
-  return pages;
+  return Object.freeze(pages);
 }
