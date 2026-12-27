@@ -1,6 +1,6 @@
 # A reader sees all pages of the guide and the API in one list
 
-**Status:** planned. **Issue:** #99
+**Status:** implemented. **Issue:** #99
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md)
 
 "Guide" and "API" in the header open the first page of their section, and the addresses above a page show the 404 page. Now `/guide` and `/api` list all pages of their section, and each parent address opens a useful page.
@@ -34,17 +34,21 @@ The list of `/demos` moves to `src/components/`, because two features use it now
 ## Out of scope
 
 - A sitemap and `llms.txt` → #98
+- The mark of the left menu, which is not always fully visible → #97
+- A test of the booking answer that can fail → #103
 - Links to the index pages on the 404 page → not planned
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `/guide` lists all pages of Start, Guide and More, with title and description. | Browser test: the groups and their links are equal to the Markdown files in `docs/site/`. Each link has its description. | |
-| `/api` lists all pages of Setup, Signals, Page and Shared values in the same form. | The same browser test for `/api`. | |
-| `/start` and `/more` redirect to their group on `/guide`. | Unit test of the list of redirects. Browser test: each address opens the page, and the heading of the group is in view. | |
-| The four addresses of the API groups redirect to their group on `/api`. | The same tests. | |
-| "Guide" and "API" in the header open the index pages. The header marks the section on the index page and on each of its pages. | Browser test: click each link, then a page in the list, and read `aria-current`. Unit test of `currentOf()`. | |
-| "Get started" on the landing page still opens "Getting started". | Browser test in `shell.test.ts`. | |
-| A new page in `docs/site/` appears in its list without a change by hand. | Add a page for a short time, build the site, and find it in the list. | |
-| The pages are correct on a phone and on a desktop, and useful without JavaScript. The search finds them. | `pages.test.ts` and `no-javascript.test.ts` open them at 320, 390 and 1,440 pixels. Browser test of the search. Look at the screenshots. | |
+| `/guide` lists all pages of Start, Guide and More, with title and description. | Browser test: the groups and their links are equal to the Markdown files in `docs/site/`. Each link has its description. | `index-pages.test.ts`: "/guide lists all pages of its groups, with their descriptions". |
+| `/api` lists all pages of Setup, Signals, Page and Shared values in the same form. | The same browser test for `/api`. | `index-pages.test.ts`: "/api lists all pages of its groups, with their descriptions". |
+| `/start` and `/more` redirect to their group on `/guide`. | Unit test of the list of redirects. Browser test: each address opens the page, and the heading of the group is in view. | `section-pages.test.ts` has the six redirects. `index-pages.test.ts`: "/start opens its group on the index page", also "/more". An address with a slash at its end works too. |
+| The four addresses of the API groups redirect to their group on `/api`. | The same tests. | `index-pages.test.ts`: the same test for the four addresses. |
+| "Guide" and "API" in the header open the index pages. The header marks the section on the index page and on each of its pages. | Browser test: click each link, then a page in the list, and read `aria-current`. Unit test of `currentOf()`. | `index-pages.test.ts`: ""Guide" in the header opens /guide, and marks each page of the section", also for "API". It opens the first page of each group. `site-menu.shared.test.ts` has the rule. |
+| "Get started" on the landing page still opens "Getting started". | Browser test in `shell.test.ts`. | `shell.test.ts`: ""Get started" and a link in a text move too". |
+| A new page in `docs/site/` appears in its list without a change by hand. | Add a page for a short time, build the site, and find it in the list. | With a new file in `docs/site/guide/`, the new build had it in the list, and the test passed. After the file was deleted, the same build made the test fail. |
+| The pages are correct on a phone and on a desktop, and useful without JavaScript. The search finds them. | `pages.test.ts` and `no-javascript.test.ts` open them at 320, 390 and 1,440 pixels. Browser test of the search. Look at the screenshots. | `pages.test.ts` and `no-javascript.test.ts` pass for both pages. `index-pages.test.ts`: "the search finds /guide, but not for the pages in its list", also for `/api`. The screenshots at 390 and 1,440 pixels, in light and dark, are correct. |
+
+The browser tests run in Chromium, Firefox and WebKit. Two older tests can fail without this change, and they fail on `main` too: #97 and #103.
