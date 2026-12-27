@@ -1,6 +1,6 @@
 /**
- * Check the specs, the ADRs, the API pages, the examples, the components and the links in all Markdown
- * files.
+ * Check the specs, the ADRs, the API pages, the examples, the components, the README files and the
+ * links in all Markdown files.
  * Usage: node scripts/docs-check/main.ts
  */
 import { execFileSync } from 'node:child_process';
@@ -8,9 +8,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEMOS } from 'swarupa-docs/demos';
+import { sitePages } from 'swarupa-docs/site-pages';
 import { checkApiPages } from './api-pages.ts';
 import { checkComponents, TEXT_COMPONENTS } from './components.ts';
 import { checkExamples } from './examples.ts';
+import { checkReadmes } from './readmes.ts';
 import { checkDocs } from './rules.ts';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -33,11 +35,14 @@ const functions = Object.keys(await import(library.href));
 const readAll = (paths: string[]) =>
   new Map(paths.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 const docs = readAll(files);
+const exists = (path: string) => existsSync(join(root, path));
+const examples = readAll(listFiles('examples/', 'apps/docs/e2e/examples/'));
 const problems = [
-  ...checkDocs(docs, (path) => existsSync(join(root, path))),
+  ...checkDocs(docs, exists),
+  ...checkReadmes(docs, { exists, examples, sitePaths: sitePages([]).map(({ path }) => path) }),
   ...(await checkExamples(
     docs,
-    readAll(listFiles('examples/', 'apps/docs/e2e/examples/')),
+    examples,
     DEMOS.map(({ example }) => example),
   )),
   ...(await checkApiPages(docs, functions)),

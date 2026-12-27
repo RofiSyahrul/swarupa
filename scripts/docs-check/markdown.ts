@@ -2,6 +2,7 @@
 import { posix } from 'node:path';
 
 const FENCE = /^\s*(`{3,}|~{3,})/;
+const CODE_BLOCK = /^```.*\n([\s\S]*?)^```$/gm;
 const INLINE_CODE = /`[^`]*`/g;
 const LINK = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
@@ -36,10 +37,17 @@ export const proseLines = (markdown: string): string[] =>
 export const codeLines = (markdown: string): string[] =>
   readLines(markdown).flatMap(({ line, isCode }) => (isCode ? [line] : []));
 
+/** The text of each code block, without the lines that start and end it. */
+export const codeBlocks = (markdown: string): string[] =>
+  [...markdown.matchAll(CODE_BLOCK)].map(([, text = '']) => text);
+
+/** The addresses of all links in `markdown`, as they are in the file. */
+export const readLinks = (markdown: string): string[] =>
+  proseLines(markdown).flatMap((line) => [...line.matchAll(LINK)].map((match) => match[1] ?? ''));
+
 /** The paths that the relative links in `markdown` point to, from the repo root. */
 export function linkTargets(file: string, markdown: string): string[] {
-  return proseLines(markdown)
-    .flatMap((line) => [...line.matchAll(LINK)].map((match) => match[1] ?? ''))
+  return readLinks(markdown)
     .filter((url) => !EXTERNAL.test(url))
     .map((url) => decodeURI(url.split('#')[0] ?? ''))
     .map((path) => posix.normalize(posix.join(posix.dirname(file), path)));

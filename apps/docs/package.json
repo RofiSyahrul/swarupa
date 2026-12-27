@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./demos": "./src/lib/demos.ts",
-    "./markdown": "./src/features/docs/markdown.ts"
+    "./links": "./src/lib/links.ts",
+    "./markdown": "./src/features/docs/markdown.ts",
+    "./site-pages": "./src/site-pages.ts"
   },
   "imports": {
     "#features/*": "./src/features/*",
