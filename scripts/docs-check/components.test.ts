@@ -18,6 +18,13 @@ test('a component in a code block must be an example', () => {
   const inList = blockOf("  define('close-box', () => {});", '   ');
   assert.deepEqual(messages(`# Events\n\n1. Text:\n\n${inList}\n`), [problem]);
   assert.deepEqual(messages(`${CODE}\n\n${CODE}\n`), [problem]);
+  for (const call of [
+    'define("close-box", a)',
+    'define(`close-box`, a)',
+    "define<A>('close-box', a)",
+  ]) {
+    assert.deepEqual(messages(blockOf(call)), [problem]);
+  }
 });
 
 test('a call without a name, a sentence and other code are not a component', () => {

@@ -14,7 +14,8 @@ interface Props {
     {Astro.props.isAccepted ? (
       <p>The server got your message, and stored nothing.</p>
     ) : (
-      <p>The server refused the message. Write an email address and a text.</p>
+        <p>The server refused the message. Write an email address and a text.</p>
+        <p>To keep your values, go back in your browser.</p>
     )}
     <p><a href={MESSAGE_FORM}>Back to the form</a></p>
   </div>

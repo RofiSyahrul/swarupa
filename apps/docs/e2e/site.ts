@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { OWN_PAGES as OWN_PAGE_LIST } from '../src/lib/own-pages.ts';
 
 const HTML = /(?:^index)?\.html$/;
 const assets = join(import.meta.dirname, '../.cloudflare/output/v1/workers/default/assets');
@@ -17,7 +18,7 @@ export const PAGES = [
 ].sort();
 
 /** The pages of the examples that need the full window. They have no header, and `noindex`. */
-export const OWN_PAGES = ['/examples/page-header'];
+export const OWN_PAGES = OWN_PAGE_LIST.map(({ path }) => path);
 
 /** The addresses of all files that Vite built for the browser. */
 export const BUILT_FILES = readdirSync(join(assets, '_astro'), {

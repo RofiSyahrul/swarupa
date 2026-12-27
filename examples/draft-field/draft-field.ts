@@ -11,12 +11,17 @@ function readDraft(): string | null {
   }
 }
 
-function saveDraft(text: string): boolean {
+/** Saves a text that is not the one of the server, and says what happened. */
+function saveDraft(text: string, serverText: string): string {
   try {
+    if (text === serverText) {
+      localStorage.removeItem(KEY);
+      return 'There is no draft.';
+    }
     localStorage.setItem(KEY, text);
-    return true;
+    return `Saved in this browser: ${text.length} characters.`;
   } catch {
-    return false;
+    return 'This browser cannot save the draft.';
   }
 }
 
@@ -29,8 +34,6 @@ define('draft-field', ({ get }) => {
   bindInput(input, 'value', text);
   bindText(get('output'), () => status.value);
   effect(() => {
-    status.value = saveDraft(text.value)
-      ? `Saved in this browser: ${text.value.length} characters.`
-      : 'This browser blocks the storage, so the draft is not saved.';
+    status.value = saveDraft(text.value, input.defaultValue);
   });
 });

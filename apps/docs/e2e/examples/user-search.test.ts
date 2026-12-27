@@ -45,8 +45,22 @@ test('the request stops when the component leaves the page', async ({ page }) =>
 
 test('the page says when the search does not work', async ({ page, errors }) => {
   const example = await openSearch(page);
+  const field = example.getByLabel('Search a user');
+  const status = example.getByRole('status');
+  const failed = 'The search does not work now. Try again.';
+  await field.fill('gr');
+  await expect(example.getByRole('listitem')).toHaveText(['Grace']);
   await page.route(`**${ADDRESS}*`, (route) => route.abort());
-  await example.getByLabel('Search a user').fill('a');
-  await expect(example.getByRole('status')).toHaveText('The search does not work now. Try again.');
+  await field.fill('a');
+  await expect(status).toHaveText(failed);
+  // The names of the search before it are not the result of this one.
+  await expect(example.getByRole('listitem')).toHaveCount(0);
+  await page.unroute(`**${ADDRESS}*`);
+  await page.route(`**${ADDRESS}*`, (route) =>
+    route.fulfill({ status: 500, json: { error: 'a' } }),
+  );
+  await field.fill('an');
+  await expect(status).toHaveText('Searching …');
+  await expect(status).toHaveText(failed);
   errors.length = 0;
 });

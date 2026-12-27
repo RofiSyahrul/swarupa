@@ -2,7 +2,7 @@
 import { codeLines, type Docs, type Problem } from './markdown.ts';
 
 const PAGES = 'docs/site/';
-const COMPONENT = /\bdefine\(\s*['"]([^'"]+)['"]/g;
+const COMPONENT = /\bdefine(?:<[^(]*>)?\(\s*(['"`])(.+?)\1/g;
 
 /** The components that stay in the text of a page. The spec of #102 has the reasons. */
 export const TEXT_COMPONENTS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -13,7 +13,7 @@ export const TEXT_COMPONENTS: ReadonlyMap<string, readonly string[]> = new Map([
 ]);
 
 const componentsIn = (markdown: string) =>
-  new Set([...codeLines(markdown).join('\n').matchAll(COMPONENT)].map(([, name = '']) => name));
+  new Set([...codeLines(markdown).join('\n').matchAll(COMPONENT)].map(([, , name = '']) => name));
 
 /** A reader cannot use a component that is only code, and no test runs it. */
 export function checkComponents(

@@ -28,8 +28,9 @@ export const OWN_PAGES_INDEX = {
   path: '/examples',
 };
 
-export const ownPageOf = (example: string): OwnPage | undefined =>
-  OWN_PAGES.find((page) => page.example === example);
+const PAGE_BY_EXAMPLE = new Map(OWN_PAGES.map((page) => [page.example, page]));
+
+export const ownPageOf = (example: string) => PAGE_BY_EXAMPLE.get(example);
 
 /** The list in the form that the search reads. An own page has `noindex`, so it is not a result. */
 export const OWN_PAGES_FOR_SEARCH = [

@@ -1,9 +1,14 @@
 import { bindText, define, each, on, onCleanup, signal } from 'swarupa';
 
+interface User {
+  id: string;
+  name: string;
+}
+
 define('user-search', ({ host, get }) => {
   const input = get('input');
   const status = get('output');
-  const users = signal<string[]>([]);
+  const users = signal<User[]>([]);
   const message = signal(status.textContent);
   const stopped = signal(0);
   let request: AbortController | undefined;
@@ -22,11 +27,13 @@ define('user-search', ({ host, get }) => {
     try {
       const name = encodeURIComponent(input.value);
       const response = await fetch(`${host.dataset.url}?name=${name}`, { signal });
+      if (!response.ok) throw new Error(`The server answered with ${response.status}`);
       users.value = await response.json();
       message.value = `Users: ${users.value.length}`;
     } catch (error) {
       // A new search stopped this one, and shows its own result.
       if (signal.aborted) return;
+      users.value = [];
       message.value = 'The search does not work now. Try again.';
       console.info(error);
     }
@@ -38,9 +45,9 @@ define('user-search', ({ host, get }) => {
   each(
     get('ul'),
     () => users.value,
-    (name) => name,
-    ({ host }, name) => {
-      bindText(host, () => name.value);
+    (user) => user.id,
+    ({ host }, user) => {
+      bindText(host, () => user.value.name);
     },
   );
 });

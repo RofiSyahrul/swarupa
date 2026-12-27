@@ -26,7 +26,7 @@ A plain function is sufficient for a short calculation: `() => count.value * 2`.
 
 [Draft field](../../../examples/draft-field/)
 
-Change the text, and load the page again. The signal starts from the draft of the last visit, or from the text of the server if there is no draft. The effect saves the text now, and after each change.
+Change the text, and load the page again. The signal starts from the draft of the last visit, or from the text of the server if there is no draft. The effect runs after each change, and saves a text that is not the one of the server. `defaultValue` has the text of the server.
 
 A browser can block `localStorage`, and each use of it then throws an error. The two functions at the top catch this error, so the input always works.
 

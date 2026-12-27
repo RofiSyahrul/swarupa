@@ -20,9 +20,9 @@ const USERS = [
   'Rosa',
   'Sanjay',
   'Yolanda',
-];
+].map((name, index) => ({ id: String(index + 1), name }));
 
-export function findUsers(text: string): string[] {
+export function findUsers(text: string) {
   const part = text.trim().toLowerCase();
-  return part ? USERS.filter((name) => name.toLowerCase().includes(part)) : [];
+  return part ? USERS.filter(({ name }) => name.toLowerCase().includes(part)) : [];
 }
