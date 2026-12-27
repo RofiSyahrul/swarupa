@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, open, test } from './site.ts';
 
 test('the example filters its list, and the switch stops its script', async ({ page }) => {
@@ -74,12 +74,58 @@ test('the page links to the comparison, the benchmarks and the limits', async ({
   }
 });
 
+/** Stops each animation of the page at its start, so that a slow computer cannot miss it. */
+const stopAtStart = (page: Page) =>
+  page.addInitScript(() => {
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (...options) {
+      const animation = animate.apply(this, options);
+      animation.pause();
+      return animation;
+    };
+    // An animation of the CSS starts without a call.
+    addEventListener('animationstart', () => {
+      for (const animation of document.getAnimations()) animation.pause();
+    });
+  });
+
+/** Presses the mouse button on an edge of a link at 50 ms of each animation, and releases it at 300 ms. */
+async function pressEdge(page: Page, link: Locator, edge: 'top' | 'bottom') {
+  const setTime = (time: number) =>
+    page.evaluate((now) => {
+      for (const animation of document.getAnimations()) {
+        animation.currentTime = Number(animation.effect?.getTiming().delay) + now;
+      }
+    }, time);
+  await setTime(50);
+  const { x, y } = await link.evaluate((element, side) => {
+    const { left, width, top, bottom } = element.getBoundingClientRect();
+    return { x: left + width / 2, y: side === 'top' ? Math.ceil(top) : Math.floor(bottom) - 3 };
+  }, edge);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await setTime(300);
+  await page.mouse.up();
+}
+
+for (const edge of ['top', 'bottom'] as const) {
+  test(`a press on the ${edge} edge of a button opens its page while the page loads`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await stopAtStart(page);
+    await open(page, '/');
+    await pressEdge(page, page.getByRole('link', { name: 'Compare libraries' }), edge);
+    await expect(page).toHaveURL('/more/comparison');
+  });
+}
+
 test.describe('a part below the first screen', () => {
   const lastPart = (page: Page) => page.locator('[data-reveal]').last();
   const opacityOf = (page: Page) =>
     lastPart(page).evaluate((element) => Number(getComputedStyle(element).opacity));
 
-  test('it rises one time, when the reader scrolls to it', async ({ page }) => {
+  test('it appears one time, when the reader scrolls to it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
     await expect.poll(() => opacityOf(page)).toBe(0);
@@ -95,6 +141,7 @@ test.describe('a part below the first screen', () => {
     await open(page, '/');
     await page.waitForTimeout(200);
     expect(await opacityOf(page)).toBe(1);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.reload();
@@ -103,13 +150,31 @@ test.describe('a part below the first screen', () => {
     expect(await opacityOf(page)).toBe(1);
   });
 
+  test('a link opens its page while its part appears', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await stopAtStart(page);
+    await open(page, '/');
+    await expect.poll(() => opacityOf(page)).toBe(0);
+    const link = page.getByRole('link', { name: 'limits', exact: true });
+    await link.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    const appears = () =>
+      link.evaluate((element) =>
+        element
+          .closest('[data-reveal]')
+          ?.getAnimations()
+          .some(({ effect }) => Number(effect?.getTiming().duration) > 0),
+      );
+    await expect.poll(appears).toBe(true);
+    await pressEdge(page, link, 'bottom');
+    await expect(page).toHaveURL('/more/limits');
+  });
+
   test('it is visible when the reader comes back to it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
     await expect.poll(() => opacityOf(page)).toBe(0);
     await lastPart(page).scrollIntoViewIfNeeded();
     await expect.poll(() => opacityOf(page)).toBe(1);
-    // This link does not rise.
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
     await expect(page).toHaveURL('/guide');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guide');
