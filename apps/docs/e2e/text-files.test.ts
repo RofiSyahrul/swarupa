@@ -1,4 +1,4 @@
-/** The files for search engines and LLMs. The expected pages come from the files in `docs/site/`. */
+/** The files for search engines and LLMs. The expected texts come from the files in the repo. */
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext, Page } from '@playwright/test';
@@ -71,7 +71,7 @@ test('each page of the documentation has Markdown with links that work', async (
     const headings = (text: string) => proseOf(text).match(/^## .+$/gm) ?? [];
     expect(headings(markdown), path).toEqual(headings(source));
     for (const link of linksOf(markdown)) {
-      expect(link, path).toMatch(/^(?:https?:|mailto:|#)/);
+      expect(link, path).toMatch(/^(?:https?:|mailto:)/);
       if (!link.startsWith(origin)) continue;
       const target = new URL(link).pathname;
       if (DOCS.includes(target)) throw new Error(`${path}.md has a link to the HTML of ${target}`);
@@ -111,18 +111,27 @@ test('the Markdown of the benchmarks has each recorded median in a table', async
         (line) => line.startsWith(`| ${one.name} |`) && /\d (?:ms|KB)/.test(line),
       );
       const text = row?.replaceAll(',', '') ?? '';
-      const results: { script?: number; total?: number; bytes?: number; ms?: number }[] =
-        Object.values(one.libraries ?? one.engines);
+      const results: {
+        script?: number;
+        total?: number;
+        bytes?: number;
+        ms?: number;
+        levels?: number[];
+      }[] = Object.values(one.libraries ?? one.engines);
       expect(text.split(' | ').length, one.name).toBe(results.length + 1);
-      for (const { script, total, bytes, ms } of results) {
+      for (const { script, total, bytes, ms, levels } of results) {
         const expected =
           script !== undefined && total !== undefined
             ? `${script.toFixed(2)} ms (${total.toFixed(2)} with layout)`
             : ms === undefined
               ? `${Math.round((bytes ?? 0) / 1024)} KB`
               : `${ms.toFixed(3)} ms`;
-        expect(text, one.name).toContain(`| ${expected}`);
+        const detail = levels ? ` (${levels.map((level) => level.toFixed(3)).join(' or ')})` : '';
+        expect(text, one.name).toContain(`| ${expected}${detail} |`);
       }
+    }
+    for (const size of Object.values<number>(file.sizes ?? {})) {
+      expect(markdown.replaceAll(',', '')).toContain(`| ${size} bytes |`);
     }
     expect(markdown).toContain(file.commit);
   }
@@ -160,11 +169,12 @@ test('only a page of the documentation names its Markdown', async ({ page, reque
   }
 });
 
-test('"Text for LLMs" in the footer opens llms.txt', async ({ page, errors }) => {
+test('"Text for LLMs" in the footer opens llms.txt', async ({ page, browserName, errors }) => {
   await open(page, '/guide');
+  expect(errors).toEqual([]);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Text for LLMs' }).click();
   await expect(page).toHaveURL('/llms.txt');
   await expect(page.locator('body')).toContainText('# Swarupa');
   // WebKit shows a text file with a style of its own, and reports that the policy of the test stops it.
-  errors.length = 0;
+  if (browserName === 'webkit') errors.length = 0;
 });

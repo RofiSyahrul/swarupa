@@ -4,6 +4,7 @@ import { CODE_STYLE } from '#lib/code-style.ts';
 import { REPO } from '#lib/links.ts';
 import { ownPageOf } from '#lib/own-pages.ts';
 import ExternalLink from '#shell/external-link.astro';
+import { EXAMPLE_FILES } from './example-files.ts';
 import { readExample } from './running-example.ts';
 
 interface Props {
@@ -14,12 +15,7 @@ interface Props {
 }
 
 const { name, title } = Astro.props;
-const sources = import.meta.glob<string>('@examples/*/*.{html,ts,css}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const { html, files } = readExample(name, sources);
+const { html, files } = readExample(name, EXAMPLE_FILES);
 const ownPage = ownPageOf(name);
 ---
 

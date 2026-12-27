@@ -20,8 +20,8 @@ test('llms.txt has the name, a summary and the pages in the groups of the menu',
   assert.equal(name, '# Swarupa');
   assert.match(summary ?? '', /^> Swarupa is /);
   assert.match(others.join('\n'), /\(https:\/\/swarupa\.example\/llms-full\.txt\)/);
-  assert.deepEqual(others.slice(others.indexOf('## Start')), [
-    '## Start',
+  assert.deepEqual(others.slice(others.indexOf('## Guide: Start')), [
+    '## Guide: Start',
     '- [First](https://swarupa.example/start/first.md): About First.',
     '## Guide',
     '- [Lists](https://swarupa.example/guide/lists.md): About Lists.',

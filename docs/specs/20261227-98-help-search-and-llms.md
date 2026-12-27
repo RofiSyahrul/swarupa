@@ -9,7 +9,7 @@ A search engine finds the pages only through links, and an LLM tool gets HTML wi
 
 ### Search engines
 
-1. **The sitemap has exactly the pages without `noindex`.** On the live site, the 404 page, the own page of an example ([#102](./20261227-102-run-text-components.md) decision 4) and the two answers to a form keep `noindex`. The issue first said "only the 404 page", and the user corrected it.
+1. **The sitemap has exactly the pages without `noindex`.** On the live site, the 404 page, the own page of an example ([#102](./20261227-102-run-text-components.md) decision 4) and the two answers to a form keep `noindex`. The issue first said "only the 404 page", and the user corrected it. A preview has the same sitemap.
 2. **`SITE_PREVIEW=true` marks the build for a preview, and each page then has `noindex`.** Without the variable, a build is for the live site. If somebody forgets it, a preview can be in a search result. The opposite default could remove the live site from the search engines without a sign.
 3. **The sitemap has no `lastmod`.** A build from a shallow Git checkout does not know the correct date.
 4. **The sitemap and the social images use one list of all pages, `src/site-pages.ts`.** A browser test compares the sitemap with the built pages, so it finds a page that is not in the list.
@@ -17,16 +17,16 @@ A search engine finds the pages only through links, and an LLM tool gets HTML wi
 
 ### Markdown
 
-6. **A link to a documentation page opens its Markdown, with the full address.** An LLM can thus follow it and stay in plain text. A link to a demo opens the HTML page, and a link to another file of the repo opens GitHub.
+6. **A link to a documentation page, or to a section of the same page, opens its Markdown, with the full address.** An LLM can thus follow it and stay in plain text. A link to a demo opens the HTML page, and a link to another file of the repo opens GitHub.
 7. **An example becomes its title and its files as named code blocks.** An example with its own page also gets a link to this page. The commands are only for npm, as in the source.
 8. **The benchmarks become one table for each group, with the losses first.** A row is a case, a column is a library, and a cell is `1.00 ms (2.00 with layout)`. The facts of the run come after the tables. A sentence before them says that the site shows charts, because the text of the page explains bars.
 9. **The site changes only the links, examples and results, and keeps all other text of the source.** The Markdown parser of the site gives their positions. The Markdown and the HTML page thus always agree about what is a link.
 
 ### Files for LLMs
 
-10. **`llms.txt` has the groups of the menu.** The description of a link is the first paragraph of its page.
+10. **`llms.txt` has the groups of the menu.** The description of a link is the first paragraph of its page. A heading also has the name of the section, such as "API: Setup", because the groups have short names.
 11. **`llms-full.txt` is the Markdown of all pages in the sequence of the menu.** The address of each page is above it. An example repeats if two pages show it, so each page is complete.
-12. **The footer has the link "Text for LLMs" to `/llms.txt`.** A reader else cannot know the address.
+12. **The footer has the link "Text for LLMs" to `/llms.txt`.** Without the link, a reader cannot know the address.
 
 The user approved all decisions except 9, which is a detail of the agent. The user skipped the approval of this spec.
 

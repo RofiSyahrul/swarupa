@@ -10,7 +10,6 @@ import { CITIES_PAGE } from './features/landing/cities-page/cities-page.ts';
 import { LANDING } from './features/landing/landing-page/landing-page.ts';
 import { NOT_FOUND } from './features/not-found/not-found-page/not-found-page.ts';
 
-/** `docs` has the pages of the documentation. */
 export const sitePages = (docs: DocPage[]): PageInfo[] => [
   LANDING,
   CITIES_PAGE,

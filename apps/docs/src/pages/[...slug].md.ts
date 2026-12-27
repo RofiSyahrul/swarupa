@@ -1,13 +1,10 @@
-import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { readTextPages } from '../features/docs/text-pages.ts';
 
 export async function getStaticPaths() {
-  return (await getCollection('docs')).map(({ id }) => ({ params: { slug: id } }));
+  const pages = await readTextPages(new URL(import.meta.env.SITE));
+  return pages.map(({ id, markdown }) => ({ params: { slug: id }, props: { markdown } }));
 }
 
-export const GET: APIRoute = async ({ params, site, url }) => {
-  const page = (await readTextPages(site ?? url)).find(({ id }) => id === params.slug);
-  if (!page) throw new Error(`${params.slug}.md is not in the collection`);
-  return new Response(page.markdown, { headers: { 'content-type': 'text/markdown' } });
-};
+export const GET: APIRoute<{ markdown: string }> = ({ props }) =>
+  new Response(props.markdown, { headers: { 'content-type': 'text/markdown' } });

@@ -32,10 +32,16 @@ test('a link to a page opens the Markdown of the page', () => {
     read('See [`on()`](../api/setup/on.md#limits "on.md") and “[lists](lists.md)”.'),
     'See [`on()`](https://swarupa.example/api/setup/on.md#limits "on.md") and “[lists](https://swarupa.example/guide/lists.md)”.\n',
   );
-  assert.equal(
-    read('[lists][a]\n\n[a]: lists.md'),
-    '[lists][a]\n\n[a]: https://swarupa.example/guide/lists.md\n',
-  );
+});
+
+test('a link to a section of the same page has the address of the page', () => {
+  assert.equal(read('[a](#limits)'), '[a](https://swarupa.example/guide/events.md#limits)\n');
+});
+
+test('a link that the Markdown cannot change is an error with its file', () => {
+  assert.throws(() => read('[a][b]\n\n[b]: lists.md'), /guide\/events\.md.*lists\.md/);
+  assert.throws(() => read('[a](my\\_lists.md)'), /guide\/events\.md.*without an escape/);
+  assert.throws(() => read('[](../../../examples/save-button/)'), /guide\/events\.md.*text/);
 });
 
 test('a link whose text is its address changes only the address', () => {
@@ -61,7 +67,7 @@ test('a link to a demo, a page of the site or a file of the repo opens the same 
 test('all other text stays the same', () => {
   const body = [
     '# `on()`',
-    '[a](#limits), [b](https://astro.build) and `[c](lists.md)`',
+    '[b](https://astro.build) and `[c](lists.md)`',
     '```md\n[d](lists.md)\n\n[Save](../../../examples/save-button/)\n```',
     '| A | B |\n|---|---|\n| 1 | “2” |',
   ].join('\n\n');

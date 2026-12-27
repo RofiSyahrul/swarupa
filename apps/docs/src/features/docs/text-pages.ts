@@ -3,22 +3,15 @@ import { getCollection } from 'astro:content';
 import { readDocPages } from '#lib/doc-pages.ts';
 import { RESULT_FILES } from './benchmark-results/result-files.ts';
 import { markdownOf } from './plain-markdown.ts';
-
-const sources = import.meta.glob<string>('@examples/*/*.{html,ts,css}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+import { EXAMPLE_FILES } from './running-example/example-files.ts';
 
 export async function readTextPages(site: URL) {
   const entries = await getCollection('docs');
-  const entryById = new Map(entries.map((entry) => [entry.id, entry]));
+  const bodies = new Map(entries.map(({ id, body }) => [id, body]));
+  const context = { site, sources: EXAMPLE_FILES, results: RESULT_FILES };
   return readDocPages(entries).map(({ id, path }) => ({
     id,
     path,
-    markdown: markdownOf(
-      { id, body: entryById.get(id)?.body },
-      { site, sources, results: RESULT_FILES },
-    ),
+    markdown: markdownOf({ id, body: bodies.get(id) }, context),
   }));
 }

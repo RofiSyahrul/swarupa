@@ -1,4 +1,5 @@
 /** The Markdown of a page for a reader without the site, such as an LLM. */
+import { posix } from 'node:path';
 import { markdownToMdast } from 'satteri';
 import type { DocEntry } from '#lib/doc-pages.ts';
 import { REPO } from '#lib/links.ts';
@@ -28,8 +29,10 @@ type Node = Root | Root['children'][number];
 const PAGE = /^[^#]+\.md(?=#|$)/;
 const FENCES = /`{3,}/g;
 
-/** The full address of a link. A link to another page of the documentation opens its Markdown. */
+/** The full address of a link. A link to a page or a section of the documentation opens its Markdown. */
 function textHref(from: string, href: string, site: URL): string {
+  // `llms-full.txt` has all pages, so a link to a section needs the address of its page.
+  if (href.startsWith('#')) return textHref(from, `${posix.basename(from)}${href}`, site);
   const target = siteHref(from, href);
   if (!target.startsWith('/')) return target;
   const url = new URL(target, site);
@@ -107,8 +110,10 @@ export function markdownOf({ id, body = '' }: Pick<DocEntry, 'id' | 'body'>, con
     const { example, results } = placeOf(from, link.url);
     if (results) return resultsText(results, context);
     if (!example) return;
+    const [first] = link.children;
+    if (!first) throw new Error(`${from}: the link to ${link.url} needs a text`);
     const title = body.slice(
-      link.children[0]?.position?.start.offset,
+      first.position?.start.offset,
       link.children.at(-1)?.position?.end.offset,
     );
     return exampleText(example, title, context);
@@ -122,13 +127,17 @@ export function markdownOf({ id, body = '' }: Pick<DocEntry, 'id' | 'body'>, con
       edits.push({ start, end, text: place });
       return;
     }
-    if (node.type === 'link' || node.type === 'definition') {
+    if (node.type === 'definition') {
+      throw new Error(`${from}: put the address ${node.url} in the link itself`);
+    }
+    if (node.type === 'link') {
       const text = textHref(from, node.url, context.site);
       if (text !== node.url) {
-        const mark = node.type === 'link' ? '](' : ']:';
-        const label = 'children' in node ? node.children.at(-1)?.position?.end.offset : undefined;
-        const address = body.indexOf(node.url, body.indexOf(mark, label ?? start));
-        if (address < 0 || address >= end) throw new Error(`${from}: cannot change ${node.url}`);
+        const label = node.children.at(-1)?.position?.end.offset ?? start;
+        const address = body.indexOf(node.url, body.indexOf('](', label));
+        if (address < 0 || address >= end) {
+          throw new Error(`${from}: write the address ${node.url} without an escape`);
+        }
         edits.push({ start: address, end: address + node.url.length, text });
       }
     }

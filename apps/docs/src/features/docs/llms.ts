@@ -15,8 +15,7 @@ export function llmsTxt(
 ): string {
   const groups = SECTIONS.flatMap((section) =>
     groupsOf(pages, section.path).flatMap((group) => [
-      // The groups of the guide have clear names. "Page" and "Setup" need the name of their section.
-      `## ${section.path === '/api' ? `${section.name}: ${group.name}` : group.name}`,
+      `## ${section.name === group.name ? group.name : `${section.name}: ${group.name}`}`,
       group.pages
         .map(({ title, path, description }) => {
           return `- [${title}](${new URL(`${path}.md`, site)}): ${description}`;
