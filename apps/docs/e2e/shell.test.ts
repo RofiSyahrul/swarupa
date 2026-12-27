@@ -331,6 +331,10 @@ test.describe('a navigation', () => {
     await expect(page).toHaveURL('/api/signals/signal');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('signal()');
     const marked = menu.locator('a[aria-current]');
+    const expectFullMark = async (name: string) => {
+      await expect(marked).toHaveText(name);
+      await expect(marked).toBeInViewport({ ratio: 1 });
+    };
     await expect(marked).toHaveText('signal()');
     expect(await menu.evaluate((area) => area.scrollTop)).toBe(150);
     expect(await element?.evaluate((area) => area.isConnected)).toBe(true);
@@ -338,8 +342,15 @@ test.describe('a navigation', () => {
     // The mark goes out of the visible part, so the menu scrolls to it.
     await menu.evaluate((area) => area.scrollTo(0, 0));
     await page.getByRole('main').getByRole('link', { name: 'readFromParent()' }).first().click();
-    await expect(marked).toHaveText('readFromParent()');
-    await expect(marked).toBeInViewport({ ratio: 1 });
+    await expectFullMark('readFromParent()');
+
+    // Playwright scrolls the menu before a click. These navigations do not click in it.
+    await menu.evaluate((area) => area.scrollTo(0, area.scrollHeight));
+    await page.goBack();
+    await expectFullMark('signal()');
+    await menu.evaluate((area) => area.scrollTo(0, 0));
+    await page.goForward();
+    await expectFullMark('readFromParent()');
 
     await page
       .getByRole('navigation', { name: 'Main' })
