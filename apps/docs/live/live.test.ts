@@ -8,6 +8,7 @@ import { responseHeaders } from '../src/lib/headers.ts';
 const { SITE_URL, SITE_PREVIEW } = process.env;
 if (!SITE_URL) throw new Error('Set SITE_URL to the address of the deployed site');
 
+const MARKDOWN = /\.md$/;
 const BUILT_FILE = /\/_astro\/[\w/-]+\.\w+/g;
 const isPreview = SITE_PREVIEW === 'true';
 const TEXT_FILES = globSync('**/*.{md,txt}', { cwd: ASSETS }).map(
@@ -67,7 +68,7 @@ test('each text file has its charset, and Markdown names its HTML page', async (
     const { link, 'content-type': type } = response.headers();
     const isMarkdown = path.endsWith('.md');
     expect(type, path).toBe(`text/${isMarkdown ? 'markdown' : 'plain'}; charset=utf-8`);
-    const address = new URL(path.replace(/\.md$/, ''), SITE_URL);
+    const address = new URL(path.replace(MARKDOWN, ''), SITE_URL);
     expect(link, path).toBe(isMarkdown ? `<${address}>; rel="canonical"` : undefined);
   }
 });

@@ -42,7 +42,7 @@ The user approved the decisions 1 to 6, 9 to 11 and 14 to 17. The decisions 7 an
 ## Design
 
 ```
-.github/workflows/check.yml            the jobs `preview` and `deploy`
+.github/workflows/check.yml            the jobs `preview`, `newest` and `deploy`
 apps/docs/cloudflare.config.ts         the name of the Worker and the compatibility date
 apps/docs/src/lib/headers.ts           the list of headers, and the text of _headers
 apps/docs/src/middleware.ts            the headers of the pages from the Worker
@@ -62,7 +62,7 @@ apps/docs/live/                        the check after a deploy, with its own Pl
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| GitHub Actions deploys `main` after the checks pass. | The job `deploy` needs the jobs `check`, `package` and `browser`. The first real run is after the merge. | |
+| GitHub Actions deploys `main` after the checks pass. | The job `deploy` needs the job `newest`, which needs the jobs `check`, `package` and `browser`. The first real run is after the merge. | |
 | A pull request gets a preview. | The pull request of this issue has a link to its preview, and the job `preview` passes. | |
 | The token belongs to the personal Cloudflare account of the maintainer. It can only edit Workers. | The maintainer confirms it, because the repo cannot show the permissions of a secret. The deploy works with it. | |
 | After a deploy, a check opens each page of the live site. | The check runs against the preview. With a wrong header and with an old page, it fails. | |

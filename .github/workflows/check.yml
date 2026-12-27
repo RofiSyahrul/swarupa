@@ -103,6 +103,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -192,6 +193,15 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
+      # "Re-run failed jobs" does not run the job `newest` again, so its answer can be old.
+      - if: ${{ github.run_attempt > 1 }}
+        shell: bash
+        run: |
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::error::This commit is old. Run the workflow of $newest again."
+            exit 1
+          fi
       - run: pnpm --filter swarupa-docs exec cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
