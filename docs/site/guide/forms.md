@@ -103,27 +103,6 @@ For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an ar
 
 `bindInput()` writes the signal into the input, and the signal wins at the start. This cannot work for a [file input](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/input/file). For security, a script can only clear its `value`, and cannot write another one. Listen to the event `change`, and read [`files`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/files):
 
-```html
-<photo-form>
-  <form>
-    <label>Photo <input type="file" name="photo" /></label>
-    <output></output>
-  </form>
-</photo-form>
-```
+[Photo form](../../../examples/photo-form/)
 
-```ts
-import { bindText, define, on, signal } from 'swarupa';
-
-define('photo-form', ({ get }) => {
-  const input = get('input[type="file"]');
-  const readPhoto = () => input.files?.[0];
-  const photo = signal(readPhoto());
-  on(input, 'change', () => {
-    photo.value = readPhoto();
-  });
-  bindText(get('output'), () => photo.value?.name ?? 'No photo');
-});
-```
-
-To remove the selection, write `input.value = ''`. This sends no event, so also change the signal.
+The button removes the selection with `input.value = ''`. This sends no event, so the script also changes the signal.
