@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readDocPages } from './doc-pages.ts';
+import { type DocPage, readDocPages } from './doc-pages.ts';
 
 const entry = (id: string, body: string, order = 10) => ({ id, body, data: { order } });
 
@@ -87,4 +87,14 @@ test('two pages of a folder with the same order are an error', () => {
     () => readDocPages([entry('start/a', '# A\n\nText.'), entry('start/b', '# B\n\nText.')]),
     /start\/a.*start\/b/,
   );
+});
+
+test('no route can change the list, because all routes share it', () => {
+  // The types also forbid these changes, but no tool checks the types in an `.astro` file.
+  const pages = readDocPages([entry('start/a', '# A\n\nText.\n\n## B\n')]) as DocPage[];
+  assert.throws(() => pages.pop(), TypeError);
+  const [page] = pages;
+  assert.ok(page);
+  assert.throws(() => Object.assign(page, { title: 'B' }), TypeError);
+  assert.throws(() => (page.headings as string[]).push('C'), TypeError);
 });

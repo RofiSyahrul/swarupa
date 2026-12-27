@@ -1,11 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
-import { readDocPages } from '#lib/doc-pages.ts';
+import { loadDocPages } from '#lib/load-doc-pages.ts';
 import { SECTION_PAGES } from '#lib/section-pages.ts';
 import IndexPage from '../features/docs/index-page.astro';
 
 export async function getStaticPaths() {
-  const pages = readDocPages(await getCollection('docs'));
+  const pages = await loadDocPages();
   return SECTION_PAGES.map((page) => ({
     params: { section: page.path.slice(1) },
     props: { page, pages },

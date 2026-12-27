@@ -1,10 +1,9 @@
-import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
-import { readDocPages } from '#lib/doc-pages.ts';
+import { loadDocPages } from '#lib/load-doc-pages.ts';
 import { sitePages } from '../site-pages.ts';
 
 export const GET: APIRoute = async ({ site, url }) => {
-  const pages = sitePages(readDocPages(await getCollection('docs')));
+  const pages = sitePages(await loadDocPages());
   const text = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

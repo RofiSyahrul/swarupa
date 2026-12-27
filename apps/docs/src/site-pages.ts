@@ -10,7 +10,7 @@ import { CITIES_PAGE } from './features/landing/cities-page/cities-page.ts';
 import { LANDING } from './features/landing/landing-page/landing-page.ts';
 import { NOT_FOUND } from './features/not-found/not-found-page/not-found-page.ts';
 
-export const sitePages = (docs: DocPage[]): PageInfo[] => [
+export const sitePages = (docs: readonly DocPage[]): PageInfo[] => [
   LANDING,
   CITIES_PAGE,
   NOT_FOUND,

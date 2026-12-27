@@ -10,7 +10,7 @@ const INTRO = [
 ];
 
 export function llmsTxt(
-  pages: Pick<DocPage, 'folder' | 'path' | 'title' | 'description'>[],
+  pages: readonly Pick<DocPage, 'folder' | 'path' | 'title' | 'description'>[],
   site: URL,
 ): string {
   const groups = SECTIONS.flatMap((section) =>
