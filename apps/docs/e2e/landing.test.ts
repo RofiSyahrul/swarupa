@@ -61,6 +61,19 @@ test('the page shows the files that it runs', async ({ page }) => {
   }
 });
 
+test('the page links to the comparison, the benchmarks and the limits', async ({ page }) => {
+  await open(page, '/');
+  for (const [name, path] of [
+    ['Compare libraries', '/more/comparison'],
+    ['benchmarks', '/more/benchmarks'],
+    ['limits', '/more/limits'],
+    ['Known limits', '/more/limits'],
+  ] as const) {
+    // `pages.test.ts` opens each address. A second navigation can stop a script that still loads.
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', path);
+  }
+});
+
 test.describe('a part below the first screen', () => {
   const lastPart = (page: Page) => page.locator('[data-reveal]').last();
   const opacityOf = (page: Page) =>
@@ -88,19 +101,6 @@ test.describe('a part below the first screen', () => {
     await expect.poll(() => opacityOf(page)).toBe(0);
     await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
     expect(await opacityOf(page)).toBe(1);
-  });
-
-  test('it opens the comparison, the benchmarks and the limits', async ({ page }) => {
-    for (const [name, path] of [
-      ['Compare libraries', '/more/comparison'],
-      ['benchmarks', '/more/benchmarks'],
-      ['limits', '/more/limits'],
-      ['Known limits', '/more/limits'],
-    ] as const) {
-      await open(page, '/');
-      await page.getByRole('link', { name, exact: true }).click();
-      await expect(page).toHaveURL(path);
-    }
   });
 
   test('an address of a heading in it goes to the correct position', async ({ page }) => {
