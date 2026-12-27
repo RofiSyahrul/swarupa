@@ -3,7 +3,7 @@ import enhancers from 'swarupa-benchmarks/results/enhancers.json';
 import signals from 'swarupa-benchmarks/results/signals.json';
 import { REPO } from '#lib/links.ts';
 import ExternalLink from '#shell/external-link.astro';
-import { type Chart, readResults } from './benchmark-results.ts';
+import { readResults } from './benchmark-results.ts';
 
 interface Props {
   /** The name of the file in `benchmarks/results/`, without `.json`. */
@@ -16,14 +16,7 @@ const file = new Map([
   ['signals', signals],
 ]).get(name);
 if (!file) throw new Error(`benchmark-results.astro has no file ${name}.json`);
-const { groups, count, sizes, facts, commit } = readResults(file);
-const sections: { title: string; charts: Chart[] }[] = [
-  ...groups.map((group) => ({
-    title: `${group.name}: ${group.cases.length} of ${count} cases`,
-    charts: group.cases,
-  })),
-  ...(sizes ? [{ title: 'Size of the code', charts: [sizes] }] : []),
-];
+const { sections, facts, commit } = readResults(file);
 ---
 
 <div class="results" data-results={name}>

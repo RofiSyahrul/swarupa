@@ -14,7 +14,7 @@ const PAGES = 'docs/site/';
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const MARKDOWN = /\.md$/;
 const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
-const RESULTS = /^benchmarks\/results\/([a-z]+)\.json$/;
+const RESULTS = /^benchmarks\/results\/([a-z0-9-]+)\.json$/;
 const FOLDER = /\/$/;
 const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
 /** Also a block without a language, which Shiki calls `plaintext`. */

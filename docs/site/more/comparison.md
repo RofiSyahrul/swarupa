@@ -61,11 +61,12 @@ Use no library if the page has only a few small behaviors, or if speed is more i
 | Lists | [`each()`](../guide/lists.md) | [`x-for`](https://alpinejs.dev/directives/for) | No | No | [`repeat`](https://lit.dev/docs/templates/lists/) | `v-for` |
 | A list keeps the rows of the server | Yes | No, it makes new rows | You write the code | You write the code | With an [experimental package](https://lit.dev/docs/ssr/overview/) | No, it makes new rows |
 | Connects an input in both directions | [`bindInput()`](../guide/forms.md) | [`x-model`](https://alpinejs.dev/directives/model) | No | No | No | `v-model` |
-| Shares values with nested components | [Shared values](../guide/shared-values.md) | [Nested data](https://alpinejs.dev/directives/data) | [Outlets](https://stimulus.hotwired.dev/reference/outlets) | [Providers](https://github.github.io/catalyst/guide-v2/providable) | [An extra package](https://lit.dev/docs/data/context/) | A global store |
+| Shares values with nested components | [Shared values](../guide/shared-values.md) | [Nested data](https://alpinejs.dev/directives/data) | [Outlets](https://stimulus.hotwired.dev/reference/outlets) | [Providers](https://github.github.io/catalyst/guide-v2/providable) | [An extra package](https://lit.dev/docs/data/context/) | [Nested data](https://github.com/vuejs/petite-vue#global-state-management) |
 | Shadow DOM | No | No | No | [Possible](https://github.github.io/catalyst/guide/rendering/) | Yes, but you can turn it off | No |
-| Works with a strict [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP) | Yes | With [a different build](https://alpinejs.dev/advanced/csp) | Yes | Yes | Yes | No |
 
-We checked this table in December 2026. A strict Content-Security-Policy here is one without `unsafe-eval`. If something is not correct, please open an issue in [the repo](https://github.com/RofiSyahrul/swarupa/issues).
+Alpine and petite-vue run the text of the attributes as code. If the [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP) of your site does not permit `unsafe-eval`, Alpine needs [a different build](https://alpinejs.dev/advanced/csp), and petite-vue [does not work](https://github.com/vuejs/petite-vue#security-and-csp). Swarupa does not run text as code.
+
+We checked these facts in December 2026. If something is not correct, please open an issue in [the repo](https://github.com/RofiSyahrul/swarupa/issues).
 
 ## Speed and size
 

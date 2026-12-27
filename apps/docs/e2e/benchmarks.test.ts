@@ -10,6 +10,13 @@ interface Result {
   ms?: number;
 }
 
+/** The names in the files that are different on the page. Upper case does not count. */
+const NAMES = new Map([
+  ['plain-javascript', 'Plain JavaScript'],
+  ['@preact/signals-core', 'Preact Signals'],
+  ['@solidjs/signals', 'Solid'],
+]);
+
 const read = (name: string) =>
   JSON.parse(
     readFileSync(join(import.meta.dirname, `../../../benchmarks/results/${name}.json`), 'utf8'),
@@ -29,10 +36,16 @@ for (const name of ['enhancers', 'signals']) {
 
     for (const one of file.cases) {
       const table = results.getByRole('table', { name: one.name, exact: true });
-      const all: Result[] = Object.values(one.libraries ?? one.engines);
+      const all: [string, Result][] = Object.entries(one.libraries ?? one.engines);
       await expect(table.locator('tbody').getByRole('row')).toHaveCount(all.length);
-      const text = (await table.innerText()).replaceAll(',', '');
-      for (const number of all.flatMap(numbersOf)) expect(text, one.name).toContain(number);
+      for (const [library, result] of all) {
+        const row = table.getByRole('row', { name: NAMES.get(library) ?? library });
+        const text = (await row.getByRole('cell').innerText()).replaceAll(',', '');
+        const expected = numbersOf(result);
+        // Two levels of a time come after it.
+        const numbers = (text.match(/[\d.]+/g) ?? []).slice(0, expected.length);
+        expect(numbers, `${one.name}, ${library}`).toEqual(expected);
+      }
     }
 
     const titles = await results.getByRole('heading', { level: 3 }).allInnerTexts();

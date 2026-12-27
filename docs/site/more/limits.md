@@ -42,11 +42,11 @@ Each line has a link to the page with the details.
 ### Shared values
 
 - [Two copies of the library](../api/shared-values/share-with-children.md#limits) on one page do not share values.
-- A component in a shadow root does not get [the value of a parent outside it](../api/shared-values/share-with-children.md#limits).
+- A component in a [shadow root](https://developer.mozilla.org/docs/Web/API/ShadowRoot) does not get [the value of a parent outside it](../api/shared-values/share-with-children.md#limits).
 
 ### The project
 
-- Before the version 1.0, a new minor version can change the API.
+- Before 1.0, a new minor version [can change the API](../start/getting-started.md#with-a-cdn).
 - Some cases are slower than in other libraries. The [benchmarks](benchmarks.md) show them.
 
 ## Features that will not come
@@ -57,7 +57,7 @@ We decided against these features. Each one has its reason.
 |---|---|
 | Templates in JavaScript, a virtual DOM, or rendering into a shadow DOM | [The server writes the HTML](../../adr/0001-enhance-server-html.md). A reader can thus see the page before the script runs. |
 | Components as classes | With a function, [the library owns the lifecycle](../../adr/0001-enhance-server-html.md), and you do not need `this`. |
-| `batch()` | Effects [always wait for a microtask](../../adr/0004-own-signals.md), so many changes start an effect only one time. `batch()` would do nothing. |
+| `batch()` | Effects [always wait](../../adr/0004-own-signals.md) for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes start an effect only one time. `batch()` would do nothing. |
 | Polyfills and support for older browsers | [They cost size for all users](../../adr/0013-browser-support.md). |
 | Runtime dependencies, or a size of 5 KB or more | [The small size is a promise](../../adr/0008-size-and-dependencies.md), with all functions included. |
 | A guarantee that a parent starts first | [Two scripts can load in each sequence](../../adr/0007-inject-returns-a-signal.md). The page would then work only sometimes. |

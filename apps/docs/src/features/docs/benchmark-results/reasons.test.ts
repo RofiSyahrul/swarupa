@@ -19,8 +19,8 @@ for (const { name, file } of files) {
       page.split(/^## /m).find((part) => part.includes(`results/${name}.json)`)) ?? '';
     const rows = [...section.matchAll(/^\| (?!Case|---)(.+?) \| (.+) \|$/gm)];
     const lost = readResults(file)
-      .groups.filter((group) => !group.name.startsWith('Swarupa is'))
-      .flatMap(({ cases }) => cases.map((one) => one.name));
+      .sections.filter((section) => section.winner && section.winner !== 'swarupa')
+      .flatMap(({ charts }) => charts.map((chart) => chart.name));
     assert.ok(lost.length > 0);
     assert.deepEqual(rows.map(([, one]) => one).sort(), lost.sort());
   });

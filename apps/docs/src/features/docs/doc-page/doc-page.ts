@@ -2,8 +2,16 @@ import type { DocPage } from '#lib/doc-pages.ts';
 import { sectionOf } from '#lib/sections.shared.ts';
 
 /** The Markdown plugins leave one of these elements where a component must be. */
-const PLACE =
-  /<doc-example data-name="([^"]+)">([\s\S]*?)<\/doc-example>|<doc-command data-text="([^"]+)"><\/doc-command>|<doc-results data-file="([^"]+)"><\/doc-results>/g;
+const PLACE = new RegExp(
+  [
+    /<doc-example data-name="(?<name>[^"]+)">(?<title>[\s\S]*?)<\/doc-example>/,
+    /<doc-command data-text="(?<command>[^"]+)"><\/doc-command>/,
+    /<doc-results data-file="(?<results>[^"]+)"><\/doc-results>/,
+  ]
+    .map(({ source }) => source)
+    .join('|'),
+  'g',
+);
 
 /**
  * A part of a page: HTML from the Markdown, an example with the HTML of its name, a command, or the
@@ -16,17 +24,12 @@ type PagePart =
 export function splitPage(html: string): PagePart[] {
   const parts: PagePart[] = [];
   let end = 0;
-  for (const {
-    0: place,
-    1: name,
-    2: title = '',
-    3: command,
-    4: results = '',
-    index,
-  } of html.matchAll(PLACE)) {
+  for (const { 0: place, groups = {}, index } of html.matchAll(PLACE)) {
+    const { name, title = '', command, results } = groups;
     parts.push({ html: html.slice(end, index) });
     if (name) parts.push({ name, title });
-    else parts.push(command ? { command: decodeURIComponent(command) } : { results });
+    if (command) parts.push({ command: decodeURIComponent(command) });
+    if (results) parts.push({ results });
     end = index + place.length;
   }
   parts.push({ html: html.slice(end) });

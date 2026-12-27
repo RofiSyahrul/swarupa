@@ -32,7 +32,7 @@ interface Bar {
   layoutWidth: number;
 }
 
-export interface Chart {
+interface Chart {
   name: string;
   bars: Bar[];
 }
@@ -47,6 +47,7 @@ interface Value {
 
 const PLAIN = 'plain-javascript';
 const SWARUPA = 'swarupa';
+const SIZE = 'Components and library, minified, with gzip';
 
 const NAMES = new Map([
   ['alpine', 'Alpine'],
@@ -87,7 +88,7 @@ function chartOf(name: string, values: Value[]): Chart {
   return {
     name,
     bars: values
-      .toSorted((a, b) => a.value - b.value || a.total - b.total)
+      .toSorted((a, b) => a.total - b.total || a.value - b.value)
       .map(({ library, value, total, text, detail }) => {
         const label = NAMES.get(library);
         if (!label) throw new Error(`Add the name of ${library} to benchmark-results.ts`);
@@ -104,6 +105,13 @@ function chartOf(name: string, values: Value[]): Chart {
 }
 
 type Winner = 'library' | 'plain' | 'swarupa';
+
+interface Section {
+  /** The section of the sizes has none. */
+  winner?: Winner;
+  title: string;
+  charts: Chart[];
+}
 
 /** Each lower median is a loss, also by a small part, and also only with layout. */
 function winnerOf(name: string, values: Value[]): Winner {
@@ -143,7 +151,11 @@ function factsOf(file: ResultFile) {
   ];
 }
 
-export function readResults(file: ResultFile) {
+export function readResults(file: ResultFile): {
+  sections: Section[];
+  facts: { name: string; text: string }[];
+  commit: string;
+} {
   const cases = file.cases.map((one) => {
     const results = 'libraries' in one ? one.libraries : one.engines;
     const values = Object.entries(results).map(([library, result]) => readValue(library, result));
@@ -153,27 +165,26 @@ export function readResults(file: ResultFile) {
       chart: chartOf(one.name, values),
     };
   });
+  const groups: Section[] = GROUPS.map(({ winner, name, memory }) => {
+    const own = cases.filter((one) => one.winner === winner);
+    const title = own.some(({ isMemory }) => isMemory) ? `${name}, or ${memory}` : name;
+    return {
+      winner,
+      title: `${title}: ${own.length} of ${cases.length} cases`,
+      charts: own.map(({ chart }) => chart),
+    };
+  });
+  const sizes = Object.entries(file.sizes ?? {}).map(([library, bytes]) => ({
+    library,
+    value: bytes,
+    total: bytes,
+    text: `${WHOLE.format(bytes)} bytes`,
+  }));
   return {
-    groups: GROUPS.map(({ winner, name, memory }) => {
-      const own = cases.filter((one) => one.winner === winner);
-      return {
-        name: own.some(({ isMemory }) => isMemory) ? `${name}, or ${memory}` : name,
-        cases: own.map(({ chart }) => chart),
-      };
-    }).filter((group) => group.cases.length > 0),
-    /** The number of all cases. */
-    count: cases.length,
-    sizes:
-      file.sizes &&
-      chartOf(
-        'Components and library, minified, with gzip',
-        Object.entries(file.sizes).map(([library, bytes]) => ({
-          library,
-          value: bytes,
-          total: bytes,
-          text: `${WHOLE.format(bytes)} bytes`,
-        })),
-      ),
+    sections: [
+      ...groups.filter(({ charts }) => charts.length > 0),
+      ...(sizes.length > 0 ? [{ title: 'Size of the code', charts: [chartOf(SIZE, sizes)] }] : []),
+    ],
     facts: factsOf(file),
     commit: file.commit,
   };

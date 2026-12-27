@@ -29,7 +29,7 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
-- Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/` or `examples/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/` or `benchmarks/results/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
 - Run `pnpm test:bench` after a change to `benchmarks/enhancers/`. It needs an installed Chrome.
 - Start the site with `pnpm --filter swarupa-docs dev`.
 - Preview the built site with `pnpm preview:docs`. It builds the library and the site first, then runs the Worker on this computer, at `http://localhost:4521`. It needs no Cloudflare account.

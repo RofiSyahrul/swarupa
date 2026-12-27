@@ -30,9 +30,9 @@ const caseOf = (name: string, [plain, lit, swarupa]: [number, number][]) => ({
 });
 
 const groupsOf = (cases: ReturnType<typeof caseOf>[]) =>
-  readResults({ ...enhancers, cases }).groups.map(({ name, cases }) => [
-    name,
-    cases.map((one) => one.name),
+  readResults({ ...enhancers, cases }).sections.map(({ title, charts }) => [
+    title,
+    charts.map((chart) => chart.name),
   ]);
 
 test('the cases that Swarupa loses come first, and a loss is each lower median', () => {
@@ -64,9 +64,9 @@ test('the cases that Swarupa loses come first, and a loss is each lower median',
     ]),
   ]);
   assert.deepEqual(groups, [
-    ['Another library is faster', ['by 1%', 'only with layout']],
-    ['Only plain JavaScript is faster', ['plain']],
-    ['Swarupa is the fastest', ['win', 'equal']],
+    ['Another library is faster: 2 of 5 cases', ['by 1%', 'only with layout']],
+    ['Only plain JavaScript is faster: 1 of 5 cases', ['plain']],
+    ['Swarupa is the fastest: 2 of 5 cases', ['win', 'equal']],
   ]);
 });
 
@@ -80,8 +80,8 @@ test('the fastest library is first, and its bar is a part of the longest one', (
         [2, 3],
       ]),
     ],
-  }).groups;
-  assert.deepEqual(group?.cases[0]?.bars, [
+  }).sections;
+  assert.deepEqual(group?.charts[0]?.bars, [
     {
       name: 'Plain JavaScript',
       isSwarupa: false,
@@ -109,6 +109,23 @@ test('the fastest library is first, and its bar is a part of the longest one', (
   ]);
 });
 
+test('the sequence follows the full bars, so a library that wins only with layout is above', () => {
+  const [group] = readResults({
+    ...enhancers,
+    cases: [
+      caseOf('a', [
+        [1, 2],
+        [3, 4],
+        [2, 5],
+      ]),
+    ],
+  }).sections;
+  assert.deepEqual(
+    group?.charts[0]?.bars.map(({ name }) => name),
+    ['Plain JavaScript', 'Lit', 'Swarupa'],
+  );
+});
+
 test('memory is in KB, and the size of the code is in bytes', () => {
   const results = readResults({
     ...enhancers,
@@ -119,12 +136,15 @@ test('memory is in KB, and the size of the code is in bytes', () => {
   });
   const textsOf = (bars: { name: string; text: string }[] = []) =>
     bars.map(({ name, text }) => [name, text]);
-  assert.equal(results.groups[0]?.name, 'Swarupa is the fastest, or needs the least memory');
-  assert.deepEqual(textsOf(results.groups[0]?.cases[0]?.bars), [
+  assert.equal(
+    results.sections[0]?.title,
+    'Swarupa is the fastest, or needs the least memory: 1 of 1 cases',
+  );
+  assert.deepEqual(textsOf(results.sections[0]?.charts[0]?.bars), [
     ['Swarupa', '1,100 KB'],
     ['Lit', '2,200 KB'],
   ]);
-  assert.deepEqual(textsOf(results.sizes?.bars), [
+  assert.deepEqual(textsOf(results.sections[1]?.charts[0]?.bars), [
     ['Swarupa', '3,038 bytes'],
     ['Lit', '8,837 bytes'],
   ]);
@@ -143,9 +163,9 @@ test('a signal case shows both levels of a time', () => {
     swarupa: { ms: 0.3184, levels: [0.3011, 0.3602] },
     'alien-signals': { ms: 0.3222 },
   };
-  const [group] = readResults({ ...signals, cases: [{ name: 'a', engines }] }).groups;
+  const [group] = readResults({ ...signals, cases: [{ name: 'a', engines }] }).sections;
   assert.deepEqual(
-    group?.cases[0]?.bars.map(({ name, text, detail }) => [name, text, detail]),
+    group?.charts[0]?.bars.map(({ name, text, detail }) => [name, text, detail]),
     [
       ['Swarupa', '0.318 ms', '0.301 or 0.360'],
       ['alien-signals', '0.322 ms', undefined],

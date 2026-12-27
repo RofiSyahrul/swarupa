@@ -35,6 +35,7 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
    *Done when:* each benchmark has a new file that agrees with step 3, except for the mark `level`, no program disturbed its run, and all files have the same `commit`.
 6. **Read [the benchmark page](../../../docs/site/more/benchmarks.md) and [the comparison](../../../docs/site/more/comparison.md)** with the new results. Their text must still be true. Correct it in the same pull request.
    The site reads the numbers from the files, so type no number into the text. `pnpm check` fails if a lost case has no reason, or if a case with a reason is not lost. It cannot check if a reason is still correct, or a sentence such as "it needs the least memory".
+   Then run `pnpm test:browser`, because the build of the site also reads the files.
 7. **Open a pull request** with the new files and the explanations. Then report the cases that became faster or slower.
 
 ## A disturbed run
