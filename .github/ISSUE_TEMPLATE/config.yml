@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/RofiSyahrul/swarupa/security/advisories/new
+    about: Report it in this private form, not in an issue.
+  - name: Documentation
+    url: https://swarupa.sr0f.workers.dev
+    about: The guide and the API can have the answer.

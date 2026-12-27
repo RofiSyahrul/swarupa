@@ -1,0 +1,27 @@
+name: Idea
+description: A new feature or an improvement, also for the documentation.
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [limits](https://swarupa.sr0f.workers.dev/more/limits) name the features that will not come. The library must stay under 5 KB, so each new function needs a strong reason.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has the problem, and what happens now?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: What can a user do after this work? A code sample helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: How do you solve the problem today?
