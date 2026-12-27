@@ -147,7 +147,8 @@ for (const workshop of ['bread', 'basket']) {
     await page.evaluate(() =>
       document.querySelector<HTMLFormElement>('booking-form form')?.submit(),
     );
-    await expect(page).toHaveURL(RESULT);
+    // The address changes before the browser has the full page. This call also waits for `load`.
+    await page.waitForURL(RESULT);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       for (const viewport of [{ width: 320, height: 640 }, PHONE, DESKTOP]) {
