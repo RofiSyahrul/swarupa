@@ -41,10 +41,6 @@ const classes = ['button', { main: isMain }, className];
     background: var(--color-tint);
   }
 
-  .button:active {
-    transform: translateY(1px);
-  }
-
   .main {
     background: var(--color-accent);
     color: var(--color-on-accent);
@@ -53,11 +49,5 @@ const classes = ['button', { main: isMain }, className];
   .main:hover {
     border-color: var(--color-accent-strong);
     background: var(--color-accent-strong);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .button:active {
-      transform: none;
-    }
   }
 </style>

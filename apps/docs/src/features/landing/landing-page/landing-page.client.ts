@@ -1,6 +1,5 @@
 import { define, on, onCleanup, onVisible } from 'swarupa';
 
-const RISE = [{ opacity: 0, transform: 'translateY(28px)' }, {}];
 const TIMING = {
   duration: 640,
   easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
@@ -9,7 +8,10 @@ const TIMING = {
 /** The time in milliseconds between two parts that come at the same moment. */
 const STEP = 60;
 
-/* Each part below the first screen rises one time, when the reader scrolls to it. */
+/*
+ * Each part below the first screen appears one time, when the reader scrolls to it. It does not move:
+ * a link that moves between the press and the release of the mouse button gets no `click`.
+ */
 define('landing-page', ({ queryAll }) => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const parts = queryAll('[data-reveal]');
@@ -31,7 +33,7 @@ define('landing-page', ({ queryAll }) => {
       if (!hidden) return;
       waiting.delete(part);
       hidden.cancel();
-      part.animate(RISE, { ...TIMING, delay: STEP * together });
+      part.animate({ opacity: [0, 1] }, { ...TIMING, delay: STEP * together });
       together += 1;
       queueMicrotask(() => {
         together = 0;
