@@ -1,4 +1,5 @@
 import type { DocPage } from '#lib/doc-pages.ts';
+import { ownPageOf } from '#lib/own-pages.ts';
 import { sectionOf } from '#lib/sections.shared.ts';
 
 /** The Markdown plugins leave one of these elements where a component must be. */
@@ -49,12 +50,15 @@ export function neighborsOf<Page extends Pick<DocPage, 'path'>>(pages: Page[], c
   return { previous: section[index - 1], next: section[index + 1] };
 }
 
-/** The addresses of the CSS for the examples on a page. A key of `sheets` is the path of a file. */
+/** The addresses of the CSS for the examples that run on a page. A key of `sheets` is the path of a file. */
 export const stylesOf = (parts: PagePart[], sheets: Record<string, string>) =>
   Object.entries(sheets)
     .filter(([path]) =>
       parts.some(
-        (part) => 'name' in part && path.endsWith(`/examples/${part.name}/${part.name}.css`),
+        (part) =>
+          'name' in part &&
+          !ownPageOf(part.name) &&
+          path.endsWith(`/examples/${part.name}/${part.name}.css`),
       ),
     )
     .map(([, address]) => address);

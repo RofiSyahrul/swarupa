@@ -1,0 +1,15 @@
+---
+import { isMessage, MESSAGE_FORM } from '#features/examples/message-answer.ts';
+import MessageResultPage from '#features/examples/message-result-page.astro';
+
+export const prerender = false;
+
+/** Undefined for a request without a form, for example when a reader opens the address. */
+const form = await Astro.request.formData().catch(() => undefined);
+if (!form) return Astro.redirect(MESSAGE_FORM);
+
+const isAccepted = isMessage(form);
+Astro.response.status = isAccepted ? 200 : 422;
+---
+
+<MessageResultPage isAccepted={isAccepted} />

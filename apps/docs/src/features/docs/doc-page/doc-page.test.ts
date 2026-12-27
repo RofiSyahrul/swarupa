@@ -43,6 +43,11 @@ test('the results of a benchmark are a part of their own', () => {
   ]);
 });
 
+test('a page does not get the CSS of an example that runs on its own page', () => {
+  const sheets = { '../../examples/page-header/page-header.css': '/_astro/page-header.css' };
+  assert.deepEqual(stylesOf([{ name: 'page-header', title: 'Page header' }], sheets), []);
+});
+
 test('a page gets the CSS of its own examples only', () => {
   const sheets = {
     '../../examples/save-button/save-button.css': '/_astro/save-button.a1.css',

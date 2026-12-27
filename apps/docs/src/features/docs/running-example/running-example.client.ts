@@ -3,11 +3,11 @@ import { bindTabs } from '#lib/tabs.browser.ts';
 
 /**
  * The build makes one file for each script, so a page loads only the scripts of its examples. The
- * examples of the landing page and of the demos do not run here.
+ * examples of the landing page and of the demos, and the ones with their own page, do not run here.
  */
 const scripts = import.meta.glob([
   '@examples/*/*.ts',
-  '!@examples/{city-filter,planet-table,task-board,booking-form}/*',
+  '!@examples/{city-filter,planet-table,task-board,booking-form,page-header}/*',
 ]);
 
 define('running-example', ({ host, get, queryAll }) => {

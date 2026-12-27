@@ -39,23 +39,12 @@ The effect starts a timer, and the cleanup stops it. Click "Pause" to see it.
 
 ## Limits
 
-- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them. This cleanup stops a request with an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController):
+- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them. This example stops its request with an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController):
 
-```ts
-import { define, on, onCleanup } from 'swarupa';
+[User search](../../../../examples/user-search/)
 
-define('user-search', ({ get }) => {
-  let request: AbortController | undefined;
-  onCleanup(() => request?.abort());
-  on(get('button'), 'click', async () => {
-    request?.abort();
-    request = new AbortController();
-    const { signal } = request;
-    try {
-      await fetch('/users', { signal });
-    } catch (error) {
-      if (!signal.aborted) throw error;
-    }
-  });
-});
-```
+- The setup calls `onCleanup()` one time. The function stops the last request when the component leaves the page.
+- Each change of the input stops the old request, and starts a new one. An old answer thus never replaces a newer one.
+- A stopped [`fetch()`](https://developer.mozilla.org/docs/Web/API/Window/fetch) throws an error. If [`aborted`](https://developer.mozilla.org/docs/Web/API/AbortSignal/aborted) is true, a new search stopped the request. If not, the search failed.
+
+The server of this site answers after one second, with at most 10 users. Type fast, and the number of stopped requests goes up. To use the folder in another project, write a server for the address in `data-url`.

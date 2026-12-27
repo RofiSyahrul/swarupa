@@ -73,58 +73,11 @@ To filter or sort only the view, do it in the second argument: `() => tasks.valu
 
 ## An input in a row
 
-`task` is read-only, so [`bindInput()`](../api/page/bind-input.md) cannot write it. Give `bindInput()` an object with a getter and a setter. The setter changes the array:
+The item of a row is read-only, so [`bindInput()`](../api/page/bind-input.md) cannot write it. Give `bindInput()` an object with a getter and a setter. The setter changes the array:
 
-```html
-<number-list>
-  <ul>
-    <template>
-      <li><input type="number" aria-label="Number" /></li>
-    </template>
-    <li data-key="a"><input type="number" aria-label="Number" value="4" /></li>
-    <li data-key="b"><input type="number" aria-label="Number" value="6" /></li>
-  </ul>
-  <p>Sum: <output>10</output></p>
-</number-list>
-```
+[Number list](../../../examples/number-list/)
 
-```ts
-import { bindInput, bindText, computed, define, each, signal } from 'swarupa';
-
-define('number-list', ({ get, queryAll }) => {
-  const inputs = queryAll('li input');
-  const numbers = signal(
-    queryAll('li').map((row, index) => ({
-      id: row.dataset.key ?? '',
-      amount: inputs[index]?.valueAsNumber ?? 0,
-    })),
-  );
-
-  each(
-    get('ul'),
-    () => numbers.value,
-    (item) => item.id,
-    ({ get }, item) => {
-      bindInput(get('input'), 'valueAsNumber', {
-        get value() {
-          return item.value.amount;
-        },
-        set value(amount) {
-          const { id } = item.value;
-          numbers.value = numbers.value.map((other) =>
-            other.id === id ? { ...other, amount } : other,
-          );
-        },
-      });
-    },
-  );
-
-  const sum = computed(() =>
-    numbers.value.reduce((total, { amount }) => total + (amount || 0), 0),
-  );
-  bindText(get('output'), () => sum.value);
-});
-```
+The array starts from the values of the inputs. The sum is a [computed value](../api/signals/computed.md) of the array, so it follows each row. An empty input gives `NaN`, and `amount || 0` counts it as zero.
 
 The input in the template needs no value, because the signal wins at the start.
 

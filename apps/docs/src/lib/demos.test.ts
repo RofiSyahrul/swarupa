@@ -3,6 +3,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DEMOS } from './demos.ts';
+import { OWN_PAGES } from './own-pages.ts';
 
 const root = join(import.meta.dirname, '../../../..');
 
@@ -18,12 +19,12 @@ test('each function of a demo has an API page', () => {
   }
 });
 
-test('the documentation pages do not load the scripts of the demos', () => {
+test('the documentation pages do not load the scripts of the demos and of the own pages', () => {
   const script = 'apps/docs/src/features/docs/running-example/running-example.client.ts';
   const [, names = ''] =
     /'!@examples\/\{(.+)\}\/\*'/.exec(readFileSync(join(root, script), 'utf8')) ?? [];
   assert.deepEqual(
     names.split(',').sort(),
-    ['city-filter', ...DEMOS.map(({ example }) => example)].sort(),
+    ['city-filter', ...[...DEMOS, ...OWN_PAGES].map(({ example }) => example)].sort(),
   );
 });

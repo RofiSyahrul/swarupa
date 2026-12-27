@@ -28,30 +28,15 @@ Do not use [`bindAttr()`](../api/page/bind-attr.md) with `value` or `checked` of
 
 Let the form work without the script: give it an `action`, a `method` and a `name` for each input. Then improve it:
 
-```ts
-import { bindAttr, bindText, define, on, signal } from 'swarupa';
+[Contact form](../../../examples/contact-form/)
 
-define('contact-form', ({ get }) => {
-  const form = get('form');
-  const message = signal('');
-  const isSending = signal(false);
-  bindText(get('output'), () => message.value);
-  bindAttr(get('button'), 'disabled', () => isSending.value);
+- `preventDefault()` stops the browser from sending the form itself. The page thus stays open.
+- `form.action` is the address from the HTML. The form thus sends its data to one place, with and without the script.
+- [`response.ok`](https://developer.mozilla.org/docs/Web/API/Response/ok) is false if the server refuses the message. Write only spaces in the message to see this.
+- `catch` is for a request without an answer, for example without a connection.
+- `finally` permits the next try in each case. While the form sends, its button is disabled.
 
-  on(form, 'submit', async (event) => {
-    event.preventDefault();
-    isSending.value = true;
-    try {
-      const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-      message.value = response.ok ? 'Sent.' : 'The server refused the message.';
-    } catch {
-      message.value = 'There is no connection. Try again.';
-    } finally {
-      isSending.value = false;
-    }
-  });
-});
-```
+The example sends a real request. The server of this site checks the message, answers, and stores nothing. To use the folder in another project, write a server for the address in `action`.
 
 [`FormData`](https://developer.mozilla.org/docs/Web/API/FormData) sends the form as `multipart/form-data`. For the same format without the script, write [`enctype="multipart/form-data"`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/form) in the HTML.
 
@@ -61,22 +46,11 @@ You do not need a signal for each input. `FormData` reads the values of the form
 
 Use the [checks of the browser](https://developer.mozilla.org/docs/Web/HTML/Guides/Constraint_validation) first: `required`, `type="email"`, `min` and `pattern`. They also work without a script. For your own rule, use [`setCustomValidity()`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/setCustomValidity):
 
-```ts
-import { bindInput, define, effect, signal } from 'swarupa';
+[Password fields](../../../examples/password-fields/)
 
-define('password-fields', ({ get }) => {
-  const first = get('input.first');
-  const second = get('input.second');
-  const password = signal(first.value);
-  const repeated = signal(second.value);
-  bindInput(first, 'value', password);
-  bindInput(second, 'value', repeated);
-  effect(() => {
-    const isSame = password.value === repeated.value;
-    second.setCustomValidity(isSame ? '' : 'The two passwords are different.');
-  });
-});
-```
+The effect runs at the start, and again each time the error changes. A text in `setCustomValidity()` makes the input incorrect. The browser shows this text when the user sends the form. The empty text `''` makes it correct again. The page also shows the text at once, because a user can see it before they send the form.
+
+The inputs of this example have no `name`, so the form sends no password. In your form, use `method="post"`. A form without a method writes its values into the address.
 
 The demo [Form with validation](../../../examples/booking-form/) shows each error next to its field. The browser and the server use the same rules.
 
@@ -84,18 +58,9 @@ The demo [Form with validation](../../../examples/booking-form/) shows each erro
 
 `bindInput()` does not support a group of radio buttons or checkboxes, or a `<select multiple>`. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:
 
-```ts
-import { define, on, signal } from 'swarupa';
+[Size form](../../../examples/size-form/)
 
-define('size-form', ({ get }) => {
-  const form = get('form');
-  const readSize = () => String(new FormData(form).get('size') ?? '');
-  const size = signal(readSize());
-  on(form, 'change', () => {
-    size.value = readSize();
-  });
-});
-```
+The event `change` goes up from each radio button to the form. One listener is thus sufficient. `readSize()` also gives the first value of the signal, from the button that the server selected.
 
 For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.
 

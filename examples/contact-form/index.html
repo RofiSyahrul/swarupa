@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="./contact-form.css" />
+<script type="module" src="./contact-form.ts"></script>
+
+<contact-form>
+  <form action="/examples/contact-form/result" method="post" enctype="multipart/form-data">
+    <label>
+      Email
+      <input name="email" type="email" required maxlength="100" autocomplete="email" />
+    </label>
+    <label>
+      Message
+      <textarea name="message" required maxlength="500" rows="3"></textarea>
+    </label>
+    <button type="submit">Send</button>
+  </form>
+  <p><output></output></p>
+</contact-form>

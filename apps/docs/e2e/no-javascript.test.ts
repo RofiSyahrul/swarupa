@@ -1,4 +1,4 @@
-import { DESKTOP, expect, PAGES, PHONE, test } from './site.ts';
+import { DESKTOP, expect, OWN_PAGES, PAGES, PHONE, test } from './site.ts';
 
 test.use({ javaScriptEnabled: false });
 
@@ -12,6 +12,7 @@ for (const viewport of [PHONE, DESKTOP]) {
       }) => {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        if (OWN_PAGES.includes(path)) return;
         const menu = page.getByRole('navigation', { name: 'Main' });
         await expect(menu.getByRole('link', { name: 'Guide' })).toBeVisible();
         for (const name of ['Search', 'Toggle theme', 'Menu']) {

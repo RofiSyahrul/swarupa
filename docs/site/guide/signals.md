@@ -24,19 +24,11 @@ A plain function is sufficient for a short calculation: `() => count.value * 2`.
 
 [`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page: a timer, [`localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage) or a request.
 
-```ts
-import { bindInput, define, effect, signal } from 'swarupa';
+[Draft field](../../../examples/draft-field/)
 
-define('draft-field', ({ get }) => {
-  const input = get('textarea');
-  // The draft of the last visit, or the text of the server
-  const text = signal(localStorage.getItem('draft') ?? input.value);
-  bindInput(input, 'value', text);
-  effect(() => {
-    localStorage.setItem('draft', text.value);
-  });
-});
-```
+Change the text. Then load the page again. The signal starts from the draft of the last visit, or from the text of the server if there is no draft. The effect runs after each change, and saves a text that is not the one of the server. [`defaultValue`](https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/defaultValue) has the text of the server.
+
+A browser can block `localStorage`, and each use of it then throws an error. The two functions at the top catch this error, so the input always works.
 
 | Need | Use |
 |---|---|

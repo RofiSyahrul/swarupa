@@ -1,0 +1,14 @@
+---
+import 'swarupa-examples/page-header/page-header.css';
+import html from 'swarupa-examples/page-header/index.html?raw';
+import { markupOf } from '#lib/examples.ts';
+import OwnPage from '../../features/examples/own-page.astro';
+---
+
+<OwnPage example="page-header">
+  <Fragment set:html={markupOf(html)} />
+</OwnPage>
+
+<script>
+  import 'swarupa-examples/page-header/page-header.ts';
+</script>

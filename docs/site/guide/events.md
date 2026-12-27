@@ -11,16 +11,9 @@ A component listens to events with two functions. Both remove their listener whe
 
 ## Listen to one element
 
-```ts
-import { define, on } from 'swarupa';
+[Close box](../../../examples/close-box/)
 
-define('close-box', ({ host, get }) => {
-  on(get('button.close'), 'click', () => host.remove());
-  on(document, 'keydown', (event) => {
-    if (event.key === 'Escape') host.remove();
-  });
-});
-```
+The button and the Escape key remove the box. The listener on the `document` gets each key on the page, and it goes away with the box. To see the box again, load the page again.
 
 The target can also be the `document`, the `window` or a media query from [`matchMedia()`](https://developer.mozilla.org/docs/Web/API/Window/matchMedia). TypeScript knows that `keydown` gives a [`KeyboardEvent`](https://developer.mozilla.org/docs/Web/API/KeyboardEvent).
 
@@ -41,23 +34,13 @@ The target can also be the `document`, the `window` or a media query from [`matc
 
 A component can tell other code that something happened. Use a [normal event of the browser](https://developer.mozilla.org/docs/Web/API/CustomEvent):
 
-```ts
-import { define, on } from 'swarupa';
+[Color page](../../../examples/color-page/)
 
-define('color-field', ({ host, get }) => {
-  on(get('button'), 'click', () => {
-    host.dispatchEvent(new CustomEvent('color-select', { bubbles: true, detail: 'red' }));
-  });
-});
+- `<color-field>` sends the name of the color in `detail`. It does not know who listens.
+- `<color-page>` listens on its own element, and shows the color.
+- `CustomEvent` is not a type that `on()` knows from the name of the event. The check with `instanceof` tells TypeScript that the event has a `detail`.
 
-define('color-page', ({ host }) => {
-  on(host, 'color-select', (event) => {
-    if (event instanceof CustomEvent) console.log(event.detail);
-  });
-});
-```
-
-With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/Event), each parent gets the event.
+With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/Event), each parent gets the event. Without it, only `<color-field>` itself gets it.
 
 ## Change the page after an event
 

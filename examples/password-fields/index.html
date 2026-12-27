@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="./password-fields.css" />
+<script type="module" src="./password-fields.ts"></script>
+
+<password-fields>
+  <form>
+    <label>
+      New password
+      <input class="first" type="password" required autocomplete="new-password" />
+    </label>
+    <label>
+      Repeat the password
+      <input class="second" type="password" required autocomplete="new-password" />
+    </label>
+    <button type="submit">Check</button>
+  </form>
+  <p><output></output></p>
+</password-fields>

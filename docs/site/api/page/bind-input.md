@@ -32,22 +32,9 @@ Start the signal from the value of the server. The text of the user then stays.
 
 `signal` can be an object with a getter and a setter. This one changes the text to capital letters:
 
-```ts
-import { bindInput, define, signal } from 'swarupa';
+[Code field](../../../../examples/code-field/)
 
-define('code-field', ({ get }) => {
-  const input = get('input');
-  const code = signal(input.value.toUpperCase());
-  bindInput(input, 'value', {
-    get value() {
-      return code.value;
-    },
-    set value(text) {
-      code.value = text.toUpperCase();
-    },
-  });
-});
-```
+The setter gets the text of the user, and `code` gets the capital letters at once. The setter runs only for changes of the user. The first value thus needs its own `toUpperCase()`.
 
 The input shows the changed value at the event `change`: when the user leaves the input or presses Enter. The cursor thus stays in its place while the user types.
 

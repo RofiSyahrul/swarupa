@@ -1,0 +1,34 @@
+---
+import { OWN_PAGES_INDEX, ownPageOf } from '#lib/own-pages.ts';
+import PageShell from '#shell/page-shell/page-shell.astro';
+
+/** The page of one example. The example is in the slot, and it has the full window. */
+interface Props {
+  example: string;
+}
+
+const { example } = Astro.props;
+const page = ownPageOf(example);
+if (!page) throw new Error(`${example} is not in own-pages.ts`);
+const { title, description, path, docs } = page;
+---
+
+<PageShell title={title} description={description} path={path} isHidden isBare>
+  <nav aria-label="Swarupa">
+    <a href={docs.path}>Back to {docs.title}</a>
+    <a href={OWN_PAGES_INDEX.path}>{OWN_PAGES_INDEX.title}</a>
+  </nav>
+  <slot />
+</PageShell>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+    padding-inline: var(--space-md);
+    background: var(--color-tint);
+    font-size: var(--text-sm);
+    line-height: var(--target);
+  }
+</style>

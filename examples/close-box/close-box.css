@@ -1,0 +1,13 @@
+close-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border: 1px solid;
+}
+
+close-box p {
+  margin: 0;
+}
