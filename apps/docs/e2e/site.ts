@@ -64,8 +64,7 @@ const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
 const isNotFoundPage = (url: string) => new URL(url).pathname === '/404';
 
 export const test = base.extend<{ errors: string[] }>({
-  // During the transition between two pages, a click does not reach a link. Also, a text that fades in
-  // has a weak contrast for a moment. A test of a motion asks for `no-preference`.
+  // A text that fades in has a weak contrast for a moment. A test of a motion asks for `no-preference`.
   reducedMotion: 'reduce',
   // Each test fails if its page has an error, except when the test expects one and empties the list.
   errors: [
