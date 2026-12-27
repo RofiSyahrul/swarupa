@@ -34,7 +34,12 @@ The recorded results are only JSON files, and the limits are on many pages. The 
 14. **Each known limit is one line with a link to the page that explains it.** Each fact keeps one place, as [#18](./20261226-18-guides-and-api-pages.md) says.
 15. **File inputs are a known limit, and not a feature that will not come.** A script can only clear the `value` of a file input, but `bindInput()` writes in both directions. The guide "Forms" gets this reason and runs the example `photo-form`, which uses `on()`. The API page of `bindInput()` gets the reason and a link to the example.
 
-The user approved decisions 4, 9 and 10 with the spec, and all others before it. The user asked for the folder `photo-form` in the review of the pull request.
+### Tables
+
+16. **The header row and the first column of each table in the Markdown stay visible.** CSS keeps the column. The header row needs a small component, because the area that scrolls to the side also catches `position: sticky`. It puts a copy of the row over the real one. The copy is only for the eyes, so a screen reader gets the row one time.
+17. **A first column that is wider than half of the area does not stay.** The others then have too little space, for example on a phone. Without JavaScript, the table only scrolls, because CSS cannot compare these widths.
+
+The user approved decisions 4, 9 and 10 with the spec, and all others before it. The user asked for the folder `photo-form` and for decision 16 in the review of the pull request. Decision 17 is a detail of the agent.
 
 ## Design
 
@@ -61,7 +66,7 @@ apps/docs/src/features/docs/benchmark-results/
 - `llms.txt`, and the medians as Markdown tables → #98
 - The index pages `/guide` and `/api` → #99
 - Groups of radio buttons and checkboxes in `bindInput()` → #26
-- Folders in `examples/` for the older inline examples `number-list` and `size-form` → #102
+- Folders in `examples/` for the older components in the text of the pages → #102
 - New recorded results → not planned
 
 ## Checks
@@ -73,4 +78,5 @@ apps/docs/src/features/docs/benchmark-results/
 | The comparison says when another library is the better choice. | A person reads the page: each of the nine choices of decision 12 has its advice. Open the source of each claim one time. | The page has a section for each of the nine choices. All addresses of other projects answered with 200. A review with the source code found two wrong claims, about petite-vue and about removed listeners. Both are correct now. |
 | The limits page has the supported browsers, the known limits and the features that will not come, with reasons. | A person compares the page with the table in "Design", and with the limits of the API pages. | A new subagent compared the page with the ADRs, the API pages and the source. The nine features are the same as in "Design". It found one limit without a link, and "Getting started" now explains it. |
 | The new pages and the changed links work (decisions 1 to 3 and 15). | `pages.test.ts` and `no-javascript.test.ts` open the pages in three browsers, in both themes, at 320, 390 and 1440 pixels. Browser test of the two links. Run the example for a file input in a browser. | `pnpm test:browser`: 1,665 passed, 3 skipped. "the page links to the comparison, the benchmarks and the limits". `photo-form.test.ts`: "the text follows the selected file, and the button removes the selection". A script that writes the `value` gets an `InvalidStateError`. |
+| The first row and column stay visible (decisions 16 and 17). | `tables.test.ts` in three browsers, at 390 and 1440 pixels: the position below the menus, the columns after a scroll to the side, the end of the table, the focus, and a page without JavaScript. | All tests of `tables.test.ts` pass in the three browsers. The tests of the end of the table and of the focus failed with the first version of the component. |
 | `/benchmark` names both pages (decision 10). | A new subagent gets new results, and its plan includes both pages. | The plan of the subagent removed the old reason, and the sentence about the least memory from the comparison. It also said that no test finds that sentence. |

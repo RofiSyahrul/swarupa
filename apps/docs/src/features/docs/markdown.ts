@@ -149,15 +149,15 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
     },
   },
   {
-    // A wide table scrolls in its own area.
-    name: 'table-area',
+    // `doc-page.astro` puts a `<StickyTable>` there.
+    name: 'tables',
     element: {
       filter: ['table'],
       visit(node, ctx) {
         ctx.wrapNode(node, {
           type: 'element',
-          tagName: 'div',
-          properties: { className: ['table-scroll'], tabIndex: 0 },
+          tagName: 'doc-table',
+          properties: {},
           children: [],
         });
       },

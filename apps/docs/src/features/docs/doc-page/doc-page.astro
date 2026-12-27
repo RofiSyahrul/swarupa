@@ -10,6 +10,7 @@ import BenchmarkResults from '../benchmark-results/benchmark-results.astro';
 import PageMenu from '../page-menu/page-menu.astro';
 import RunningExample from '../running-example/running-example.astro';
 import SectionMenu from '../section-menu/section-menu.astro';
+import StickyTable from '../sticky-table/sticky-table.astro';
 import { neighborsOf, splitPage, stylesOf } from './doc-page.ts';
 
 interface Props {
@@ -39,6 +40,7 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
       {parts.map((part, index) => {
         if ('name' in part) return <RunningExample {...part} />;
         if ('command' in part) return <CommandTabs {...part} id={`command-${index}`} />;
+        if ('table' in part) return <StickyTable html={part.table} />;
         if ('results' in part) return <BenchmarkResults name={part.results} />;
         return <Fragment set:html={part.html} />;
       })}
@@ -150,35 +152,6 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
 
   article > :global(ol p) {
     max-width: 66ch;
-  }
-
-  /*
-   * A table becomes narrow on a phone, and then its area scrolls. With a position, the area also
-   * contains the hidden text of a link. Without it, this text makes the page wider.
-   */
-  article > :global(.table-scroll) {
-    position: relative;
-    margin-top: var(--space-md);
-    overflow-x: auto;
-  }
-
-  article > :global(.table-scroll table) {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  article > :global(.table-scroll :is(th, td)) {
-    min-width: 8rem;
-    padding: var(--space-sm) var(--space-lg) var(--space-sm) 0;
-    border-bottom: 1px solid var(--color-line);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  article > :global(.table-scroll th) {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    font-weight: 600;
   }
 
   /* A note */

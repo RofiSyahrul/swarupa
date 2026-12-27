@@ -107,7 +107,7 @@ test('a command that the site cannot change, or in a sentence, is an error with 
   assert.match(await render('Use `npm` for it.'), /<code>npm<\/code>/);
 });
 
-test('a table is in an area that can scroll, and a keyboard can reach it', async () => {
+test('a table becomes a place of its own', async () => {
   const html = await render('| A | B |\n|---|---|\n| 1 | 2 |');
-  assert.match(html, /^<div class="table-scroll" tabindex="0"><table>[\s\S]*<\/table><\/div>$/);
+  assert.match(html, /^<doc-table><table>[\s\S]*<\/table><\/doc-table>$/);
 });

@@ -6,6 +6,7 @@ const PLACE = new RegExp(
   [
     /<doc-example data-name="(?<name>[^"]+)">(?<title>[\s\S]*?)<\/doc-example>/,
     /<doc-command data-text="(?<command>[^"]+)"><\/doc-command>/,
+    /<doc-table>(?<table>[\s\S]*?)<\/doc-table>/,
     /<doc-results data-file="(?<results>[^"]+)"><\/doc-results>/,
   ]
     .map(({ source }) => source)
@@ -14,21 +15,26 @@ const PLACE = new RegExp(
 );
 
 /**
- * A part of a page: HTML from the Markdown, an example with the HTML of its name, a command, or the
- * name of a file with results.
+ * A part of a page: HTML from the Markdown, an example with the HTML of its name, a command, the HTML
+ * of a table, or the name of a file with results.
  */
 type PagePart =
-  { html: string } | { name: string; title: string } | { command: string } | { results: string };
+  | { html: string }
+  | { name: string; title: string }
+  | { command: string }
+  | { table: string }
+  | { results: string };
 
 /** The parts of a page in their sequence. A part of HTML can end inside an element, such as a list. */
 export function splitPage(html: string): PagePart[] {
   const parts: PagePart[] = [];
   let end = 0;
   for (const { 0: place, groups = {}, index } of html.matchAll(PLACE)) {
-    const { name, title = '', command, results } = groups;
+    const { name, title = '', command, table, results } = groups;
     parts.push({ html: html.slice(end, index) });
     if (name) parts.push({ name, title });
     if (command) parts.push({ command: decodeURIComponent(command) });
+    if (table) parts.push({ table });
     if (results) parts.push({ results });
     end = index + place.length;
   }

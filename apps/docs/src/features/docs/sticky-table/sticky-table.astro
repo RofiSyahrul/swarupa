@@ -1,0 +1,110 @@
+---
+/** A table whose first row and first column stay visible. The table comes from the Markdown. */
+interface Props {
+  html: string;
+}
+---
+
+<sticky-table>
+  <div class="head" aria-hidden="true"></div>
+  <div class="area" tabindex="0" set:html={Astro.props.html} />
+</sticky-table>
+
+<script>
+  import './sticky-table.client.ts';
+</script>
+
+<style>
+  sticky-table {
+    /* The first column and the row above a link that gets the focus. */
+    --head-space: calc(var(--space-2xl) + var(--space-md));
+    --column-space: calc(8rem + var(--space-lg));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-md);
+    isolation: isolate;
+  }
+
+  /* The copy is over the header row, and its cell of the grid ends with the table. */
+  .head,
+  .area {
+    grid-area: 1 / 1;
+  }
+
+  .head {
+    position: sticky;
+    top: var(--menu-top);
+    z-index: 2;
+    align-self: start;
+    overflow: hidden;
+  }
+
+  .head:empty {
+    display: none;
+  }
+
+  /*
+   * A table becomes narrow on a phone, and then its area scrolls. With a position, the area also
+   * contains the hidden text of a link. Without it, this text makes the page wider.
+   */
+  .area {
+    position: relative;
+    overflow-x: auto;
+    scroll-padding-left: var(--column-space);
+  }
+
+  /* Markdown makes the table, so its elements do not have the scope of this file. */
+  sticky-table :global(table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* The script gives each column of the copy its width. */
+  .head :global(table) {
+    width: max-content;
+    table-layout: fixed;
+  }
+
+  sticky-table :global(:is(th, td)) {
+    min-width: 8rem;
+    padding: var(--space-sm) var(--space-lg) var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-paper);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  sticky-table :global(th) {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .keeps-column :global(:is(th, td):first-child) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  /* A border needs one pixel more, and the text of the cell then moves. */
+  .is-scrolled.keeps-column :global(:is(th, td):first-child) {
+    box-shadow: 1px 0 var(--color-line);
+  }
+
+  sticky-table :global(tbody) {
+    --scroll-distance: calc(var(--sticky-height) + var(--head-space));
+  }
+
+  @media print {
+    .head {
+      display: none;
+    }
+
+    .keeps-column :global(:is(th, td):first-child) {
+      position: static;
+      box-shadow: none;
+    }
+  }
+</style>
