@@ -1,6 +1,6 @@
 # A reader can use each component of the documentation
 
-**Status:** planned. **Issue:** #102
+**Status:** implemented. **Issue:** #102
 **ADRs:** [0001](../adr/0001-enhance-server-html.md), [0012](../adr/0012-docs-in-markdown.md)
 
 Eleven components in the text of the documentation were only code, and most had no HTML. Each one becomes an example that the page runs and a browser test uses. One of them needs the full window, so it gets its own page.
@@ -24,10 +24,10 @@ Eleven components in the text of the documentation were only code, and most had 
 ### Other examples
 
 9. **The form of `password-fields` sends nothing, and its inputs have no `name`.** Without the script, the browser would else write a password into the address.
-10. **`draft-field` says if it saved the draft.** With a blocked storage, its input still works.
+10. **`draft-field` says if it saved the draft.** With a blocked storage, its input still works. The text of the server is not a draft. A later text of the server can thus replace it.
 11. **A `define()` in a code block of `docs/site/` is an error in `docs-check`.** A list in the check has the exceptions of the issue. An exception that no page needs is also an error, so the list can only become shorter.
 
-The user approved decisions 1 to 8 and 11, and did not object to 9 and 10. The user asked for the page `/examples` in decision 4. The search and the links in it are details of the agent. The user skipped the approval of this spec.
+The user approved decisions 1 to 8 and 11, and did not object to 9 and 10. The user asked for the page `/examples` in decision 4. The search and the links in it are details of the agent. The part about the text of the server in decision 10 comes from the review of the code. The user skipped the approval of this spec.
 
 ## Design
 
@@ -48,18 +48,21 @@ The base styles of the site get a rule for `<textarea>`, and a radio button no l
 - A page that lists all examples → not planned
 - Radio buttons in `bindInput()` → #26
 - An editor for the code of an example → #25
+- A test of the landing page that can fail in WebKit → #105
 
 ## Checks
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Each component in the table of the issue is a folder in `examples/`, with its HTML. Its page runs it, and has no copy of its code. | `docs-check` requires the files, the page and the test of each folder. Its new rule finds a copy. | |
-| A browser test uses each example as a user does, and checks the result that the reader sees. | `apps/docs/e2e/examples/<name>.test.ts` for the 11 examples, in three browsers. | |
-| Each example shows a result on the page. | The same tests read visible texts and states. Look at the screenshots. | |
-| `contact-form` and `user-search` send real requests to the Worker. It stores nothing, and their code has no fake request. | Their browser tests wait for the answer of the built Worker, without a mock. Read the code of the two addresses. | |
-| A new search stops the old request, and the reader can see that. | Browser test: type two times. The browser reports the stopped request, and the text shows the number. | |
-| `page-header` runs on `/examples/page-header`, with enough text to scroll. The documentation page has its code and a link. | Browser test: open the link, scroll, and change the width of the window. | |
-| The own page has a link back, and `noindex`. | `own-pages.test.ts` in `apps/docs/e2e/`. | |
-| The text around each example explains its important lines. | A new agent reads each section and its example, and names each important line without an explanation. | |
-| No other page has a full component in its text. | Unit tests of the rule in `docs-check`, and `pnpm check`. | |
-| `/examples` lists the examples with their own page (decision 4). | Browser test: the list, the links in both directions, and the search. | |
+| Each component in the table of the issue is a folder in `examples/`, with its HTML. Its page runs it, and has no copy of its code. | `docs-check` requires the files, the page and the test of each folder. Its new rule finds a copy. | `docs-check`: "117 Markdown files are correct", with the 11 new folders. Before the change, its new rule reported the 13 components of these 11 examples. |
+| A browser test uses each example as a user does, and checks the result that the reader sees. | `apps/docs/e2e/examples/<name>.test.ts` for the 11 examples, in three browsers. | The 11 files in `apps/docs/e2e/examples/` pass in Chromium, Firefox and WebKit. With a defect in the code, the tests of `user-search`, `page-header` and `color-page` failed. |
+| Each example shows a result on the page. | The same tests read visible texts and states. Look at the screenshots. | `color-page.test.ts`: "the page shows the color that the field sent". The screenshots of the 11 results at 390 and 1,440 pixels, in light and dark, are correct. |
+| `contact-form` and `user-search` send real requests to the Worker. It stores nothing, and their code has no fake request. | Their browser tests wait for the answer of the built Worker, without a mock. Read the code of the two addresses. | `contact-form.test.ts`: "the server accepts a message, and the page stays open" gets the status 200 from the built Worker. `user-search.test.ts`: "the server finds the users, and nothing stops a single search". The code of the two addresses writes nothing. |
+| A new search stops the old request, and the reader can see that. | Browser test: type two times. The browser reports the stopped request, and the text shows the number. | `user-search.test.ts`: "a new search stops the old request, and the page counts it". The browser reports the request `?name=a` as failed. Without `abort()`, the test failed. |
+| `page-header` runs on `/examples/page-header`, with enough text to scroll. The documentation page has its code and a link. | Browser test: open the link, scroll, and change the width of the window. | `page-header.test.ts` has the scroll at three sizes and the change of the width. "The size changes one time near the limit" failed without the margin. |
+| The own page has a link back, and `noindex`. | `own-pages.test.ts` in `apps/docs/e2e/`. | `own-pages.test.ts`: "the own page has a link back and "noindex", and not the header of the site". |
+| The text around each example explains its important lines. | A new agent reads each section and its example, and names each important line without an explanation. | A new agent found five important lines without an explanation, and two false sentences. The text or a comment now has them. |
+| No other page has a full component in its text. | Unit tests of the rule in `docs-check`, and `pnpm check`. | `components.test.ts` has five tests of the rule, and `pnpm check` runs it on all pages. |
+| `/examples` lists the examples with their own page (decision 4). | Browser test: the list, the links in both directions, and the search. | `own-pages.test.ts`: "/examples lists only the examples with their own page" and "the search finds the list, and not the own page". |
+
+The full run in the three browsers had 1,925 passed, 3 skipped and 4 failed. Three were one mistake in a new test. After the correction, this file passed 96 of 96 times. The fourth is #105, which fails on `main` too.

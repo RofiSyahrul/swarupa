@@ -56,11 +56,12 @@ test('the page says when the search does not work', async ({ page, errors }) => 
   // The names of the search before it are not the result of this one.
   await expect(example.getByRole('listitem')).toHaveCount(0);
   await page.unroute(`**${ADDRESS}*`);
+  await field.fill('ada');
+  await expect(status).toHaveText('Users: 1');
   await page.route(`**${ADDRESS}*`, (route) =>
     route.fulfill({ status: 500, json: { error: 'a' } }),
   );
   await field.fill('an');
-  await expect(status).toHaveText('Searching …');
   await expect(status).toHaveText(failed);
   errors.length = 0;
 });
