@@ -1,5 +1,6 @@
 /**
- * Check the specs, the ADRs, the API pages, the examples and the links in all Markdown files.
+ * Check the specs, the ADRs, the API pages, the examples, the components and the links in all Markdown
+ * files.
  * Usage: node scripts/docs-check/main.ts
  */
 import { execFileSync } from 'node:child_process';
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEMOS } from 'swarupa-docs/demos';
 import { checkApiPages } from './api-pages.ts';
+import { checkComponents, TEXT_COMPONENTS } from './components.ts';
 import { checkExamples } from './examples.ts';
 import { checkDocs } from './rules.ts';
 
@@ -39,6 +41,7 @@ const problems = [
     DEMOS.map(({ example }) => example),
   )),
   ...(await checkApiPages(docs, functions)),
+  ...checkComponents(docs, TEXT_COMPONENTS),
 ];
 
 for (const { file, message } of problems) console.error(`${file}: ${message}`);
