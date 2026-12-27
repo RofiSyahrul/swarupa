@@ -10,7 +10,7 @@
 1. **`/guide` and `/api` are static Astro pages that make their lists from the Markdown.** A list in Markdown needs a change by hand for each new page. This issue corrects the sentence about Astro pages in ADR 0012. Its decision stays the same: the text of the documentation is plain Markdown.
 2. **An index page has no left menu and no "On this page".** It looks like `/demos`: a title, a sentence, then a heading and a list for each group. The left menu would show the same links again.
 3. **The titles are "Guide" and "API", as in the header.** The groups have the names and the sequence of the left menu.
-4. **The search finds an index page by its title, its description and the names of its groups.** It does not use the text of the list. Else a search for one function also shows the index page.
+4. **The search finds an index page by its title, its description and the names of its groups.** It does not use the text of the list. Else the index page is a result for the name of each function.
 5. **The redirects come from the list of the sections in the code.** A new group then gets its redirect without more work. The status is 301, the default of Astro.
 6. **The first page of a section has no link to the index page before it.** The header has this link.
 

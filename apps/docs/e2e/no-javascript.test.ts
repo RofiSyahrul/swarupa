@@ -27,7 +27,9 @@ for (const viewport of [PHONE, DESKTOP]) {
         .getByRole('link', { name: 'Guide' });
       await expect(link).toHaveAttribute('aria-current', 'true');
       const menu = page.getByRole('navigation', { name: 'Section' });
-      await expect(menu.getByRole('link', { name: 'Getting started' })).toBeVisible();
+      const open = menu.getByRole('link', { name: 'Getting started' });
+      await expect(open).toBeVisible();
+      await expect(open).toHaveAttribute('aria-current', 'page');
     });
 
     test('the form of the example filters the cities on the server', async ({ page }) => {

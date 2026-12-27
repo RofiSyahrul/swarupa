@@ -33,7 +33,7 @@ export const REDIRECTS = Object.fromEntries(
   ),
 );
 
-/** The index pages in the form that the search reads. A search for a function finds only its own page. */
+/** The index pages in the form that the search reads. The text of the list is not in it. */
 export const SECTION_PAGES_FOR_SEARCH = SECTION_PAGES.map((page) => ({
   ...page,
   headings: foldersOf(page.path).map((folder) => groupOf(folder).name),
