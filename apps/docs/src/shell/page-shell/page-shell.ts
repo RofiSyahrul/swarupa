@@ -5,6 +5,8 @@ export interface PageInfo {
   path: string;
   /** The text of the social image, if it is not the title. */
   headline?: string;
+  /** A search engine does not show the page, and the sitemap does not have it. */
+  isHidden?: boolean;
 }
 
 /** The part of the address of a social image between `/social/` and `.png`. */

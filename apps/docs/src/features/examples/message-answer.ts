@@ -2,6 +2,7 @@ export const MESSAGE_RESULT = {
   title: 'Answer to your message',
   description: 'The server checked the message of the example form. It stored nothing.',
   path: '/examples/contact-form/result',
+  isHidden: true,
 };
 
 /** The section of the documentation with the form. */

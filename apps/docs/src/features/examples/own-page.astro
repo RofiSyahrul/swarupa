@@ -10,10 +10,10 @@ interface Props {
 const { example } = Astro.props;
 const page = ownPageOf(example);
 if (!page) throw new Error(`${example} is not in own-pages.ts`);
-const { title, description, path, docs } = page;
+const { title, description, path, docs, isHidden } = page;
 ---
 
-<PageShell title={title} description={description} path={path} isHidden isBare>
+<PageShell title={title} description={description} path={path} isHidden={isHidden} isBare>
   <nav aria-label="Swarupa">
     <a href={docs.path}>Back to {docs.title}</a>
     <a href={OWN_PAGES_INDEX.path}>{OWN_PAGES_INDEX.title}</a>
