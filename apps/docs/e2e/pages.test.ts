@@ -16,7 +16,14 @@ const expectNoHorizontalScroll = async (page: Page) => expect(await extraWidthOf
 
 test('the build has the pages of the shell and of the Markdown', () => {
   expect(PAGES).toEqual(
-    expect.arrayContaining(['/', '/404', '/api/setup/define', '/start/getting-started']),
+    expect.arrayContaining([
+      '/',
+      '/404',
+      '/api',
+      '/api/setup/define',
+      '/guide',
+      '/start/getting-started',
+    ]),
   );
 });
 

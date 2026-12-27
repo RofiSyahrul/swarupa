@@ -3,11 +3,6 @@ import { DESKTOP, expect, open, PHONE, test, waitForExample } from './site.ts';
 
 const guide = '/start/getting-started';
 const api = '/api/setup/define';
-/** Firefox warns if a reload stops a script. The script of the example is the last one of the page. */
-async function reloadGuide(page: Page) {
-  await waitForExample(page, 'save-button');
-  await page.reload();
-}
 const RESULTS = /^\d+ results$/;
 const focused = (page: Page) => page.locator(':focus');
 const searchButton = (page: Page) =>
@@ -231,7 +226,7 @@ test.describe('the menu on a phone', () => {
     await open(page, guide);
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('link', { name: 'API', exact: true }).click();
-    await expect(page).toHaveURL(api);
+    await expect(page).toHaveURL('/api');
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
     await expect(page.getByRole('navigation', { name: 'Section' })).toBeHidden();
   });
@@ -251,9 +246,9 @@ test.describe('the theme button', () => {
     expect(await themeOf(page)).toBe('dark');
 
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
-    await expect(page).toHaveURL(guide);
+    await expect(page).toHaveURL('/guide');
     expect(await themeOf(page)).toBe('dark');
-    await reloadGuide(page);
+    await page.reload();
     expect(await themeOf(page)).toBe('dark');
 
     await button.click();
@@ -274,10 +269,10 @@ test.describe('the theme button', () => {
     await page.getByRole('button', { name: 'Toggle theme' }).click();
     await expect(page.getByRole('banner').getByRole('status')).toHaveText('Dark theme');
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
-    await expect(page).toHaveURL(guide);
+    await expect(page).toHaveURL('/guide');
     expect(await themeOf(page)).toBe('dark');
     // Without a saved choice, the page follows the system.
-    await reloadGuide(page);
+    await page.reload();
     expect(await themeOf(page)).toBe('light dark');
   });
 
@@ -293,7 +288,7 @@ test.describe('a navigation', () => {
   test.use({ viewport: DESKTOP });
 
   test('it keeps the header, marks the new page and announces its title', async ({ page }) => {
-    await open(page, guide);
+    await open(page, '/guide');
     const main = page.getByRole('navigation', { name: 'Main' });
     await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
     const header = await page.getByRole('banner').elementHandle();
@@ -301,10 +296,10 @@ test.describe('a navigation', () => {
     const button = await page.getByRole('button', { name: 'Toggle theme' }).elementHandle();
 
     await main.getByRole('link', { name: 'API' }).click();
-    await expect(page).toHaveURL(api);
+    await expect(page).toHaveURL('/api');
     await expect(main.getByRole('link', { name: 'API' })).toHaveAttribute('aria-current', 'page');
     await expect(main.getByRole('link', { name: 'Guide' })).not.toHaveAttribute('aria-current');
-    await expect(page.locator('.astro-route-announcer')).toContainText('define()');
+    await expect(page.locator('.astro-route-announcer')).toContainText('API | Swarupa');
     // The same elements are on the page, so there was no full load and no new header.
     expect(await header?.evaluate((element) => element.isConnected)).toBe(true);
 
@@ -322,7 +317,7 @@ test.describe('a navigation', () => {
     await page.keyboard.press('Escape');
 
     await page.goBack();
-    await expect(page).toHaveURL(guide);
+    await expect(page).toHaveURL('/guide');
     await expect(main.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -350,6 +345,9 @@ test.describe('a navigation', () => {
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Guide' })
       .click();
+    await expect(page).toHaveURL('/guide');
+    await expect(menu).toHaveCount(0);
+    await page.getByRole('main').getByRole('link', { name: 'Getting started' }).click();
     await expect(page).toHaveURL(guide);
     await expect(marked).toHaveText('Getting started');
     expect(await element?.evaluate((area) => area.isConnected)).toBe(false);
@@ -424,7 +422,7 @@ test.describe('a navigation', () => {
     test('the title moves back to the link that the reader selected', async ({ page }) => {
       const main = page.getByRole('navigation', { name: 'Main' });
       await main.getByRole('link', { name: 'API' }).click();
-      await expect(page).toHaveURL(api);
+      await expect(page).toHaveURL('/api');
       await watchTitle(page);
       await page.goBack();
       await expect(page).toHaveURL('/');
@@ -453,8 +451,8 @@ test.describe('a navigation', () => {
         await watchTitle(page);
         await page.getByRole('button', { name: 'Menu' }).click();
         await page.getByRole('link', { name: 'API', exact: true }).click();
-        await expect(page).toHaveURL(api);
-        const title = ['title: define()'];
+        await expect(page).toHaveURL('/api');
+        const title = ['title: API'];
         expect(await seenIn(page, 3)).toEqual([['link: API'], title, title]);
         await page.goBack();
         await expect(page).toHaveURL('/');
@@ -567,11 +565,11 @@ test.describe('a navigation', () => {
       expect(await seenIn(page, 3)).toEqual([['link: Get started'], title, title]);
     });
 
-    test('a link with another text moves, and the logo does not', async ({ page }) => {
+    test('a link in the header moves, and the logo does not', async ({ page }) => {
       await watchTitle(page);
       await page.getByRole('link', { name: 'Guide', exact: true }).click();
-      await expect(page).toHaveURL(guide);
-      const title = ['title: Getting started'];
+      await expect(page).toHaveURL('/guide');
+      const title = ['title: Guide'];
       expect(await seenIn(page, 3)).toEqual([['link: Guide'], title, title]);
       await page.getByRole('link', { name: 'Swarupa, start page' }).click();
       await expect(page).toHaveURL('/');
@@ -583,7 +581,7 @@ test.describe('a navigation', () => {
     page,
     browserName,
   }) => {
-    /** The names of the parts that move during a navigation from the guide to the API. */
+    /** The names of the parts that move during a navigation from a page of the guide to a page of the API. */
     async function movedParts() {
       await open(page, guide);
       const moved = page.evaluate(
@@ -615,7 +613,7 @@ test.describe('a navigation', () => {
             });
           }),
       );
-      await page.getByRole('link', { name: 'API', exact: true }).click();
+      await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
       await expect(page).toHaveURL(api);
       return moved;
     }

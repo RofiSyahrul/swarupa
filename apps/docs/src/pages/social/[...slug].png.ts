@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { APIRoute } from 'astro';
 import { DEMOS, DEMOS_PAGE } from '#lib/demos.ts';
 import { readDocPages } from '#lib/doc-pages.ts';
+import { SECTION_PAGES } from '#lib/section-pages.ts';
 import { type PageInfo, socialSlug } from '#shell/page-shell/page-shell.ts';
 import { createSocialImages } from '#shell/social-image/social-image.ts';
 import { BOOKING_RESULT } from '../../features/demos/booking-answer.ts';
@@ -21,6 +22,7 @@ export async function getStaticPaths() {
     DEMOS_PAGE,
     ...DEMOS,
     BOOKING_RESULT,
+    ...SECTION_PAGES,
     ...readDocPages(await getCollection('docs')),
   ];
   return pages.map((page) => ({ params: { slug: socialSlug(page.path) }, props: { page } }));

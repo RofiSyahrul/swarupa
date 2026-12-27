@@ -1,0 +1,48 @@
+---
+import PageList from '#components/page-list.astro';
+import type { DocPage } from '#lib/doc-pages.ts';
+import PageShell from '#shell/page-shell/page-shell.astro';
+import type { PageInfo } from '#shell/page-shell/page-shell.ts';
+import { groupsOf } from './groups.ts';
+
+/** All pages of a section, in their groups. */
+interface Props {
+  page: PageInfo;
+  pages: DocPage[];
+}
+
+const { page, pages } = Astro.props;
+---
+
+<PageShell {...page}>
+  <div class="wrap">
+    <h1>{page.title}</h1>
+    <p>{page.description}</p>
+    {groupsOf(pages, page.path).map((group) => (
+      <section aria-labelledby={group.id}>
+        <h2 id={group.id}>{group.name}</h2>
+        <PageList pages={group.pages} />
+      </section>
+    ))}
+  </div>
+</PageShell>
+
+<style>
+  .wrap {
+    padding-top: var(--space-xl);
+  }
+
+  p {
+    max-width: 66ch;
+    margin-top: var(--space-md);
+  }
+
+  section {
+    margin-top: var(--space-2xl);
+  }
+
+  h2 {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-xl);
+  }
+</style>

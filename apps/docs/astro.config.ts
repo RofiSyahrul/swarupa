@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import { hastPlugins } from './src/features/docs/markdown.ts';
 import { CODE_STYLE } from './src/lib/code-style.ts';
 import { highlight } from './src/lib/highlight.ts';
+import { REDIRECTS } from './src/lib/section-pages.ts';
 
 const build = {
   format: 'file',
@@ -18,6 +19,7 @@ export default defineConfig({
   // The canonical addresses and the social images need the full address. `astro:env` does not work here.
   site: process.env.SITE_URL ?? 'http://localhost:4521',
   trailingSlash: 'never',
+  redirects: REDIRECTS,
   session: false,
   adapter: cloudflare({
     imageService: 'passthrough',

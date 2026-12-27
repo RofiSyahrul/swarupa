@@ -1,14 +1,14 @@
 ---
+import PageList from '#components/page-list.astro';
 import { DEMOS, DEMOS_PAGE } from '#lib/demos.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
-import DemoList from './demo-list.astro';
 ---
 
 <PageShell {...DEMOS_PAGE}>
   <div class="wrap">
     <h1>{DEMOS_PAGE.title}</h1>
     <p>{DEMOS_PAGE.description} Each one also works without JavaScript.</p>
-    <DemoList demos={DEMOS} />
+    <PageList pages={DEMOS} />
   </div>
 </PageShell>
 

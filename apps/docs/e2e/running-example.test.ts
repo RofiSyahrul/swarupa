@@ -72,6 +72,8 @@ test('the example links to its folder', async ({ page }) => {
 test('the example works after a navigation in the site', async ({ page }) => {
   await open(page, PATH);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Guide' }).click();
+  await expect(page).toHaveURL('/guide');
+  await page.getByRole('main').getByRole('link', { name: 'Getting started' }).click();
   await expect(page).toHaveURL('/start/getting-started');
   const button = exampleOf(page).getByRole('button', { name: 'Save' });
   await waitForExample(page, 'save-button');
