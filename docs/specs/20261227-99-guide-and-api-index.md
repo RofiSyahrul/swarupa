@@ -29,7 +29,7 @@ The descriptions of the pages:
                                        → /api#setup  /api#signals  /api#page  /api#shared-values
 ```
 
-The list of `/demos` moves to `src/components/`, because two features use it now. The redirects have their own file in `src/lib/`, because the browser does not need them.
+The list of `/demos` moves to `src/components/`, because two features use it now. The texts of the index pages and the redirects are in `src/lib/section-pages.ts`, outside `sections.shared.ts`, because the browser does not need them.
 
 ## Out of scope
 

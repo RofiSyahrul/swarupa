@@ -1,9 +1,9 @@
 /** The main menu. The folders are the groups of the section menu, in this sequence. */
 export const SECTIONS = [
-  { name: 'Guide', path: '/start/getting-started', folders: ['start', 'guide', 'more'] },
+  { name: 'Guide', path: '/guide', folders: ['start', 'guide', 'more'] },
   {
     name: 'API',
-    path: '/api/setup/define',
+    path: '/api',
     folders: ['api/setup', 'api/signals', 'api/page', 'api/shared-values'],
   },
   { name: 'Demos', path: '/demos', folders: ['demos', 'demos/form'] },

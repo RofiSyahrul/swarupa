@@ -1,13 +1,12 @@
 ---
-import type { Demo } from '#lib/demos.ts';
-
+/** Links to pages, with the description of each one. */
 interface Props {
-  demos: Demo[];
+  pages: { title: string; description: string; path: string }[];
 }
 ---
 
 <ul>
-  {Astro.props.demos.map(({ title, path, description }) => (
+  {Astro.props.pages.map(({ title, path, description }) => (
     <li>
       <a href={path}>{title}</a>
       <span>{description}</span>

@@ -25,7 +25,7 @@ for (const viewport of [PHONE, DESKTOP]) {
       const link = page
         .getByRole('navigation', { name: 'Main' })
         .getByRole('link', { name: 'Guide' });
-      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(link).toHaveAttribute('aria-current', 'true');
       const menu = page.getByRole('navigation', { name: 'Section' });
       await expect(menu.getByRole('link', { name: 'Getting started' })).toBeVisible();
     });

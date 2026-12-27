@@ -1,7 +1,7 @@
 ---
 import type { DocPage } from '#lib/doc-pages.ts';
 import { sectionOf } from '#lib/sections.shared.ts';
-import { groupsOf } from './section-menu.ts';
+import { groupsOf } from '../groups.ts';
 
 interface Props {
   pages: DocPage[];
@@ -14,13 +14,13 @@ const section = sectionOf(path)?.name;
 
 <section-menu id="section-menu" tabindex="-1" transition:persist={`section-menu-${section}`}>
   <nav aria-label="Section">
-    {groupsOf(pages, path).map(({ name, links }) => (
+    {groupsOf(pages, path).map((group) => (
       <div>
-        <h2>{name}</h2>
+        <h2>{group.name}</h2>
         <ul>
-          {links.map((link) => (
+          {group.pages.map((link) => (
             <li>
-              <a href={link.path} aria-current={link.isCurrent ? 'page' : undefined}>
+              <a href={link.path} aria-current={link.path === path ? 'page' : undefined}>
                 <span data-title>{link.title}</span>
               </a>
             </li>

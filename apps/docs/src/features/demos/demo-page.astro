@@ -1,12 +1,12 @@
 ---
 import FunctionList from '#components/function-list.astro';
+import PageList from '#components/page-list.astro';
 import { DEMOS, type Demo } from '#lib/demos.ts';
 import { linkFunctions } from '#lib/functions.ts';
 import { REPO } from '#lib/links.ts';
 import { SEARCH_PAGES } from '#lib/search-pages.ts';
 import ExternalLink from '#shell/external-link.astro';
 import PageShell from '#shell/page-shell/page-shell.astro';
-import DemoList from './demo-list.astro';
 
 /** The page around a demo. The demo is in the slot. */
 interface Props {
@@ -49,7 +49,7 @@ const groups = linkFunctions(demo.functions, SEARCH_PAGES);
     </section>
     <section class="split">
       <h2>Other demos</h2>
-      <DemoList demos={DEMOS.filter((other) => other !== demo)} />
+      <PageList pages={DEMOS.filter((other) => other !== demo)} />
     </section>
   </div>
 </PageShell>
