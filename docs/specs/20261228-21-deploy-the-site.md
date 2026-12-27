@@ -1,6 +1,6 @@
 # A reader opens the site at a public address
 
-**Status:** planned. **Issue:** #21
+**Status:** implemented. **Issue:** #21
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md)
 
 The site is only on one computer. GitHub Actions now deploys it to `https://swarupa.sr0f.workers.dev`, and gives each pull request a preview. A check opens each page after each deploy.
@@ -55,6 +55,7 @@ apps/docs/live/                        the check after a deploy, with its own Pl
 
 - The domain `swarupa.dev` → #27
 - The link to the site in the README → #22
+- The preload warning of Chromium in the browser tests → #120
 - A preview for a pull request from a fork → not planned
 - The headers of decision 10 on the `403` text of Astro for a form from another site. Astro answers before the middleware, and the text has no HTML. → not planned
 
@@ -62,11 +63,13 @@ apps/docs/live/                        the check after a deploy, with its own Pl
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| GitHub Actions deploys `main` after the checks pass. | The job `deploy` needs the job `newest`, which needs the jobs `check`, `package` and `browser`. The first real run is after the merge. | |
-| A pull request gets a preview. | The pull request of this issue has a link to its preview, and the job `preview` passes. | |
-| The token belongs to the personal Cloudflare account of the maintainer. It can only edit Workers. | The maintainer confirms it, because the repo cannot show the permissions of a secret. The deploy works with it. | |
-| After a deploy, a check opens each page of the live site. | The check runs against the preview. With a wrong header and with an old page, it fails. | |
-| The security headers are set. | Unit test of the list. Browser test of a static page, a page from the Worker, a file and the 404 page. The check tests them on Cloudflare. | |
-| The files `.md` and `.txt` have the headers of decision 12. | Browser test, and the check on Cloudflare. | |
-| Each response of a preview has `noindex`, and the live site has no such header. | Unit test of both lists. The check tests the header on the preview. | |
-| The fonts have no `Vary: Origin`. | The check on Cloudflare. | |
+| GitHub Actions deploys `main` after the checks pass. | The job `deploy` needs the job `newest`, which needs the jobs `check`, `package` and `browser`. The first real run is after the merge. | `check.yml`: `deploy` needs `newest`, which needs `check`, `package` and `browser`. `actionlint` finds no error. The first deploy of `main` is not verified before the merge. CI runs `cf deploy --prebuilt --dry-run` for each pull request. |
+| A pull request gets a preview. | The pull request of this issue has a link to its preview, and the job `preview` passes. | The body of the pull request has the run of the job `preview` and the link. |
+| The token belongs to the personal Cloudflare account of the maintainer. It can only edit Workers. | The maintainer confirms it, because the repo cannot show the permissions of a secret. The deploy works with it. | The maintainer confirmed the account and the permission. |
+| After a deploy, a check opens each page of the live site. | The check runs against the preview. With a wrong header and with an old page, it fails. | `live.test.ts`, on the local server: 48 passed. An old `/guide` failed, and `/api` passed in the same run. Without `noindex` for a preview, `/cities` and the text files failed. The body of the pull request has the run on Cloudflare. |
+| The security headers are set. | Unit test of the list. Browser test of a static page, a page from the Worker, a file and the 404 page. The check tests them on Cloudflare. | `headers.test.ts` in `src/lib/` and in `e2e/`, in the three browsers. The last one also tests the search and an address that does not exist. |
+| The files `.md` and `.txt` have the headers of decision 12. | Browser test, and the check on Cloudflare. | `e2e/headers.test.ts`: "a Markdown file names its HTML page for a search engine" and "a text file names its charset". |
+| Each response of a preview has `noindex`, and the live site has no such header. | Unit test of both lists. The check tests the header on the preview. | `src/lib/headers.test.ts`: "a preview also has "noindex"" and "the live site has the security headers, and permits search engines". |
+| The fonts have no `Vary: Origin`. | The check on Cloudflare. | On the local server, which sends the header, the test failed as it must. The body of the pull request has the result on Cloudflare. |
+
+The full run in Chromium, Firefox and WebKit had 1,948 passed, 47 failed and 3 skipped, with a load average of more than 40 on 8 cores. The 47 tests then passed in a second run. The warning of a preload in Chromium is older than this change (#120), and the warning about a bounce tracker is #112.
