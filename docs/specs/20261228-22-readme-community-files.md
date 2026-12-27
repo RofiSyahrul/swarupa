@@ -1,6 +1,6 @@
 # A visitor sees what Swarupa does and how to report a problem
 
-**Status:** planned. **Issue:** #22
+**Status:** implemented. **Issue:** #22
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0010](../adr/0010-separate-testing-package.md), [0014](../adr/0014-lint-package.md)
 **Supersedes:** [#18](./20261226-18-guides-and-api-pages.md) decision 3
 
@@ -46,11 +46,11 @@ The user approved all decisions. The rules in 3, and 15, are details of the agen
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The README shows the purpose, a small example, the size and the links to the documentation. | Look at the README on GitHub, in light and dark. `docs-check` accepts it, and rejects changed code. | |
-| The package has a README for npm. | `pnpm test:package`: each packed package has a README. `docs-check`: it has no relative link. Each address of a file on GitHub opens. | |
-| Each link to the site opens (decision 1). | Open each address on the live site after #21. Before that, on the built site. | |
-| `docs-check` finds a wrong address, a relative link and old code (decisions 2 to 4). | Unit tests, and one run with each defect. | |
-| `CONTRIBUTING.md` explains the workflow and says that there is no promise of support. | Read it. Run its commands in a new clone. | |
-| `SECURITY.md` gives a private way to report a problem. | The form is on in the settings of GitHub, and the address opens it. | |
-| There are templates for issues and pull requests. | GitHub accepts both forms on the branch, and their labels exist. The list of templates shows them only after the merge. | |
-| No file, commit, issue or pull request has private data. | Search all versions of all files, all commit messages, authors and branches, all issues and pull requests with their comments and edits, the CI logs and the published pages. The terms are names of employers and private projects, paths of the computer, email addresses and tokens. A control word proves that the search works. | |
+| The README shows the purpose, a small example, the size and the links to the documentation. | Look at the README on GitHub, in light and dark. `docs-check` accepts it, and rejects changed code. | The README on the branch is correct at 390 and 1440 px, in light and dark. Its three images load. With `count.value += 1` in the README, `docs-check` failed: "must show the code of examples/click-counter/click-counter.ts". |
+| The package has a README for npm. | `pnpm test:package`: each packed package has a README. `docs-check`: it has no relative link. Each address of a file on GitHub opens. | `package.test.ts`: "has JavaScript and types, and no source" passes for the three packages, and finds `README.md`. All 32 tests pass. Each address answers with 200. npm itself is not tested, because the packages are not there yet. |
+| Each link to the site opens (decision 1). | Open each address on the live site after #21. Before that, on the built site. | Each of the 11 addresses has its page in the output of `pnpm build:docs`. The live site is not tested, because #21 is open. |
+| `docs-check` finds a wrong address, a relative link and old code (decisions 2 to 4). | Unit tests, and one run with each defect. | `readmes.test.ts` and `rules.test.ts`. The command failed with changed code, with `/guides`, with a missing logo, with `../swarupa/README.md` and with a missing example. |
+| `CONTRIBUTING.md` explains the workflow and says that there is no promise of support. | Read it. Run its commands in a new clone. | In a new clone, `pnpm install` added the Git hook, and `pnpm check` passed with 667 tests. |
+| `SECURITY.md` gives a private way to report a problem. | The form is on in the settings of GitHub, and the address opens it. | The API of GitHub answers `{"enabled":true}`. Without a login, the address opens the login page, and then goes to the form. Nobody sent a report as a test. |
+| There are templates for issues and pull requests. | GitHub accepts both forms on the branch, and their labels exist. The list of templates shows them only after the merge. | GitHub shows a preview of both forms on the branch, without an error. The three labels exist. The list and the template for pull requests are not tested before the merge. |
+| No file, commit, issue or pull request has private data. | Search all versions of all files, all commit messages, authors and branches, all issues and pull requests with their comments and edits, the CI logs and the published pages. The terms are names of employers and private projects, paths of the computer, email addresses and tokens. A control word proves that the search works. | All 382 commits of `main` and of the pull requests, with 2,009 versions of files, their messages and authors. Also all 69 issues and 48 pull requests with their edits, 153 CI logs, 14 CI artifacts and 65 versions of the published pages. One log of 154 is not on GitHub. There is no private data, except the address in decision 14. |
