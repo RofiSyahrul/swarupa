@@ -12,11 +12,11 @@ test('the server finds the users, and nothing stops a single search', async ({ p
   await expect(users).toHaveCount(0);
   await example.getByLabel('Search a user').fill('an');
   await expect(example.getByRole('status')).toHaveText('Searching …');
-  await expect(users).toHaveText(['Alan', 'Dana', 'Hana', 'Ivan', 'Joan', 'Sanjay', 'Yolanda']);
-  await expect(example.getByRole('status')).toHaveText('Users: 7');
+  await expect(users).toHaveText(['Sanji', 'Franky', 'Shanks', 'Boa Hancock']);
+  await expect(example.getByRole('status')).toHaveText('Users: 4');
   // The last search is complete, so the next one stops nothing.
-  await example.getByLabel('Search a user').fill('Ada');
-  await expect(users).toHaveText(['Ada']);
+  await example.getByLabel('Search a user').fill('Nami');
+  await expect(users).toHaveText(['Nami']);
   await expect(example.getByText('Stopped requests: 0')).toBeVisible();
 });
 
@@ -26,9 +26,9 @@ test('a new search stops the old request, and the page counts it', async ({ page
   page.on('requestfailed', (request) => stopped.push(new URL(request.url()).search));
   const field = example.getByLabel('Search a user');
   await field.fill('a');
-  await field.fill('gr');
+  await field.fill('zo');
   await expect(example.getByText('Stopped requests: 1')).toBeVisible();
-  await expect(example.getByRole('listitem')).toHaveText(['Grace']);
+  await expect(example.getByRole('listitem')).toHaveText(['Roronoa Zoro']);
   expect(stopped).toEqual(['?name=a']);
   await field.fill('');
   await expect(example.getByRole('listitem')).toHaveCount(0);
@@ -48,15 +48,15 @@ test('the page says when the search does not work', async ({ page, errors }) => 
   const field = example.getByLabel('Search a user');
   const status = example.getByRole('status');
   const failed = 'The search does not work now. Try again.';
-  await field.fill('gr');
-  await expect(example.getByRole('listitem')).toHaveText(['Grace']);
+  await field.fill('zo');
+  await expect(example.getByRole('listitem')).toHaveText(['Roronoa Zoro']);
   await page.route(`**${ADDRESS}*`, (route) => route.abort());
   await field.fill('a');
   await expect(status).toHaveText(failed);
   // The names of the search before it are not the result of this one.
   await expect(example.getByRole('listitem')).toHaveCount(0);
   await page.unroute(`**${ADDRESS}*`);
-  await field.fill('ada');
+  await field.fill('nami');
   await expect(status).toHaveText('Users: 1');
   await page.route(`**${ADDRESS}*`, (route) =>
     route.fulfill({ status: 500, json: { error: 'a' } }),
