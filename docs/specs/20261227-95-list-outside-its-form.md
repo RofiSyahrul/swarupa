@@ -3,15 +3,16 @@
 **Status:** planned. **Issue:** #95
 **ADRs:** [0012](../adr/0012-docs-in-markdown.md), [0013](../adr/0013-browser-support.md)
 
-In some versions of WebKit, a page stops when the Enter key sends a form and the handler of `submit` adds a control to this form. The guide "Lists" now says to put such a list outside the `<form>`, and why.
+In some versions of WebKit, a page can crash when the Enter key submits a form. This happens if a script adds a control to the form at that moment. The guide "Lists" now says to put such a list outside the `<form>`, and why.
 
 ## Decisions
 
 1. **The guide "Lists" has a section for this, after "Write the HTML".** The reader decides the place of the list when they write the HTML.
-2. **The section also warns about the `form` attribute in the `<template>`.** A control with this attribute is a part of the form at each place on the page, so the page stops too.
-3. **The text says "some versions of WebKit", and not "Safari".** Nobody has seen the defect in a released Safari yet.
+2. **The section also warns about the `form` attribute in the `<template>`.** A control with this attribute is a part of the form at each place on the page, so the page crashes too. Rows from the server can have it, because they are there before `submit`.
+3. **The text blames "some versions of WebKit", and names Safari only to explain WebKit.** Nobody has seen the defect in a released Safari yet. The comment in `task-board.astro` now says the same.
 4. **The link to the bug of WebKit goes in the issue, and not in the guide.** The bug report needs the account of a person. The guide does not have to wait for it.
-5. **The library does not change.** A page with only plain JavaScript also stops.
+5. **The library does not change.** A page with only plain JavaScript also crashes.
+6. **The guide says that the form does not send the inputs of new rows.** Without this, the advice can lose data of the user.
 
 The user skipped both gates, and did not approve these decisions.
 
@@ -28,6 +29,6 @@ The cause is in [`HTMLFormElement::submitImplicitly()`](https://github.com/WebKi
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The guide "Lists" says that such a list goes outside the `<form>`, and why. | Read the section on the built site. `pages.test.ts` opens the page in three browsers. In WebKit, a list in the form stops the page, and a list outside does not. | |
+| The guide "Lists" says that such a list goes outside the `<form>`, and why. | Read the section on the built site. `pages.test.ts` opens the page in three browsers. In WebKit, a list in the form crashes the page, and a list outside does not. | |
 | The defect is in the bug tracker of WebKit, and the guide or this issue links to it. | A person files the bug, and adds the link to the issue. | |
 | A person tried the page in a released Safari, and the result is in this issue. | A person opens the page of the issue in Safari, and presses Enter. | |

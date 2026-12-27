@@ -19,23 +19,13 @@ Two demos show larger lists: a [table with filter and sort](../../../examples/pl
 
 ## Put the list outside its form
 
-A form can add rows to a list, as in the example. If the rows have buttons or inputs, put the list next to the `<form>`, and not in it:
+A form can add rows to a list. If the rows have controls, such as buttons or inputs, put the list next to the `<form>`, and not in it. The example above does this.
 
-```html
-<task-list>
-  <form>
-    <label>New task <input name="task" /></label>
-    <button type="submit">Add</button>
-  </form>
-  <ul>
-    <!-- The template and the rows -->
-  </ul>
-</task-list>
-```
+Some versions of WebKit, the engine of Safari, have a defect. The page can crash if a script adds a control to a form while the Enter key submits this form. The browser then shows an empty page, or loads the page again. The crash comes only at some numbers of controls, so a test with a few rows can miss it. A click on the button works.
 
-Some versions of WebKit, the engine of Safari, have a defect. The page can stop when the user presses Enter in a field, and the handler of `submit` adds a control to the form. A click on the button works.
+A control with the [`form`](https://developer.mozilla.org/docs/Web/HTML/Reference/Attributes/form) attribute is also a part of the form, at each place on the page. Rows from the server can have this attribute, but do not use it in the `<template>`.
 
-A control with the [`form`](https://developer.mozilla.org/docs/Web/HTML/Reference/Attributes/form) attribute is also a part of the form, at each place on the page. Do not use this attribute in the `<template>`.
+The form does not send the inputs of the new rows. If the server needs them, add their values to the `FormData` that [your script sends](./forms.md#send-the-form).
 
 ## Start from the rows of the server
 
