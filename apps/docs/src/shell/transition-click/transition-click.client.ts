@@ -2,13 +2,17 @@ import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { define, on } from 'swarupa';
 
 const MIDDLE_BUTTON = 1;
-/** The link at a position. */
-const linkAt = ({ clientX, clientY }: MouseEvent) =>
-  document.elementFromPoint(clientX, clientY)?.closest<HTMLAnchorElement>('a[href]');
+const CONTROLS = 'a[href], button, summary, label, input, select, textarea';
+
+/** The control at a position. A label stands for its field. */
+function controlAt({ clientX, clientY }: MouseEvent): HTMLElement | null | undefined {
+  const control = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>(CONTROLS);
+  return control instanceof HTMLLabelElement ? control.control : control;
+}
 
 /*
  * During the transition between two pages, its pictures are above the page. A click then goes to
- * <html>, and not to the link that the reader sees. This ends the transition and opens the link.
+ * <html>, and not to the control that the reader sees. This ends the transition and repeats the click.
  */
 define('transition-click', () => {
   let transition: ViewTransition | undefined;
@@ -23,13 +27,19 @@ define('transition-click', () => {
     transition?.ready.catch(() => {});
     // The browser finds no element below the pictures.
     transition?.skipTransition();
-    const link = linkAt(event);
-    if (!link || link !== linkAt(start)) return;
-    const { button, ctrlKey, metaKey, shiftKey } = event;
-    // WebKit ignores the keys of a click that a script makes.
-    if (button === MIDDLE_BUTTON || ctrlKey || metaKey || shiftKey) {
-      open(link.href, '_blank', 'noopener');
-    } else link.click();
+    const control = controlAt(event);
+    if (!control || control !== controlAt(start)) return;
+    const { ctrlKey, metaKey, shiftKey } = event;
+    const isMiddle = event.button === MIDDLE_BUTTON;
+    if (control instanceof HTMLAnchorElement) {
+      // WebKit ignores the keys of a click that a script makes.
+      if (isMiddle || ctrlKey || metaKey || shiftKey) open(control.href, '_blank', 'noopener');
+      else control.click();
+    } else if (!isMiddle) {
+      // A click that a script makes does not move the focus.
+      control.focus();
+      control.click();
+    }
   }
 
   on(document, 'astro:before-swap', (event) => {

@@ -148,6 +148,42 @@ test.describe('during the transition between two pages', () => {
     await expect(page).toHaveURL('/');
   });
 
+  test('a click on a button moves the focus as usual', async ({ page }) => {
+    await openLanding(page);
+    const button = page.getByRole('banner').getByRole('button', { name: 'Search' });
+    await moveTo(page, button);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  });
+
+  test('a click on a button does its work one time', async ({ page }) => {
+    await openLanding(page);
+    const theme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+    const before = await theme();
+    await moveTo(page, page.getByRole('button', { name: 'Toggle theme' }));
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByRole('banner').getByRole('status')).toHaveText(/theme$/);
+    expect(await theme()).not.toBe(before);
+    await expect(stopped(page)).not.toBeAttached();
+  });
+
+  for (const target of ['field', 'label'] as const) {
+    test(`a click on a ${target} moves the focus to the field`, async ({ page }) => {
+      await openLanding(page);
+      const field = page.getByLabel('City', { exact: true });
+      await moveTo(page, target === 'field' ? field : page.locator('label', { hasText: 'City' }));
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(field).toBeFocused();
+      await page.keyboard.type('an');
+      await expect(field).toHaveValue(/an/);
+    });
+  }
+
   test('a click next to a link only ends the transition', async ({ page }) => {
     await openLanding(page);
     await moveTo(page, page.getByRole('heading', { level: 1 }));
