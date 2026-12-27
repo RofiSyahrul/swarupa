@@ -62,6 +62,12 @@ test('a link to one file of an example stays a link', async () => {
   assert.match(html, /\/blob\/main\/examples\/save-button\/save-button\.ts"/);
 });
 
+test('a link to recorded results in its own paragraph becomes the place of the charts', async () => {
+  const results = '[Results](../../../benchmarks/results/signals.json)';
+  assert.equal(await render(results), '<doc-results data-file="signals"></doc-results>');
+  assert.match(await render(`See ${results}`), /\/blob\/main\/benchmarks\/results\/signals\.json"/);
+});
+
 const NPX = '```sh\nnpx a && npx b\n```';
 const place = '<doc-command data-text="npx%20a%20%26%26%20npx%20b"></doc-command>';
 

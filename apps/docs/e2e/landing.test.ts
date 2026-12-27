@@ -90,13 +90,28 @@ test.describe('a part below the first screen', () => {
     expect(await opacityOf(page)).toBe(1);
   });
 
-  test('a link to a heading in it goes to the correct position', async ({ page }) => {
+  test('it opens the comparison, the benchmarks and the limits', async ({ page }) => {
+    for (const [name, path] of [
+      ['Compare libraries', '/more/comparison'],
+      ['benchmarks', '/more/benchmarks'],
+      ['limits', '/more/limits'],
+      ['Known limits', '/more/limits'],
+    ] as const) {
+      await open(page, '/');
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(path);
+    }
+  });
+
+  test('an address of a heading in it goes to the correct position', async ({ page }) => {
     // On a larger screen, the page ends before the heading is at the top.
     await page.setViewportSize({ width: 1280, height: 400 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
     await expect.poll(() => opacityOf(page)).toBe(0);
-    await page.getByRole('link', { name: 'Compare libraries' }).click();
+    await page.evaluate(() => {
+      location.hash = 'limits';
+    });
     const heading = page.getByRole('heading', { name: 'When to use something else' });
     await heading.evaluate(async (element) => {
       const part = element.closest('[data-reveal]');

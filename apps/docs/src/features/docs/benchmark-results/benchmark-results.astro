@@ -1,0 +1,207 @@
+---
+import enhancers from 'swarupa-benchmarks/results/enhancers.json';
+import signals from 'swarupa-benchmarks/results/signals.json';
+import { REPO } from '#lib/links.ts';
+import ExternalLink from '#shell/external-link.astro';
+import { type Chart, readResults } from './benchmark-results.ts';
+
+interface Props {
+  /** The name of the file in `benchmarks/results/`, without `.json`. */
+  name: string;
+}
+
+const { name } = Astro.props;
+const file = new Map([
+  ['enhancers', enhancers],
+  ['signals', signals],
+]).get(name);
+if (!file) throw new Error(`benchmark-results.astro has no file ${name}.json`);
+const { groups, count, sizes, facts, commit } = readResults(file);
+const sections: { title: string; charts: Chart[] }[] = [
+  ...groups.map((group) => ({
+    title: `${group.name}: ${group.cases.length} of ${count} cases`,
+    charts: group.cases,
+  })),
+  ...(sizes ? [{ title: 'Size of the code', charts: [sizes] }] : []),
+];
+---
+
+<div class="results" data-results={name}>
+  {sections.map(({ title, charts }) => (
+    <>
+      <h3>{title}</h3>
+      {charts.map((chart) => (
+        <table>
+          <caption>{chart.name}</caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="visually-hidden">Library</span>
+              </th>
+              <th scope="col">
+                <span class="visually-hidden">Result</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {chart.bars.map((bar) => (
+              <tr class:list={{ own: bar.isSwarupa }}>
+                <th scope="row">{bar.name}</th>
+                <td>
+                  <div class="bar">
+                    <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                      <rect class="value" width={bar.width} height="1" />
+                      <rect class="layout" x={bar.width} width={bar.layoutWidth} height="1" />
+                    </svg>
+                    <span>
+                      {bar.text}
+                      {bar.detail && <small>{bar.detail}</small>}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </>
+  ))}
+  <h3>How this run was made</h3>
+  <dl>
+    {facts.map((fact) => (
+      <div>
+        <dt>{fact.name}</dt>
+        <dd>{fact.text}</dd>
+      </div>
+    ))}
+    <div>
+      <dt>Code</dt>
+      <dd>
+        <ExternalLink href={`${REPO}/tree/${commit}`}>Commit {commit.slice(0, 7)}</ExternalLink>
+      </dd>
+    </div>
+    <div>
+      <dt>All rounds</dt>
+      <dd>
+        <ExternalLink href={`${REPO}/blob/main/benchmarks/results/${name}.json`}>
+          {name}.json
+        </ExternalLink>
+      </dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  h3 {
+    margin: var(--space-xl) 0 var(--space-xs);
+    font-size: var(--text-lg);
+  }
+
+  table {
+    width: 100%;
+    margin-top: var(--space-lg);
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: var(--text-sm);
+  }
+
+  caption {
+    padding-bottom: var(--space-2xs);
+    font-size: var(--text-md);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  thead th {
+    position: relative;
+    padding: 0;
+  }
+
+  tbody :is(th, td) {
+    padding: var(--space-2xs) 0;
+    border-top: 1px solid var(--color-line);
+    text-align: left;
+  }
+
+  tbody th {
+    color: var(--color-muted);
+    font-weight: 400;
+    vertical-align: top;
+  }
+
+  th:first-child {
+    width: 9rem;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    gap: var(--space-md);
+    align-items: center;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 12px;
+  }
+
+  .value {
+    fill: var(--color-control);
+  }
+
+  .layout {
+    fill: var(--color-line);
+  }
+
+  .own .value {
+    fill: var(--color-accent);
+  }
+
+  .own :is(th, td) {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  small {
+    margin-left: var(--space-2xs);
+    color: var(--color-muted);
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  dl {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    padding-block: var(--space-2xs);
+    border-top: 1px solid var(--color-line);
+  }
+
+  dt {
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    th:first-child {
+      width: 7rem;
+    }
+
+    dl > div {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+
+    .bar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+    }
+  }
+</style>

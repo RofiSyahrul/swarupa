@@ -51,6 +51,7 @@ The CSS variables in [`design/tokens.css`](../design/tokens.css) are the source 
 | Brackets in code, depth 3 | `--color-code-bracket-third` | `#1f6699` | `#86c5ef` |
 
 - Use sandalwood for the things that a reader can click, and for small details.
+- In a chart, only the bar of Swarupa is sandalwood. The other bars are gray, and each bar has a name and a number.
 - The colors of code are only for code samples, on the background of a panel. Tags are also bold. The three colors of the brackets repeat.
 - Use red for errors only. Add an icon and a text, because color is not sufficient.
 - Text has a contrast of 4.5:1 or more.

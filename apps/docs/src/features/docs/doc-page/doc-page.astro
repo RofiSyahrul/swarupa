@@ -6,6 +6,7 @@ import Button from '#components/button.astro';
 import CommandTabs from '#components/command-tabs/command-tabs.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
+import BenchmarkResults from '../benchmark-results/benchmark-results.astro';
 import PageMenu from '../page-menu/page-menu.astro';
 import RunningExample from '../running-example/running-example.astro';
 import SectionMenu from '../section-menu/section-menu.astro';
@@ -38,6 +39,7 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
       {parts.map((part, index) => {
         if ('name' in part) return <RunningExample {...part} />;
         if ('command' in part) return <CommandTabs {...part} id={`command-${index}`} />;
+        if ('results' in part) return <BenchmarkResults name={part.results} />;
         return <Fragment set:html={part.html} />;
       })}
       {(previous || next) && (

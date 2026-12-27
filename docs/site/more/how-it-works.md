@@ -232,4 +232,4 @@ A row that moves keeps the keyboard focus if the browser has the function [`move
 
 ## Speed
 
-[The benchmarks](../../../benchmarks/enhancers/README.md) compare Swarupa with other libraries and with plain JavaScript. Plain JavaScript is faster in most cases, and Swarupa also loses some cases against other libraries.
+[The benchmarks](benchmarks.md) compare Swarupa with other libraries and with plain JavaScript. Plain JavaScript is faster in most cases, and Swarupa also loses some cases against other libraries.

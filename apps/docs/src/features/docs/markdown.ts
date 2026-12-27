@@ -14,6 +14,7 @@ const PAGES = 'docs/site/';
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
 const MARKDOWN = /\.md$/;
 const EXAMPLE = /^examples\/([a-z0-9-]+)\/?$/;
+const RESULTS = /^benchmarks\/results\/([a-z]+)\.json$/;
 const FOLDER = /\/$/;
 const EXAMPLE_PLACE = /<doc-example data-name="([^"]+)">/g;
 /** Also a block without a language, which Shiki calls `plaintext`. */
@@ -61,8 +62,8 @@ function languageOf({ properties, children: [code] }: Element): string {
 
 export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
   {
-    // `doc-page.astro` puts the example there. It must come before the plugin that changes the links.
-    name: 'examples',
+    // `doc-page.astro` puts the example or the charts of the results there. It must come before the plugin that changes the links.
+    name: 'places',
     element: {
       filter: ['p'],
       visit(node, ctx) {
@@ -72,6 +73,16 @@ export const hastPlugins: SatteriProcessorOptions['hastPlugins'] = [
         const { href } = link.properties;
         if (typeof href !== 'string' || NOT_RELATIVE.test(href)) return;
         const path = posix.join(posix.dirname(pathOf(ctx.fileURL)), href);
+        const [, results] = RESULTS.exec(path) ?? [];
+        if (results) {
+          ctx.replaceNode(node, {
+            type: 'element',
+            tagName: 'doc-results',
+            properties: { 'data-file': results },
+            children: [],
+          });
+          return;
+        }
         const [, name] = EXAMPLE.exec(path) ?? [];
         if (!name) return;
         ctx.replaceNode(node, {

@@ -34,4 +34,4 @@ It has signals, bindings, lists, form inputs and shared values. All of it has le
 
 ## Speed
 
-[The benchmarks](../../benchmarks/enhancers/README.md) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases.
+[The benchmarks](../../docs/site/more/benchmarks.md) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases. [The comparison](../../docs/site/more/comparison.md) says when another library is the better choice, and [the limits](../../docs/site/more/limits.md) say what Swarupa cannot do.
