@@ -38,7 +38,7 @@ A component can tell other code that something happened. Use a [normal event of 
 
 - `<color-field>` sends the name of the color in `detail`. It does not know who listens.
 - `<color-page>` listens on its own element, and shows the color.
-- `CustomEvent` is not a type that `on()` knows from the name of the event. The check with `instanceof` gives TypeScript the type of `detail`.
+- `CustomEvent` is not a type that `on()` knows from the name of the event. The check with `instanceof` tells TypeScript that the event has a `detail`.
 
 With [`bubbles: true`](https://developer.mozilla.org/docs/Web/API/Event/Event), each parent gets the event. Without it, only `<color-field>` itself gets it.
 

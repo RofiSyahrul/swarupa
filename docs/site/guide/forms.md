@@ -30,8 +30,9 @@ Let the form work without the script: give it an `action`, a `method` and a `nam
 
 [Contact form](../../../examples/contact-form/)
 
+- `preventDefault()` stops the browser from sending the form itself. The page thus stays open.
 - `form.action` is the address from the HTML. The form thus sends its data to one place, with and without the script.
-- `response.ok` is false if the server refuses the message. Write only spaces in the message to see this.
+- [`response.ok`](https://developer.mozilla.org/docs/Web/API/Response/ok) is false if the server refuses the message. Write only spaces in the message to see this.
 - `catch` is for a request without an answer, for example without a connection.
 - `finally` permits the next try in each case. While the form sends, its button is disabled.
 
@@ -47,7 +48,7 @@ Use the [checks of the browser](https://developer.mozilla.org/docs/Web/HTML/Guid
 
 [Password fields](../../../examples/password-fields/)
 
-The effect runs after each change of the two signals. A text in `setCustomValidity()` makes the input incorrect, and the browser shows this text when the user sends the form. The empty text `''` makes it correct again. The page also shows the text at once, because a user can see it before they send the form.
+The effect runs at the start, and again each time the error changes. A text in `setCustomValidity()` makes the input incorrect. The browser shows this text when the user sends the form. The empty text `''` makes it correct again. The page also shows the text at once, because a user can see it before they send the form.
 
 The inputs of this example have no `name`, so the form sends no password. In your form, use `method="post"`. A form without a method writes its values into the address.
 
@@ -59,7 +60,7 @@ The demo [Form with validation](../../../examples/booking-form/) shows each erro
 
 [Size form](../../../examples/size-form/)
 
-The event `change` comes from each radio button and goes up to the form, so one listener is sufficient. `readSize()` also gives the first value of the signal, from the button that the server selected.
+The event `change` goes up from each radio button to the form. One listener is thus sufficient. `readSize()` also gives the first value of the signal, from the button that the server selected.
 
 For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.
 

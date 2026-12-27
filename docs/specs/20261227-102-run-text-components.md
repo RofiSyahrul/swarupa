@@ -39,7 +39,7 @@ apps/docs/src/pages/examples/contact-form/result.astro     POST, a page
 apps/docs/src/pages/examples/user-search/users.ts          GET ?name=…, JSON
 ```
 
-`page-header` becomes smaller when the reader scrolls. A margin takes the space that it loses. Without it, the page becomes shorter, the browser corrects the scroll position, and the header changes its size again and again.
+`page-header` becomes smaller when the reader scrolls. A margin takes the space that it loses. Without it, the page becomes shorter. The browser then corrects the scroll position. The header thus changes its size again and again.
 
 The base styles of the site get a rule for `<textarea>`, and a radio button no longer looks like a text field.
 
@@ -53,7 +53,7 @@ The base styles of the site get a rule for `<textarea>`, and a radio button no l
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Each component in the table is a folder in `examples/`, with its HTML. Its page runs it, and has no copy of its code. | `docs-check` requires the files, the page and the test of each folder. Its new rule finds a copy. | |
+| Each component in the table of the issue is a folder in `examples/`, with its HTML. Its page runs it, and has no copy of its code. | `docs-check` requires the files, the page and the test of each folder. Its new rule finds a copy. | |
 | A browser test uses each example as a user does, and checks the result that the reader sees. | `apps/docs/e2e/examples/<name>.test.ts` for the 11 examples, in three browsers. | |
 | Each example shows a result on the page. | The same tests read visible texts and states. Look at the screenshots. | |
 | `contact-form` and `user-search` send real requests to the Worker. It stores nothing, and their code has no fake request. | Their browser tests wait for the answer of the built Worker, without a mock. Read the code of the two addresses. | |

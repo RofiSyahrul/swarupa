@@ -34,7 +34,7 @@ Start the signal from the value of the server. The text of the user then stays.
 
 [Code field](../../../../examples/code-field/)
 
-The setter gets the text of the user, and `code` gets the capital letters at once.
+The setter gets the text of the user, and `code` gets the capital letters at once. The setter runs only for changes of the user. The first value thus needs its own `toUpperCase()`.
 
 The input shows the changed value at the event `change`: when the user leaves the input or presses Enter. The cursor thus stays in its place while the user types.
 

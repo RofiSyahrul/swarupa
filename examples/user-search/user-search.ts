@@ -21,22 +21,26 @@ define('user-search', ({ host, get }) => {
       request.abort();
       stopped.value++;
     }
-    request = new AbortController();
-    const { signal } = request;
+    // `abort()` of this controller stops the `fetch()` that has its signal.
+    const controller = new AbortController();
+    request = controller;
     message.value = 'Searching …';
     try {
       const name = encodeURIComponent(input.value);
-      const response = await fetch(`${host.dataset.url}?name=${name}`, { signal });
+      const response = await fetch(`${host.dataset.url}?name=${name}`, {
+        signal: controller.signal,
+      });
       if (!response.ok) throw new Error(`The server answered with ${response.status}`);
       users.value = await response.json();
       message.value = `Users: ${users.value.length}`;
     } catch (error) {
       // A new search stopped this one, and shows its own result.
-      if (signal.aborted) return;
+      if (controller.signal.aborted) return;
       users.value = [];
       message.value = 'The search does not work now. Try again.';
       console.info(error);
     }
+    // This search is complete, so the next one has nothing to stop.
     request = undefined;
   });
 

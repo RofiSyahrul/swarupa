@@ -4,7 +4,7 @@ import { codeLines, type Docs, type Problem } from './markdown.ts';
 const PAGES = 'docs/site/';
 const COMPONENT = /\bdefine(?:<[^(]*>)?\(\s*(['"`])(.+?)\1/g;
 
-/** The components that stay in the text of a page. The spec of #102 has the reasons. */
+/** The components that stay in the text of a page. Issue #102 has the reasons. */
 export const TEXT_COMPONENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['docs/site/api/setup/define.md', ['info-box']],
   ['docs/site/guide/elements.md', ['user-card']],

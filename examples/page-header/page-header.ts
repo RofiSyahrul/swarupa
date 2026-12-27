@@ -9,5 +9,5 @@ define('page-header', ({ host }) => {
 
   update();
   on(wide, 'change', update);
-  on(window, 'scroll', update, { passive: true });
+  on(window, 'scroll', update);
 });

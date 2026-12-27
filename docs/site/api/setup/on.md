@@ -35,8 +35,7 @@ The listener goes away with the component, also for the `window` or a media quer
 
 - The events come only after a change. `update()` thus also runs one time in the setup, for the width and the scroll position at the start.
 - The media query sends `change` when the window becomes wider or narrower than `60rem`. Its `matches` has the current state.
-- `scrollY` is the scroll position of the window. After 100 pixels, the header becomes small.
-- `passive: true` tells the browser that the handler does not stop the scroll.
+- [`scrollY`](https://developer.mozilla.org/docs/Web/API/Window/scrollY) is the scroll position of the window. After 100 pixels, the header becomes small.
 
 ## Details
 

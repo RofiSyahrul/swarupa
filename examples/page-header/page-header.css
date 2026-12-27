@@ -12,8 +12,8 @@ page-header {
 }
 
 /*
- * The margin takes the space that the header loses. Without it, the page becomes shorter, the browser
- * corrects the scroll position, and the header changes its size again and again.
+ * The margin takes the space that the header loses. Without it, the page becomes shorter. The browser
+ * then corrects the scroll position. The header thus changes its size again and again.
  */
 page-header.is-small {
   height: 4.5rem;

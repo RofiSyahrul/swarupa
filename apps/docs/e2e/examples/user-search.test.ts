@@ -17,7 +17,7 @@ test('the server finds the users, and nothing stops a single search', async ({ p
   // The last search is complete, so the next one stops nothing.
   await example.getByLabel('Search a user').fill('Ada');
   await expect(users).toHaveText(['Ada']);
-  await expect(example.locator('.stopped')).toHaveText('0');
+  await expect(example.getByText('Stopped requests: 0')).toBeVisible();
 });
 
 test('a new search stops the old request, and the page counts it', async ({ page }) => {
@@ -27,7 +27,7 @@ test('a new search stops the old request, and the page counts it', async ({ page
   const field = example.getByLabel('Search a user');
   await field.fill('a');
   await field.fill('gr');
-  await expect(example.locator('.stopped')).toHaveText('1');
+  await expect(example.getByText('Stopped requests: 1')).toBeVisible();
   await expect(example.getByRole('listitem')).toHaveText(['Grace']);
   expect(stopped).toEqual(['?name=a']);
   await field.fill('');

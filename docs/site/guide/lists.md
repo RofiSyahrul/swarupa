@@ -73,11 +73,11 @@ To filter or sort only the view, do it in the second argument: `() => tasks.valu
 
 ## An input in a row
 
-`task` is read-only, so [`bindInput()`](../api/page/bind-input.md) cannot write it. Give `bindInput()` an object with a getter and a setter. The setter changes the array:
+The item of a row is read-only, so [`bindInput()`](../api/page/bind-input.md) cannot write it. Give `bindInput()` an object with a getter and a setter. The setter changes the array:
 
 [Number list](../../../examples/number-list/)
 
-The array starts from the values of the inputs. The sum is a [computed value](../api/signals/computed.md) of the array, so it follows each row.
+The array starts from the values of the inputs. The sum is a [computed value](../api/signals/computed.md) of the array, so it follows each row. An empty input gives `NaN`, and `amount || 0` counts it as zero.
 
 The input in the template needs no value, because the signal wins at the start.
 
