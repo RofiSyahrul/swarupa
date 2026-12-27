@@ -10,11 +10,11 @@ In some versions of WebKit, a page can crash when the Enter key submits a form. 
 1. **The guide "Lists" has a section for this, after "Write the HTML".** The reader decides the place of the list when they write the HTML.
 2. **The section also warns about the `form` attribute in the `<template>`.** A control with this attribute is a part of the form at each place on the page, so the page crashes too. Rows from the server can have it, because they are there before `submit`.
 3. **The text blames "some versions of WebKit", and names Safari only to explain WebKit.** Nobody has seen the defect in a released Safari yet. The comment in `task-board.astro` now says the same.
-4. **The link to the bug of WebKit goes in the issue, and not in the guide.** The bug report needs the account of a person. The guide does not have to wait for it.
+4. **Nobody files the bug in the tracker of WebKit, and nobody tests a released Safari.** The advice is correct without them. The user decided this after the build, and removed the two criteria from the issue.
 5. **The library does not change.** A page with only plain JavaScript also crashes.
 6. **The guide says that the form does not send the inputs of new rows.** Without this, the advice can lose data of the user.
 
-The user skipped both gates, and did not approve these decisions.
+The user skipped both gates. The user made decision 4, and did not approve the others.
 
 ## Design
 
@@ -22,6 +22,8 @@ The cause is in [`HTMLFormElement::submitImplicitly()`](https://github.com/WebKi
 
 ## Out of scope
 
+- A report in the bug tracker of WebKit → not planned
+- A test in a released Safari → not planned
 - A test that shows the defect of WebKit → not planned
 - A rule in `swarupa-lint` for a list in its form → not planned
 
@@ -30,5 +32,3 @@ The cause is in [`HTMLFormElement::submitImplicitly()`](https://github.com/WebKi
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
 | The guide "Lists" says that such a list goes outside the `<form>`, and why. | Read the section on the built site. `pages.test.ts` opens the page in three browsers. In WebKit, a list in the form crashes the page, and a list outside does not. | `pages.test.ts`: "/guide/lists is correct" in light and dark, at 390 and 1440 px. `pnpm test:browser`: 1,581 passed, 3 skipped. The page of the issue crashed in WebKit 27.2 of Playwright with 15 controls and the Enter key. It worked with a click, and with the row outside the form. With `form` on the new controls outside, it crashed again. |
-| The defect is in the bug tracker of WebKit, and the guide or this issue links to it. | A person files the bug, and adds the link to the issue. | Not done yet. A search in the bug tracker on 2026-12-27 found no report of this defect. |
-| A person tried the page in a released Safari, and the result is in this issue. | A person opens the page of the issue in Safari, and presses Enter. | Not done yet. |
