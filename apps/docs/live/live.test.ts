@@ -76,6 +76,8 @@ for (const path of PAGES) {
     );
     await open(page, path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The script of an example loads last. Without this wait, the test can end while the file is missing.
+    await page.waitForLoadState('networkidle');
   });
 }
 

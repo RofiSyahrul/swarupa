@@ -66,7 +66,7 @@ export const test = base.extend<{ errors: string[] }>({
         // Playwright causes this warning in Firefox, not the page.
         if (message.text().includes('debugger eval code')) return;
         // The page uses this CSS directly after the swap.
-        if (CSS_PRELOAD.test(message.text())) return;
+        if (message.type() === 'warning' && CSS_PRELOAD.test(message.text())) return;
         if (
           browserName === 'firefox' &&
           message.type() === 'warning' &&
