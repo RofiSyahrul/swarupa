@@ -80,9 +80,9 @@ define('password-fields', ({ get }) => {
 
 The demo [Form with validation](../../../examples/booking-form/) shows each error next to its field. The browser and the server use the same rules.
 
-## Radio buttons and files
+## Groups of radio buttons and checkboxes
 
-`bindInput()` does not support a group of radio buttons or checkboxes, a `<select multiple>` or a file input. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:
+`bindInput()` does not support a group of radio buttons or checkboxes, or a `<select multiple>`. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:
 
 ```ts
 import { define, on, signal } from 'swarupa';
@@ -97,4 +97,33 @@ define('size-form', ({ get }) => {
 });
 ```
 
-For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. For a file, `get()` returns a [`File`](https://developer.mozilla.org/docs/Web/API/File), and not a text. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.
+For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.
+
+## A file input
+
+`bindInput()` writes the signal into the input, and the signal wins at the start. This cannot work for a [file input](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/input/file). For security, a script can only clear its `value`, and cannot write another one. Listen to the event `change`, and read [`files`](https://developer.mozilla.org/docs/Web/API/HTMLInputElement/files):
+
+```html
+<photo-form>
+  <form>
+    <label>Photo <input type="file" name="photo" /></label>
+    <output></output>
+  </form>
+</photo-form>
+```
+
+```ts
+import { bindText, define, on, signal } from 'swarupa';
+
+define('photo-form', ({ get }) => {
+  const input = get('input[type="file"]');
+  const readPhoto = () => input.files?.[0];
+  const photo = signal(readPhoto());
+  on(input, 'change', () => {
+    photo.value = readPhoto();
+  });
+  bindText(get('output'), () => photo.value?.name ?? 'No photo');
+});
+```
+
+To remove the selection, write `input.value = ''`. This sends no event, so also change the signal.
