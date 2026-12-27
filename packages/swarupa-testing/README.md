@@ -1,6 +1,6 @@
 # swarupa-testing
 
-Helpers to test components that use [Swarupa](../swarupa/README.md). They work with each test runner, in Node and in a real browser.
+Helpers to test components that use [Swarupa](https://github.com/RofiSyahrul/swarupa). They work with each test runner, in Node and in a real browser.
 
 ```sh
 npm install --save-dev swarupa-testing @happy-dom/global-registrator
@@ -20,4 +20,4 @@ test('the chart shows the total', () => {
 
 Node has no page. `swarupa-testing/node` gives it one, with happy-dom. In a real browser, you do not need happy-dom.
 
-[Tests](../../docs/site/guide/tests.md) explains the setup, the three helpers and the errors in components.
+[Tests](https://swarupa.sr0f.workers.dev/guide/tests) explains the setup, the three helpers and the errors in components.

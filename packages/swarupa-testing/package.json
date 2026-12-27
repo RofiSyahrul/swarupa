@@ -5,6 +5,13 @@
   "type": "module",
   "description": "Helpers to test components that use Swarupa.",
   "license": "MIT",
+  "homepage": "https://swarupa.sr0f.workers.dev/guide/tests",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RofiSyahrul/swarupa.git",
+    "directory": "packages/swarupa-testing"
+  },
+  "bugs": "https://github.com/RofiSyahrul/swarupa/issues",
   "exports": {
     ".": "./src/index.ts",
     "./node": "./src/node.ts"

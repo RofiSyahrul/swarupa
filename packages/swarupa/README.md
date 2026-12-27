@@ -6,32 +6,54 @@ A tiny UI framework for HTML that the server renders. The name is Sanskrit for "
 npm install swarupa
 ```
 
+The server renders a form field and a text:
+
 ```html
-<save-button><button type="button">Save</button></save-button>
+<name-field>
+  <form>
+    <label>Name <input name="name" value="Ada" autocomplete="off" /></label>
+    <button type="reset">Reset</button>
+  </form>
+  <p>Hello, <output>Ada</output>!</p>
+</name-field>
 ```
 
-```ts
-import { define, on } from 'swarupa';
+The script keeps them equal:
 
-define('save-button', ({ host, get }) => {
-  on(get('button'), 'click', () => host.classList.add('saved'));
+```ts
+import { bindInput, bindText, define, on, signal } from 'swarupa';
+
+define('name-field', ({ get }) => {
+  const input = get('input');
+  const name = signal(input.value);
+
+  bindInput(input, 'value', name);
+  bindText(get('output'), () => name.value || 'you');
+  // The Enter key sends a form with one field, and this form has nothing to send.
+  on(get('form'), 'submit', (event) => event.preventDefault());
 });
 ```
 
-It has signals, bindings, lists, form inputs and shared values. All of it has less than 5 KB, minified, with gzip. It has no dependencies.
+The code is in [`examples/name-field`](https://github.com/RofiSyahrul/swarupa/tree/main/examples/name-field).
+
+Swarupa has signals, bindings, lists, form inputs and shared values. All of it is under 5 KB, minified, with gzip. It has no dependencies.
 
 ## Documentation
 
-- [Getting started](../../docs/site/start/getting-started.md) has a path for a bundler, for a CDN and for Astro.
-- [The guides](../../docs/site/guide/components.md) explain one subject each.
-- [The API](../../docs/site/api/setup/define.md) has a page for each function, with an example.
-- [How it works](../../docs/site/more/how-it-works.md) explains the internals.
+- [Getting started](https://swarupa.sr0f.workers.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
+- [The guide](https://swarupa.sr0f.workers.dev/guide) explains one subject on each page.
+- [The API](https://swarupa.sr0f.workers.dev/api) has a page for each function, with an example.
+- [How it works](https://swarupa.sr0f.workers.dev/more/how-it-works) explains the internals.
 
 ## Other packages
 
-- [`swarupa-testing`](../swarupa-testing/README.md) has helpers to test your components.
-- [`swarupa-lint`](../swarupa-lint/README.md) has lint rules for ESLint, Oxlint and Biome.
+- [`swarupa-testing`](https://github.com/RofiSyahrul/swarupa/tree/main/packages/swarupa-testing) has helpers to test your components.
+- [`swarupa-lint`](https://github.com/RofiSyahrul/swarupa/tree/main/packages/swarupa-lint) has lint rules for ESLint, Oxlint and Biome.
 
 ## Speed
 
-[The benchmarks](../../docs/site/more/benchmarks.md) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases. [The comparison](../../docs/site/more/comparison.md) says when another library is the better choice, and [the limits](../../docs/site/more/limits.md) say what Swarupa cannot do.
+[The benchmarks](https://swarupa.sr0f.workers.dev/more/benchmarks) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases. [The comparison](https://swarupa.sr0f.workers.dev/more/comparison) says when another library is the better choice, and [the limits](https://swarupa.sr0f.workers.dev/more/limits) say what Swarupa cannot do.
+
+## Support
+
+There is no promise of support. Report a bug in an [issue](https://github.com/RofiSyahrul/swarupa/issues/new/choose). Report a security problem in the [private form](https://github.com/RofiSyahrul/swarupa/security/advisories/new).

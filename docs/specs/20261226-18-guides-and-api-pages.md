@@ -1,4 +1,4 @@
-> **Superseded in part by [#19](./20261227-19-build-the-demos.md):** decision 10 (a plain HTML example can also have `<name>.shared.ts`).
+> **Superseded in part by [#19](./20261227-19-build-the-demos.md) and [#22](./20261228-22-readme-community-files.md):** decision 10 (a plain HTML example can also have `<name>.shared.ts`). Decision 3 (the links in the package READMEs are full addresses).
 
 # A reader can learn Swarupa from its documentation
 

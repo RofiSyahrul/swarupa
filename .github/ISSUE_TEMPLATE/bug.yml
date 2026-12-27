@@ -1,0 +1,37 @@
+name: Bug
+description: Something is broken.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Report a security problem in the [private form](https://github.com/RofiSyahrul/swarupa/security/advisories/new).
+        There is no promise of support. A small page that shows the bug helps the most.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: Give the HTML, the script and what you do. A link to a small repo or page is also good.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: What happens? Add the error from the console, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The package, and the browser or the version of Node.
+      placeholder: swarupa 0.1.0, Firefox 140
+    validations:
+      required: true

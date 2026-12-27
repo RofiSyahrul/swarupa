@@ -5,6 +5,13 @@
   "type": "module",
   "description": "A tiny UI framework for HTML that the server renders.",
   "license": "MIT",
+  "homepage": "https://swarupa.sr0f.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RofiSyahrul/swarupa.git",
+    "directory": "packages/swarupa"
+  },
+  "bugs": "https://github.com/RofiSyahrul/swarupa/issues",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
