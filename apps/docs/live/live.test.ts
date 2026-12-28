@@ -1,6 +1,7 @@
 /** Opens each page of the deployed site, and compares it with the build on this computer. */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { ASSETS, BUILT_FILES, expect, open, PAGES, test } from '../e2e/site.ts';
 import { responseHeaders } from '../src/lib/headers.ts';
@@ -42,6 +43,20 @@ async function getNew(request: APIRequestContext, path: string): Promise<APIResp
   return response;
 }
 
+/**
+ * Gets a built file, and waits while it is missing. Directly after a deploy, Cloudflare can answer
+ * 404 for a file of the new version, also if it gave the same file a moment before.
+ */
+async function getBuiltFile(get: () => Promise<APIResponse>): Promise<APIResponse> {
+  const end = Date.now() + 30_000;
+  let response = await get();
+  while (response.status() === 404 && Date.now() < end) {
+    await setTimeout(500);
+    response = await get();
+  }
+  return response;
+}
+
 const expectHeaders = (response: APIResponse) => {
   const headers = response.headers();
   for (const [name, value] of Object.entries(responseHeaders({ isPreview }))) {
@@ -55,8 +70,14 @@ const expectHeaders = (response: APIResponse) => {
 for (const path of PAGES) {
   test(`${path} is the page of this build, without an error`, async ({ page, request }) => {
     expectHeaders(await getNew(request, path));
+    // Only a missing file gets more time. Each other error fails the test at once.
+    await page.route('**/_astro/**', async (route) =>
+      route.fulfill({ response: await getBuiltFile(() => route.fetch()) }),
+    );
     await open(page, path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The script of an example loads last. Without this wait, the test can end while the file is missing.
+    await page.waitForLoadState('networkidle');
   });
 }
 
@@ -78,7 +99,8 @@ test('a font has no "Vary: Origin"', async ({ request }) => {
   await getNew(request, '/');
   for (const path of FONTS) {
     // The browser sends an `Origin` for a preload.
-    const response = await request.get(path, { headers: { Origin: new URL(SITE_URL).origin } });
+    const headers = { Origin: new URL(SITE_URL).origin };
+    const response = await getBuiltFile(() => request.get(path, { headers }));
     expect(response.status(), path).toBe(200);
     // WebKit loads a font with this header two times.
     expect(response.headers().vary ?? '', path).not.toMatch(/origin/i);

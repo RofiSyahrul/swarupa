@@ -4,6 +4,10 @@ import { DESKTOP, expect, open, PHONE, test } from './site.ts';
 const TABLET = { width: 1000, height: 800 };
 /** A long page with more sections than fit on a low screen. */
 const LONG = '/api/page/each';
+/** A page near the end of the left menu, and a section near the end of its page menu. */
+const LOW_MARKS = '/api/shared-values/share-with-children';
+/** Both menus of this page are longer than this window. */
+const LOW = { width: 1440, height: 220 };
 
 const header = (page: Page) => page.locator('site-header');
 const bar = (page: Page) => page.locator('page-menu');
@@ -12,9 +16,30 @@ const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
 const sections = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
 const currentSection = (page: Page) => page.locator('page-menu li a[aria-current]');
 const pages = (page: Page) => page.getByRole('navigation', { name: 'Section' });
+const currentPage = (page: Page) => pages(page).locator('a[aria-current]');
 
 const scrollPageTo = (page: Page, top: number) => page.evaluate((y) => scrollTo(0, y), top);
 const scrollToEnd = (page: Page) => scrollPageTo(page, 1e6);
+/** Puts the section `Details` a bit above its position, so a small scroll does not change the mark. */
+const scrollToDetails = async (page: Page) => {
+  const top = await page.locator('h2#details').evaluate((heading) => {
+    heading.scrollIntoView();
+    scrollBy(0, 40);
+    return scrollY;
+  });
+  await expect(currentSection(page)).toHaveText('Details');
+  return top;
+};
+/** The two elements that scroll. */
+const menuAreas = (page: Page) => [page.locator('section-menu'), sections(page)];
+/** Changes the height of the window, and waits until the menus had the time to follow it. */
+const setHeight = async (page: Page, height: number) => {
+  await page.setViewportSize({ width: 1440, height });
+  await page.waitForFunction((value) => innerHeight === value, height);
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+};
 const topOf = async (page: Page, selector: string) =>
   page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().top));
 /** The height that the header and the bar cover. */
@@ -137,6 +162,37 @@ test.describe('on a wide screen', () => {
     const lowest = await showEach(names);
     expect(lowest).toBeGreaterThan(0);
     expect(await showEach(names.toReversed())).toBeLessThan(lowest);
+  });
+
+  test('the marks of both menus stay visible when the window becomes lower', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await open(page, LOW_MARKS);
+    await scrollToDetails(page);
+    await page.setViewportSize(LOW);
+    await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+    await expect(currentSection(page)).toHaveText('Details');
+    await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('a menu that the reader scrolled keeps its position', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 180 });
+    await open(page, LOW_MARKS);
+    const top = await scrollToDetails(page);
+    // The header is away, so the menus have the full height of the window.
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+    for (const area of menuAreas(page)) await area.evaluate((element) => element.scrollTo(0, 0));
+    for (const mark of [currentPage(page), currentSection(page)]) {
+      await expect(mark).not.toBeInViewport({ ratio: 1 });
+    }
+    await scrollPageTo(page, top + 10);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(top + 10);
+    // The marks are out of the menus, so a lower or a higher window does not move them.
+    for (const height of [180, 170, 175]) {
+      await setHeight(page, height);
+      for (const area of menuAreas(page)) {
+        expect(await area.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+      }
+    }
   });
 
   test('the areas that scroll have a scrollbar in the colors of the site', async ({ page }) => {
@@ -279,11 +335,51 @@ test.describe('on a low screen', () => {
       await expect(bar(page)).not.toBeInViewport();
       // The left menu gets the space of the header.
       if (width > 860) await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+      // WebKit scrolls slowly on Linux. Without this wait, the page only moves down, from 589 to 600.
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(700);
       await page.mouse.wheel(0, -100);
       await expect(header(page)).toBeInViewport({ ratio: 1 });
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
     });
   }
+
+  test('the marks of both menus are visible after the header comes back', async ({ page }) => {
+    await page.setViewportSize(LOW);
+    await open(page, LOW_MARKS);
+    const top = await scrollToDetails(page);
+    await expect(header(page)).not.toBeInViewport();
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+    // Each mark is at the lower edge of its menu, where the header takes the space.
+    for (const mark of [currentPage(page), currentSection(page)]) {
+      await mark.evaluate((element) => {
+        const area = element.closest('section-menu, #page-sections');
+        if (area) area.scrollTop += element.getBoundingClientRect().bottom - innerHeight + 1;
+      });
+      await expect(mark).toBeInViewport({ ratio: 1 });
+    }
+    await scrollPageTo(page, top - 10);
+    await expect(header(page)).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(76);
+    await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+    await expect(currentSection(page)).toHaveText('Details');
+    await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('a link of the page menu that gets the focus stays visible', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 400 });
+    await open(page, '/more/how-it-works');
+    // At the end of the page, the footer moves the menu up.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight - 3 * innerHeight));
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+    await sections(page).evaluate((element) => element.scrollTo(0, 0));
+    await expect(currentSection(page)).not.toBeInViewport();
+    const link = sections(page).getByRole('link').first();
+    await link.focus();
+    // The focus brings the header back, and the menu becomes lower.
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(76);
+    await setHeight(page, 400);
+    await expect(link).toBeInViewport({ ratio: 1 });
+  });
 
   test('the header does not move for a reader who prefers less motion', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 400 });

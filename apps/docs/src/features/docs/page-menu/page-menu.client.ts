@@ -1,5 +1,5 @@
-import { bindAttr, bindText, define, delegate, effect, on, signal } from 'swarupa';
-import { showInArea } from '../scroll.browser.ts';
+import { bindAttr, bindText, define, delegate, on, signal } from 'swarupa';
+import { keepMarkInArea } from '../scroll.browser.ts';
 import { currentSection, TOLERANCE } from './page-menu.shared.ts';
 
 define('page-menu', ({ get, queryAll }) => {
@@ -32,10 +32,7 @@ define('page-menu', ({ get, queryAll }) => {
     bindAttr(link, 'aria-current', () => (current.value === index ? 'true' : null));
   }
   bindText(get('.current'), () => links[current.value]?.textContent ?? '');
-  effect(() => {
-    const link = links[current.value];
-    if (link) showInArea(list, link);
-  });
+  keepMarkInArea(list, () => links[current.value]);
   follow();
   on(document, 'scroll', follow);
   on(window, 'resize', follow);

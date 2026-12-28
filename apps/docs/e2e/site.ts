@@ -45,7 +45,7 @@ export function fileOf(example: string, type: 'js' | 'css'): string {
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };
 
-/** The router preloads the CSS of the next page. WebKit looks for unused preloads only one time. */
+/** The router preloads the CSS of the next page. On a slow computer, the browser looks for unused preloads before the swap. */
 const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
 
 /** Firefox writes this warning when it sees `localhost` as a site that only sends its visitors to another one. */
@@ -65,8 +65,8 @@ export const test = base.extend<{ errors: string[] }>({
       page.on('console', (message) => {
         // Playwright causes this warning in Firefox, not the page.
         if (message.text().includes('debugger eval code')) return;
-        // A navigation runs at the moment when WebKit looks. The page uses the CSS directly after it.
-        if (browserName === 'webkit' && CSS_PRELOAD.test(message.text())) return;
+        // The page uses this CSS directly after the swap.
+        if (message.type() === 'warning' && CSS_PRELOAD.test(message.text())) return;
         if (
           browserName === 'firefox' &&
           message.type() === 'warning' &&

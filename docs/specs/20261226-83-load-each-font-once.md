@@ -1,3 +1,5 @@
+> **Superseded in part by [#120](./20261228-120-122-125-menu-mark-and-checks.md):** decision 5 (the tests ignore the warning for CSS in each browser).
+
 # A slow browser test does not fail because of a preload
 
 **Status:** implemented. **Issue:** #83
