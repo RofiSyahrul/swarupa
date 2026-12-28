@@ -38,7 +38,8 @@ You need Node 24 and pnpm 11.
    ```
 
    A Git hook runs the same checks before each commit. ["Workflow" in `AGENTS.md`](AGENTS.md#workflow) says when you need the tests in the browser and the tests of the packages.
-6. Commit as a [Conventional Commit](https://www.conventionalcommits.org/) with a scope: `fix(swarupa): …`, `docs(site): …`.
+6. Add a [changeset](.changeset/README.md) if a user of the packages can notice the change.
+7. Commit as a [Conventional Commit](https://www.conventionalcommits.org/) with a scope: `fix(swarupa): …`, `docs(site): …`.
 
 Your name and the address in your commits are public. GitHub has a [`noreply` address](https://docs.github.com/account-and-profile/reference/email-addresses-reference) for this.
 

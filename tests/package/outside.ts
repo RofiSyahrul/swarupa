@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 const repo = join(import.meta.dirname, '..', '..');
 
@@ -56,22 +56,45 @@ export interface Outside {
   remove(): void;
 }
 
+/** The release tests the files that it stages. Without this folder, the test packs the packages. */
+const { PACKED_FOLDER } = process.env;
+
+/** The number of the version follows the name, because `swarupa-lint` also starts with `swarupa-`. */
+function findPacked(name: string, folder: string): string | undefined {
+  const files = globSync(`${name}-[0-9]*.tgz`, { cwd: folder });
+  if (files.length > 1) throw new Error(`${folder} has ${files.length} packed files of ${name}`);
+  return files[0] && resolve(folder, files[0]);
+}
+
 function pack(name: string, folder: string): string {
   mkdirSync(folder);
   mustRun(join(repo, 'packages', name), 'pnpm', ['pack', '--pack-destination', folder]);
-  const [file] = globSync('*.tgz', { cwd: folder });
+  const file = findPacked(name, folder);
   if (!file) throw new Error(`pnpm pack made no file for ${name}`);
-  return join(folder, file);
+  return file;
 }
 
-/** Pack the packages, copy the test project to a temporary folder, and install the packed files there. */
+/** The release packs only the packages that are not on npm yet. The test packs the others itself. */
+function findOrPackAll(names: string[], temporary: string): Record<string, string> {
+  if (PACKED_FOLDER && !names.some((name) => findPacked(name, PACKED_FOLDER)))
+    throw new Error(`PACKED_FOLDER has no packed file: ${PACKED_FOLDER}`);
+  return Object.fromEntries(
+    names.map((name) => {
+      const existing = PACKED_FOLDER && findPacked(name, PACKED_FOLDER);
+      return [name, existing || pack(name, join(temporary, `packed-${name}`))];
+    }),
+  );
+}
+
+/**
+ * Pack the packages, or take the files from `PACKED_FOLDER`. Copy the test project to a temporary
+ * folder, and install the packed files there.
+ */
 export function createOutside(names: string[]): Outside {
   const temporary = mkdtempSync(join(tmpdir(), 'swarupa-package-'));
   const remove = () => rmSync(temporary, { recursive: true, force: true });
   try {
-    const packed = Object.fromEntries(
-      names.map((name) => [name, pack(name, join(temporary, `packed-${name}`))]),
-    );
+    const packed = findOrPackAll(names, temporary);
     const root = join(temporary, 'project');
     cpSync(join(import.meta.dirname, 'project'), root, {
       recursive: true,

@@ -1,0 +1,226 @@
+name: Release
+
+# The trusted publishers on npm know this workflow by the name of its file.
+on:
+  push:
+    branches: [main]
+  # A rehearsal, without publishing.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .changeset/config.json
+      - package.json
+      - packages/*/package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - scripts/build/**
+      - scripts/thank-authors/**
+      - tests/package/**
+
+permissions: {}
+
+# A new push to a pull request cancels its older run. Each commit on `main` has its own group.
+concurrency:
+  group: release-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+# No job has a cache, because a different workflow could change its content.
+jobs:
+  mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      # `version` if there are changesets, `publish` if a version is not on npm, or `none`.
+      mode: ${{ steps.select.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select.outputs.publish-plan-artifact-id }}
+      is-newest: ${{ steps.compare.outputs.is-newest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - id: select
+        uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      # A slow run of an older commit must not replace a newer version pull request. This is not a step
+      # of `version`, because an older run that waits in its group cancels a newer run there.
+      - id: compare
+        if: github.event_name == 'push'
+        # This shell also fails if the first command of a pipe fails.
+        shell: bash
+        run: |
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$newest" = "$GITHUB_SHA" ]; then echo "is-newest=true" >> "$GITHUB_OUTPUT"; fi
+
+  version:
+    needs: mode
+    if: needs.mode.outputs.is-newest == 'true' && needs.mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Two runs must not write the branch of the pull request at the same time.
+    concurrency:
+      group: version
+      cancel-in-progress: false
+    # Only `main` can use this environment. It has the key of the GitHub App.
+    environment: version
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Changesets looks for the commit of each changeset.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # With the token of GitHub Actions, a person must approve each run of the checks.
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: pnpm version-packages
+          commit-message: "chore(repo): version the packages"
+          pr-title: "chore(repo): version the packages"
+
+  pack:
+    needs: mode
+    if: github.event_name == 'pull_request' || needs.mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # The version pull request has its new version already. A rehearsal of another pull request needs one.
+      - name: Make a temporary version
+        if: github.event_name == 'pull_request' && needs.mode.outputs.mode != 'publish'
+        run: |
+          printf -- '---\n"swarupa": patch\n---\n\nRehearse a release.\n' > .changeset/rehearsal.md
+          pnpm version-packages
+          git add --intent-to-add packages
+          git diff -- packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: pnpm build
+      # Changesets packs the packages at the same time, and each `prepack` empties all `dist/` folders.
+      - id: pack
+        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.mode.outputs.publish-plan-artifact-id }}
+        env:
+          PNPM_CONFIG_IGNORE_SCRIPTS: "true"
+
+  test:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact-id }}
+          path: ${{ runner.temp }}/packed
+          merge-multiple: true
+      - run: pnpm test:package
+        env:
+          PACKED_FOLDER: ${{ runner.temp }}/packed/packages
+
+  rehearse:
+    needs: [pack, test]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # `package.json` has the version of pnpm.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact-id }}
+          path: ${{ runner.temp }}/packed
+          merge-multiple: true
+      # The same options as Changesets, and `--dry-run`.
+      - name: Stage the packages without an upload
+        run: |
+          for file in "$RUNNER_TEMP"/packed/packages/*.tgz; do
+            pnpm stage publish "$file" --json --access public --tag latest --no-git-checks --dry-run
+          done
+
+  stage:
+    needs: [pack, test]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Two commits can have the same version. All packages must come from one of them. An older commit
+    # must also stage, because a newer one with a changeset only makes the next version.
+    concurrency:
+      group: stage
+      cancel-in-progress: false
+    # Only `main` can use this environment, and the trusted publishers on npm need it.
+    environment: npm
+    permissions:
+      # For the Git tags and the GitHub releases.
+      contents: write
+      # For the identity on npm. No other job has it.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # `stagedPublishing` in the configuration of Changesets makes this a staging.
+      - uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.artifact-id }}

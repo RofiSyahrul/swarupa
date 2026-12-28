@@ -48,7 +48,7 @@ After gate 2, continue to the report without more approvals. The sections "Gates
 ## Build
 
 6. **Build test-first.** Load `tdd`. For agent files, load `writing-for-agents`. Make one commit for each logical change. *Done when:* each criterion that a test can prove has a green test, and `pnpm check` passes.
-7. **Review.** A change to a published package needs a changeset (`pnpm changeset`). Run `code-review` at the `high` level on the diff against `origin/main`. Then give a new subagent only the spec, `docs/coding-standards.md` and the diff. Ask it which line breaks a decision or a rule. *Done when:* each finding is fixed, or has a reason in the pull request.
+7. **Review.** A change that a user of the packages can notice needs a changeset. Write the file as [`.changeset/README.md`](../../../.changeset/README.md) says, because `pnpm changeset` asks questions in a terminal. Run `code-review` at the `high` level on the diff against `origin/main`. Then give a new subagent only the spec, `docs/coding-standards.md` and the diff. Ask it which line breaks a decision or a rule. *Done when:* each finding is fixed, or has a reason in the pull request.
 
 ## Verify
 
