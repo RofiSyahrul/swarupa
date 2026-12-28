@@ -13,7 +13,7 @@ GitHub Actions stages a release on npm with trusted publishing, in [`release.yml
 3. **Check the benchmarks.** For a new minor version, the recorded results must be from this code. If they are old, tell the user to run `/benchmark`.
 4. **Review the version pull request** that the workflow opens. Its checks are green. Each line of the changelog says what changes for a user. A breaking change says how to change the code. The user merges.
 5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. *Done when:* `gh release view <package>@<version>` finds the release of each package.
-6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. The GitHub releases are public already, so do not delay this. If the user rejects them, do "After a rejection".
+6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. Do not delay this. The GitHub releases are public already. If the user rejects them, do "After a rejection".
 7. **Verify the release.** Install the three packages from npm in an empty folder. Run the small test project with them. Load the CDN file in a page. Check the provenance and the GitHub release of each package. *Done when:* each of these has evidence.
 8. **Report** the version, the links and the evidence.
 
@@ -23,7 +23,7 @@ The workflow stages the same version again after each push to `main`, until npm 
 
 1. Correct the cause in a pull request with a changeset. After its merge, `main` has a changeset, and the workflow stages nothing.
 2. Delete the release and the tag of each package: `gh release delete <package>@<version> --cleanup-tag`.
-3. Start again at step 1. The next version is a new number. The changelog keeps the rejected version, so say in the new changeset that it was not published.
+3. Start again at step 1. The next version is a new number. The changelog keeps the rejected version. Say in the new changeset that npm never had that version.
 
 ## A broken release
 

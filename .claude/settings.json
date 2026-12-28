@@ -22,6 +22,8 @@
       "Bash(pnpm publish:*)",
       "Bash(npm stage:*)",
       "Bash(pnpm stage:*)",
+      "Bash(npm * stage *)",
+      "Bash(pnpm * stage *)",
       "Bash(npm * publish)",
       "Bash(npm * publish *)",
       "Bash(pnpm * publish)",

@@ -83,7 +83,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      # The checks do not start for a pull request that the token of GitHub Actions opens.
+      # With the token of GitHub Actions, a person must approve each run of the checks.
       - id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
