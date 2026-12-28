@@ -391,6 +391,29 @@ test.describe('on a low screen', () => {
     });
   }
 
+  test('a menu does not move when it opens and its mark is visible already', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    await open(page, '/api/setup/define');
+    await menuButton(page).click();
+    await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('section-menu').evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+  });
+
+  test('the list of the sections opens at its start before the first section', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: LOW.height });
+    await open(page, LOW_MARKS);
+    const top = await scrollToDetails(page);
+    await scrollPageTo(page, top - 10);
+    await barButton(page).click();
+    await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+    await barButton(page).click();
+    await scrollPageTo(page, 0);
+    await expect(currentSection(page)).toHaveCount(0);
+    await barButton(page).click();
+    await expect(sections(page)).toBeVisible();
+    await expect.poll(() => sections(page).evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+  });
+
   for (const { name, hiddenAt, area } of [
     { name: 'left menu', hiddenAt: 860, area: '#section-menu' },
     { name: 'page menu', hiddenAt: 1080, area: '#page-sections' },
