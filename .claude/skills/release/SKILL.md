@@ -14,7 +14,20 @@ GitHub Actions stages a release on npm with trusted publishing, in [`release.yml
 4. **Review the version pull request** that the workflow opens. Its checks are green. Each line of the changelog says what changes for a user. A breaking change says how to change the code. The user merges.
 5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. Make a missing one with `gh release create <package>@<version> --target <commit of the run>` and the text from its changelog. *Done when:* `gh release view <package>@<version>` finds the release of each package.
 6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. Do not delay this. The GitHub releases are public already. If the user rejects a package, do "After a rejection".
-7. **Verify the release.** Install the three packages from npm in an empty folder. Run the small test project with them. Load the CDN file in a page. Check the provenance and the GitHub release of each package. *Done when:* each of these has evidence.
+7. **Verify the release** with the files from npm:
+
+   ```sh
+   folder=$(mktemp -d)
+   npm pack swarupa@<version> swarupa-testing@<version> swarupa-lint@<version> --pack-destination "$folder"
+   PACKED_FOLDER="$folder" pnpm test:package
+   ```
+
+   - **Install commands:** run each one from the site in an empty folder.
+   - **CDN:** open the page from "With a CDN" in [Getting started](../../../docs/site/start/getting-started.md) in a browser, and click its button. jsDelivr can give an older version for a range such as `@0.1` for some days, so also test the exact version.
+   - **Provenance:** `npm view <package>@<version> dist.attestations` shows it for each package. `npm audit signatures` accepts it in the folder of the install commands.
+   - **GitHub:** `gh release view <package>@<version>` finds the release of each package.
+
+   *Done when:* each of these has evidence.
 8. **Report** the version, the links and the evidence.
 
 ## After a rejection
