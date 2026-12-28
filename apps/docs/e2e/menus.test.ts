@@ -481,6 +481,7 @@ test.describe('on a low screen', () => {
     await page.setViewportSize(narrow);
     await open(page, LOW_MARKS);
     await menuButton(page).click();
+    await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
     for (const [size, position] of [
       [{ width: 1000, height: 300 }, 'sticky'],
       [narrow, 'fixed'],
