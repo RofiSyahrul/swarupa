@@ -11,6 +11,8 @@ on:
       - .changeset/config.json
       - package.json
       - packages/*/package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - scripts/build/**
       - scripts/thank-authors/**
       - tests/package/**
@@ -33,6 +35,7 @@ jobs:
       # `version` if there are changesets, `publish` if a version is not on npm, or `none`.
       mode: ${{ steps.select.outputs.mode }}
       publish-plan-artifact-id: ${{ steps.select.outputs.publish-plan-artifact-id }}
+      is-newest: ${{ steps.compare.outputs.is-newest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,10 +48,19 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: select
         uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      # A slow run of an older commit must not replace a newer version pull request. This is not a step
+      # of `version`, because an older run that waits in its group cancels a newer run there.
+      - id: compare
+        if: github.event_name == 'push'
+        # This shell also fails if the first command of a pipe fails.
+        shell: bash
+        run: |
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$newest" = "$GITHUB_SHA" ]; then echo "is-newest=true" >> "$GITHUB_OUTPUT"; fi
 
   version:
     needs: mode
-    if: github.event_name == 'push' && needs.mode.outputs.mode == 'version'
+    if: needs.mode.outputs.is-newest == 'true' && needs.mode.outputs.mode == 'version'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Two runs must not write the branch of the pull request at the same time.
@@ -113,6 +125,7 @@ jobs:
         run: |
           printf -- '---\n"swarupa": patch\n---\n\nRehearse a release.\n' > .changeset/rehearsal.md
           pnpm version-packages
+          git add --intent-to-add packages
           git diff -- packages
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -185,6 +198,11 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Two commits can have the same version. All packages must come from one of them. An older commit
+    # must also stage, because a newer one with a changeset only makes the next version.
+    concurrency:
+      group: stage
+      cancel-in-progress: false
     # Only `main` can use this environment, and the trusted publishers on npm need it.
     environment: npm
     permissions:

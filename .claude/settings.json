@@ -20,7 +20,12 @@
     "deny": [
       "Bash(npm publish:*)",
       "Bash(pnpm publish:*)",
-      "Bash(*npm stage*)",
+      "Bash(npm stage:*)",
+      "Bash(pnpm stage:*)",
+      "Bash(npm * publish)",
+      "Bash(npm * publish *)",
+      "Bash(pnpm * publish)",
+      "Bash(pnpm * publish *)",
       "Bash(*changeset publish)",
       "Bash(*changeset publish *)",
       "Bash(wrangler:*)",

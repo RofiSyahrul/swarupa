@@ -12,7 +12,7 @@ GitHub Actions stages a release on npm with trusted publishing, in [`release.yml
 2. **Check the version.** Before `1.0.0`, a breaking change raises the minor version. All three packages get the same version. Tell the user the version and the reason, and wait for approval.
 3. **Check the benchmarks.** For a new minor version, the recorded results must be from this code. If they are old, tell the user to run `/benchmark`.
 4. **Review the version pull request** that the workflow opens. Its checks are green. Each line of the changelog says what changes for a user. A breaking change says how to change the code. The user merges.
-5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop.
+5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. *Done when:* `gh release view <package>@<version>` finds the release of each package.
 6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. The GitHub releases are public already, so do not delay this. If the user rejects them, do "After a rejection".
 7. **Verify the release.** Install the three packages from npm in an empty folder. Run the small test project with them. Load the CDN file in a page. Check the provenance and the GitHub release of each package. *Done when:* each of these has evidence.
 8. **Report** the version, the links and the evidence.

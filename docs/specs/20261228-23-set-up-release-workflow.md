@@ -18,7 +18,7 @@ A release by hand is easy to do wrong. Changesets now makes the versions and the
 
 ### Staging
 
-7. **The workflow stages the same files that it tested.** One job packs, the next job tests these files, and the last job stages them. `pnpm test:package` on a computer continues to pack its own files.
+7. **The workflow stages the same files that it tested.** One job packs, the next job tests these files, and the last job stages them. `pnpm test:package` on a computer continues to pack its own files. If some packages of a version are on npm already, the workflow stages only the others. The test then packs the missing ones itself.
 8. **Changesets stages with `stagedPublishing`, through pnpm.** The guide of Changesets says that this does not work, but version 3.1.0 added it.
 9. **Only the staging job can get an identity for npm.** It uses the environment `npm`, which only `main` can use. It runs no build and no install scripts. The repo has no npm token.
 10. **Changesets makes the Git tags and the GitHub releases when it stages.** Each version has one of each for each package, such as `swarupa@0.1.0`. They exist a short time before the approval. `/release` says how to remove them after a rejection.

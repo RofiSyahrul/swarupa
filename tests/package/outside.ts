@@ -60,18 +60,30 @@ export interface Outside {
 const { PACKED_FOLDER } = process.env;
 
 /** The number of the version follows the name, because `swarupa-lint` also starts with `swarupa-`. */
-function findPacked(name: string, folder: string): string {
+function findPacked(name: string, folder: string): string | undefined {
   const files = globSync(`${name}-[0-9]*.tgz`, { cwd: folder });
-  const [file] = files;
-  if (!file || files.length > 1)
-    throw new Error(`${folder} has ${files.length} packed files of ${name}, and not one`);
-  return resolve(folder, file);
+  if (files.length > 1) throw new Error(`${folder} has ${files.length} packed files of ${name}`);
+  return files[0] && resolve(folder, files[0]);
 }
 
 function pack(name: string, folder: string): string {
   mkdirSync(folder);
   mustRun(join(repo, 'packages', name), 'pnpm', ['pack', '--pack-destination', folder]);
-  return findPacked(name, folder);
+  const file = findPacked(name, folder);
+  if (!file) throw new Error(`pnpm pack made no file for ${name}`);
+  return file;
+}
+
+/** The release packs only the packages that are not on npm yet. The test packs the others itself. */
+function findOrPackAll(names: string[], temporary: string): Record<string, string> {
+  if (PACKED_FOLDER && !names.some((name) => findPacked(name, PACKED_FOLDER)))
+    throw new Error(`PACKED_FOLDER has no packed file: ${PACKED_FOLDER}`);
+  return Object.fromEntries(
+    names.map((name) => {
+      const existing = PACKED_FOLDER && findPacked(name, PACKED_FOLDER);
+      return [name, existing || pack(name, join(temporary, `packed-${name}`))];
+    }),
+  );
 }
 
 /**
@@ -82,14 +94,7 @@ export function createOutside(names: string[]): Outside {
   const temporary = mkdtempSync(join(tmpdir(), 'swarupa-package-'));
   const remove = () => rmSync(temporary, { recursive: true, force: true });
   try {
-    const packed = Object.fromEntries(
-      names.map((name) => [
-        name,
-        PACKED_FOLDER
-          ? findPacked(name, PACKED_FOLDER)
-          : pack(name, join(temporary, `packed-${name}`)),
-      ]),
-    );
+    const packed = findOrPackAll(names, temporary);
     const root = join(temporary, 'project');
     cpSync(join(import.meta.dirname, 'project'), root, {
       recursive: true,
