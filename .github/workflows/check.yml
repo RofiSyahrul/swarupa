@@ -26,14 +26,11 @@ jobs:
           # The commit and its parent, for the size comparison.
           fetch-depth: 2
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - id: setup
+        uses: ./.github/actions/setup
         with:
           cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - id: install
-        run: pnpm install --frozen-lockfile
+          install-scripts: true
       - run: pnpm check
       # The benchmark uses the installed Chrome, which this image has.
       - run: pnpm test:bench
@@ -41,7 +38,7 @@ jobs:
       - run: pnpm bench --quick
       # The first parent is `main`. In a pull request, GitHub tests a merge commit.
       - name: Compare the size with main
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         # The comparison only informs. `pnpm check` has the limit.
         continue-on-error: true
         run: |
@@ -55,13 +52,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup
         with:
           cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
+          install-scripts: true
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:package
 
@@ -77,13 +71,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup
         with:
           cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
+          install-scripts: true
       - run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
       - run: pnpm test:browser --project=${{ matrix.browser }}
       # Finds a wrong configuration before the merge. It uploads nothing, and needs no token.
@@ -120,13 +111,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup
         with:
           cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
+          install-scripts: true
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
@@ -183,13 +171,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup
         with:
           cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
+          install-scripts: true
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs

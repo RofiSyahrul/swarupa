@@ -1,0 +1,25 @@
+name: Set up the tools
+description: Installs pnpm, Node and the dependencies. The job does the checkout first.
+
+# Both are off by default, so that a job of a release cannot get them by mistake.
+inputs:
+  cache:
+    description: "`true` restores and saves the cache of pnpm."
+    default: "false"
+  install-scripts:
+    description: "`true` runs the install scripts of the packages."
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # `package.json` has the version of pnpm.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: ${{ inputs.cache }}
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        package-manager-cache: false
+    - run: pnpm install --frozen-lockfile ${{ inputs.install-scripts != 'true' && '--ignore-scripts' || '' }}
+      shell: bash

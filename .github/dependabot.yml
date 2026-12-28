@@ -1,7 +1,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # `/` has the workflows, but not the local actions.
+    directories: [/, /.github/actions/*]
     schedule:
       interval: weekly
     cooldown:
