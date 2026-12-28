@@ -1,22 +1,23 @@
-# A menu that becomes visible shows its mark
+# The menus show their mark when they open and when a phone turns
 
-**Status:** implemented. **Issue:** #126
+**Status:** implemented. **Issues:** #126, #133
 **Supersedes:** [#120, #122, #125](./20261228-120-122-125-menu-mark-and-checks.md) decisions 7 and 8
 
-A hidden menu cannot scroll. A menu that became visible thus showed its start, and the mark of the open page or section could be below the visible area. Now the menu scrolls to its mark when it becomes visible.
+A hidden menu cannot scroll. In #126, a menu that became visible thus showed its start, and not the mark of the open page or section. In #133, an open menu lost its mark when a phone turned, because the panel became a column. Now the menu scrolls to its mark in both cases.
 
 ## Decisions
 
-1. **A menu becomes visible when its height changes from 0 to a larger value.** The `ResizeObserver` of #122 already follows the height of both menus. It thus finds an opened panel and a wider window, and the menus need no connection to the buttons.
+1. **A menu with the height 0 is hidden.** The `ResizeObserver` of #122 already follows both menus. It thus finds an opened panel and a wider window, and the menus need no connection to the buttons.
 2. **The menu shows its mark each time it becomes visible.** This is also true if the reader scrolled the list before it closed. A reader who opens the list again first needs to know the current place.
 3. **The menu scrolls only until the full mark is visible.** A mark that is visible already does not move the menu. The page does not scroll.
-4. **A menu that is visible before and after a change of its size keeps the behavior of #122.** Decisions 7 and 8 of [that spec](./20261228-120-122-125-menu-mark-and-checks.md) apply only to such a menu.
+4. **After each change of its size, a visible menu shows its mark if the full mark was visible before.** This replaces decision 7 of #122, which covered only a lower menu. If the reader scrolled the mark away, it stays away, as in decision 8 of #122.
 5. **The border of a menu does not count as its visible area.** The panel on a phone has a line at its lower edge. This line covered a part of the mark after the menu scrolled.
 6. **The list of the sections opens at its start if no section has the mark.** The reader is then before the first section. Without this, the list keeps the position of its last mark.
+7. **The menu remembers if its mark was visible.** After a change of the layout, the mark has a new place, so the menu cannot calculate the old one. The menu remembers this after a change of the mark, of the size, and of the scroll position.
+8. **A scroll event without a new position changes nothing.** The browser sends the event of the menu's own scroll later. The size can change before it, and the event then finds the mark in its new place.
 
 ## Out of scope
 
-- A panel that is open while a wider window makes it a column → #133
 - A menu that opens with an animation → not planned
 
 ## Checks
