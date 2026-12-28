@@ -14,7 +14,22 @@ GitHub Actions stages a release on npm with trusted publishing, in [`release.yml
 4. **Review the version pull request** that the workflow opens. Its checks are green. Each line of the changelog says what changes for a user. A breaking change says how to change the code. The user merges.
 5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. Make a missing one with `gh release create <package>@<version> --target <commit of the run>` and the text from its changelog. *Done when:* `gh release view <package>@<version>` finds the release of each package.
 6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. Do not delay this. The GitHub releases are public already. If the user rejects a package, do "After a rejection".
-7. **Verify the release.** Install the three packages from npm in an empty folder. Run the small test project with them. Load the CDN file in a page. Check the provenance and the GitHub release of each package. *Done when:* each of these has evidence.
+7. **Verify the release** with the files from npm, at the tag of the release. The tree has no changes before you start. Go back to your branch at the end.
+
+   ```sh
+   git fetch --tags && git switch --detach swarupa@<version> && pnpm install --frozen-lockfile
+   folder=$(mktemp -d)
+   npm pack swarupa@<version> swarupa-testing@<version> swarupa-lint@<version> --pack-destination "$folder" &&
+     ls "$folder" &&
+     PACKED_FOLDER="$folder" pnpm test:package
+   ```
+
+   - **Files:** `ls` shows three files. The test packs a missing one from the repo, and then proves nothing about npm.
+   - **Install commands:** run each one from the site that installs one of the three packages, in a new folder from `mktemp -d`. In a folder of the repo, npm installs in the root of the repo.
+   - **CDN:** copy the page from "With a CDN" in [Getting started](../../../docs/site/start/getting-started.md) to a temporary file. After a new minor version, put the new range in its address, such as `@0.2`. Open the file in a browser, and click its button. The header `x-jsd-version` of the address must have the new version. If jsDelivr still gives the older version, test the exact version too. For a new minor version, then change the address on the site in a pull request.
+   - **Provenance:** `npm view <package>@<version> dist.attestations.provenance` prints a value for each package. No output means no provenance. Then install the three packages in one folder. `npm audit signatures --json --include-attestations` lists each of them as verified there.
+
+   *Done when:* each of these has evidence.
 8. **Report** the version, the links and the evidence.
 
 ## After a rejection

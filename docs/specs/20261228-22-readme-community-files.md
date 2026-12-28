@@ -1,3 +1,5 @@
+> **Superseded in part by [#24](./20261228-24-publish-first-release.md):** decision 6 (a third badge shows the version on npm).
+
 # A visitor sees what Swarupa does and how to report a problem
 
 **Status:** implemented. **Issue:** #22
