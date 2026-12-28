@@ -514,6 +514,44 @@ test.describe('on a low screen', () => {
     await expect(link).toBeInViewport({ ratio: 1 });
   });
 
+  for (const height of [170, 190]) {
+    test(`a visible link that gets the focus stays visible at a height of ${height} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height });
+      await open(page, LOW_MARKS);
+      await scrollToDetails(page);
+      await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+      const link = sections(page).getByRole('link', { name: 'Parameters' });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+      await link.focus();
+      await expect.poll(() => topOf(page, 'section-menu')).toBe(76);
+      await waitForMenus(page);
+      await expect(link).toBeInViewport({ ratio: 1 });
+      // The mark counts again after the focus leaves the menu.
+      await link.blur();
+      await scrollToEnd(page);
+      await expect(currentSection(page)).toHaveText('Limits');
+      await scrollToDetails(page);
+      await setHeight(page, 140);
+      await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test('a link that the reader opened in a new tab does not replace the mark', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 400 });
+    await open(page, LOW_MARKS);
+    await scrollToDetails(page);
+    // This click leaves the focus on the link. A click that opens the section takes it away.
+    await sections(page)
+      .getByRole('link', { name: 'Parameters' })
+      .click({ modifiers: ['ControlOrMeta'] });
+    await setHeight(page, 150);
+    await expect(currentSection(page)).toHaveText('Details');
+    await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+  });
+
   test('a link of the page menu that gets the focus stays visible', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 400 });
     await open(page, '/more/how-it-works');

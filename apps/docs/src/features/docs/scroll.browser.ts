@@ -22,36 +22,45 @@ function showInArea(area: Element, element: Element) {
 /**
  * Shows the marked element after the mark changes, and each time `area` becomes visible. Without a
  * mark, `area` then shows its start. When the size of `area` changes, the element stays visible,
- * but only if the reader did not scroll it away.
+ * but only if the reader did not scroll it away. A link with the focus of the keyboard comes before
+ * the mark.
  */
 export function keepMarkInArea(area: Element, getMarked: () => Element | undefined) {
   let isHidden = true;
-  /** The reader did not scroll the mark away. */
+  /** The mark, or the link with the focus. A click also gives the focus, but does not count. */
+  const getKept = () => area.querySelector(':focus-visible') ?? getMarked();
+  /** The reader did not scroll this element away. */
   let isKept = false;
   let position = 0;
 
-  function show(marked: Element) {
-    showInArea(area, marked);
+  function show(element: Element) {
+    showInArea(area, element);
     isKept = true;
     position = area.scrollTop;
   }
-  function look(marked: Element | undefined) {
-    isKept = !!marked && Math.abs(distanceFrom(area, marked)) <= ROUNDING;
+  function look() {
+    const element = getKept();
+    isKept = !!element && Math.abs(distanceFrom(area, element)) <= ROUNDING;
     position = area.scrollTop;
   }
 
   effect(() => {
     const marked = getMarked();
     if (marked) show(marked);
-    else isKept = false;
+    if (!marked || getKept() !== marked) look();
   });
 
+  on(area, 'focusin', () => {
+    // The browser shows a link that gets the focus, but not always before this event.
+    if (area.querySelector(':focus-visible')) isKept = true;
+  });
+  on(area, 'focusout', look);
   on(area, 'scroll', () => {
     // Not each event comes from the reader. One comes after `showInArea()`, and one after the list
     // becomes too short for its position. The size can change before them, and the mark then has a
     // new place.
     const expected = Math.min(position, area.scrollHeight - area.clientHeight);
-    if (Math.abs(area.scrollTop - expected) > ROUNDING) look(getMarked());
+    if (Math.abs(area.scrollTop - expected) > ROUNDING) look();
   });
 
   const observer = new ResizeObserver(() => {
@@ -59,11 +68,11 @@ export function keepMarkInArea(area: Element, getMarked: () => Element | undefin
     // A hidden area has no height, and cannot scroll. It keeps its old position.
     isHidden = area.clientHeight === 0;
     if (isHidden) return;
-    const marked = getMarked();
-    if (marked && (wasHidden || isKept)) show(marked);
+    const element = getKept();
+    if (element && (wasHidden || isKept)) show(element);
     else {
       if (wasHidden) area.scrollTop = 0;
-      look(marked);
+      look();
     }
   });
   observer.observe(area);
