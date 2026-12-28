@@ -12,7 +12,7 @@ Only you and the maintainer can read the report. The maintainer answers in the s
 
 ## What to expect
 
-- Only the newest release gets a fix. Before the first release, this is the branch `main`.
+- Only the newest release gets a fix.
 - There is no promise of a time, because one person maintains Swarupa.
 - After the fix, the maintainer publishes an advisory. It names you, if you want that.
 

@@ -6,13 +6,12 @@
 </h1>
 
 [![Check](https://github.com/RofiSyahrul/swarupa/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/RofiSyahrul/swarupa/actions/workflows/check.yml?query=branch%3Amain)
+[![Version on npm](https://img.shields.io/npm/v/swarupa)](https://www.npmjs.com/package/swarupa)
 [![Size: under 5 KB](docs/brand/size-badge.svg)](docs/adr/0008-size-and-dependencies.md)
 
 A tiny UI framework for HTML that the server renders. Your server writes the page, in any language. Swarupa adds only the behavior.
 
 The name is Sanskrit for "one's own form": the HTML keeps its form.
-
-**Status:** before the first release. The packages are not on npm yet. The [milestones](https://github.com/RofiSyahrul/swarupa/milestones) show the plan.
 
 ## Example
 
