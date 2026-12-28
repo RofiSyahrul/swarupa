@@ -1,6 +1,6 @@
 {
   "name": "swarupa-testing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Helpers to test components that use Swarupa.",
   "license": "MIT",

@@ -1,5 +1,13 @@
 # swarupa-lint
 
+## 0.1.1
+
+### Patch Changes
+
+- [#137](https://github.com/RofiSyahrul/swarupa/pull/137) [`fe331a0`](https://github.com/RofiSyahrul/swarupa/commit/fe331a0c364533a40aaba3994fad81961442e7aa) - npm shows the provenance of this package: the commit and the workflow that built it.
+
+Thanks to [@RofiSyahrul](https://github.com/RofiSyahrul)!
+
 ## 0.1.0
 
 ### Minor Changes
