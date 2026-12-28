@@ -1,6 +1,6 @@
 # The first changelog says what each package contains
 
-**Status:** planned. **Issue:** #131
+**Status:** implemented. **Issue:** #131
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0014](../adr/0014-lint-package.md)
 
 The changelogs and the GitHub releases of `0.1.0` have only the line "The first release." A reader does not learn what a package does. Each package now gets its own text.
@@ -53,6 +53,6 @@ The first release. Two lint rules for components that use Swarupa.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| `pnpm version-packages` gives each package `0.1.0` and a changelog that describes only the content of that package. | Run it in a clone, and read the three changelogs. | |
-| Each statement in the changelogs is true for the code on `main`. | Compare each statement with the exports, the API pages and the result of `pnpm size`. The list of `swarupa` names each exported function. | |
-| After the merge, #130 has the new texts, and its checks are green. | The thread of #24 reads #130 after the merge (decision 4). | |
+| `pnpm version-packages` gives each package `0.1.0` and a changelog that describes only the content of that package. | Run it in a clone, and read the three changelogs. | In a clone, the two commands of `version-packages` gave `0.1.0` to each package. Each changelog has only the text of its package. Changesets also adds "Updated dependencies" to `swarupa-testing`, because it needs `swarupa`. |
+| Each statement in the changelogs is true for the code on `main`. | Compare each statement with the exports, the API pages and the result of `pnpm size`. The list of `swarupa` names each exported function. | A review compared the texts with the code, and the approved corrections are in "Design". `pnpm size`: 4,228 bytes, and the limit is 5,120. A script found all 21 functions of the API pages in the list. |
+| After the merge, #130 has the new texts, and its checks are green. | The thread of #24 reads #130 after the merge (decision 4). | Not verified before the merge. |
