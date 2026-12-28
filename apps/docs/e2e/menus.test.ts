@@ -335,6 +335,8 @@ test.describe('on a low screen', () => {
       await expect(bar(page)).not.toBeInViewport();
       // The left menu gets the space of the header.
       if (width > 860) await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+      // WebKit scrolls slowly on Linux. Without this wait, the page only moves down, from 589 to 600.
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(700);
       await page.mouse.wheel(0, -100);
       await expect(header(page)).toBeInViewport({ ratio: 1 });
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
