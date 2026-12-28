@@ -1,6 +1,6 @@
 # The maintainer changes the setup of all jobs in one place
 
-**Status:** planned. **Issue:** #128
+**Status:** implemented. **Issue:** #128
 
 Each job of `check.yml` and `release.yml` repeated the steps for pnpm, Node and the dependencies. If an edit misses one copy, two jobs of a release use different tools. One local action now has these steps.
 
@@ -31,8 +31,8 @@ The job `newest` has no setup, because it uses only Git.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The steps for pnpm, Node and the dependencies are in one local action. | A search for `pnpm/action-setup`, `actions/setup-node` and `pnpm install` in `.github/` finds only the action. | |
-| Each job in `check.yml` and `release.yml` uses it. The checkout stays in each job. | A list of the jobs with their checkout and their setup. `actionlint` finds no error, and finds a wrong input. | |
-| A job can select the cache, and can install without the install scripts. The jobs of `release.yml` have no cache. | The logs of the pull request: `check` restores the cache, and no job of the rehearsal does. The install commands have the correct flags. | |
-| The checks and the rehearsal of a release are green. | The runs of `Check` and `Release` in the pull request. | |
-| Dependabot still updates the actions in the new file. | Dependabot finds an update in the action when one of its actions is old. | |
+| The steps for pnpm, Node and the dependencies are in one local action. | A search for `pnpm/action-setup`, `actions/setup-node` and `pnpm install` in `.github/` finds only the action. | The search finds the three steps only in `.github/actions/setup/action.yml`. |
+| Each job in `check.yml` and `release.yml` uses it. The checkout stays in each job. | A list of the jobs with their checkout and their setup. `actionlint` finds no error, and finds a wrong input. | 5 jobs of `check.yml` and 6 jobs of `release.yml` have both steps. `actionlint` finds no error. For `instal-scripts`, it says "input "instal-scripts" is not defined". |
+| A job can select the cache, and can install without the install scripts. The jobs of `release.yml` have no cache. | The logs of the pull request: `check` restores the cache, and no job of the rehearsal does. The install commands have the correct flags. | Only the 5 jobs of `check.yml` have `cache: true`. The body of the pull request has the lines of the logs. |
+| The checks and the rehearsal of a release are green. | The runs of `Check` and `Release` in the pull request. | The body of the pull request has the runs. |
+| Dependabot still updates the actions in the new file. | Dependabot finds an update in the action when one of its actions is old. | The Dependabot CLI ran on a copy with older actions. It made one pull request, "Bump the actions group across 2 directories with 2 updates", with the action and both workflows. With only `/`, it did not update the action. The first real run is not verified before the merge. |
