@@ -19,8 +19,8 @@ The changelogs and the GitHub releases of `0.1.0` have only the line "The first 
 ```markdown
 The first release. Swarupa adds behavior to HTML that the server renders, in under 5 KB and without dependencies.
 
-- **Setup:** `define()` makes a component from a custom element. `on()` and `delegate()` listen to events. `onCleanup()` runs a function when the component goes away, and `onVisible()` when an element comes into view. `exposeProp()` gives a signal to other code. `readAttr()` follows an attribute, and `getJson()` reads data from the page.
-- **Signals:** `signal()` and `computed()` make values, and `effect()` runs again when they change. `untracked()` reads a value and does not follow it. `flush()` runs all waiting work now.
+- **Setup:** `define()` registers a component: a custom element and its setup function. `on()` and `delegate()` listen to events. `onCleanup()` runs a function when the current work goes away, such as a component or a row. `onVisible()` runs a function one time, when an element comes into view. `exposeProp()` makes a property on the element, so that other code can read and write a signal. `readAttr()` follows an attribute, and `getJson()` reads data from the page.
+- **Signals:** `signal()` and `computed()` make values, and `effect()` runs a function now, and again when they change. `untracked()` reads a value and does not follow it. `flush()` runs all waiting work now.
 - **Page:** `bindText()`, `bindAttr()`, `bindClass()` and `bindStyle()` keep an element equal to signals. `bindInput()` connects a form input with a signal, in both directions. `each()` keeps the rows of a list equal to an array.
 - **Shared values:** `shareWithChildren()` shares a value with all components inside an element. `readFromParent()` reads it.
 ```
@@ -30,9 +30,9 @@ The first release. Swarupa adds behavior to HTML that the server renders, in und
 ```markdown
 The first release. Helpers to test components that use Swarupa, with each test runner, in Node and in a real browser.
 
-- `mount()` puts HTML on the page and starts its components. `cleanup()` removes it.
+- `mount()` puts HTML on the page and starts its components. `cleanup()` removes the HTML of all `mount()` calls.
 - `json()` makes the script tag that `getJson()` reads.
-- `swarupa-testing/node` gives Node a page, with happy-dom.
+- `swarupa-testing/node` gives Node a page, with happy-dom. Install `@happy-dom/global-registrator` too.
 ```
 
 `.changeset/first-swarupa-lint.md`:
@@ -40,8 +40,8 @@ The first release. Helpers to test components that use Swarupa, with each test r
 ```markdown
 The first release. Two lint rules for components that use Swarupa.
 
-- `use-define` reports a component that is a class. It works in ESLint, Oxlint and Biome.
-- `selectors` reports a selector with a name that is not in the markup of the component. It works in ESLint and Oxlint, and with the command `swarupa-lint`.
+- `use-define` reports a component that does not use `define()`, such as a class. It works in ESLint, Oxlint and Biome.
+- `selectors` reports a selector with a name that is not in the markup of the component. It works in ESLint and Oxlint, and with the command `swarupa-lint`. It needs the markup in an `.astro` or `.html` file.
 ```
 
 ## Out of scope
