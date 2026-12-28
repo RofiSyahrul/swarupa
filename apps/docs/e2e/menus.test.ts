@@ -529,12 +529,10 @@ test.describe('on a low screen', () => {
       await expect.poll(() => topOf(page, 'section-menu')).toBe(76);
       await waitForMenus(page);
       await expect(link).toBeInViewport({ ratio: 1 });
-      // The mark counts again after the focus leaves the menu.
+      // The reader did not scroll the mark away, so it counts again after the focus leaves the menu.
       await link.blur();
-      await scrollToEnd(page);
-      await expect(currentSection(page)).toHaveText('Limits');
-      await scrollToDetails(page);
-      await setHeight(page, 140);
+      await setHeight(page, height - 10);
+      await expect(currentSection(page)).toHaveText('Details');
       await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
     });
   }
