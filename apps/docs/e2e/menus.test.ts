@@ -365,6 +365,54 @@ test.describe('on a low screen', () => {
     await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
   });
 
+  for (const { name, button, area } of [
+    { name: 'menu', button: menuButton, area: '#section-menu' },
+    { name: 'list of the sections', button: barButton, area: '#page-sections' },
+  ]) {
+    test(`the ${name} shows its mark each time it opens on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: LOW.height });
+      await open(page, LOW_MARKS);
+      const top = (await scrollToDetails(page)) - 10;
+      // A small scroll up brings the header and the bar back.
+      await scrollPageTo(page, top);
+      await expect(button(page)).toBeInViewport({ ratio: 1 });
+      const list = page.locator(area);
+      const mark = list.locator('a[aria-current]');
+      for (let count = 0; count < 2; count++) {
+        await button(page).click();
+        await expect(mark).toBeInViewport({ ratio: 1 });
+        // The reader scrolls the mark away, and closes the panel.
+        await list.evaluate((element) => element.scrollTo(0, 0));
+        await expect(mark).not.toBeInViewport({ ratio: 1 });
+        await button(page).click();
+        await expect(list).toBeHidden();
+      }
+      expect(await page.evaluate(() => scrollY)).toBe(top);
+    });
+  }
+
+  for (const { name, hiddenAt, area } of [
+    { name: 'left menu', hiddenAt: 860, area: '#section-menu' },
+    { name: 'page menu', hiddenAt: 1080, area: '#page-sections' },
+  ]) {
+    test(`the ${name} shows its mark when a wider window makes it visible`, async ({ page }) => {
+      await page.setViewportSize({ width: hiddenAt, height: 160 });
+      await open(page, LOW_MARKS);
+      const top = await scrollToDetails(page);
+      // The text moves in a wider window, but this position stays in the same section.
+      await scrollPageTo(page, top + 190);
+      await expect(currentSection(page)).toHaveText('Details');
+      const mark = page.locator(area).locator('a[aria-current]');
+      const text = (await mark.textContent()) ?? '';
+      await expect(page.locator(area)).toBeHidden();
+      await page.setViewportSize({ width: hiddenAt + 20, height: 160 });
+      await expect(page.locator(area)).toBeVisible();
+      await expect(mark).toBeInViewport({ ratio: 1 });
+      // A different mark also scrolls the menu, and then this test proves nothing.
+      await expect(mark).toHaveText(text);
+    });
+  }
+
   test('a link of the page menu that gets the focus stays visible', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 400 });
     await open(page, '/more/how-it-works');
