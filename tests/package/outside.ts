@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 const repo = join(import.meta.dirname, '..', '..');
 
@@ -56,21 +56,39 @@ export interface Outside {
   remove(): void;
 }
 
+/** The release tests the files that it stages. Without this folder, the test packs the packages. */
+const { PACKED_FOLDER } = process.env;
+
+/** The number of the version follows the name, because `swarupa-lint` also starts with `swarupa-`. */
+function findPacked(name: string, folder: string): string {
+  const files = globSync(`${name}-[0-9]*.tgz`, { cwd: folder });
+  const [file] = files;
+  if (!file || files.length > 1)
+    throw new Error(`${folder} has ${files.length} packed files of ${name}, and not one`);
+  return resolve(folder, file);
+}
+
 function pack(name: string, folder: string): string {
   mkdirSync(folder);
   mustRun(join(repo, 'packages', name), 'pnpm', ['pack', '--pack-destination', folder]);
-  const [file] = globSync('*.tgz', { cwd: folder });
-  if (!file) throw new Error(`pnpm pack made no file for ${name}`);
-  return join(folder, file);
+  return findPacked(name, folder);
 }
 
-/** Pack the packages, copy the test project to a temporary folder, and install the packed files there. */
+/**
+ * Pack the packages, or take the files from `PACKED_FOLDER`. Copy the test project to a temporary
+ * folder, and install the packed files there.
+ */
 export function createOutside(names: string[]): Outside {
   const temporary = mkdtempSync(join(tmpdir(), 'swarupa-package-'));
   const remove = () => rmSync(temporary, { recursive: true, force: true });
   try {
     const packed = Object.fromEntries(
-      names.map((name) => [name, pack(name, join(temporary, `packed-${name}`))]),
+      names.map((name) => [
+        name,
+        PACKED_FOLDER
+          ? findPacked(name, PACKED_FOLDER)
+          : pack(name, join(temporary, `packed-${name}`)),
+      ]),
     );
     const root = join(temporary, 'project');
     cpSync(join(import.meta.dirname, 'project'), root, {
