@@ -436,6 +436,67 @@ test.describe('on a low screen', () => {
     });
   }
 
+  for (const [narrow, wide] of [
+    [
+      { width: 430, height: 932 },
+      { width: 932, height: 430 },
+    ],
+    [
+      { width: 600, height: 500 },
+      { width: 1000, height: 300 },
+    ],
+  ] as const) {
+    test(`an open menu keeps its mark from ${narrow.width} to ${wide.width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(narrow);
+      await open(page, LOW_MARKS);
+      await menuButton(page).click();
+      await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize(wide);
+      // The panel is now a column at the side.
+      await expect(page.locator('section-menu')).toHaveCSS('position', 'sticky');
+      await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test('an open menu that the reader scrolled does not jump back to its mark', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 500 });
+    await open(page, LOW_MARKS);
+    await menuButton(page).click();
+    const list = page.locator('section-menu');
+    await expect(currentPage(page)).toBeInViewport({ ratio: 1 });
+    await list.evaluate((element) => element.scrollTo(0, 0));
+    await expect(currentPage(page)).not.toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1000, height: 300 });
+    await expect(list).toHaveCSS('position', 'sticky');
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    expect(await list.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+  });
+
+  test('a link that gets the focus stays visible, also if the mark was visible', async ({
+    page,
+  }) => {
+    await page.setViewportSize(LOW);
+    await open(page, '/more/how-it-works');
+    await page.locator('h2#attributes').evaluate((heading) => {
+      heading.scrollIntoView();
+      scrollBy(0, 40);
+    });
+    await expect(currentSection(page)).toHaveText('Attributes');
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(0);
+    await expect(currentSection(page)).toBeInViewport({ ratio: 1 });
+    const link = sections(page).getByRole('link').first();
+    await expect(link).not.toBeInViewport({ ratio: 1 });
+    // The focus scrolls the menu, and also brings the header back.
+    await link.focus();
+    await expect.poll(() => topOf(page, 'section-menu')).toBe(76);
+    await setHeight(page, LOW.height);
+    await expect(link).toBeInViewport({ ratio: 1 });
+  });
+
   test('a link of the page menu that gets the focus stays visible', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 400 });
     await open(page, '/more/how-it-works');
