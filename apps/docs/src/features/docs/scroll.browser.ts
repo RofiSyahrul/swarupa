@@ -21,36 +21,50 @@ function showInArea(area: Element, element: Element) {
 
 /**
  * Shows the marked element after the mark changes, and each time `area` becomes visible. Without a
- * mark, `area` then shows its start. When the size of `area` changes, an element that was fully
- * visible stays visible. An element that the reader scrolled away stays where it is.
+ * mark, `area` then shows its start. When the size of `area` changes, the element stays visible,
+ * but only if the reader did not scroll it away.
  */
 export function keepMarkInArea(area: Element, getMarked: () => Element | undefined) {
-  /** The next change of the size shows the mark. After the change, its old place is not known. */
-  let isKept = true;
+  let isHidden = true;
+  /** The reader did not scroll the mark away. */
+  let isKept = false;
   let position = 0;
-  const remember = () => {
+
+  function show(marked: Element) {
+    showInArea(area, marked);
+    isKept = true;
     position = area.scrollTop;
-    const marked = getMarked();
-    const isHidden = area.clientHeight === 0;
-    isKept = isHidden || (!!marked && Math.abs(distanceFrom(area, marked)) <= ROUNDING);
-  };
+  }
+  function look(marked: Element | undefined) {
+    isKept = !!marked && Math.abs(distanceFrom(area, marked)) <= ROUNDING;
+    position = area.scrollTop;
+  }
 
   effect(() => {
     const marked = getMarked();
-    if (marked) showInArea(area, marked);
-    remember();
+    if (marked) show(marked);
+    else isKept = false;
   });
+
   on(area, 'scroll', () => {
-    // The event of `showInArea()` can come after the size changed, and the mark then has a new place.
-    if (area.scrollTop !== position) remember();
+    // Not each event comes from the reader. One comes after `showInArea()`, and one after the list
+    // becomes too short for its position. The size can change before them, and the mark then has a
+    // new place.
+    const expected = Math.min(position, area.scrollHeight - area.clientHeight);
+    if (Math.abs(area.scrollTop - expected) > ROUNDING) look(getMarked());
   });
 
   const observer = new ResizeObserver(() => {
+    const wasHidden = isHidden;
+    // A hidden area has no height, and cannot scroll. It keeps its old position.
+    isHidden = area.clientHeight === 0;
+    if (isHidden) return;
     const marked = getMarked();
-    if (isKept && marked) showInArea(area, marked);
-    // Only an area that was hidden is kept without a mark. It has its old position.
-    else if (isKept) area.scrollTop = 0;
-    remember();
+    if (marked && (wasHidden || isKept)) show(marked);
+    else {
+      if (wasHidden) area.scrollTop = 0;
+      look(marked);
+    }
   });
   observer.observe(area);
   onCleanup(() => observer.disconnect());
