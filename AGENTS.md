@@ -20,6 +20,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `docs/site/` | The text of the documentation, in plain Markdown. The site renders it. |
 | `examples/` | The examples that the documentation shows, runs and tests. |
 | `benchmarks/` | The benchmarks and their recorded results. |
+| `.changeset/` | The changes of the packages since the last release, for the changelogs. |
 | `docs/adr/` | Decisions that stay true for the full repo. |
 | `docs/specs/` | The decisions of one issue each. |
 
