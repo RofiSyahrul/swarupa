@@ -1,6 +1,6 @@
 {
   "name": "swarupa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "A tiny UI framework for HTML that the server renders.",
   "license": "MIT",
