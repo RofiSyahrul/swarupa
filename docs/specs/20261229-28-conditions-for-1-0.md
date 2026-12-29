@@ -27,7 +27,7 @@ A user does not know when the API is stable, or what a version promises. The doc
 
 10. **A new page, "Versions", has the promise and the conditions.** The promise stays after 1.0. The conditions and the texts about the time before 1.0 go away. "Limits" and "Getting started" link to it.
 11. **The page has the conditions, and #158 has the progress.** A page with a progress becomes old.
-12. **`/release` refuses `1.0.0` while #158 has an open blocker or an open condition.** Two conditions are exceptions, because the pull request for `1.0.0` completes them: the same library code, and the texts about the time before 1.0.
+12. **`/release` refuses `1.0.0` while #158 has an open blocker or an open condition.** Two conditions are exceptions, because the release completes them: the same library code, and the texts about the time before 1.0.
 13. **"Features that will not come" gets four rows.** They are a cleanup as the result of `effect()`, a binding for raw HTML, functions for requests or routing, and small helpers.
 
 The user approved all decisions. After the review, they approved decision 8, and two additions to ADR 0016: the names of `swarupa-lint`, and the page "How it works".
