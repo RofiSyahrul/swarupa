@@ -14,6 +14,7 @@ const correct: SiteTag = {
   changelog: changelog('1.1.0', '1.0.0'),
   checks: [{ status: 'completed', conclusion: 'success' }],
   tags: new Map([['swarupa-docs@1.0.0', 'c0ffee0']]),
+  isPushed: false,
   contains: () => true,
 };
 const problemsOf = (change: Partial<SiteTag>) => findProblems({ ...correct, ...change });
@@ -89,6 +90,12 @@ test('a tag that is on GitHub already must have the same commit', () => {
   assert.deepEqual(problemsOf({ tags: new Map([['swarupa-docs@1.1.0', 'c0ffee2']]) }), [
     'On GitHub, swarupa-docs@1.1.0 is the commit c0ffee2, not c0ffee1',
   ]);
+});
+
+test('a pushed tag must still be on GitHub', () => {
+  assert.deepEqual(problemsOf({ isPushed: true }), ['GitHub does not have swarupa-docs@1.1.0']);
+  const tags = new Map([['swarupa-docs@1.1.0', commit]]);
+  assert.deepEqual(problemsOf({ isPushed: true, tags }), []);
 });
 
 test('a tag of the site without a correct version does not count', () => {

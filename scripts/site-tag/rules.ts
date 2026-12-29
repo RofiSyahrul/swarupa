@@ -13,6 +13,8 @@ export interface SiteTag {
   checks: { status: string; conclusion: string | null }[];
   /** The tags of the site on GitHub, with their commits. */
   tags: Map<string, string>;
+  /** Says that the tag must be on GitHub already. */
+  isPushed: boolean;
   /** Says if the commit contains another one. */
   contains: (commit: string) => boolean;
 }
@@ -28,13 +30,14 @@ function checkProblems({ commit, checks }: SiteTag): string[] {
 
 const compareVersions = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
 
-function tagProblems({ tag, commit, tags, contains }: SiteTag): string[] {
+function tagProblems({ tag, commit, tags, isPushed, contains }: SiteTag): string[] {
   const problems: string[] = [];
   const sorted = [...tags.keys()].filter((name) => TAG.test(name)).sort(compareVersions);
   const newest = sorted.at(-1);
   if (newest && compareVersions(newest, tag) > 0)
     problems.push(`The site has a newer tag: ${newest}`);
   const current = tags.get(tag);
+  if (isPushed && !current) problems.push(`GitHub does not have ${tag}`);
   if (current && current !== commit)
     problems.push(`On GitHub, ${tag} is the commit ${current}, not ${commit}`);
   const before = sorted.findLast((name) => compareVersions(name, tag) < 0);

@@ -28,7 +28,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: true
-      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME"
+      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME" --pushed
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -59,7 +59,7 @@ jobs:
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
       # A newer tag can come during the build. "Re-run failed jobs" does not run the job `examine` again.
-      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME"
+      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME" --pushed
         env:
           GH_TOKEN: ${{ github.token }}
       - run: pnpm --filter swarupa-docs exec cf deploy --prebuilt
