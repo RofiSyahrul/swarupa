@@ -15,6 +15,7 @@ Run `pnpm changeset` and answer its questions, or write the file `.changeset/<wo
 ```
 
 - Name only the packages that changed. All three packages always get the same version.
-- Write `patch` for a correction, and `minor` for a new feature. Before `1.0.0`, a breaking change is also `minor`.
+- Write `patch` for a correction, and `minor` for a new feature or a function that becomes deprecated.
+- For a breaking change, write `minor` before `1.0.0`, and `major` after it. [ADR 0016](../docs/adr/0016-stable-api.md) says what a breaking change is.
 - The text goes in the changelog. Say what changes for a user, not what changed in the code.
 - For a breaking change, also say how to change the code.
