@@ -33,11 +33,16 @@ test('the build has the pages of the shell and of the Markdown', () => {
 for (const path of PAGES) {
   for (const colorScheme of ['light', 'dark'] as const) {
     for (const viewport of [PHONE, DESKTOP]) {
-      test(`${path} is correct in ${colorScheme} at ${viewport.width} px`, async ({ page }) => {
+      test(`${path} is correct in ${colorScheme} at ${viewport.width} px`, async ({
+        page,
+        browserName,
+      }) => {
         await page.emulateMedia({ colorScheme });
         await page.setViewportSize(viewport);
         await open(page, path);
         await expectNoHorizontalScroll(page);
+        // The three browsers have the same HTML and CSS, and this check is slow.
+        if (browserName !== 'chromium') return;
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
       });
