@@ -31,4 +31,4 @@ Swarupa collects changes, and updates the page in a [microtask](https://develope
 ## Limits
 
 - While the browser loads the HTML, components do not start. `flush()` then runs only the effects.
-- It does not wait for work of the browser: a change of an attribute for [`readAttr()`](../setup/read-attr.md), or a [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) for [`bindInput()`](../page/bind-input.md).
+- It does not wait for work of the browser: a change of an attribute for [`readAttr()`](../setup/read-attr.md), an element that comes into view for [`readVisible()`](../setup/read-visible.md), or a [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) for [`bindInput()`](../page/bind-input.md).

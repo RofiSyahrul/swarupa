@@ -7,7 +7,7 @@ import { bindTabs } from '#lib/tabs.browser.ts';
  */
 const scripts = import.meta.glob([
   '@examples/*/*.ts',
-  '!@examples/{city-filter,planet-table,task-board,booking-form,page-header}/*',
+  '!@examples/{city-filter,planet-table,task-board,booking-form,page-header,reading-page}/*',
 ]);
 
 define('running-example', ({ host, get, queryAll }) => {

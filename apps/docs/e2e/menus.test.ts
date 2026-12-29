@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { DESKTOP, expect, open, PHONE, test } from './site.ts';
 
 const TABLET = { width: 1000, height: 800 };
@@ -130,6 +130,98 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
   });
 }
 
+test('a link to a section at the end of the page marks it, also without a scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await open(page, LONG);
+  await scrollToEnd(page);
+  await expect(currentSection(page)).toHaveText('Limits');
+  const top = await page.evaluate(() => scrollY);
+  for (const name of ['Details', 'Limits']) {
+    await sections(page).getByRole('link', { name, exact: true }).click();
+    await expect(currentSection(page)).toHaveText(name);
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+  }
+});
+
+test.describe('the link to the top', () => {
+  const toTop = (page: Page) => page.getByRole('link', { name: 'Back to top' });
+  const readTop = (page: Page) => page.evaluate(() => scrollY);
+
+  test('it is there only while the title is out of view, for the mouse and the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP);
+    await open(page, LONG);
+    await expect(toTop(page)).toBeHidden();
+    await scrollPageTo(page, 900);
+    await expect(toTop(page)).toBeVisible();
+    await toTop(page).click();
+    await expect.poll(() => readTop(page)).toBe(0);
+    await expect(toTop(page)).toBeHidden();
+
+    await scrollPageTo(page, 900);
+    await expect(toTop(page)).toBeVisible();
+    await toTop(page).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => readTop(page)).toBe(0);
+    await expect(toTop(page)).toBeHidden();
+  });
+
+  test('its icon is next to its text', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await open(page, LONG);
+    await scrollPageTo(page, 900);
+    const height = async (link: Locator) => (await link.boundingBox())?.height ?? 0;
+    const section = sections(page).getByRole('link', { name: 'Limits' });
+    expect(Math.abs((await height(toTop(page))) - (await height(section)))).toBeLessThan(4);
+  });
+
+  test('it uses the height of the bar after a change of the width', async ({ page }) => {
+    await page.setViewportSize(TABLET);
+    await open(page, LONG);
+    await page.setViewportSize(DESKTOP);
+    await waitForMenus(page);
+    // The bar of the narrow window covered this place, but the header of the wide one does not.
+    await page.locator('h1').evaluate((title) => {
+      scrollBy(0, title.getBoundingClientRect().bottom - 110);
+    });
+    await page.waitForTimeout(400);
+    await expect(toTop(page)).toBeHidden();
+    await page.evaluate(() => scrollBy(0, 40));
+    await expect(toTop(page)).toBeVisible();
+  });
+
+  test('it does not appear for a moment when the page loads', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.addInitScript(() => {
+      const look = () => {
+        const link = document.querySelector('.to-top');
+        if (link && getComputedStyle(link).visibility === 'visible') {
+          document.documentElement.dataset.flash = 'true';
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await open(page, LONG);
+    await page.waitForTimeout(500);
+    await expect(page.locator('html')).not.toHaveAttribute('data-flash');
+    await expect(toTop(page)).toBeHidden();
+  });
+
+  test('on a phone, it is in the panel and closes it', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page, LONG);
+    await scrollPageTo(page, 900);
+    await barButton(page).click();
+    await toTop(page).click();
+    await expect(sections(page)).toBeHidden();
+    await expect.poll(() => readTop(page)).toBe(0);
+  });
+});
+
 test.describe('on a wide screen', () => {
   test('both menus stay visible, and a long list scrolls in its own area', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 500 });
@@ -245,6 +337,21 @@ test.describe('the bar of the sections', () => {
       await expect(barButton(page)).toBeFocused();
     });
   }
+
+  test('a long title of a section does not break its text into two lines', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page, '/api/setup/delegate#listen-to-an-event-that-does-not-bubble');
+    await expect(currentSection(page)).toHaveCount(1);
+    const lines = await barButton(page).evaluate((button) => {
+      const range = document.createRange();
+      const text = [...button.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      if (text) range.selectNodeContents(text);
+      return new Set([...range.getClientRects()].map(({ top }) => top)).size;
+    });
+    expect(lines).toBe(1);
+  });
 
   test('a long list scrolls in its panel', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 300 });
@@ -657,6 +764,16 @@ test.describe('without JavaScript', () => {
       await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
     });
   }
+
+  test('the link to the top is always visible, and works', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto(LONG);
+    const link = page.getByRole('link', { name: 'Back to top' });
+    await expect(link).toBeVisible();
+    await scrollToEnd(page);
+    await link.click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
 
   test('both lists are sticky on a wide screen, and the header has its line', async ({ page }) => {
     await page.setViewportSize(DESKTOP);

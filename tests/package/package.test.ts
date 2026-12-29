@@ -76,14 +76,15 @@ describe('the packed files', () => {
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('addEventListener'));
     const all = readModules();
-    // The full code proves that define(), signal(), onVisible(), readAttr() and bindInput()
-    // have these texts.
+    // The full code proves that define(), signal(), onVisible() and readVisible(), readAttr(),
+    // bindInput() and readOnEvent() have these texts.
     for (const text of [
       'customElements',
       'Endless loop',
       'IntersectionObserver',
       'MutationObserver',
       'getRootNode',
+      'function readOnEvent',
     ]) {
       assert.ok(all.includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);

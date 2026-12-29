@@ -56,7 +56,7 @@ The demo [Form with validation](../../../examples/booking-form/) shows each erro
 
 ## Groups of radio buttons and checkboxes
 
-`bindInput()` does not support a group of radio buttons or checkboxes, or a `<select multiple>`. Listen to the event `change` of the form, and read its data. This is for a group of radio buttons:
+`bindInput()` does not support a group of radio buttons or checkboxes, or a `<select multiple>`. Read the data of the form at its event `change`, with [`readOnEvent()`](../api/setup/read-on-event.md). This is for a group of radio buttons:
 
 [Size form](../../../examples/size-form/)
 

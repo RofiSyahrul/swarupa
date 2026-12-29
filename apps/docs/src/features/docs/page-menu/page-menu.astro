@@ -1,4 +1,5 @@
 ---
+import ArrowUp from '@lucide/astro/icons/arrow-up';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import type { MarkdownHeading } from 'astro';
 import PanelButton from '#components/panel-button/panel-button.astro';
@@ -31,6 +32,9 @@ const hasSections = headings.length > 0;
             </li>
           ))}
         </ul>
+        <a class="to-top" href="#top">
+          <ArrowUp /> Back to top
+        </a>
       </nav>
     </>
   )}
@@ -88,7 +92,7 @@ const hasSections = headings.length > 0;
     view-transition-name: page-sections;
   }
 
-  li a {
+  nav a {
     display: block;
     padding: var(--space-2xs) var(--space-sm);
     color: var(--color-muted);
@@ -96,12 +100,12 @@ const hasSections = headings.length > 0;
     text-decoration: none;
   }
 
-  li a:hover {
+  nav a:hover {
     color: var(--color-ink);
     text-decoration: underline;
   }
 
-  li a:focus-visible {
+  nav a:focus-visible {
     outline-offset: -2px;
   }
 
@@ -109,6 +113,35 @@ const hasSections = headings.length > 0;
     box-shadow: inset 3px 0 var(--color-accent);
     color: var(--color-ink);
     font-weight: 600;
+  }
+
+  nav .to-top {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin-top: var(--space-xs);
+    visibility: hidden;
+  }
+
+  /*
+   * The browser says a moment after the start if the title is in view. Without the delay, the link
+   * appears for this moment.
+   */
+  nav .to-top.is-below-title {
+    visibility: visible;
+    transition: visibility 0s 200ms;
+  }
+
+  @media (scripting: none) {
+    nav .to-top {
+      visibility: visible;
+    }
+  }
+
+  @media print {
+    nav .to-top {
+      display: none;
+    }
   }
 
   /* The bar below the header. Its list opens over the text. */
@@ -146,6 +179,7 @@ const hasSections = headings.length > 0;
       border: 0;
       background: none;
       color: var(--color-muted);
+      white-space: nowrap;
     }
 
     page-menu :global(button:focus-visible) {
@@ -188,7 +222,7 @@ const hasSections = headings.length > 0;
       display: none;
     }
 
-    li a {
+    nav a {
       padding-block: var(--space-xs);
     }
   }
@@ -255,7 +289,7 @@ const hasSections = headings.length > 0;
       padding-left: 0;
     }
 
-    li a {
+    nav a {
       padding-inline: 0;
     }
   }

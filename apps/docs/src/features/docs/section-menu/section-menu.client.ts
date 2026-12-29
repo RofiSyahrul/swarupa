@@ -1,10 +1,10 @@
-import { bindAttr, define, on, signal } from 'swarupa';
+import { bindAttr, define, on, readOnEvent } from 'swarupa';
 import { keepMarkInArea } from '../scroll.browser.ts';
 
 /* The menu stays on the page while the reader is in one section. */
 define('section-menu', ({ host, queryAll }) => {
   const links = queryAll('a');
-  const path = signal(location.pathname);
+  const path = readOnEvent(document, 'astro:after-swap', () => location.pathname);
   let scrollTop = 0;
 
   for (const link of links) {
@@ -21,7 +21,6 @@ define('section-menu', ({ host, queryAll }) => {
     'astro:after-swap',
     () => {
       host.scrollTop = scrollTop;
-      path.value = location.pathname;
     },
     // It runs before the listener of the title, which looks for a visible link.
     { capture: true },

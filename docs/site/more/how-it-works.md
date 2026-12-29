@@ -98,20 +98,23 @@ One broken component must not stop the others.
 [`events.ts`](../../../packages/swarupa/src/events.ts) has the two functions.
 
 1. `on()` adds a listener, and gives its removal to `onCleanup()`. The listener goes away with the component.
-2. It uses the same `options` to add and to remove. For a browser, a `capture` listener and a normal listener are different.
+2. For a list of events, it adds the same listener to each one. It uses the same `options` to add and to remove. For a browser, a `capture` listener and a normal listener are different.
 3. It also returns the removal function. Code outside a component has no scope, so it must call this function itself.
 4. `delegate()` uses one `on()` listener for many children. It also works for children that come later.
 5. [`closest()`](https://developer.mozilla.org/docs/Web/API/Element/closest) finds the nearest match, from the target of the event up through its parents. It does not stop at the root, so `delegate()` rejects a match that the root does not contain.
 
+`readOnEvent()` in [`read-on-event.ts`](../../../packages/swarupa/src/read-on-event.ts) makes a signal from the first result of its function. An `on()` listener then writes each new result into the signal.
+
 ## Elements that come into view
 
-`onVisible()` in [`visible.ts`](../../../packages/swarupa/src/visible.ts) uses one [`IntersectionObserver`](https://developer.mozilla.org/docs/Web/API/IntersectionObserver) for all elements, because each observer has a cost.
+`onVisible()` in [`visible.ts`](../../../packages/swarupa/src/visible.ts) uses one [`IntersectionObserver`](https://developer.mozilla.org/docs/Web/API/IntersectionObserver) for all calls with the same `margin`. An observer has only one margin. The browser reports all elements of one observer together, so a page can show them together too.
 
 1. A [`WeakMap`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) keeps the functions for each element. The browser can free an element that is not in use.
-2. When the element comes into view, its functions run and the observation stops.
-3. A function that throws an error does not stop the others. The error goes to `reportError()`.
-4. `fn` runs in the scope of the caller. `onCleanup()` in `fn` thus works.
-5. When a scope goes away, `onVisible()` removes only its function. The observation stops when the element has no functions left.
+2. When the element comes into view, its functions run one time. `readVisible()` uses the same code, but its function stays and writes the signal.
+3. The browser gives a first answer only when an observation starts. Each call thus stops and starts the observation of its element. The functions that wait already get the same answer again.
+4. A function that throws an error does not stop the others. The error goes to `reportError()`.
+5. `fn` runs in the scope of the caller. `onCleanup()` in `fn` thus works.
+6. When a scope goes away, only its functions go away. The observation stops when the element has no functions left.
 
 ## Signals and effects
 

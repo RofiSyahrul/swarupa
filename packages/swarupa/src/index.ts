@@ -7,6 +7,7 @@ export { exposeProp } from './expose-prop.ts';
 export { flush } from './flush.ts';
 export { getJson } from './get-json.ts';
 export { readAttr } from './read-attr.ts';
+export { readOnEvent } from './read-on-event.ts';
 export { onCleanup } from './scope.ts';
 export { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 export {
@@ -17,4 +18,4 @@ export {
   signal,
   untracked,
 } from './signals.ts';
-export { onVisible } from './visible.ts';
+export { onVisible, readVisible } from './visible.ts';

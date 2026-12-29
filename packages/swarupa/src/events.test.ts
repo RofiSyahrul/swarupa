@@ -77,3 +77,42 @@ test('two scopes can listen with the same handler', () => {
   target.dispatchEvent(new Event('save'));
   assert.equal(calls, 1);
 });
+
+test('on listens to a list of events, and its function removes all the listeners', () => {
+  const target = page('<p></p>');
+  const seen: string[] = [];
+  const off = on(target, ['save', 'send'], ({ type }) => seen.push(type));
+  target.dispatchEvent(new Event('save'));
+  target.dispatchEvent(new Event('send'));
+  assert.deepEqual(seen, ['save', 'send']);
+  off();
+  target.dispatchEvent(new Event('save'));
+  target.dispatchEvent(new Event('send'));
+  assert.deepEqual(seen, ['save', 'send']);
+});
+
+test('delegate listens to a list of events', () => {
+  const root = page('<section><button type="button">Save</button></section>');
+  const button = within(root).getByRole('button', { name: 'Save' });
+  const seen: string[] = [];
+  const off = delegate(root, ['save', 'send'], 'button', ({ type }) => seen.push(type));
+  button.dispatchEvent(new Event('save', { bubbles: true }));
+  button.dispatchEvent(new Event('send', { bubbles: true }));
+  off();
+  button.dispatchEvent(new Event('send', { bubbles: true }));
+  assert.deepEqual(seen, ['save', 'send']);
+});
+
+test('with capture, delegate gets an event that does not bubble', () => {
+  const root = page('<section><button type="button">Save</button></section>');
+  const button = within(root).getByRole('button', { name: 'Save' });
+  const seen: string[] = [];
+  const add = (text: string) => () => seen.push(text);
+  delegate(root, 'toggle', 'button', add('without'));
+  const off = delegate(root, 'toggle', 'button', add('with'), { capture: true });
+  button.dispatchEvent(new Event('toggle'));
+  assert.deepEqual(seen, ['with']);
+  off();
+  button.dispatchEvent(new Event('toggle'));
+  assert.deepEqual(seen, ['with']);
+});

@@ -26,7 +26,7 @@ Read it with `.value`, as a signal.
 
 ## Types
 
-`ReadonlySignal<T>` is the type of a computed value. [`readAttr()`](../setup/read-attr.md), [`readFromParent()`](../shared-values/read-from-parent.md) and the items of [`each()`](../page/each.md) also give this type. Code can read `.value`, but not write it.
+`ReadonlySignal<T>` is the type of a computed value. [`readAttr()`](../setup/read-attr.md), [`readOnEvent()`](../setup/read-on-event.md), [`readVisible()`](../setup/read-visible.md), [`readFromParent()`](../shared-values/read-from-parent.md) and the items of [`each()`](../page/each.md) also give this type. Code can read `.value`, but not write it.
 
 ## Details
 
