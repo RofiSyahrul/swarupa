@@ -1,4 +1,5 @@
 ---
+import ArrowUp from '@lucide/astro/icons/arrow-up';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import type { MarkdownHeading } from 'astro';
 import PanelButton from '#components/panel-button/panel-button.astro';
@@ -31,6 +32,9 @@ const hasSections = headings.length > 0;
             </li>
           ))}
         </ul>
+        <a class="to-top" href="#top">
+          <ArrowUp /> Back to top
+        </a>
       </nav>
     </>
   )}
@@ -109,6 +113,48 @@ const hasSections = headings.length > 0;
     box-shadow: inset 3px 0 var(--color-accent);
     color: var(--color-ink);
     font-weight: 600;
+  }
+
+  .to-top {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin-top: var(--space-xs);
+    padding: var(--space-2xs) var(--space-sm);
+    color: var(--color-muted);
+    font-weight: 400;
+    text-decoration: none;
+    visibility: hidden;
+  }
+
+  /*
+   * The browser says a moment after the start if the title is in view. Without the delay, the link
+   * appears for this moment.
+   */
+  .to-top.is-below-title {
+    visibility: visible;
+    transition: visibility 0s 200ms;
+  }
+
+  .to-top:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  .to-top:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (scripting: none) {
+    .to-top {
+      visibility: visible;
+    }
+  }
+
+  @media print {
+    .to-top {
+      display: none;
+    }
   }
 
   /* The bar below the header. Its list opens over the text. */

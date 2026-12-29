@@ -1,4 +1,4 @@
-import { bindClass, define, on, signal } from 'swarupa';
+import { bindClass, define, on, readOnEvent, signal } from 'swarupa';
 
 /** The smallest movement in pixels that has a direction. */
 const STEP = 4;
@@ -6,7 +6,8 @@ const STEP = 4;
 /* CSS makes the header sticky. This adds its shadow, and hides it on a low screen. */
 define('site-header', ({ host }) => {
   const lowScreen = matchMedia('(max-height: 479px)');
-  const isScrolled = signal(scrollY > 0);
+  // Safari scrolls above the top of the page for a moment, and the position is then negative.
+  const isScrolled = readOnEvent(document, 'scroll', () => scrollY > 0);
   const isAway = signal(false);
   let lastTop = scrollY;
 
@@ -22,9 +23,7 @@ define('site-header', ({ host }) => {
   bindClass(host, 'is-scrolled', () => isScrolled.value);
   bindClass(host, 'is-away', () => isAway.value);
   on(document, 'scroll', () => {
-    // Safari scrolls above the top of the page for a moment.
     const top = Math.max(0, scrollY);
-    isScrolled.value = top > 0;
     if (Math.abs(top - lastTop) < STEP) return;
     isAway.value = lowScreen.matches && top > lastTop && top > host.offsetHeight && !isInUse();
     lastTop = top;
