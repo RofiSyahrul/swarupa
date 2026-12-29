@@ -61,6 +61,22 @@ test('the page shows the files that it runs', async ({ page }) => {
   }
 });
 
+test('each function in the list opens its own page', async ({ page }) => {
+  await open(page, '/');
+  const links = page.locator('landing-page dl a');
+  const targets = await links.evaluateAll((all) =>
+    all.map((link) => ({ name: link.textContent, path: link.getAttribute('href') ?? '' })),
+  );
+  const names = targets.map(({ name }) => name);
+  for (const name of ['onVisible()', 'readVisible()', 'readOnEvent()', 'readAttr()']) {
+    expect(names).toContain(name);
+  }
+  for (const { name, path } of targets.filter(({ path }) => path.startsWith('/api/'))) {
+    const html = await (await page.request.get(path)).text();
+    expect(html, path).toContain(`<code>${name}</code></h1>`);
+  }
+});
+
 test('the page links to the comparison, the benchmarks and the limits', async ({ page }) => {
   await open(page, '/');
   for (const [name, path] of [

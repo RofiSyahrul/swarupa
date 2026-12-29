@@ -21,6 +21,8 @@ import {
   type ReadonlySignal,
   readAttr,
   readFromParent,
+  readOnEvent,
+  readVisible,
   type SetupContext,
   type Signal,
   shareWithChildren,
@@ -133,8 +135,11 @@ test('effect, onCleanup, onVisible and flush have the type of their result', () 
     onCleanup(null);
     const cancel = onVisible(element, () => {});
     same<typeof cancel, () => void>(true);
+    onVisible(element, () => {}, { margin: '0px 0px -40px 0px' });
     // @ts-expect-error The document cannot come into view.
     onVisible(document, () => {});
+    // @ts-expect-error A margin has a unit.
+    onVisible(element, () => {}, { margin: 40 });
     const done = flush();
     same<typeof done, void>(true);
     // @ts-expect-error flush() has no argument.
@@ -206,6 +211,9 @@ test('the target and the name give the type of the event', () => {
     on(button, 'my-event', (event) => same<typeof event, Event>(true));
     // @ts-expect-error A click has no key.
     on(button, 'click', (event) => event.key);
+    on(window, ['resize', 'storage'], (event) => same<typeof event, UIEvent | StorageEvent>(true));
+    // @ts-expect-error Only one of the two events has a key.
+    on(button, ['click', 'keydown'], (event) => event.key);
   };
   assert.ok(check);
 });
@@ -225,6 +233,16 @@ test('delegate gives the match the type of its selector', () => {
     delegate(math, 'click', 'mi', (event) => same<typeof event, PointerEvent>(true));
     delegate(host, 'click', '[data-day]', (_event, match) => same<typeof match, HTMLElement>(true));
     delegate(host, 'click', selector, (_event, match) => same<typeof match, HTMLElement>(true));
+    delegate(host, ['click', 'keydown'], 'a', (event, match) => {
+      same<typeof event, PointerEvent | KeyboardEvent>(true);
+      same<typeof match, HTMLAnchorElement>(true);
+    });
+    delegate(host, 'toggle', 'details', () => {}, { capture: true, passive: true });
+    // @ts-expect-error An event without a match would use `once`.
+    delegate(host, 'click', 'a', () => {}, { once: true });
+    const options: AddEventListenerOptions = { once: true };
+    // @ts-expect-error The options in a variable can also have `once`.
+    delegate(host, 'click', 'a', () => {}, options);
     // @ts-expect-error A plain element does not have the types of the events.
     delegate(host as Element, 'click', 'button', () => {});
     // @ts-expect-error The window has no elements.
@@ -261,6 +279,47 @@ test('readAttr accepts each element, and code cannot write its signal', () => {
     readAttr(svg, 'viewBox');
     // @ts-expect-error The document has no attributes.
     readAttr(document, 'title');
+  };
+  assert.ok(check);
+});
+
+test('readOnEvent knows the event from the target and the name, and gives a read-only signal', () => {
+  const check = (button: HTMLButtonElement) => {
+    const wide = matchMedia('(min-width: 60rem)');
+    const isWide = readOnEvent(wide, 'change', (event) => {
+      same<typeof event, MediaQueryListEvent | undefined>(true);
+      return wide.matches;
+    });
+    same<typeof isWide, ReadonlySignal<boolean>>(true);
+    // @ts-expect-error The signal is read-only.
+    isWide.value = true;
+    const isOnline = readOnEvent(window, ['online', 'offline'], () => navigator.onLine);
+    same<typeof isOnline, ReadonlySignal<boolean>>(true);
+    readOnEvent(window, ['storage', 'resize'], (event) =>
+      same<typeof event, StorageEvent | UIEvent | undefined>(true),
+    );
+    readOnEvent(document, 'visibilitychange', (event) =>
+      same<typeof event, Event | undefined>(true),
+    );
+    const x = readOnEvent(button, 'click', (event) => event?.clientX ?? 0, { capture: true });
+    same<typeof x, ReadonlySignal<number>>(true);
+    // @ts-expect-error There is no event at the start.
+    readOnEvent(button, 'click', (event) => event.clientX);
+  };
+  assert.ok(check);
+});
+
+test('readVisible gives a read-only signal, and has the option of onVisible', () => {
+  const check = (element: Element, svg: SVGElement) => {
+    const isInView = readVisible(element);
+    same<typeof isInView, ReadonlySignal<boolean>>(true);
+    // @ts-expect-error The signal is read-only.
+    isInView.value = true;
+    readVisible(svg, { margin: '-50% 0px' });
+    // @ts-expect-error A margin has a unit.
+    readVisible(element, { margin: 40 });
+    // @ts-expect-error The document cannot come into view.
+    readVisible(document);
   };
   assert.ok(check);
 });

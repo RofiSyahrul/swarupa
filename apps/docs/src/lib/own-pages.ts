@@ -19,7 +19,15 @@ export const OWN_PAGES: OwnPage[] = [
       'A header that becomes small after a scroll, and moves its links in a narrow window.',
     path: '/examples/page-header',
     example: 'page-header',
-    docs: { title: 'on()', path: '/api/setup/on#listen-outside-the-component' },
+    docs: { title: 'readOnEvent()', path: '/api/setup/read-on-event#example' },
+    isHidden: true,
+  },
+  {
+    title: 'Reading page',
+    description: 'A line that shows how much you read, and links that mark the sections.',
+    path: '/examples/reading-page',
+    example: 'reading-page',
+    docs: { title: 'onVisible()', path: '/api/setup/on-visible#set-the-distance' },
     isHidden: true,
   },
 ];

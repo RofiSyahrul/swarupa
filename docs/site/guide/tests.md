@@ -158,7 +158,7 @@ test('a counter without a button is an error', () => {
 
 happy-dom has no layout. Test these things in a browser, for example with [Playwright](https://playwright.dev/):
 
-- The size, the position and the visibility of an element, and thus [`onVisible()`](../api/setup/on-visible.md).
+- The size, the position and the visibility of an element, and thus [`onVisible()`](../api/setup/on-visible.md) and [`readVisible()`](../api/setup/read-visible.md).
 - The focus, and rows that move.
 - A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event), and the options of a `<select>`.
 
