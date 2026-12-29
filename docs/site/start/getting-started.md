@@ -63,7 +63,7 @@ export default defineConfig({
 });
 ```
 
-The bundler still removes the functions that no page uses.
+Astro does not read this file. Put the same `build` in the field `vite` of `astro.config.mjs`. The bundler still removes the functions that no page uses.
 
 ## With a CDN
 

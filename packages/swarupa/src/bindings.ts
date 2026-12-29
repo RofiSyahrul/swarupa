@@ -2,7 +2,7 @@ import { nameOf } from './name.ts';
 import { effect } from './signals.ts';
 import type { Fn } from './types.ts';
 
-/** In these attributes, a missing or empty value does not mean "false" or "true". */
+/** In these attributes, "false" is not the same as no attribute. */
 const NEEDS_TEXT = /^(aria-.*|draggable|spellcheck|contenteditable)$/i;
 
 /**

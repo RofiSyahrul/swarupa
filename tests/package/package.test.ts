@@ -75,6 +75,7 @@ describe('the packed files', () => {
     writeFileSync(entry, "export { on } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('addEventListener'));
+    const all = readModules();
     // The full code proves that define(), signal(), onVisible(), readAttr() and bindInput()
     // have these texts.
     for (const text of [
@@ -84,7 +85,7 @@ describe('the packed files', () => {
       'MutationObserver',
       'getRootNode',
     ]) {
-      assert.ok(readModules().includes(text), `${text} is gone`);
+      assert.ok(all.includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
     }
   });
@@ -94,9 +95,10 @@ describe('the packed files', () => {
     writeFileSync(entry, "export { define } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('customElements'));
+    const all = readModules();
     // shareWithChildren() has the first text, and readFromParent() has the second one.
     for (const text of ['} shares $', 'parentElement']) {
-      assert.ok(readModules().includes(text), `${text} is gone`);
+      assert.ok(all.includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only define()`);
     }
   });

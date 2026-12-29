@@ -18,11 +18,11 @@ The package had one file, so a small page also loaded the functions of the other
 ### Booleans in `bindAttr()` (#144)
 
 6. **The rule is for each name that starts with `aria-`, also for a text such as `aria-label`.** A list of exceptions costs size, and is hard to remember. `null` removes the attribute.
-7. **The rule is also for `draggable`, `spellcheck` and `contenteditable`.** They have the same problem, and a later change would break the API. The user added them at gate 1.
+7. **The rule is also for `draggable`, `spellcheck` and `contenteditable`.** They have the same problem, and a later change breaks the API. The user added them at gate 1.
 8. **A different attribute with these texts still needs `String(…)`.** The page of `bindAttr()` says so.
 9. **Only a boolean changes.** A text, a number and `null` give the same result as before, so `String(…)` still works.
 10. **The project of the package test also has no `String(…)`.** The test thus also proves the rule with the packed files.
-11. **Both changesets are `minor`.** The change of `bindAttr()` breaks the API, and this is permitted before 1.0.
+11. **Both changesets are `minor`.** The change of `bindAttr()` breaks the API, and a minor version can do this before 1.0.
 
 The user did not approve this decision:
 

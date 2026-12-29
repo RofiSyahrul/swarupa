@@ -37,6 +37,8 @@ The button has [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessib
 
 The last column is for each name that starts with `aria-`, and for [`draggable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/draggable), [`spellcheck`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/spellcheck) and [`contenteditable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/contenteditable). For them, `"false"` is not the same as no attribute.
 
+> **Return `null` to remove an ARIA attribute.** Write `hasError.value ? 'email-error' : null` for `aria-describedby`. With `hasError.value && 'email-error'`, the attribute gets the text `"false"`.
+
 ## Details
 
 - `disabled`, `hidden`, `required` and `href` are attributes. Use `bindAttr()` for them.

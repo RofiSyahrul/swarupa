@@ -17,43 +17,55 @@ interface Entries {
 
 const folderOf = (name: string) => join(import.meta.dirname, '..', '..', 'packages', name);
 
-/** ES modules, with types for the entries that code imports. The dependencies stay imports. */
-function modules(name: string, entries: Entries, options: BuildOptions): BuildOptions {
+// With `./`, because PACKAGE_NAME must not match an entry.
+const fileOf = (entry: string) => `./src/${entry}.ts`;
+const tsconfigOf = (name: string) => join(folderOf(name), 'tsconfig.json');
+
+/** ES modules without types. The dependencies stay imports. */
+function code(name: string, entries: string[], options: BuildOptions) {
   const cwd = folderOf(name);
-  const fileOf = (entry: string) => `src/${entry}.ts`;
-  const { typed, untyped = [] } = entries;
   return {
     ...options,
     cwd,
-    input: Object.fromEntries([...typed, ...untyped].map((entry) => [entry, fileOf(entry)])),
+    input: Object.fromEntries(entries.map((entry) => [entry, fileOf(entry)])),
     external: PACKAGE_NAME,
-    plugins: [dts({ cwd, entry: typed.map(fileOf), tsconfig: join(cwd, 'tsconfig.json') })],
     output: { dir: join(cwd, 'dist'), format: 'esm', cleanDir: true },
+  } satisfies BuildOptions;
+}
+
+/** ES modules, with types for the entries that code imports. */
+function modules(name: string, entries: Entries, options: BuildOptions): BuildOptions {
+  const { typed, untyped = [] } = entries;
+  const cwd = folderOf(name);
+  return {
+    ...code(name, [...typed, ...untyped], options),
+    plugins: [
+      dts({ cwd, entry: typed.map((entry) => `src/${entry}.ts`), tsconfig: tsconfigOf(name) }),
+    ],
   };
 }
 
 /**
- * As `modules()`, but with one module for each source file. A page then loads only the modules that
- * it uses (ADR 0017). The types stay in one file.
+ * One module for each source file, so a page loads only the modules that it uses (ADR 0017). The
+ * types stay in one file, so they have their own build.
  */
-function separateModules(name: string, entries: Entries, options: BuildOptions): BuildOptions[] {
-  const { plugins, output, ...rest } = modules(name, entries, options);
+function separateModules(name: string, entry: string, options: BuildOptions): BuildOptions[] {
+  const base = code(name, [entry], options);
   const cwd = folderOf(name);
-  const types = dts({ cwd, tsconfig: join(cwd, 'tsconfig.json'), dtsOnly: true });
   return [
-    { ...rest, output: { ...output, preserveModules: true } },
-    { ...rest, external: undefined, plugins: [types], output: { ...output, cleanDir: false } },
+    { ...base, output: { ...base.output, preserveModules: true } },
+    {
+      ...base,
+      plugins: [dts({ cwd, tsconfig: tsconfigOf(name), dtsOnly: true })],
+      output: { ...base.output, cleanDir: false },
+    },
   ];
 }
 
 const minified = browserCode(folderOf('swarupa'));
 
 const builds: BuildOptions[] = [
-  ...separateModules(
-    'swarupa',
-    { typed: ['index'] },
-    { platform: 'browser', transform: { target: 'es2022' } },
-  ),
+  ...separateModules('swarupa', 'index', { platform: 'browser', transform: { target: 'es2022' } }),
   { ...minified, output: { ...minified.output, dir: join(folderOf('swarupa'), 'dist') } },
   modules('swarupa-testing', { typed: ['index', 'node'] }, { transform: { target: 'es2022' } }),
   modules(
