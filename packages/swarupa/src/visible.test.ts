@@ -333,3 +333,15 @@ test('code cannot write the signal of readVisible', () => {
   }, TypeError);
   assert.equal(isInView.value, false);
 });
+
+test('onVisible also works with an observer that answers immediately, as in many tests', () => {
+  class ImmediateObserver extends FakeObserver {
+    override observe(target: Element) {
+      this.notify([{ isIntersecting: true, target }]);
+    }
+  }
+  setObserver(ImmediateObserver);
+  let calls = 0;
+  onVisible(page('<p>Text</p>'), () => calls++, { margin: '1px' });
+  assert.equal(calls, 1);
+});

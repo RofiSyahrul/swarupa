@@ -240,6 +240,9 @@ test('delegate gives the match the type of its selector', () => {
     delegate(host, 'toggle', 'details', () => {}, { capture: true, passive: true });
     // @ts-expect-error An event without a match would use `once`.
     delegate(host, 'click', 'a', () => {}, { once: true });
+    const options: AddEventListenerOptions = { once: true };
+    // @ts-expect-error The options in a variable can also have `once`.
+    delegate(host, 'click', 'a', () => {}, options);
     // @ts-expect-error A plain element does not have the types of the events.
     delegate(host as Element, 'click', 'button', () => {});
     // @ts-expect-error The window has no elements.

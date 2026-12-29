@@ -33,7 +33,7 @@ export function delegate<Type extends string, Selector extends string>(
   selector: Selector,
   handler: (event: EventOf<HTMLElement, Type>, match: Match<Selector>) => void,
   // With `once`, an event without a match would remove the listener.
-  options?: Omit<AddEventListenerOptions, 'once'>,
+  options?: AddEventListenerOptions & { once?: never },
 ): Fn {
   return on(
     root as Element & GlobalEventHandlers,

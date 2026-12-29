@@ -10,22 +10,23 @@ interface VisibleOptions {
   margin?: string;
 }
 
-type Watcher = (isInView: boolean) => void;
+type Answer = (isInView: boolean) => void;
 
 interface View {
   observer: IntersectionObserver;
-  watchers: WeakMap<Element, Set<Watcher>>;
+  /** The functions that wait for the answers about each element. */
+  answers: WeakMap<Element, Set<Answer>>;
 }
 
 /** One observer for each margin, so that the browser reports elements that move together in one call. */
 const views = new Map<string, View>();
 
 function makeView(rootMargin: string): View {
-  const watchers: View['watchers'] = new WeakMap();
+  const answers: View['answers'] = new WeakMap();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) {
-        const fns = watchers.get(target);
+        const fns = answers.get(target);
         // A copy, because a function can add a new one for the same element.
         for (const run of [...(fns ?? [])]) {
           // A function before this one can cancel it.
@@ -42,28 +43,33 @@ function makeView(rootMargin: string): View {
     // reach a ratio such as 0.15, so it would stay invisible.
     { rootMargin },
   );
-  const view = { observer, watchers };
+  const view = { observer, answers };
   views.set(rootMargin, view);
   return view;
 }
 
 const hasObserver = () => typeof IntersectionObserver !== 'undefined';
 
-/** Call `watcher` with the first answer of the browser, and after each change. */
-function watch(element: Element, watcher: Watcher, margin = '0px'): Fn {
-  const { observer, watchers } = views.get(margin) ?? makeView(margin);
-  const fns = watchers.get(element) ?? new Set();
-  watchers.set(element, fns.add(watcher));
-  // The browser gives a first answer only for a new observation. Another call can have one already.
-  observer.unobserve(element);
-  observer.observe(element);
+/** Call `answer` after the first answer of the browser, and after each change. It can call `cancel`. */
+function observe(
+  element: Element,
+  answer: (isInView: boolean, cancel: Fn) => void,
+  margin = '0px',
+): Fn {
+  const { observer, answers } = views.get(margin) ?? makeView(margin);
+  const fns = answers.get(element) ?? new Set();
+  const run = (isInView: boolean) => answer(isInView, cancel);
   const cancel = () => {
-    if (fns.delete(watcher) && fns.size === 0) {
-      watchers.delete(element);
+    if (fns.delete(run) && fns.size === 0) {
+      answers.delete(element);
       observer.unobserve(element);
     }
   };
+  answers.set(element, fns.add(run));
   onCleanup(cancel);
+  // The browser gives a first answer only for a new observation. Another call can have one already.
+  observer.unobserve(element);
+  observer.observe(element);
   return cancel;
 }
 
@@ -77,16 +83,15 @@ export function onVisible(element: Element, fn: Fn, options?: VisibleOptions): F
     return () => {};
   }
   const run = inThisScope(fn);
-  const cancel = watch(
+  return observe(
     element,
-    (isInView) => {
+    (isInView, cancel) => {
       if (!isInView) return;
       cancel();
       run();
     },
     options?.margin,
   );
-  return cancel;
 }
 
 /**
@@ -96,7 +101,7 @@ export function onVisible(element: Element, fn: Fn, options?: VisibleOptions): F
 export function readVisible(element: Element, options?: VisibleOptions): ReadonlySignal<boolean> {
   const current = signal(!hasObserver());
   if (hasObserver()) {
-    watch(
+    observe(
       element,
       (isInView) => {
         current.value = isInView;

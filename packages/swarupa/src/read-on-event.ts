@@ -1,5 +1,5 @@
 import { on } from './events.ts';
-import { type ReadonlySignal, readOnly, signal } from './signals.ts';
+import { type ReadonlySignal, readOnly, signal, untracked } from './signals.ts';
 import type { EventOf } from './types.ts';
 
 /**
@@ -12,7 +12,8 @@ export function readOnEvent<Target extends EventTarget, Type extends string, T>(
   fn: (event?: EventOf<Target, Type>) => T,
   options?: AddEventListenerOptions,
 ): ReadonlySignal<T> {
-  const current = signal(fn());
+  // The caller can be an effect, which must not follow the signals of `fn`.
+  const current = signal(untracked(() => fn()));
   on(
     target,
     type,
