@@ -46,7 +46,7 @@ Each line has a link to the page with the details.
 
 ### The project
 
-- Before 1.0, a new minor version [can change the API](../start/getting-started.md#with-a-cdn).
+- Before 1.0, a new minor version [can change the API](versions.md#before-10). There are [conditions for 1.0](versions.md#the-conditions-for-10).
 - Some cases are slower than in other libraries. The [benchmarks](benchmarks.md) show them.
 
 ## Features that will not come
@@ -58,6 +58,10 @@ We decided against these features. Each one has its reason.
 | Templates in JavaScript, a virtual DOM, or rendering into a shadow DOM | [The server writes the HTML](../../adr/0001-enhance-server-html.md). A reader can thus see the page before the script runs. |
 | Components as classes | With a function, [the library owns the lifecycle](../../adr/0001-enhance-server-html.md), and you do not need `this`. |
 | `batch()` | Effects [always wait](../../adr/0004-own-signals.md) for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes start an effect only one time. `batch()` would do nothing. |
+| A cleanup as the result of an effect: `effect(() => stop)` | [`onCleanup()`](../api/setup/on-cleanup.md) does this. It also works in a setup and in a row. |
+| A binding for raw HTML | The text of a user could then run as code. The server writes the HTML. |
+| Functions that send requests, or that change the page without a load (routing) | The browser and your server do this, and more functions cost size. |
+| Filters for keys, a delay for events (debounce), or `peek()` | They save one or two lines. [`untracked()`](../api/signals/untracked.md) reads a signal without following it. |
 | Polyfills and support for older browsers | [They cost size for all users](../../adr/0013-browser-support.md). |
 | Runtime dependencies, or a size of 5 KB or more | [The small size is a promise](../../adr/0008-size-and-dependencies.md), with all functions included. |
 | A guarantee that a parent starts first | [Two scripts can load in each sequence](../../adr/0007-inject-returns-a-signal.md). The page would then work only sometimes. |
