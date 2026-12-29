@@ -1,4 +1,4 @@
-> **Superseded in part by [#19](./20261227-19-build-the-demos.md) and [#22](./20261228-22-readme-community-files.md):** decision 10 (a plain HTML example can also have `<name>.shared.ts`). Decision 3 (the links in the package READMEs are full addresses).
+> **Superseded in part by [#19](./20261227-19-build-the-demos.md), [#22](./20261228-22-readme-community-files.md) and [#165](./20261230-165-divide-browser-tests.md):** decision 10 (a plain HTML example can also have `<name>.shared.ts`). Decision 3 (the links in the package READMEs are full addresses). Decision 17 (two jobs for each browser, and one required check `browser`).
 
 # A reader can learn Swarupa from its documentation
 
