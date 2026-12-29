@@ -15,7 +15,8 @@ If the problem is a security problem, stop here. Tell the user in the chat only.
 2. **Write the body** from the template to a file in `.scratch/`. Describe the behavior, not the code change. A reader without this conversation must understand it.
 3. **Create the issue** with one category label and one state label. The state is `needs-triage`, unless the user approved the complete issue as ready. Set the milestone only if the work is necessary for it.
 4. **Add the blockers** as issue dependencies.
-5. **Give the number and the link** to the user or to the calling skill.
+5. **Add the issue to the project** with the status that "Project" in `issue-tracker.md` gives.
+6. **Give the number and the link** to the user or to the calling skill.
 
 An issue that an agent finds during `/dev` needs no approval before step 3. The label `needs-triage` keeps it out of the work until the user reads it.
 
@@ -26,7 +27,8 @@ One issue is one pull request. If the work is larger, tell the user to run `/to-
 1. Read the issue and its comments first.
 2. Edit the body when the scope or a criterion changes. Add a comment that says what changed and why.
 3. Keep the text that other people wrote. Add your text in a comment.
-4. If a spec with the status `planned` exists for the issue, tell the user that it can be old.
+4. If the labels or the blockers changed, correct the status in the project. Add the issue to the project if it is not there.
+5. If a spec with the status `planned` exists for the issue, tell the user that it can be old.
 
 ## Template
 
