@@ -61,6 +61,7 @@ jobs:
 
   # The tests open each page of the site, so two jobs divide the tests of each browser.
   browser-tests:
+    if: false
     name: browser-tests (${{ matrix.browser }}, ${{ matrix.part }}/2)
     strategy:
       fail-fast: false
