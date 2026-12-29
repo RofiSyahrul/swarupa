@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
@@ -20,6 +20,13 @@ after(() => outside?.remove());
 
 const readInstalled = (name: string, file: string) =>
   readFileSync(join(outside.root, 'node_modules', name, file), 'utf8');
+
+/** The code of all modules of `swarupa`, without the minified file. */
+const readModules = () =>
+  readdirSync(join(outside.root, 'node_modules', 'swarupa', 'dist'))
+    .filter((file) => file.endsWith('.js') && file !== 'swarupa.min.js')
+    .map((file) => readInstalled('swarupa', `dist/${file}`))
+    .join('\n');
 
 const readManifest = (name: string) => JSON.parse(readInstalled(name, 'package.json'));
 
@@ -53,9 +60,10 @@ describe('the packed files', () => {
     assert.equal(code.trim().split('\n').length, 1);
     // Without the code in the message, because it is one very long line.
     assert.ok(!code.includes('/*'), 'the minified file has a comment');
-    // The readable file proves that these internal names exist.
+    // The readable modules prove that these internal names exist.
+    const readable = readModules();
     for (const name of ['runWith', 'undoWork', 'createScope']) {
-      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(name), `${name} has a new name`);
+      assert.ok(readable.includes(name), `${name} has a new name`);
       assert.ok(!code.includes(name), `${name} is in the minified file`);
     }
     const { ok, message } = checkSize(gzipSync(code).length);
@@ -67,7 +75,7 @@ describe('the packed files', () => {
     writeFileSync(entry, "export { on } from 'swarupa';\n");
     const { output } = await build({ input: entry, write: false });
     assert.ok(output[0].code.includes('addEventListener'));
-    // The full file proves that define(), signal(), onVisible(), readAttr() and bindInput()
+    // The full code proves that define(), signal(), onVisible(), readAttr() and bindInput()
     // have these texts.
     for (const text of [
       'customElements',
@@ -76,7 +84,7 @@ describe('the packed files', () => {
       'MutationObserver',
       'getRootNode',
     ]) {
-      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
+      assert.ok(readModules().includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
     }
   });
@@ -88,9 +96,47 @@ describe('the packed files', () => {
     assert.ok(output[0].code.includes('customElements'));
     // shareWithChildren() has the first text, and readFromParent() has the second one.
     for (const text of ['} shares $', 'parentElement']) {
-      assert.ok(readInstalled('swarupa', 'dist/index.js').includes(text), `${text} is gone`);
+      assert.ok(readModules().includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only define()`);
     }
+  });
+
+  test('a page does not get the functions that only another page uses', async () => {
+    const pages: Record<string, string> = {
+      'page-small': "export { define, on } from 'swarupa';\n",
+      'page-large': "export { bindInput, define, each, signal } from 'swarupa';\n",
+    };
+    for (const [name, code] of Object.entries(pages)) {
+      writeFileSync(join(outside.root, `${name}.js`), code);
+    }
+    const input = Object.keys(pages).map((name) => join(outside.root, `${name}.js`));
+    const { output } = await build({ input, write: false });
+    const chunks = new Map(
+      output.flatMap((file) => (file.type === 'chunk' ? [[file.fileName, file]] : [])),
+    );
+    /** The code of a file and of each file that it imports. */
+    const codeOf = (fileName: string, seen = new Set<string>()): string => {
+      const chunk = chunks.get(fileName);
+      if (!chunk || seen.has(fileName)) return '';
+      seen.add(fileName);
+      return [chunk.code, ...chunk.imports.map((name) => codeOf(name, seen))].join('\n');
+    };
+    const small = codeOf('page-small.js');
+    const large = codeOf('page-large.js');
+    assert.ok(small.includes('customElements'));
+    // A signal, each() and bindInput() have these texts.
+    for (const text of ['nextReader', 'moveBefore', 'getRootNode']) {
+      assert.ok(large.includes(text), `${text} is gone`);
+      assert.ok(!small.includes(text), `${text} is in the page that does not use it`);
+    }
+  });
+
+  test('a project can import only the main entry of swarupa', () => {
+    assert.ok(existsSync(join(outside.root, 'node_modules/swarupa/dist/scope.js')));
+    const args = ['--input-type=module', '--eval', "import 'swarupa/dist/scope.js';"];
+    const { ok, output } = run(outside.root, process.execPath, args);
+    assert.equal(ok, false);
+    assert.match(output, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
   });
 
   test('both CDN fields point to the minified file', () => {
@@ -251,7 +297,7 @@ describe('the packed swarupa-testing', () => {
     assert.equal(peerDependencies.swarupa, `^${version}`);
     const code = readInstalled('swarupa-testing', 'dist/index.js');
     assert.match(code, /import \{ flush \} from "swarupa"/);
-    assert.ok(readInstalled('swarupa', 'dist/index.js').includes('customElements'));
+    assert.ok(readModules().includes('customElements'));
     assert.ok(!code.includes('customElements'), 'the code of swarupa is in the build');
   });
 

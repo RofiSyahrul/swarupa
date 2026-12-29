@@ -1,7 +1,7 @@
 # A page loads only its own functions, and a boolean works in an ARIA attribute
 
 **Status:** planned. **Issues:** #142, #144
-**ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0009](../adr/0009-esm-and-rolldown.md), [0016](../adr/0016-stable-api.md)
+**ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0009](../adr/0009-esm-and-rolldown.md), [0016](../adr/0016-stable-api.md), [0017](../adr/0017-separate-modules.md)
 
 The package had one file, so a small page also loaded the functions of the other pages. `bindAttr()` wrote a boolean incorrectly in attributes that need the text `"true"` or `"false"`. The two issues are independent. The user decided to do them in one pull request, and skipped gate 2. The user approved decisions 1 to 11 at gate 1.
 

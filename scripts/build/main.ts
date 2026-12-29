@@ -32,10 +32,24 @@ function modules(name: string, entries: Entries, options: BuildOptions): BuildOp
   };
 }
 
+/**
+ * As `modules()`, but with one module for each source file. A page then loads only the modules that
+ * it uses (ADR 0017). The types stay in one file.
+ */
+function separateModules(name: string, entries: Entries, options: BuildOptions): BuildOptions[] {
+  const { plugins, output, ...rest } = modules(name, entries, options);
+  const cwd = folderOf(name);
+  const types = dts({ cwd, tsconfig: join(cwd, 'tsconfig.json'), dtsOnly: true });
+  return [
+    { ...rest, output: { ...output, preserveModules: true } },
+    { ...rest, external: undefined, plugins: [types], output: { ...output, cleanDir: false } },
+  ];
+}
+
 const minified = browserCode(folderOf('swarupa'));
 
 const builds: BuildOptions[] = [
-  modules(
+  ...separateModules(
     'swarupa',
     { typed: ['index'] },
     { platform: 'browser', transform: { target: 'es2022' } },
