@@ -115,7 +115,7 @@ const hasSections = headings.length > 0;
     font-weight: 600;
   }
 
-  .to-top {
+  nav .to-top {
     display: flex;
     gap: var(--space-2xs);
     align-items: center;
@@ -127,19 +127,19 @@ const hasSections = headings.length > 0;
    * The browser says a moment after the start if the title is in view. Without the delay, the link
    * appears for this moment.
    */
-  .to-top.is-below-title {
+  nav .to-top.is-below-title {
     visibility: visible;
     transition: visibility 0s 200ms;
   }
 
   @media (scripting: none) {
-    .to-top {
+    nav .to-top {
       visibility: visible;
     }
   }
 
   @media print {
-    .to-top {
+    nav .to-top {
       display: none;
     }
   }
@@ -179,6 +179,7 @@ const hasSections = headings.length > 0;
       border: 0;
       background: none;
       color: var(--color-muted);
+      white-space: nowrap;
     }
 
     page-menu :global(button:focus-visible) {

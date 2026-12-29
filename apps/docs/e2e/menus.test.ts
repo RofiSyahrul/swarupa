@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { DESKTOP, expect, open, PHONE, test } from './site.ts';
 
 const TABLET = { width: 1000, height: 800 };
@@ -169,6 +169,15 @@ test.describe('the link to the top', () => {
     await expect(toTop(page)).toBeHidden();
   });
 
+  test('its icon is next to its text', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await open(page, LONG);
+    await scrollPageTo(page, 900);
+    const height = async (link: Locator) => (await link.boundingBox())?.height ?? 0;
+    const section = sections(page).getByRole('link', { name: 'Limits' });
+    expect(Math.abs((await height(toTop(page))) - (await height(section)))).toBeLessThan(4);
+  });
+
   test('it uses the height of the bar after a change of the width', async ({ page }) => {
     await page.setViewportSize(TABLET);
     await open(page, LONG);
@@ -328,6 +337,21 @@ test.describe('the bar of the sections', () => {
       await expect(barButton(page)).toBeFocused();
     });
   }
+
+  test('a long title of a section does not break its text into two lines', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page, '/api/setup/delegate#listen-to-an-event-that-does-not-bubble');
+    await expect(currentSection(page)).toHaveCount(1);
+    const lines = await barButton(page).evaluate((button) => {
+      const range = document.createRange();
+      const text = [...button.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      if (text) range.selectNodeContents(text);
+      return new Set([...range.getClientRects()].map(({ top }) => top)).size;
+    });
+    expect(lines).toBe(1);
+  });
 
   test('a long list scrolls in its panel', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 300 });
