@@ -14,7 +14,7 @@ interface Tabs {
 export function bindTabs({ tabs, panels, getSelected, select }: Tabs) {
   for (const [index, tab] of tabs.entries()) {
     const isSelected = () => getSelected() === index;
-    bindAttr(tab, 'aria-selected', () => String(isSelected()));
+    bindAttr(tab, 'aria-selected', isSelected);
     bindAttr(tab, 'tabindex', () => (isSelected() ? '0' : '-1'));
     const panel = panels[index];
     if (panel) bindClass(panel, 'is-selected', isSelected);

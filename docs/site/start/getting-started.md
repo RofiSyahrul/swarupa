@@ -41,6 +41,30 @@ The first two lines of `index.html` load the CSS and the script. In your project
 
 A browser cannot run a `.ts` file directly. Without a bundler, use the next path.
 
+### A site with several pages
+
+From version 0.2, the package has a separate module for each part of Swarupa. Your bundler divides them between the pages, so a small page does not load the functions of a larger one. In exchange, a page can load some more files.
+
+If most of your pages use the same functions, one file can be better. For Vite 8, put the modules together in `vite.config.js`:
+
+```js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'swarupa', test: /node_modules[\\/]swarupa[\\/]/ }],
+        },
+      },
+    },
+  },
+});
+```
+
+Astro does not read this file. Put the same `build` in the field `vite` of `astro.config.mjs`. The bundler still removes the functions that no page uses.
+
 ## With a CDN
 
 This path needs no installation and no build. Save this file as `index.html`, and open it in a browser:

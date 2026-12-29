@@ -6,7 +6,7 @@ define('grow-panel', ({ get }) => {
   const isOpen = signal(false);
   const height = signal(0);
 
-  bindAttr(button, 'aria-expanded', () => String(isOpen.value));
+  bindAttr(button, 'aria-expanded', () => isOpen.value);
   bindAttr(panel, 'hidden', () => !isOpen.value);
   bindText(get('output'), () => height.value);
 

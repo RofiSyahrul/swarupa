@@ -2,6 +2,9 @@ import { nameOf } from './name.ts';
 import { effect } from './signals.ts';
 import type { Fn } from './types.ts';
 
+/** In these attributes, "false" is not the same as no attribute. */
+const NEEDS_TEXT = /^(aria-.*|draggable|spellcheck|contenteditable)$/i;
+
 /**
  * Keep the text of `element` equal to the result of `fn`. Returns a function that stops it. Throws an
  * error if the element has child elements, because new text deletes them.
@@ -17,8 +20,9 @@ export function bindText(element: Element, fn: () => string | number): Fn {
 }
 
 /**
- * Keep an attribute equal to the result of `fn`. `false` and `null` remove it, and `true` sets it
- * empty. Returns a function that stops it.
+ * Keep an attribute equal to the result of `fn`. `null` and `false` remove it, and `true` sets it
+ * empty. In an ARIA attribute, `draggable`, `spellcheck` and `contenteditable`, a boolean is the text
+ * "true" or "false". Returns a function that stops it.
  */
 export function bindAttr(
   element: Element,
@@ -26,7 +30,8 @@ export function bindAttr(
   fn: () => string | number | boolean | null,
 ): Fn {
   return effect(() => {
-    const value = fn();
+    let value = fn();
+    if (typeof value === 'boolean' && NEEDS_TEXT.test(name)) value = String(value);
     if (value === false || value === null) {
       element.removeAttribute(name);
       return;

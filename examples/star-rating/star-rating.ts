@@ -15,7 +15,7 @@ define('star-rating', ({ host, queryAll }) => {
   for (const [index, button] of queryAll('button').entries()) {
     const stars = index + 1;
     bindText(button, () => (stars <= value.value ? '★' : '☆'));
-    bindAttr(button, 'aria-pressed', () => String(stars === value.value));
+    bindAttr(button, 'aria-pressed', () => stars === value.value);
     on(button, 'click', () => {
       value.value = stars;
     });

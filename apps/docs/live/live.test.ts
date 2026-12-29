@@ -22,39 +22,54 @@ const fileOf = (path: string) => {
   return join(ASSETS, TEXT_FILES.includes(path) ? path : `${path}.html`);
 };
 
+/** Says yes if `text` is the page or the text file of this build. */
+function isThisBuild(path: string, text: string): boolean {
+  const file = fileOf(path);
+  if (existsSync(file)) return text === readFileSync(file, 'utf8');
+  // The Worker renders this page. The names of its files change with their content.
+  const files = text.match(BUILT_FILE) ?? [];
+  return files.length > 0 && files.every((name) => BUILT_FILES.includes(name));
+}
+
 /** Waits until the site gives this build. A new address can also fail for a short time. */
 async function getNew(request: APIRequestContext, path: string): Promise<APIResponse> {
   let response: APIResponse | undefined;
   await expect(async () => {
     response = await request.get(path, { failOnStatusCode: false });
     if (path !== '/404') expect(response.status(), path).toBe(200);
-    const text = await response.text();
-    const file = fileOf(path);
-    if (existsSync(file)) {
-      expect(text === readFileSync(file, 'utf8'), `${path} is from this build`).toBe(true);
-    } else {
-      // The Worker renders this page. The names of its files change with their content.
-      const files = text.match(BUILT_FILE) ?? [];
-      expect(files.length, path).toBeGreaterThan(0);
-      expect(BUILT_FILES, path).toEqual(expect.arrayContaining(files));
-    }
+    expect(isThisBuild(path, await response.text()), `${path} is from this build`).toBe(true);
   }).toPass({ timeout: 60_000 });
   if (!response) throw new Error(`${path} has no response`);
   return response;
 }
 
 /**
- * Gets a built file, and waits while it is missing. Directly after a deploy, Cloudflare can answer
- * 404 for a file of the new version, also if it gave the same file a moment before.
+ * Asks again while the answer is old, for a limited time. Directly after a deploy, Cloudflare can
+ * give the version before, also if it gave the new one a moment before.
  */
-async function getBuiltFile(get: () => Promise<APIResponse>): Promise<APIResponse> {
+async function getAgain(
+  get: () => Promise<APIResponse>,
+  isOld: (response: APIResponse) => boolean | Promise<boolean>,
+): Promise<APIResponse> {
   const end = Date.now() + 30_000;
   let response = await get();
-  while (response.status() === 404 && Date.now() < end) {
+  while ((await isOld(response)) && Date.now() < end) {
     await setTimeout(500);
     response = await get();
   }
   return response;
+}
+
+/** Gets a built file. The version before does not have it, and answers 404. */
+const getBuiltFile = (get: () => Promise<APIResponse>) =>
+  getAgain(get, (response) => response.status() === 404);
+
+/** The version before has a different page, or none. Each other status is an error of this build. */
+async function isOldPage(path: string, response: APIResponse): Promise<boolean> {
+  const isMissing = response.status() === 404;
+  if (isMissing && path !== '/404') return true;
+  if (!isMissing && !response.ok()) return false;
+  return !isThisBuild(path, await response.text());
 }
 
 const expectHeaders = (response: APIResponse) => {
@@ -68,9 +83,18 @@ const expectHeaders = (response: APIResponse) => {
 };
 
 for (const path of PAGES) {
-  test(`${path} is the page of this build, without an error`, async ({ page, request }) => {
+  test(`${path} is the page of this build, without an error`, async ({ page, request, errors }) => {
     expectHeaders(await getNew(request, path));
-    // Only a missing file gets more time. Each other error fails the test at once.
+    // Only an old page and a missing file get more time. Each other error fails the test at once.
+    await page.route(new URL(path, SITE_URL).href, async (route) => {
+      const response = await getAgain(
+        () => route.fetch(),
+        (answer) => isOldPage(path, answer),
+      );
+      if (!(await isOldPage(path, response))) return route.fulfill({ response });
+      errors.push(`${path} is still from the version before`);
+      return route.abort();
+    });
     await page.route('**/_astro/**', async (route) =>
       route.fulfill({ response: await getBuiltFile(() => route.fetch()) }),
     );

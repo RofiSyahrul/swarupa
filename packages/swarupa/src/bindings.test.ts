@@ -35,6 +35,27 @@ test('bindAttr sets, empties and removes an attribute', () => {
   assert.deepEqual(results, ['new', '5', '', null, 'again', null]);
 });
 
+for (const name of [
+  'aria-expanded',
+  'draggable',
+  'spellcheck',
+  'contenteditable',
+  'contentEditable',
+]) {
+  test(`bindAttr writes a boolean as a text in ${name}, and only null removes it`, () => {
+    const element = page('<p></p>');
+    const value = signal<string | boolean | null>(true);
+    bindAttr(element, name, () => value.value);
+    const results = [element.getAttribute(name)];
+    for (const next of [false, null, 'mixed', 'false', true]) {
+      value.value = next;
+      flush();
+      results.push(element.getAttribute(name));
+    }
+    assert.deepEqual(results, ['true', 'false', null, 'mixed', 'false', 'true']);
+  });
+}
+
 test('bindClass adds and removes one class', () => {
   const element = page('<p class="card"></p>');
   const done = signal(true);
