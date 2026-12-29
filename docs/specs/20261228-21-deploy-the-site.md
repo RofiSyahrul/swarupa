@@ -1,3 +1,5 @@
+> **Superseded in part by [#161](./20261230-161-deploy-site-with-tag.md):** decision 3 (only a tag of the site deploys it, not each merge to `main`).
+
 # A reader opens the site at a public address
 
 **Status:** implemented. **Issue:** #21

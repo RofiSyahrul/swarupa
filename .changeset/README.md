@@ -2,7 +2,7 @@
 
 A changeset is a file in this folder. It says what a change means for a user of the packages. [Changesets](https://changesets.dev) makes the next version and the changelogs from these files, and then deletes them.
 
-A change that a user of `swarupa`, `swarupa-testing` or `swarupa-lint` can notice needs a changeset. A change of the tests, the site or the tools of this repo needs none.
+A change that a user of `swarupa`, `swarupa-testing` or `swarupa-lint` can notice needs a changeset. A change of the tests, the site or the tools of this repo needs none. The site has [its own changelog](../apps/docs/CHANGELOG.md), which `/release` writes.
 
 Run `pnpm changeset` and answer its questions, or write the file `.changeset/<words>.md`:
 

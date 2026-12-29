@@ -13,7 +13,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
 | `biome-plugins/` | The style rules of this repo only. |
-| `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. |
+| `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. It has its own version and changelog. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |
 | `design/` | The CSS variables and the fonts, for each app and each mockup. |
 | `docs/design/` | The mockups of pages that are not complete. The folder exists only while there is one. |
@@ -26,7 +26,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 
 ## Workflow
 
-The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. It waits for the approval of the decisions and of the spec, unless the user says "skip gates". The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps.
+The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. It waits for the approval of the decisions and of the spec, unless the user says "skip gates". The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps. A merge does not deploy the site: `/release site` does, with a Git tag.
 
 - Run `pnpm check` after each change.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.

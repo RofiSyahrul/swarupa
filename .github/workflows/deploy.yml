@@ -1,0 +1,76 @@
+name: Deploy
+
+# The tag of a version of the site, such as `swarupa-docs@1.0.0`. `/release` says when to push it.
+on:
+  push:
+    tags: ["swarupa-docs@*"]
+
+permissions:
+  contents: read
+  # For the result of the workflow `Check`.
+  actions: read
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  # This job is not a step of `deploy`, because an older run that waits in the group `deploy` cancels
+  # a newer run there.
+  examine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit must contain the tag before it.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: true
+      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME" --pushed
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    needs: examine
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Two deploys never run at the same time.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    # Only a tag of the site can use this environment.
+    environment:
+      name: production
+      url: ${{ env.SITE_URL }}
+    env:
+      SITE_URL: https://swarupa.sr0f.workers.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: true
+          install-scripts: true
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The build has no token, because it runs the code of many packages.
+      - run: pnpm build && pnpm build:docs
+      # A newer tag can come during the build. "Re-run failed jobs" does not run the job `examine` again.
+      - run: node scripts/site-tag/main.ts "$GITHUB_REF_NAME" --pushed
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: pnpm --filter swarupa-docs exec cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: pnpm test:live
+      - if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
