@@ -1,6 +1,6 @@
 # A component can follow the view and an event of the browser
 
-**Status:** planned. **Issues:** #141, #145, #146
+**Status:** implemented. **Issues:** #141, #145, #146
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0013](../adr/0013-browser-support.md), [0016](../adr/0016-stable-api.md)
 
 An author could not say how far an element must be in view for `onVisible()`. To follow the view or a value such as the scroll position, each component needed its own signal, listener or observer. `onVisible()` now has a margin, and `readVisible()` and `readOnEvent()` make these signals. The user approved all decisions.
@@ -57,7 +57,9 @@ delegate(host, 'toggle', 'details', markAsRead, { capture: true });
 - "Elements" gets the margin, and the section "Follow if an element is in view", with `last-line`.
 - The table of "Signals" says when to use `readOnEvent()`, `readAttr()`, `readVisible()` or `signal()`. "Forms" and "Tests" name the new functions.
 - "How it works" and a changeset (`minor`) change too.
-- A prototype of the library code has 4,368 bytes. `main` has 4,228.
+- `fn` of `readOnEvent()` runs with `untracked()` at the start. An effect that calls `readOnEvent()` thus does not follow the signals of `fn`.
+- "Back to top" calculates its margin again after a change of the width, because the height of the header and its bar changes.
+- The library has 4,388 bytes. Before, it had 4,228.
 
 ## Out of scope
 
@@ -71,30 +73,32 @@ delegate(host, 'toggle', 'details', markAsRead, { capture: true });
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| #141: With the option, the function runs one time, and only at the given distance. | Browser test: at 39 pixels nothing runs, and at 41 pixels it runs. A return to the element does not run it again. | |
-| #141: Without the option, one visible pixel is sufficient. | The tests of `visible.test.ts` and `e2e/visible.test.ts` from before this change | |
-| #141: Two calls for one element each run at their own distance. | Browser test with two margins | |
-| #141: The returned function and the cleanup cancel the call. | Unit tests with a margin, also when another call stays | |
-| #141: An element that is taller than the window comes into view. | Browser test with a margin | |
-| #141: The page describes the option. | Review of `on-visible.md`: the option, its two limits and the error | |
-| Decision 5: An invalid margin does not stop other components. | Browser test: the error goes to `reportError()`, and the second component starts | |
-| #145: The signal is correct at the start and after each event. | Unit tests of `read-on-event.test.ts`, with one event and with a list | |
-| #145: It works with a media query, the `window`, the `document` and an element, and TypeScript knows the event. | Browser test with the four targets. `types.test.ts`: the event of each target, and the union of a list | |
-| #145: The listener goes away with the scope. | Unit test: after the cleanup, each event of the list changes nothing | |
-| #145: The function has a page, an example and a type test. | `read-on-event.md`, `page-header` with its browser test, `types.test.ts` | |
-| #145: A component of the site uses it. | The four components of decision 13. `menus.test.ts` and `shell.test.ts` pass in the three browsers. | |
-| #145: It accepts a list of names, and the options. | Unit test with `capture` and an event that does not bubble | |
-| #145: `on()` accepts a list, and its function removes all the listeners. | Unit tests in `events.test.ts` | |
-| #145: `delegate()` accepts a list and options, without `once`. | Unit test with `focus` and `capture`. `types.test.ts`: `once` is a type error | |
-| #145: The pages of `on()` and `delegate()` describe this. | Review of both pages, and `types.test.ts` | |
-| #146: The signal changes each time the element enters or leaves the view. | Browser test: enter, leave and enter again. A second signal for the same element also gets its value. | |
-| #146: It has the option of `onVisible()`. | Browser test with a margin | |
-| #146: The value before the first answer and without `IntersectionObserver` is documented. | Unit tests of both values, and review of `read-visible.md` | |
-| #146: The observer stops with the scope. | Unit test: the fake observer has no element after the cleanup | |
-| #146: The function has a page, an example, a type test and a test in the three browsers. | `read-visible.md`, `last-line` with its browser test, `types.test.ts`, `e2e/visible.test.ts` | |
-| #146: It has real use outside `examples/`. | Browser tests of "Back to top": it appears, works with the mouse and the keyboard, goes away, and does not flash at the start. Also on a phone and without JavaScript | |
-| Decision 17: The landing page has the new functions. | Browser test: each name in the list opens its page | |
-| Decision 18: The pages have the note. | Review of the pages of `onVisible()`, `readVisible()`, `readOnEvent()`, `on()` and `delegate()` | |
-| Decisions 16 and 19: The examples and the guides show the new functions. | The browser tests of the seven examples in the three browsers, and a review of the five guides | |
-| All: The full browser code has less than 5,120 bytes. | `pnpm size` | |
-| All: A bundle without the new functions does not have their code. | `pnpm test:package` | |
+| #141: With the option, the function runs one time, and only at the given distance. | Browser test: at 39 pixels nothing runs, and at 41 pixels it runs. A return to the element does not run it again. | "with a margin, onVisible waits for this distance, and runs one time" in `e2e/visible.test.ts`, in the three browsers. |
+| #141: Without the option, one visible pixel is sufficient. | The tests of `visible.test.ts` and `e2e/visible.test.ts` from before this change | The three tests of `e2e/visible.test.ts` from before pass without a change. The two unit tests now read the defaults that the library writes. |
+| #141: Two calls for one element each run at their own distance. | Browser test with two margins | The same browser test, and "two calls for one element each run at their own margin" in `visible.test.ts`. |
+| #141: The returned function and the cleanup cancel the call. | Unit tests with a margin, also when another call stays | "a call with a margin stops with its function and with its scope" in `visible.test.ts`. |
+| #141: An element that is taller than the window comes into view. | Browser test with a margin | "with a margin, an element that is taller than the window comes into view" in `e2e/visible.test.ts`, in the three browsers. |
+| #141: The page describes the option. | Review of `on-visible.md`: the option, its two limits and the error | "Set the distance" in `on-visible.md` has the option, the end of the page, the box that scrolls, and the error. |
+| Decision 5: An invalid margin does not stop other components. | Browser test: the error goes to `reportError()`, and the second component starts | "an invalid margin stops only its own component" in `e2e/visible.test.ts`, in the three browsers. |
+| #145: The signal is correct at the start and after each event. | Unit tests of `read-on-event.test.ts`, with one event and with a list | The first three tests of `read-on-event.test.ts` pass. |
+| #145: It works with a media query, the `window`, the `document` and an element, and TypeScript knows the event. | Browser test with the four targets. `types.test.ts`: the event of each target, and the union of a list | `e2e/read-on-event.test.ts` passes in the three browsers. The type test of `readOnEvent` passes. |
+| #145: The listener goes away with the scope. | Unit test: after the cleanup, each event of the list changes nothing | "the signal follows each event of a list until its scope goes away" in `read-on-event.test.ts`. |
+| #145: The function has a page, an example and a type test. | `read-on-event.md`, `page-header` with its browser test, `types.test.ts` | All three exist. `page-header.test.ts` passes in the three browsers. |
+| #145: A component of the site uses it. | The four components of decision 13. `menus.test.ts` and `shell.test.ts` pass in the three browsers. | `menus.test.ts` and `shell.test.ts` pass. The new test "a link to a section at the end of the page marks it, also without a scroll" failed without `popstate`. |
+| #145: It accepts a list of names, and the options. | Unit test with `capture` and an event that does not bubble | "with capture, the signal follows an event that does not bubble", and the test of the list. |
+| #145: `on()` accepts a list, and its function removes all the listeners. | Unit tests in `events.test.ts` | "on listens to a list of events, and its function removes all the listeners". |
+| #145: `delegate()` accepts a list and options, without `once`. | Unit test with `toggle` and `capture`. `types.test.ts`: `once` is a type error | "with capture, delegate gets an event that does not bubble", with `toggle`. `once` is a type error in a literal and in a variable. |
+| #145: The pages of `on()` and `delegate()` describe this. | Review of both pages, and `types.test.ts` | Both pages have the list. `delegate.md` has `capture`, and why there is no `once`. |
+| #146: The signal changes each time the element enters or leaves the view. | Browser test: enter, leave and enter again. A second signal for the same element also gets its value. | "readVisible follows an element that enters and leaves the view" and "a second signal gets its value …" in `e2e/visible.test.ts`, in the three browsers. |
+| #146: It has the option of `onVisible()`. | Browser test with a margin | The same browser test uses both margins. |
+| #146: The value before the first answer and without `IntersectionObserver` is documented. | Unit tests of both values, and review of `read-visible.md` | Two unit tests, and "Details" and "Limits" in `read-visible.md`. |
+| #146: The observer stops with the scope. | Unit test: the fake observer has no element after the cleanup | "readVisible stops with its scope, and keeps its last value" in `visible.test.ts`. |
+| #146: The function has a page, an example, a type test and a test in the three browsers. | `read-visible.md`, `last-line` with its browser test, `types.test.ts`, `e2e/visible.test.ts` | All four exist and pass. |
+| #146: It has real use outside `examples/`. | Browser tests of "Back to top": it appears, works with the mouse and the keyboard, goes away, and does not flash at the start. Also on a phone and without JavaScript | The tests "the link to the top" in `menus.test.ts`, and one without JavaScript, pass in the three browsers. The test of the flash failed without the delay. |
+| Decision 17: The landing page has the new functions. | Browser test: each name in the list opens its page | "each function in the list opens its own page" in `landing.test.ts`. |
+| Decision 18: The pages have the note. | Review of the pages of `onVisible()`, `readVisible()`, `readOnEvent()`, `on()` and `delegate()` | The five pages have it. On the pages of `on()` and `delegate()`, it is next to the new part. |
+| Decisions 16 and 19: The examples and the guides show the new functions. | The browser tests of the seven examples in the three browsers, and a review of the five guides | The seven tests pass in the three browsers. `connection-label` had a real cut of the network in each one. |
+| All: The full browser code has less than 5,120 bytes. | `pnpm size` | `pnpm size`: 4,388 bytes. |
+| All: A bundle without the new functions does not have their code. | `pnpm test:package` | `pnpm test:package`: 32 tests pass. The bundle with only `on()` has no `IntersectionObserver` and no `readOnEvent`. |
+
+The full `pnpm test:browser` had 2,259 passed and 9 failed: three tests of `own-pages.test.ts` in each browser, which expected only one example with its own page. After the correction, these tests and all tests of the menus, the landing page and the examples passed. CI runs all tests again.
