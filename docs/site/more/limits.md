@@ -60,7 +60,7 @@ We decided against these features. Each one has its reason.
 | `batch()` | Effects [always wait](../../adr/0004-own-signals.md) for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes start an effect only one time. `batch()` would do nothing. |
 | A cleanup as the result of an effect: `effect(() => stop)` | [`onCleanup()`](../api/setup/on-cleanup.md) does this. It also works in a setup and in a row. |
 | A binding for raw HTML | The text of a user could then run as code. The server writes the HTML. |
-| Helpers for requests or routing | The browser has these functions, and helpers cost size. |
+| Functions that send requests, or that change the page without a load (routing) | The browser and your server do this, and more functions cost size. |
 | Filters for keys, a delay for events (debounce), or `peek()` | They save one or two lines. [`untracked()`](../api/signals/untracked.md) reads a signal without following it. |
 | Polyfills and support for older browsers | [They cost size for all users](../../adr/0013-browser-support.md). |
 | Runtime dependencies, or a size of 5 KB or more | [The small size is a promise](../../adr/0008-size-and-dependencies.md), with all functions included. |

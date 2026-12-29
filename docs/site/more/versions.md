@@ -29,12 +29,15 @@ This is a promise about the API, and not a promise of support. Only the newest r
 - A change of an export, its types or its documented behavior, if your correct code then stops working.
 - A change of the markup that you write: [`data-key` and the `<template>`](../guide/lists.md) of a list, or [`data-json`](../api/setup/get-json.md).
 - A change of the address on a CDN.
-- A change of the name or the settings of a [lint rule](../guide/lint-rules.md).
+- For [`swarupa-lint`](../guide/lint-rules.md), a change of a name that you write: the command, the field in `package.json`, a path for a linter, or the name or a setting of a rule.
 - A size of 5 KB or more, or a runtime dependency of `swarupa`.
 
-### What can change in each version
+### What can change without a major version
 
-- **Behavior without documentation,** such as the sequence of effects. The text of an error, the speed and the internal code can also change.
+A correction can come in a patch. The other changes come in a minor version.
+
+- **Behavior without documentation,** such as the sequence of effects. The speed and the internal code can also change, and [How it works](how-it-works.md) is not a promise.
+- **The text of an error.** A test that compares this text can thus fail after an update.
 - **A wrong behavior.** If the code does not do what the documentation says, we correct the code.
 - **Something new,** such as an export, an option or a part of the [setup context](../api/setup/define.md#the-setup-context).
 - **The results of a lint rule.** It can find more real problems.
@@ -56,9 +59,10 @@ Sometimes the old and the new behavior cannot exist together. The change then co
 There is no date. Version 1.0.0 comes when all of these conditions are true:
 
 1. **The list of features is complete.** We closed [the list](https://github.com/RofiSyahrul/swarupa/issues/28#issuecomment-8172594578) in December 2026. A later idea comes after 1.0, unless it would break the API.
-2. **Each public function has real use.** A component of this site or of another project uses it. An example or a test does not count. Without real use, the maintainer gives a reason, or the function leaves the API.
+2. **Each public function has real use.** A component of this site or of another project uses it. An example, a test or a benchmark does not count. Without real use, the maintainer gives a reason, or the function leaves the API.
 3. **`bindInput()`, `shareWithChildren()` and `readFromParent()` have real use in each case.** A reason is not sufficient for them.
-4. **Another project used the last version before 1.0 from npm, in production, for two weeks.** If this shows that a breaking change is necessary, the two weeks start again.
+4. **Another project used the last version before 1.0 from npm, in production, for two weeks.** The time starts with the version that completes the list. If a breaking change is necessary, the two weeks start again.
+5. **No open issue needs a breaking change.**
 
 Version 1.0.0 then has the same library code as the version before it. The speed, a large community and a promise of support are not conditions.
 

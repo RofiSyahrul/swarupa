@@ -17,22 +17,24 @@ A user does not know when the API is stable, or what a version promises. The doc
 6. **There is no release candidate and no date.** The last 0.x version has the function of a candidate, and `1.0.0` has the same library code.
 7. **If #151 finds a bug or a future break, the correction comes before 1.0.** A new function waits for 1.x. The test could open the list again if not.
 
+8. **No open issue needs a breaking change.** The API is not stable while we know such a change.
+
 ### After 1.0
 
-8. **ADR 0016 has the promise:** what a breaking change is, how a function leaves, and which release gets corrections.
+9. **ADR 0016 has the promise:** what a breaking change is, how a function leaves, and which release gets corrections.
 
 ### The documentation
 
-9. **A new page, "Versions", has the promise and the conditions.** The promise stays after 1.0, and only the section with the conditions goes away. "Limits" and "Getting started" link to it.
-10. **The page has the conditions, and #158 has the progress.** A page with a progress becomes old.
-11. **`/release` refuses `1.0.0` while #158 has an open blocker or an open condition.**
-12. **"Features that will not come" gets four rows:** a cleanup as the result of `effect()`, a binding for raw HTML, helpers for requests or routing, and small helpers for events and signals.
+10. **A new page, "Versions", has the promise and the conditions.** The promise stays after 1.0. The conditions and the texts about the time before 1.0 go away. "Limits" and "Getting started" link to it.
+11. **The page has the conditions, and #158 has the progress.** A page with a progress becomes old.
+12. **`/release` refuses `1.0.0` while #158 has an open blocker or an open condition.** Two conditions are exceptions, because the pull request for `1.0.0` completes them: the same library code, and the texts about the time before 1.0.
+13. **"Features that will not come" gets four rows.** They are a cleanup as the result of `effect()`, a binding for raw HTML, functions for requests or routing, and small helpers.
 
-The user approved all decisions.
+The user approved all decisions. After the review, they approved decision 8, and two additions to ADR 0016: the names of `swarupa-lint`, and the page "How it works".
 
 ## Design
 
-- `docs/site/more/versions.md`: "What a version promises", "What is a breaking change", "How a function leaves", "The conditions for 1.0".
+- `docs/site/more/versions.md`: "Before 1.0", "From 1.0" (what needs a major version, what can change without one, how a function leaves), and "The conditions for 1.0".
 - `docs/site/more/limits.md`: the line about the time before 1.0 links to the page, and the table gets the four rows.
 - `docs/site/start/getting-started.md`: the text about `@0.1` links to the page.
 - `.changeset/README.md` and `.claude/skills/release/SKILL.md`: the rules before and after `1.0.0`, with a link to ADR 0016.
@@ -48,6 +50,6 @@ The user approved all decisions.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The conditions include real use of a published version in another project. | "Versions" on the built site has decisions 1 to 5, with the project outside this repo and the two weeks. | |
+| The conditions include real use of a published version in another project. | "Versions" on the built site has decisions 1 to 5 and 8, with the project outside this repo and the two weeks. | |
 | The documentation has the conditions for `1.0.0` (the result of the issue). | The page is in the menu, the sitemap and `llms.txt`. The links from "Limits" and "Getting started" open it, in the three browsers. | |
-| The page and the skill agree with ADR 0016 (decisions 8 and 11). | A review compares the page, the changeset text and the skill with the ADR. | |
+| The page and the skill agree with ADR 0016 (decisions 9 and 12). | A review compares the page, the changeset text and the skill with the ADR. | |

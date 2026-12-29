@@ -7,13 +7,13 @@ From `1.0.0`, the three packages follow [Semantic Versioning](https://semver.org
 - An export, its signature, its types or its documented behavior changes, so that correct code stops working. This is for `swarupa` and `swarupa-testing`.
 - The markup that an author writes changes: `data-key`, `data-json` or the `<template>` of a list.
 - The address of the CDN file changes.
-- The name or the settings of a rule of `swarupa-lint` change.
+- For `swarupa-lint`, a name that a user writes changes: the command, the field in `package.json`, a path for a linter, or the name or a setting of a rule.
 - `swarupa` has 5,120 bytes or more, or a runtime dependency. [ADR 0008](0008-size-and-dependencies.md) must change first.
 
 **These changes do not:**
 
 - A correction: the code did not do what the documentation says.
-- The text of an error, the speed, the internal code, and all behavior without documentation, such as the sequence of effects.
+- The text of an error, the speed, the internal code, and all behavior without documentation, such as the sequence of effects. The page "How it works" explains the internal code, so it is not a promise.
 - A new export, a new option, or a new part of the setup context.
 - A lint rule finds more real problems.
 - A new version of TypeScript forces a change of a type.
@@ -28,4 +28,4 @@ From `1.0.0`, the three packages follow [Semantic Versioning](https://semver.org
 
 - The packages always have the same version ([ADR 0014](0014-lint-package.md)). A break in `swarupa-lint` thus also gives `swarupa` a new major version.
 - A deprecated function and its replacement share the 5,120 bytes until the next major version.
-- A behavior that the documentation describes is a promise. Write a new limit in the documentation before a user depends on it.
+- A behavior that the guide or the API pages describe is a promise. Write a new limit in the documentation before a user depends on it.
