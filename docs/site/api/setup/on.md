@@ -15,7 +15,7 @@ on(target, type, handler, options)
 | Parameter | Description |
 |---|---|
 | `target` | An element, the `document`, the `window`, a media query from [`matchMedia()`](https://developer.mozilla.org/docs/Web/API/Window/matchMedia), or another [`EventTarget`](https://developer.mozilla.org/docs/Web/API/EventTarget). |
-| `type` | The name of the event, such as `'click'`. |
+| `type` | The name of the event, such as `'click'`, or a list of names. |
 | `handler` | A function that gets the event. |
 | `options` | Optional. The options of [`addEventListener()`](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener), for example `{ passive: true }`. |
 
@@ -25,17 +25,27 @@ The setup listens to the click of the button.
 
 [Save button](../../../../examples/save-button/)
 
-`on()` returns a function that removes the listener earlier.
+`on()` returns a function that removes the listener earlier. For a list, it removes all the listeners.
 
 ## Listen outside the component
 
-The listener goes away with the component, also for the `window` or a media query:
+The listener goes away with the component, also for the `window` or the `document`:
 
-[Page header](../../../../examples/page-header/)
+```ts
+on(window, 'beforeprint', () => host.classList.add('is-open'));
+```
 
-- The events come only after a change. `update()` thus also runs one time in the setup, for the width and the scroll position at the start.
-- The media query sends `change` when the window becomes wider or narrower than `60rem`. Its `matches` has the current state.
-- [`scrollY`](https://developer.mozilla.org/docs/Web/API/Window/scrollY) is the scroll position of the window. After 100 pixels, the header becomes small.
+To keep a value equal to the browser, such as the scroll position or a media query, use [`readOnEvent()`](read-on-event.md). It also reads the value at the start.
+
+## Listen to two or more events
+
+```ts
+on(input, ['focus', 'blur'], ({ type }) => console.log(type));
+```
+
+The handler runs for each event of the list.
+
+> Needs `swarupa` 0.2 or later.
 
 ## Details
 

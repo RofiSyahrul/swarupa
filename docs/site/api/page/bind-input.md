@@ -48,7 +48,7 @@ The input shows the changed value at the event `change`: when the user leaves th
 
 ## Limits
 
-- It does not support groups of radio buttons or checkboxes, and no `<select multiple>`. Use [`on()`](../setup/on.md) with the event `change`, as in [this example](../../guide/forms.md#groups-of-radio-buttons-and-checkboxes).
+- It does not support groups of radio buttons or checkboxes, and no `<select multiple>`. Use [`readOnEvent()`](../setup/read-on-event.md) with the event `change`, as in [this example](../../guide/forms.md#groups-of-radio-buttons-and-checkboxes).
 - It does not support a file input, because a script can only clear its `value`. The guide has [an example with `on()`](../../guide/forms.md#a-file-input).
 - It does not see code that writes `input.value`. Write the signal.
 - Code that simulates a user must send an `input` event. After only a `change` event, the input shows the signal again.

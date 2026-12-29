@@ -1,0 +1,11 @@
+last-line .box {
+  height: 8rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 1px solid;
+}
+
+last-line .last {
+  margin-top: 16rem;
+}

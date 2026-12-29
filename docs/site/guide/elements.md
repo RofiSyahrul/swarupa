@@ -67,3 +67,15 @@ Some elements change without your code. The browser opens a [`<details>`](https:
 [`onVisible()`](../api/setup/on-visible.md) runs a function one time, when the user scrolls to an element. Use it to load data late, or to start an animation:
 
 [Seen mark](../../../examples/seen-mark/)
+
+One visible pixel is sufficient. A short animation can then end before the user sees it. The option `margin` [sets the distance](../api/setup/on-visible.md#set-the-distance):
+
+```ts
+onVisible(chart, () => chart.classList.add('in'), { margin: '0px 0px -40px 0px' });
+```
+
+## Follow if an element is in view
+
+[`readVisible()`](../api/setup/read-visible.md) makes a signal that also changes when the element leaves the view. Use it to stop a video, or to mark the current section in a menu:
+
+[Last line](../../../examples/last-line/)

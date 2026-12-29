@@ -20,6 +20,11 @@ export const FUNCTIONS: FunctionGroup[] = [
   { names: ['signal()', 'computed()', 'effect()'], text: 'Keep values, and follow them' },
   { names: ['bindText()', 'bindAttr()', 'bindStyle()'], text: 'Keep the page equal to signals' },
   { names: ['each()'], text: 'Keep the rows of a list equal to an array' },
+  {
+    names: ['readOnEvent()', 'readAttr()'],
+    text: 'Follow a value of the browser with a signal',
+  },
+  { names: ['onVisible()', 'readVisible()'], text: 'Know when an element is in view' },
   { names: ['bindInput()'], text: 'Connect a form input with a signal' },
   {
     names: ['shareWithChildren()', 'readFromParent()'],

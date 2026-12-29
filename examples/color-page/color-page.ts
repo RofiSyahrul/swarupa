@@ -1,4 +1,4 @@
-import { bindStyle, bindText, define, delegate, on, signal } from 'swarupa';
+import { bindStyle, bindText, define, delegate, readOnEvent } from 'swarupa';
 
 define('color-field', ({ host }) => {
   delegate(host, 'click', 'button', (_event, button) => {
@@ -7,11 +7,11 @@ define('color-field', ({ host }) => {
 });
 
 define('color-page', ({ host, get }) => {
-  const color = signal('');
+  // There is no event at the start, and thus no color.
+  const color = readOnEvent(host, 'color-select', (event) =>
+    event instanceof CustomEvent ? event.detail : '',
+  );
 
-  on(host, 'color-select', (event) => {
-    if (event instanceof CustomEvent) color.value = event.detail;
-  });
   bindText(get('output'), () => color.value || 'none');
   bindStyle(get('.sample'), 'background-color', () => color.value);
 });

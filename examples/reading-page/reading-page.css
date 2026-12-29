@@ -1,0 +1,47 @@
+reading-page header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--color-surface, #fff);
+}
+
+reading-page nav {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+reading-page nav [aria-current] {
+  font-weight: 700;
+}
+
+reading-page nav .is-read::after {
+  content: " \2713";
+}
+
+reading-page .progress {
+  height: 4px;
+  background: currentcolor;
+  transform: scaleX(clamp(0, var(--progress, 0), 1));
+  transform-origin: left;
+}
+
+reading-page article {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+}
+
+/* The last section must be high enough to reach the middle of the window. */
+reading-page section {
+  min-height: 80vh;
+  padding-top: 2rem;
+}
+
+reading-page h2 {
+  scroll-margin-top: 5rem;
+}
+
+reading-page article p {
+  margin: 1rem 0 0;
+}

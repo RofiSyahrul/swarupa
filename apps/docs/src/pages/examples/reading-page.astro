@@ -1,0 +1,14 @@
+---
+import 'swarupa-examples/reading-page/reading-page.css';
+import html from 'swarupa-examples/reading-page/index.html?raw';
+import { markupOf } from '#lib/examples.ts';
+import OwnPage from '../../features/examples/own-page.astro';
+---
+
+<OwnPage example="reading-page">
+  <Fragment set:html={markupOf(html)} />
+</OwnPage>
+
+<script>
+  import 'swarupa-examples/reading-page/reading-page.ts';
+</script>

@@ -34,6 +34,9 @@ A browser can block `localStorage`, and each use of it then throws an error. The
 |---|---|
 | A part of the page follows a signal. | A [binding](bindings.md) |
 | A value comes from other signals. | `computed()` |
+| A value comes from the browser, and an event says when it changes. | [`readOnEvent()`](../api/setup/read-on-event.md) |
+| A value comes from an attribute, or says if an element is in view. | [`readAttr()`](../api/setup/read-attr.md), [`readVisible()`](../api/setup/read-visible.md) |
+| Your code writes the value. | `signal()` |
 | All other work | `effect()` |
 
 ## Change an array or an object
