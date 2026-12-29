@@ -1,6 +1,6 @@
 # A user knows when the API is stable
 
-**Status:** planned. **Issue:** #28
+**Status:** implemented. **Issue:** #28
 **ADRs:** [0016](../adr/0016-stable-api.md), [0008](../adr/0008-size-and-dependencies.md), [0013](../adr/0013-browser-support.md), [0014](../adr/0014-lint-package.md)
 
 A user does not know when the API is stable, or what a version promises. The documentation gets a page with both. The criterion of the issue asks for real use of a published version. One project outside this repo has this already, so the conditions ask for more.
@@ -50,6 +50,6 @@ The user approved all decisions. After the review, they approved decision 8, and
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The conditions include real use of a published version in another project. | "Versions" on the built site has decisions 1 to 5 and 8, with the project outside this repo and the two weeks. | |
-| The documentation has the conditions for `1.0.0` (the result of the issue). | The page is in the menu, the sitemap and `llms.txt`. The links from "Limits" and "Getting started" open it, in the three browsers. | |
-| The page and the skill agree with ADR 0016 (decisions 9 and 12). | A review compares the page, the changeset text and the skill with the ADR. | |
+| The conditions include real use of a published version in another project. | "Versions" on the built site has decisions 1 to 5 and 8, with the project outside this repo and the two weeks. | In Chromium, Firefox and WebKit, the page shows the five conditions. The fourth one is: "Another project used the last version before 1.0 from npm, in production, for two weeks." |
+| The documentation has the conditions for `1.0.0` (the result of the issue). | The page is in the menu, the sitemap and `llms.txt`. The links from "Limits" and "Getting started" open it, in the three browsers. | `pnpm test:browser`: 2,133 passed, 3 skipped. This includes `pages.test.ts` and `no-javascript.test.ts` for `/more/versions`. A script clicked the three links in each browser, and each one opened its section. `sitemap.xml`, `llms.txt` and `llms-full.txt` have the page. |
+| The page and the skill agree with ADR 0016 (decisions 9 and 12). | A review compares the page, the changeset text and the skill with the ADR. | Two reviews compared them, and their findings are corrected. A new subagent got the request to release `1.0.0`. It refused, and named the 17 open blockers and the open conditions of #158. |
