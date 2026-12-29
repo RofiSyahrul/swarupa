@@ -41,7 +41,7 @@ for (const path of PAGES) {
         await page.setViewportSize(viewport);
         await open(page, path);
         await expectNoHorizontalScroll(page);
-        // The three browsers have the same HTML and CSS, and this check is slow.
+        // This check is slow. A problem that only another browser has is rare, and stays hidden here.
         if (browserName !== 'chromium') return;
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
