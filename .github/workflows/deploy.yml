@@ -55,7 +55,7 @@ jobs:
         with:
           cache: true
           install-scripts: true
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --only-shell chromium
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
       # A newer tag can come during the build. "Re-run failed jobs" does not run the job `examine` again.
