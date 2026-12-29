@@ -33,7 +33,7 @@ The spec says which gates the user skipped, and which decisions the user did not
 1. **Read the issue** and its comments, as [`issue-tracker.md`](../../../docs/agents/issue-tracker.md) says. Stop and ask the user if one of these is true:
    - the issue is closed, or a blocker is open;
    - its state label is not `ready-for-agent`. For `ready-for-human`, ask which part the user does, and continue with the rest.
-2. **Make the branch** from the newest `origin/main`: `<issue>-<words>`. If the tree has other changes, stop and ask.
+2. **Make the branch** from the newest `origin/main`: `<issue>-<words>`. If the tree has other changes, stop and ask. Then set the status of each issue to In Progress, as "Project" in [`issue-tracker.md`](../../../docs/agents/issue-tracker.md) says.
 3. **Read the context:** `GLOSSARY.md`, `docs/coding-standards.md`, the ADRs and specs of the area, and the code. Find each fact yourself. *Done when:* only decisions are open.
 
 ## Decide
@@ -67,6 +67,8 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
     - each decision that the user did not approve, if the user skipped a gate;
     - the evidence from `/verify`;
     - the review findings that you did not fix, with the reasons.
+
+    Then set the status of each issue to In Review.
 12. **Publish the page:** `gh pr-artifact publish <pull request> <path of the page>`. Add the line `Visual summary: [the changes on one page](<link>)` to the body, below the link to the spec. If this fails, continue. The report then has the failure and the path of the local file. If the extension is missing, it also has `gh extension install github/gh-pr-artifact`.
 13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. GitHub needs some seconds to start them, so "no checks reported" is normal at first. Then run `gh pr view <pull request> --json mergeable`. For a failed check or a conflict, read "Failures". *Done when:* each check of the newest commit passes, and `mergeable` is `MERGEABLE`. While it is `UNKNOWN`, GitHub calculates it: ask again.
 14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed or that the user did not approve, and each new issue. The user merges.
@@ -94,6 +96,7 @@ Read the full error first. "Try again" means two more times, with a short wait. 
 | The same commands | A login or a permission | Stop. |
 | `git push` | The branch on GitHub has commits that you do not have | Run `git fetch`, and look at them. Stop, and tell the user who made them. Do not force the push. |
 | `gh pr create` | Each cause | Before you try again, run `gh pr view`. If the pull request exists, correct its title, body and assignee, and continue. |
+| A status in the project | Each cause | Continue. The report names the issue and the status that it needs. |
 | A CI check | Your change, or a cause that you do not know | Read the log: `gh run view <run> --log-failed`. See the failure on your computer if you can. Correct it, and do "After each later push". |
 | A CI check | The log shows a cause outside the repo, such as the network or the runner | Run it again one time: `gh run rerun <run> --failed`. Then do step 13 again. If it fails again, stop. |
 | A CI check | The same check fails on `main` without your change | File an issue with `/manage-issues`, unless one exists. Then stop. |
