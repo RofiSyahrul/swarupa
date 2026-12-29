@@ -37,6 +37,8 @@ The button has [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessib
 
 The last column is for each name that starts with `aria-`, and for [`draggable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/draggable), [`spellcheck`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/spellcheck) and [`contenteditable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/contenteditable). For them, `"false"` is not the same as no attribute.
 
+The last column needs `swarupa` 0.2 or later. With 0.1, write `String(isOpen.value)` for these attributes.
+
 > **Return `null` to remove an ARIA attribute.** Write `hasError.value ? 'email-error' : null` for `aria-describedby`. With `hasError.value && 'email-error'`, the attribute gets the text `"false"`.
 
 ## Details
