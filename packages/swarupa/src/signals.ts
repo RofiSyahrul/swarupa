@@ -381,6 +381,15 @@ export function signal<T>(initial: T): Signal<T> {
   return new SignalSource(initial);
 }
 
+/** The same source without a setter, so that code cannot write it. */
+export function readOnly<T>(source: Signal<T>): ReadonlySignal<T> {
+  return {
+    get value() {
+      return source.value;
+    },
+  };
+}
+
 /** Run `fn` now, and again when a signal that it read changes. Returns a function that stops it. */
 export function effect(fn: Fn): Fn {
   const self = new Effect(fn);
