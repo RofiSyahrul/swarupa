@@ -28,12 +28,12 @@ The target can also be the `document`, the `window` or another part of the brows
 | One element, or a few that stay | `on()` |
 | Many equal children, or children that other code adds | `delegate()` |
 | Rows of [`each()`](lists.md) | `on()` in the setup of the row |
-| An event that does not bubble, such as `toggle` | `on()`, or `delegate()` with [`{ capture: true }`](../api/setup/delegate.md#listen-to-an-event-that-does-not-bubble) |
+| An event that does not bubble, such as [`toggle`](https://developer.mozilla.org/docs/Web/API/HTMLElement/toggle_event) | `on()`, or `delegate()` with [`{ capture: true }`](../api/setup/delegate.md#listen-to-an-event-that-does-not-bubble) |
 | A value that changes with an event | [`readOnEvent()`](#follow-a-value-with-an-event) |
 
 ## Follow a value with an event
 
-Some values of the browser change with an event: the scroll position, the size of the window or a media query. [`readOnEvent()`](../api/setup/read-on-event.md) makes a read-only [signal](signals.md) from such a value. It reads the value at the start, and again on each event:
+Some values of the browser change with an event: the scroll position, the size of the window or a media query from [`matchMedia()`](https://developer.mozilla.org/docs/Web/API/Window/matchMedia). [`readOnEvent()`](../api/setup/read-on-event.md) makes a read-only [signal](signals.md) from such a value. It reads the value at the start, and again on each event:
 
 [Page header](../../../examples/page-header/)
 

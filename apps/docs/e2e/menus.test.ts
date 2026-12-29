@@ -169,6 +169,21 @@ test.describe('the link to the top', () => {
     await expect(toTop(page)).toBeHidden();
   });
 
+  test('it uses the height of the bar after a change of the width', async ({ page }) => {
+    await page.setViewportSize(TABLET);
+    await open(page, LONG);
+    await page.setViewportSize(DESKTOP);
+    await waitForMenus(page);
+    // The bar of the narrow window covered this place, but the header of the wide one does not.
+    await page.locator('h1').evaluate((title) => {
+      scrollBy(0, title.getBoundingClientRect().bottom - 110);
+    });
+    await page.waitForTimeout(400);
+    await expect(toTop(page)).toBeHidden();
+    await page.evaluate(() => scrollBy(0, 40));
+    await expect(toTop(page)).toBeVisible();
+  });
+
   test('it does not appear for a moment when the page loads', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.addInitScript(() => {

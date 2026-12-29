@@ -30,7 +30,7 @@ One listener works for each tag, also for the tags that come after a click on "M
 
 ## Listen to an event that does not bubble
 
-An event such as `toggle`, `focus` or `play` does not go up to `root`. With `capture`, `root` gets it on its way down to the element:
+An event such as [`toggle`](https://developer.mozilla.org/docs/Web/API/HTMLElement/toggle_event), `focus` or [`play`](https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/play_event) does not go up to `root`. With `capture`, `root` gets it on its way down to the element:
 
 [Question list](../../../../examples/question-list/)
 

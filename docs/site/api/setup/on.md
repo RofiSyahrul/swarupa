@@ -43,7 +43,7 @@ To keep a value equal to the browser, such as the scroll position or a media que
 on(input, ['focus', 'blur'], ({ type }) => console.log(type));
 ```
 
-The handler runs for each event of the list.
+The handler runs for each event of the list. With `{ once: true }`, it runs one time for each name.
 
 > Needs `swarupa` 0.2 or later.
 

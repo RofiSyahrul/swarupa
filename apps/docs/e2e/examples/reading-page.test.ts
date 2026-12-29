@@ -47,6 +47,17 @@ for (const viewport of [PHONE, { width: 1280, height: 721 }]) {
   });
 }
 
+test('the border between two sections marks only one link', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, '/examples/reading-page');
+  await waitForExample(page, 'reading-page');
+  for (const below of [2, 1, 0, -1]) {
+    await scrollToSection(page, 1, below);
+    await page.waitForTimeout(100);
+    expect(await current(page).count()).toBeLessThanOrEqual(1);
+  }
+});
+
 test('the line also follows the height of the window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await open(page, '/examples/reading-page');

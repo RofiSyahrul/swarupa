@@ -29,9 +29,11 @@ The text follows the last line of the box. Scroll down, and up again.
 
 ## Mark the current section
 
-With `'-50% 0px'`, only the middle line of the window stays. The section on this line is the one that the user reads now. The links in this example follow it with `aria-current`:
+With `'-50% 0px'`, only the middle line of the window stays. The section on this line is the one that the user reads now. The links in this example follow it with [`aria-current`](https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current):
 
 [Reading page](../../../../examples/reading-page/)
+
+Keep a gap of one pixel between the sections. Without it, the line can touch two of them, and both are then in view.
 
 ## Details
 

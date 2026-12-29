@@ -38,6 +38,11 @@ reading-page section {
   padding-top: 2rem;
 }
 
+/* Without this gap, the middle line of the window can touch two sections. */
+reading-page section + section {
+  margin-top: 1px;
+}
+
 reading-page h2 {
   scroll-margin-top: 5rem;
 }
