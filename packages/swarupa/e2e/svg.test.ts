@@ -42,3 +42,7 @@ test('on, delegate and bindStyle work with SVG and MathML elements', async ({ pa
   await page.getByText('y', { exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('y 1');
 });
+
+test('temporary: this fails only in Firefox', ({ browserName }) => {
+  expect(browserName).not.toBe('firefox');
+});
