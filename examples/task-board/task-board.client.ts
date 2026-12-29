@@ -26,7 +26,7 @@ define('task-board', ({ get, queryAll }) => {
     input.focus();
   });
   for (const button of queryAll('.views button')) {
-    bindAttr(button, 'aria-pressed', () => String(button.value === show.value));
+    bindAttr(button, 'aria-pressed', () => button.value === show.value);
     on(button, 'click', (event) => {
       event.preventDefault();
       show.value = button.value as Show;
@@ -54,7 +54,7 @@ define('task-board', ({ get, queryAll }) => {
       bindAttr(host, 'hidden', () => !isShown(task.value, show.value));
       bindText(toggle, () => task.value.name);
       bindAttr(toggle, 'aria-label', () => `Done: ${task.value.name}`);
-      bindAttr(toggle, 'aria-pressed', () => String(task.value.isDone));
+      bindAttr(toggle, 'aria-pressed', () => task.value.isDone);
       bindAttr(remove, 'aria-label', () => `Remove ${task.value.name}`);
       on(toggle, 'click', (event) => {
         event.preventDefault();

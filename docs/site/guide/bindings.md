@@ -24,7 +24,7 @@ One signal says if the text is open. Three bindings follow it:
 [Info panel](../../../examples/info-panel/)
 
 - `bindAttr()` removes the attribute for `false` and `null`. This is correct for `hidden` and `disabled`.
-- An ARIA attribute needs the text `'false'`. The example thus uses `String(isOpen.value)`.
+- In an ARIA attribute, `false` is the text `"false"`, because a screen reader needs it. `null` removes the attribute.
 
 ## Styles
 

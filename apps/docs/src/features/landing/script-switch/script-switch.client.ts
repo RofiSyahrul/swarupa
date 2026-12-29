@@ -5,7 +5,7 @@ define('script-switch', ({ host, get, queryAll }) => {
   const input = get('input');
   const isOn = signal(true);
 
-  bindAttr(button, 'aria-checked', () => String(isOn.value));
+  bindAttr(button, 'aria-checked', () => isOn.value);
   bindClass(host, 'is-off', () => !isOn.value);
   bindText(get('.script-state'), () => (isOn.value ? 'the behavior' : 'not loaded'));
   bindText(get('.message'), () =>

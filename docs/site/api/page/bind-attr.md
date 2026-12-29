@@ -28,16 +28,18 @@ The button has [`aria-expanded`](https://developer.mozilla.org/docs/Web/Accessib
 
 ## The result of the function
 
-| Result | Attribute |
-|---|---|
-| A text or a number | It has this value. |
-| `true` | It is there, and empty: `hidden=""`. |
-| `false` or `null` | It is not there. |
+| Result | Most attributes | Attributes with `"true"` and `"false"` |
+|---|---|---|
+| A text or a number | It has this value. | It has this value. |
+| `true` | It is there, and empty: `hidden=""`. | `aria-expanded="true"` |
+| `false` | It is not there. | `aria-expanded="false"` |
+| `null` | It is not there. | It is not there. |
 
-> **Give ARIA attributes a text.** `aria-expanded="false"` is not the same as no attribute. Write `String(isOpen.value)`, and not `isOpen.value`.
+The last column is for each name that starts with `aria-`, and for [`draggable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/draggable), [`spellcheck`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/spellcheck) and [`contenteditable`](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/contenteditable). For them, `"false"` is not the same as no attribute.
 
 ## Details
 
 - `disabled`, `hidden`, `required` and `href` are attributes. Use `bindAttr()` for them.
+- If a different attribute needs the text `"false"`, such as `data-open="false"`, write `String(isOpen.value)`.
 - For `value` and `checked` of an input, use [`bindInput()`](bind-input.md). Their attributes are only the values at the start.
 - For one class, use [`bindClass()`](bind-class.md). `bindAttr(element, 'class', …)` replaces all classes.

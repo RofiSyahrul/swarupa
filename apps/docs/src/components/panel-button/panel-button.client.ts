@@ -19,7 +19,7 @@ define('panel-button', ({ get }) => {
     isOpen.value = false;
   };
 
-  bindAttr(button, 'aria-expanded', () => String(isOpen.value));
+  bindAttr(button, 'aria-expanded', () => isOpen.value);
   on(button, 'click', () => {
     isOpen.value = !isOpen.value;
   });

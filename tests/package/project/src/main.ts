@@ -6,7 +6,7 @@ define('info-panel', ({ get }) => {
   const button = get('button');
   const panel = get('.panel');
 
-  bindAttr(button, 'aria-expanded', () => String(open.value));
+  bindAttr(button, 'aria-expanded', () => open.value);
   bindAttr(panel, 'hidden', () => !open.value);
   bindText(get('output'), () => `${height.value} px`);
   on(button, 'click', () => {
