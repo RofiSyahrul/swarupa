@@ -1,12 +1,14 @@
 ---
 name: release
-description: Prepare a release of swarupa, swarupa-testing and swarupa-lint, up to the user's approval on npm.
+description: Release swarupa, swarupa-testing and swarupa-lint, and then the documentation site. `/release site` releases only the site.
 disable-model-invocation: true
 ---
 
 # Release
 
 GitHub Actions stages a release on npm with trusted publishing, in [`release.yml`](../../../.github/workflows/release.yml). The user approves it with 2FA. An agent never publishes.
+
+For `/release site`, do only "The site".
 
 1. **Check the state.** `main` is green in CI. The last tag is the newest `swarupa@<version>`. Each merged change since the last tag that affects a user has a changeset. *Done when:* you compared `git log <last tag>..origin/main` with the changesets.
 2. **Check the version.** Before `1.0.0`, a breaking change raises the minor version. After it, a breaking change raises the major version, as [ADR 0016](../../../docs/adr/0016-stable-api.md) defines it. All three packages get the same version. Tell the user the version and the reason, and wait for approval.
@@ -31,7 +33,40 @@ GitHub Actions stages a release on npm with trusted publishing, in [`release.yml
    - **Provenance:** `npm view <package>@<version> dist.attestations.provenance` prints a value for each package. No output means no provenance. Then install the three packages in one folder. `npm audit signatures --json --include-attestations` lists each of them as verified there.
 
    *Done when:* each of these has evidence.
-8. **Report** the version, the links and the evidence.
+8. **Deploy the site:** do "The site". It comes after npm has the version, so that a reader can install each function on the pages. If step 7 changes the address of the CDN, put the version of the site in the same pull request.
+9. **Report** the versions, the links and the evidence.
+
+## The site
+
+The site has its own version. Only a Git tag `swarupa-docs@<version>` deploys it, with [`deploy.yml`](../../../.github/workflows/deploy.yml).
+
+1. **Read the changes** since the last tag of the site:
+
+   ```sh
+   git fetch --tags origin
+   git tag --list 'swarupa-docs@*' --sort=-version:refname | head -1
+   git log <last tag>..origin/main -- apps/docs docs/site examples design benchmarks packages
+   ```
+
+   *Done when:* you know for each commit what a reader notices. Before the first tag, use the version and the entry that `main` has.
+2. **Find each function that is not on npm.** These are the changes in `.changeset/`, and those of a package version that `npm view <package> version` does not show. The page of each one says it, such as "Needs `swarupa` 0.2 or later." Add a missing note. If a clear note is not possible, stop: the site waits for the release of the packages.
+3. **Write the version** in `apps/docs/package.json`, and an entry with the same version at the top of `apps/docs/CHANGELOG.md`. Write one line for each change that a reader notices, with a link to its pull request. The user merges the pull request. A pull request that corrects the site can have both already.
+   - **Major:** the address of a page stops working, without a redirect.
+   - **Minor:** a new page, section or function of the site, or the documentation of a new minor or major version of the packages.
+   - **Patch:** a correction of the text, the design or the code.
+4. **Examine the commit** on `main` that has this version, after its workflow `Check` is green: `node scripts/site-tag/main.ts swarupa-docs@<version> <commit>`. If the commit fails, correct the cause that the command names.
+5. **Ask the user to approve the deploy.** Show the commit, the version and the entry. Wait for the approval, because the tag changes the public site.
+6. **Push the tag,** and only this one. GitHub starts no workflow for more than three tags in one push.
+
+   ```sh
+   git tag swarupa-docs@<version> <commit> && git push origin refs/tags/swarupa-docs@<version>
+   ```
+
+7. **Watch the workflow `Deploy`** until it is green. Its last check opens each page of the public site.
+   - **The job `examine` fails:** the site did not change. If the tag is on a wrong commit, ask the user to approve its removal, because it stops the later tags: `git push --delete origin swarupa-docs@<version>`.
+   - **`pnpm test:live` fails:** the new version is public. Find the cause. Correct it with a new patch version.
+
+To go back to older content, revert the change on `main` and release a new version of the site. An older tag never deploys again.
 
 ## After a rejection
 

@@ -23,7 +23,7 @@ Each merge to `main` deploys the site, but npm gets a new version later. In this
 6. **The deploy fails unless each of these is true:**
    - The tag, the `version` and the newest entry of the changelog have the same version.
    - The workflow `Check` passed for the push of this commit to `main`. This also proves that the commit is on `main`.
-   - No tag of the site has a higher version.
+   - No tag of the site has a higher version, and the tag on GitHub still has this commit.
    - The commit contains the commit of the tag before it.
 7. **The workflow examines these rules at the start, and again directly before the upload.** A tag can come during the build, and "Re-run failed jobs" does not run the first job again.
 8. **A correction is a tag on `main`, also while `main` has functions that are not on npm.** Before the tag, `/release` checks that each of these functions has a note such as "Needs `swarupa` 0.2 or later." If a clear note is not possible, the correction waits for the release of the packages.
