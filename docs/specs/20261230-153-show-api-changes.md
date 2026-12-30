@@ -1,6 +1,6 @@
 # A reviewer sees each change of the public API
 
-**Status:** planned. **Issue:** #153
+**Status:** implemented. **Issue:** #153
 **ADRs:** [0016](../adr/0016-stable-api.md), [0014](../adr/0014-lint-package.md)
 
 A pull request can change the public API without a sign in the review. After 1.0, such a change can break the code of users in a minor version. The repo gets a file with the public API of the three packages, and `pnpm check` fails if it does not agree with the code.
@@ -17,7 +17,7 @@ A pull request can change the public API without a sign in the review. After 1.0
 8. **`pnpm api` compares the file with the code, and `pnpm api:update` writes it.** `pnpm api` is a part of `pnpm check`, so it also runs in CI and before each commit. The error has the changed lines and the name of the command.
 9. **The check does not say if a change is a breaking change.** The reviewer decides this with ADR 0016.
 
-The user approved all decisions.
+The user approved all decisions. After the review, the text of decision 5 about long signatures became more exact.
 
 ## Design
 
@@ -35,6 +35,6 @@ The user approved all decisions.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The file has each export of `swarupa` and `swarupa-testing` with its type, and the rules of `swarupa-lint` with their settings. | A script compares the names in the file with the exports in `dist/index.d.ts` of each built package, and with the rules of the plugin. | |
-| `pnpm check` or CI fails if the file does not agree with the code. The error names the command that updates it. | Change the type of an export, a rule option and a field name, one at a time. `pnpm api` fails each time, with the changed line and `pnpm api:update`. After the update it passes. | |
-| A change of only internal code does not change the file. | Tests in `rules.test.ts` for the sequence and the comments. By hand: Change a function body. Add a private helper. Move an export to a different file. Change a doc comment. `pnpm api` passes after each change. | |
+| The file has each export of `swarupa` and `swarupa-testing` with its type, and the rules of `swarupa-lint` with their settings. | A script compares the names in the file with the exports in `dist/index.d.ts` of each built package, and with the rules of the plugin. | The script found equal names: 27 exports of `swarupa`, 3 of `swarupa-testing`, and none of `swarupa-testing/node`. The two rules and their schemas are equal to those of the plugin. |
+| `pnpm check` or CI fails if the file does not agree with the code. The error names the command that updates it. | Change the type of an export, a rule option and a field name, one at a time. `pnpm api` fails each time, with the changed line and `pnpm api:update`. After the update it passes. | `pnpm api` ended with exit code 1 for each of the three changes. For the export, it printed `+ export declare function getJson<T>(root: ParentNode, name: string \| null): T;` and "run `pnpm api:update`". After the update, it passed. A changed command, path for Biome, entry and `@deprecated` also failed. |
+| A change of only internal code does not change the file. | Tests in `rules.test.ts` for the sequence and the comments. By hand: Change a function body. Add a private helper. Move an export to a different file. Change a doc comment. `pnpm api` passes after each change. | `rules.test.ts` passes: "the sequence of the source changes nothing" and "comments change nothing". After each of the four changes by hand, `pnpm api` printed "docs/public-api.md agrees with the code". |
