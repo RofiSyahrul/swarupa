@@ -153,6 +153,8 @@ function factsOf(file: ResultFile) {
 
 export function readResults(file: ResultFile): {
   sections: Section[];
+  /** The names of the libraries that a reader can hide. Swarupa is always visible. */
+  libraries: string[];
   facts: { name: string; text: string }[];
   commit: string;
 } {
@@ -180,7 +182,9 @@ export function readResults(file: ResultFile): {
     total: bytes,
     text: `${WHOLE.format(bytes)} bytes`,
   }));
+  const bars = cases.flatMap(({ chart }) => chart.bars).filter(({ isSwarupa }) => !isSwarupa);
   return {
+    libraries: [...new Set(bars.map(({ name }) => name))].sort((a, b) => a.localeCompare(b, 'en')),
     sections: [
       ...groups.filter(({ charts }) => charts.length > 0),
       ...(sizes.length > 0 ? [{ title: 'Size of the code', charts: [chartOf(SIZE, sizes)] }] : []),

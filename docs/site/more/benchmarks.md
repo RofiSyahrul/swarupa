@@ -17,6 +17,7 @@ The page of the [comparison](comparison.md) says which library is the better cho
 
 - **A short bar is better.** The shortest bar is at the top of each case.
 - **The first part of a bar is the time of the script.** The second part is the time of the style and the layout after it. The browser does this work for each library.
+- **You can select the libraries.** On the site, each comparison has checkboxes for them. The titles and the length of the bars always count all libraries.
 - **The bar of Swarupa is brown,** and its name is bold.
 - **A loss is each case in which another library has a lower number,** with or without the layout. A very small difference is also a loss.
 - **All numbers come from one computer.** Another computer or browser gives other numbers. Compare the libraries, and not the milliseconds.

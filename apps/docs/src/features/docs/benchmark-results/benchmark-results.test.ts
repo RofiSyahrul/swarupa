@@ -173,6 +173,15 @@ test('a signal case shows both levels of a time', () => {
   );
 });
 
+test('a reader can hide each library, but not Swarupa', () => {
+  const engines = { swarupa: { ms: 1 }, '@solidjs/signals': { ms: 3 }, 'alien-signals': { ms: 2 } };
+  const cases = [
+    { name: 'a', engines },
+    { name: 'b', engines },
+  ];
+  assert.deepEqual(readResults({ ...signals, cases }).libraries, ['alien-signals', 'Solid']);
+});
+
 test('the facts name the date, the computer, the browser or Node, and the versions', () => {
   const textsOf = (results: Parameters<typeof readResults>[0]) =>
     readResults(results).facts.map(({ name, text }) => `${name}: ${text}`);

@@ -12,10 +12,20 @@ interface Props {
 const { name } = Astro.props;
 const file = RESULT_FILES.get(name);
 if (!file) throw new Error(`result-files.ts has no file ${name}.json`);
-const { sections, facts, commit } = readResults(file);
+const { sections, libraries, facts, commit } = readResults(file);
 ---
 
-<div class="results" data-results={name}>
+<benchmark-results data-results={name}>
+  <fieldset aria-describedby={`${name}-note`}>
+    <legend>Compare Swarupa with</legend>
+    {libraries.map((library) => (
+      <label>
+        <input type="checkbox" value={library} checked>
+        {library}
+      </label>
+    ))}
+    <p id={`${name}-note`}>The titles and the length of the bars count all libraries.</p>
+  </fieldset>
   {sections.map(({ title, charts }) => (
     <>
       <h3>{title}</h3>
@@ -34,7 +44,10 @@ const { sections, facts, commit } = readResults(file);
           </thead>
           <tbody>
             {chart.bars.map((bar) => (
-              <tr class:list={{ own: bar.isSwarupa }}>
+              <tr
+                class:list={{ own: bar.isSwarupa }}
+                data-library={bar.isSwarupa ? undefined : bar.name}
+              >
                 <th scope="row">{bar.name}</th>
                 <td>
                   <div class="bar">
@@ -78,9 +91,51 @@ const { sections, facts, commit } = readResults(file);
       </dd>
     </div>
   </dl>
-</div>
+</benchmark-results>
+
+<script>
+  import './benchmark-results.client.ts';
+</script>
 
 <style>
+  benchmark-results {
+    display: block;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-lg);
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+    min-height: var(--target);
+  }
+
+  fieldset p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (scripting: none) {
+    fieldset {
+      display: none;
+    }
+  }
+
   h3 {
     margin: var(--space-xl) 0 var(--space-xs);
     font-size: var(--text-lg);

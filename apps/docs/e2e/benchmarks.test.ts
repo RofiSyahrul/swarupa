@@ -70,3 +70,38 @@ test('the page shows the size of the code of each library', async ({ page }) => 
     expect(text.replaceAll(',', '')).toContain(`${size} bytes`);
   }
 });
+
+test('the reader selects the libraries, and Swarupa stays', async ({ page }) => {
+  await open(page, '/more/benchmarks');
+  const results = page.locator('[data-results="enhancers"]');
+  const others = page.locator('[data-results="signals"]');
+  const table = results.getByRole('table', { name: 'Start 1,000 components', exact: true });
+  const rows = table.locator('tbody').getByRole('row');
+  const count = Object.keys(read('enhancers').cases[0].libraries).length;
+  await expect(rows).toHaveCount(count);
+
+  const group = results.getByRole('group', { name: 'Compare Swarupa with' });
+  for (const box of await group.getByRole('checkbox').all()) {
+    await expect(box).toBeChecked();
+    await box.uncheck();
+  }
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Swarupa');
+  await group.getByRole('checkbox', { name: 'Alpine' }).check();
+  await expect(rows).toHaveCount(2);
+  await expect(results.getByRole('row', { name: 'Lit', exact: true })).toHaveCount(0);
+  await expect(others.getByRole('row', { name: 'Solid' })).not.toHaveCount(0);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('all libraries are visible, and the checkboxes are not', async ({ page }) => {
+    await page.goto('/more/benchmarks');
+    const results = page.locator('[data-results="enhancers"]');
+    await expect(results.getByRole('checkbox')).toHaveCount(0);
+    const table = results.getByRole('table', { name: 'Start 1,000 components', exact: true });
+    const count = Object.keys(read('enhancers').cases[0].libraries).length;
+    await expect(table.locator('tbody').getByRole('row')).toHaveCount(count);
+  });
+});
