@@ -13,6 +13,7 @@ A binding keeps one part of the page equal to signals. You say what the page mus
 | [`bindClass(element, name, fn)`](../api/page/bind-class.md) | One class |
 | [`bindStyle(element, name, fn)`](../api/page/bind-style.md) | A style or a [CSS variable](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) |
 | [`bindInput(element, property, signal)`](../api/page/bind-input.md) | The value of a form input, in both directions |
+| [`bindGroup(element, signal)`](../api/page/bind-group.md) | The value of a group of radio buttons or checkboxes, in both directions |
 | [`each(list, items, key, setup)`](../api/page/each.md) | The rows of a list |
 
 In the first four, `fn` is a function that reads signals. Write `() => count.value`, and not `count.value`. The binding calls it again after each change.

@@ -20,7 +20,7 @@ const RULES: Record<Field, { isCorrect: (text: string) => boolean; message: stri
   name: { isCorrect: Boolean, message: 'Write your name.' },
   email: {
     isCorrect: (text) => EMAIL.test(text),
-    message: 'Write an email address, such as ada@example.com.',
+    message: 'Write an email address, such as luffy@example.com.',
   },
   workshop: { isCorrect: Boolean, message: 'Select a workshop.' },
   seats: { isCorrect: (text) => SEATS.test(text), message: 'Write a number from 1 to 4.' },

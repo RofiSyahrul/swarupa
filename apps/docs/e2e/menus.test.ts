@@ -372,7 +372,8 @@ test.describe('the panels on a phone', () => {
     await scrollToEnd(page);
     await menuButton(page).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
-    await expect(pages(page).getByRole('link', { name: 'define()' })).toBeInViewport();
+    // The list can be longer than the screen. The menu then scrolls to the page that is open.
+    await expect(pages(page).getByRole('link', { name: 'each()' })).toBeInViewport({ ratio: 1 });
     expect(await topOf(page, '#main-menu')).toBe(60);
     expect(await topOf(page, '#section-menu')).toBe(104);
 

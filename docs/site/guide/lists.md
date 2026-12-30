@@ -83,6 +83,25 @@ The input in the template needs no value, because the signal wins at the start.
 
 `queryAll('li')` does not find the row in the `<template>`. The browser keeps the content of a template outside the page.
 
+## Animate a row that leaves
+
+`each()` removes the element of a row immediately. A [view transition](https://developer.mozilla.org/docs/Web/API/View_Transition_API) can still animate it, because the browser keeps a picture of the old page. It also moves the other rows to their new places.
+
+[Guest list](../../../examples/guest-list/)
+
+1. Give each row its own [`view-transition-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-transition-name). It must be a correct name in CSS, so start it with a text: `guest-1`, and not `1`.
+2. Change the signal in the function of [`startViewTransition()`](https://developer.mozilla.org/docs/Web/API/Document/startViewTransition).
+3. Call [`flush()`](../api/signals/flush.md) at the end of this function. The browser then takes the picture of the new page.
+4. If the user prefers less motion, or the browser has no view transitions, only change the signal. The list is correct in each case.
+
+A view transition has these limits:
+
+- You start it for each change. A change without it has no animation.
+- The function runs a short time after the click. Read the values that it needs, such as the new array, in it.
+- A new transition ends the one before it, and its promise `ready` then has an error. Catch it, as the example does.
+- During the animation, the page does not get clicks. Use a short animation.
+- The browser changes the full page from the old picture to the new one. Other elements with a `view-transition-name` move too. If the list keeps its height, as in the example, the page below it stays in its place.
+
 ## An empty list
 
 CSS can show a text if the list has no rows:

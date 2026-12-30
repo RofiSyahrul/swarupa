@@ -34,7 +34,7 @@ test('a click adds one', () => {
 
 ## Type in an input
 
-[`bindInput()`](../api/page/bind-input.md) listens to the event `input`, and not to a change of `value` by code. Send the event, as a browser does:
+[`bindInput()`](../api/page/bind-input.md) and [`bindGroup()`](../api/page/bind-group.md) listen to the event `input`, and not to a change of `value` by code. Send the event, as a browser does:
 
 ```ts
 import { flush } from 'swarupa';

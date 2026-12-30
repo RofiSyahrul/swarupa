@@ -56,13 +56,17 @@ The demo [Form with validation](../../../examples/booking-form/) shows each erro
 
 ## Groups of radio buttons and checkboxes
 
-`bindInput()` does not support a group of radio buttons or checkboxes, or a `<select multiple>`. Read the data of the form at its event `change`, with [`readOnEvent()`](../api/setup/read-on-event.md). This is for a group of radio buttons:
+[`bindGroup()`](../api/page/bind-group.md) connects a full group with one signal. Put the group in a [`<fieldset>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/fieldset). Its `<legend>` is the name of the group for a screen reader.
+
+For radio buttons, the signal has a text: the `value` of the selected button, or `''`.
 
 [Size form](../../../examples/size-form/)
 
-The event `change` goes up from each radio button to the form. One listener is thus sufficient. `readSize()` also gives the first value of the signal, from the button that the server selected.
+For checkboxes, the signal has an array with each selected `value`:
 
-For checkboxes and a `<select multiple>`, use `getAll('size')`. It returns an array. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) sends the event `reset`, and not `change`.
+[Topping form](../../../examples/topping-form/)
+
+The first value of the signal decides which inputs it connects. Read it from the page, as the examples do. For a `<select multiple>`, use an array too, and give `bindGroup()` the select.
 
 ## A file input
 

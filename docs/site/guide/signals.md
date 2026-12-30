@@ -53,9 +53,9 @@ A signal compares the old value with the new one. It does not see a change insid
 ```ts
 import { signal } from 'swarupa';
 
-const names = signal(['Ada']);
-names.value.push('Alan'); // Wrong: nothing runs.
-names.value = [...names.value, 'Alan']; // Correct
+const names = signal(['Luffy']);
+names.value.push('Zoro'); // Wrong: nothing runs.
+names.value = [...names.value, 'Zoro']; // Correct
 ```
 
 ## Read a signal without following it

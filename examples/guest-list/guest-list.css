@@ -1,0 +1,32 @@
+guest-list ul {
+  /* The list keeps its height, so the page below it does not move during the animation. */
+  min-height: 11.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: "";
+}
+
+guest-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.5rem;
+  view-transition-class: guest;
+}
+
+::view-transition-group(.guest) {
+  animation-duration: 300ms;
+}
+
+/* A row that leaves has only an old picture. */
+::view-transition-old(.guest):only-child {
+  animation: guest-leave 300ms ease-in both;
+}
+
+@keyframes guest-leave {
+  to {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}

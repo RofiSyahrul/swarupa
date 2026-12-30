@@ -1,3 +1,4 @@
+export { bindGroup } from './bind-group.ts';
 export { bindInput } from './bind-input.ts';
 export { bindAttr, bindClass, bindStyle, bindText } from './bindings.ts';
 export { define, type SetupContext } from './define.ts';

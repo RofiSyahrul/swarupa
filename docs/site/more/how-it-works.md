@@ -210,7 +210,9 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 2. The `input` event writes the property into the signal. An effect writes a change of the signal into the property.
 3. The signal can be an object with a `value` getter and setter. If the setter changes the value, the input shows the result at the `change` event. The cursor thus stays while the user types.
 4. A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) changes the input after its event. `bindInput()` reads the input in the next task. If code changed the signal after the event, the signal wins. `bindInput()` listens on the root of the input, because a component can move to another form.
-5. A `MutationObserver` follows the options of a select. `bindInput()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection.
+5. A `MutationObserver` follows the child elements, such as the options of a select. `bindInput()` thus works before or after `each()` makes them. If the option of the signal goes away, the select has no selection. Each input has an observer, because a check of the element costs more bytes.
+
+`bindGroup()` in [`bind-group.ts`](../../../packages/swarupa/src/bind-group.ts) uses the same code. It gives this code an object with a `value` getter and setter: the getter reads all inputs of the group, and the setter writes them.
 
 ## Shared values
 

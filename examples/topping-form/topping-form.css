@@ -1,0 +1,12 @@
+topping-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+topping-form p {
+  margin: 0.75rem 0 0;
+}

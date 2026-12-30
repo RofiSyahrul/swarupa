@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="./topping-form.css" />
+<script type="module" src="./topping-form.ts"></script>
+
+<topping-form>
+  <form>
+    <fieldset>
+      <legend>Toppings, $2 each</legend>
+      <label><input type="checkbox" name="topping" value="Olives" checked /> Olives</label>
+      <label><input type="checkbox" name="topping" value="Onions" /> Onions</label>
+      <label><input type="checkbox" name="topping" value="Peppers" /> Peppers</label>
+    </fieldset>
+    <button class="all" type="button">Select all</button>
+    <button type="reset">Reset</button>
+  </form>
+  <p>Your toppings: <output class="names">Olives</output></p>
+  <p>Total: $<output class="total">2</output></p>
+</topping-form>

@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="./guest-list.css" />
+<script type="module" src="./guest-list.ts"></script>
+
+<guest-list>
+  <ul aria-label="Guests" tabindex="-1">
+    <template>
+      <li><span class="name"></span> <button type="button">Remove</button></li>
+    </template>
+    <li data-key="1">
+      <span class="name">Luffy</span>
+      <button type="button" aria-label="Remove Luffy">Remove</button>
+    </li>
+    <li data-key="2">
+      <span class="name">Nami</span>
+      <button type="button" aria-label="Remove Nami">Remove</button>
+    </li>
+    <li data-key="3">
+      <span class="name">Zoro</span>
+      <button type="button" aria-label="Remove Zoro">Remove</button>
+    </li>
+  </ul>
+  <button class="reset" type="button">Show all guests</button>
+</guest-list>

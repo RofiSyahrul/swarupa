@@ -134,6 +134,9 @@ describe('the packed files', () => {
       assert.ok(large.includes(text), `${text} is gone`);
       assert.ok(!small.includes(text), `${text} is in the page that does not use it`);
     }
+    // bindGroup() has this text. It shares code with bindInput().
+    assert.ok(readModules().includes('[type=radio]'));
+    assert.ok(!large.includes('[type=radio]'), 'bindGroup() is in a page that does not use it');
   });
 
   test('a project can import only the main entry of swarupa', () => {

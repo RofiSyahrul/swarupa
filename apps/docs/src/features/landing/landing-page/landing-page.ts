@@ -27,7 +27,7 @@ export const FUNCTIONS: FunctionGroup[] = [
   { names: ['savedSignal()'], text: 'Keep a value for the next visit' },
   { names: ['getAbortSignal()'], text: 'Stop an old request' },
   { names: ['onVisible()', 'readVisible()'], text: 'Know when an element is in view' },
-  { names: ['bindInput()'], text: 'Connect a form input with a signal' },
+  { names: ['bindInput()', 'bindGroup()'], text: 'Connect form inputs with a signal' },
   {
     names: ['shareWithChildren()', 'readFromParent()'],
     text: 'Share a value with nested components',
