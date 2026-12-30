@@ -1,5 +1,5 @@
 import { addBatch, checkChange, runBatch } from './batches.ts';
-import { type Owner, onCleanup, runWith, undoWork } from './scope.ts';
+import { addCleanup, type Cleanup, type Owner, runWith, undoWork } from './scope.ts';
 import type { Fn } from './types.ts';
 
 /** A value that remembers its readers. Read and write it with `value`. */
@@ -98,7 +98,7 @@ class SignalSource<T> extends Source<T> {
 }
 
 class Effect implements Reader {
-  cleanups: Fn[] | undefined = undefined;
+  cleanups: Cleanup[] | undefined = undefined;
   stopped = false;
   nextCheck: Reader['nextCheck'] = true;
   run = 0;
@@ -116,6 +116,10 @@ class Effect implements Reader {
     if (!this.queued) enqueueEffect(this);
   }
 
+  dispose() {
+    stopReader(this);
+  }
+
   start() {
     try {
       undoLastRun(this);
@@ -128,7 +132,7 @@ class Effect implements Reader {
 }
 
 class Computed<T> extends Source<T> implements Reader {
-  cleanups: Fn[] | undefined = undefined;
+  cleanups: Cleanup[] | undefined = undefined;
   stopped = false;
   nextCheck: Reader['nextCheck'] = true;
   run = 0;
@@ -162,6 +166,10 @@ class Computed<T> extends Source<T> implements Reader {
       this.#notified = false;
       throw error;
     }
+  }
+
+  dispose() {
+    stopReader(this);
   }
 
   peek() {
@@ -393,8 +401,10 @@ export function readOnly<T>(source: Signal<T>): ReadonlySignal<T> {
 /** Run `fn` now, and again when a signal that it read changes. Returns a function that stops it. */
 export function effect(fn: Fn): Fn {
   const self = new Effect(fn);
+  // Make this function here, and before the first run. With stopOf() or after the run, the stop of
+  // many effects is slower.
   const stop = () => stopReader(self);
-  onCleanup(stop);
+  addCleanup(self);
   self.start();
   return stop;
 }
@@ -402,6 +412,6 @@ export function effect(fn: Fn): Fn {
 /** A read-only value that comes from other signals. */
 export function computed<T>(fn: () => T): ReadonlySignal<T> {
   const self = new Computed(fn);
-  onCleanup(() => stopReader(self));
+  addCleanup(self);
   return self;
 }

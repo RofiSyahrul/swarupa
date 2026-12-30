@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { within } from '@testing-library/dom';
 import { bindInput } from './bind-input.ts';
 import { define } from './define.ts';
@@ -211,4 +213,21 @@ test('a direct write to the input does not change the signal', () => {
   input.value = 'Grace';
   flush();
   assert.equal(name.value, 'Ada');
+});
+
+test('the function that stops bindInput does not keep the input in memory', async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage: () => void = runInNewContext('gc');
+  function startAndStop() {
+    const input = document.createElement('input');
+    const stop = bindInput(input, 'value', signal('a'));
+    stop();
+    return { stop, reference: new WeakRef(input) };
+  }
+  const { stop, reference } = startAndStop();
+  await new Promise((resolve) => setTimeout(resolve));
+  collectGarbage();
+
+  assert.ok(reference.deref() === undefined);
+  stop();
 });

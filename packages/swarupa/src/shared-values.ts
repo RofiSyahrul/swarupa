@@ -1,8 +1,7 @@
 import { nameOf } from './name.ts';
 import { afterBatch, requestBatch } from './queue.ts';
-import { createScope, onCleanup, undoWork } from './scope.ts';
+import { createScope, onCleanup, type Scope, undoWork } from './scope.ts';
 import { computed, type ReadonlySignal, signal } from './signals.ts';
-import type { Fn } from './types.ts';
 
 declare const typeOfValue: unique symbol;
 
@@ -16,8 +15,8 @@ export interface Token<T> extends Symbol {
 /** The shared values of each element. The browser can free an element with its values. */
 const sharedValues = new WeakMap<Element, Map<unknown, ReadonlySignal<unknown>>>();
 
-/** The functions that stop the values whose scope went away. */
-const leaving: Fn[] = [];
+/** The scopes of the values whose component went away. */
+const leaving: Scope[] = [];
 
 /** Stop these values together, so that an error in one does not keep the others. */
 const stopLeaving = () => {
@@ -44,7 +43,7 @@ export function shareWithChildren<T>(
   onCleanup(() => {
     ofHost.delete(token);
     // Not now: the cleanups of the children can still use the value.
-    leaving.push(scope.dispose);
+    leaving.push(scope);
     afterBatch.add(stopLeaving);
     requestBatch();
   });

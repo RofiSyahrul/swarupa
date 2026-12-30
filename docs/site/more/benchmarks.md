@@ -45,7 +45,7 @@ Plain JavaScript wins most cases, because it changes only the elements that it m
 | Remove every tenth row | `each()` compares all rows with the page. Lit does not search the page, and Catalyst removes the elements directly. |
 | Move the first row to the end | `each()` compares all rows to find the one that moves. Lit also compares the rows, but does not search the page. Catalyst and Stimulus move the element directly. |
 | Remove 1,000 components | Swarupa stops the scope and the effect of each component, and removes the listener of each button. Lit, Catalyst and petite-vue do not remove these listeners one by one. |
-| Memory of 1,000 components | A component keeps its scope, its signal, its effect and its cleanups. Catalyst keeps only one number for each component. We do not know yet why Lit needs less memory. |
+| Memory of 1,000 components | A component keeps its scope, its signal, its effect and its cleanups. Catalyst keeps only one number for each component. Lit keeps the parts of its template, but it has no scope and no function that removes a listener. |
 | Memory of 1,000 rows | A row keeps a scope, two signals and two effects. Catalyst keeps no signal or effect for a row. |
 
 Stimulus and Catalyst have no function for lists. Their rows change with direct code, as in plain JavaScript.

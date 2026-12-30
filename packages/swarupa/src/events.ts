@@ -1,6 +1,11 @@
 import { onCleanup } from './scope.ts';
 import type { EventOf, Fn, Match } from './types.ts';
 
+function forEachType(types: string | readonly string[], fn: (type: string) => void) {
+  if (typeof types === 'string') fn(types);
+  else types.forEach(fn);
+}
+
 /**
  * Listen to one event of `target`, or to a list of events, until the current scope goes away. Returns
  * a function that removes the listeners.
@@ -13,11 +18,11 @@ export function on<Target extends EventTarget, Type extends string>(
 ): Fn {
   // Each call has its own listener. The browser adds the same function only one time.
   const listener = (event: Event) => handler(event as EventOf<Target, Type>);
-  const types = [type].flat() as Type[];
-  for (const name of types) target.addEventListener(name, listener, options);
-  const cleanup = () => {
-    for (const name of types) target.removeEventListener(name, listener, options);
-  };
+  // One type needs no list. A list needs a copy, because the caller can change it later.
+  const types = typeof type === 'string' ? type : [...type];
+  forEachType(types, (name) => target.addEventListener(name, listener, options));
+  const cleanup = () =>
+    forEachType(types, (name) => target.removeEventListener(name, listener, options));
   onCleanup(cleanup);
   return cleanup;
 }

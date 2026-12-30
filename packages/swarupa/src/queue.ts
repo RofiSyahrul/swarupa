@@ -3,9 +3,9 @@ import type { Fn } from './types.ts';
 
 export interface Job {
   host: HTMLElement;
-  // The queue can call each function again. When the work is already done, it must do nothing.
-  start: Fn;
-  stop: Fn;
+  // The queue can call each method again. When the work is already done, it must do nothing.
+  start(): void;
+  stop(): void;
 }
 
 // A moved element adds its job two times. The Set keeps one.
