@@ -49,12 +49,9 @@ const view = savedSignal('view', { parse: (saved) => View.parse(saved) });
 
 `parse` can also change the data, for example into a [`Date`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Date):
 
-```ts
-import { savedSignal } from 'swarupa';
+[Last visit](../../../../examples/last-visit/)
 
-const lastVisit = savedSignal('last-visit', { parse: (saved) => new Date(String(saved)) });
-lastVisit.value = new Date();
-```
+Load the page again, and the time changes.
 
 `parse` runs only when the signal reads the storage. A write uses [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Thus `parse` must accept the JSON of its own result. It must return the value immediately, and not a promise.
 
@@ -62,11 +59,9 @@ lastVisit.value = new Date();
 
 [`sessionStorage`](https://developer.mozilla.org/docs/Web/API/Window/sessionStorage) keeps the value only for this tab:
 
-```ts
-import { savedSignal } from 'swarupa';
+[Visit count](../../../../examples/visit-count/)
 
-const tab = savedSignal('tab', { storage: () => sessionStorage });
-```
+Load the page again, and the count goes up. Open this page in a new tab, and the count starts at 1.
 
 Each object with the methods `getItem()`, `setItem()` and `removeItem()` of [`Storage`](https://developer.mozilla.org/docs/Web/API/Storage) works. They must answer immediately. The option is a function, because a browser can throw an error when code reads `sessionStorage`.
 

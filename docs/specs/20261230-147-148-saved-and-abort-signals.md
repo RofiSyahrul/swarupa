@@ -31,7 +31,7 @@ The user approved all decisions.
 
 12. **`command-tabs` and `theme-button` use `savedSignal()`.** A choice thus also changes the other open tabs. The script that sets the theme before the first paint stays.
 13. **`site-search` uses `getAbortSignal()`.** A new search stops the request of the old one.
-14. **`draft-field` uses `savedSignal()`, and `user-search` uses an effect with `getAbortSignal()`.** `user-search` moves to the page of `getAbortSignal()`, and is the example for effects in the guide. `shown-columns` is new: it saves a list with `parse`, without a library.
+14. **`draft-field` uses `savedSignal()`, and `user-search` uses an effect with `getAbortSignal()`.** `user-search` moves to the page of `getAbortSignal()`, and is the example for effects in the guide. `shown-columns` is new: it saves a list with `parse`, without a library. The user added two more examples after the build: `visit-count` uses `sessionStorage`, and `last-visit` changes a text into a `Date`.
 15. **There is no new dev dependency for Zod, Valibot and ArkType.** One test by hand proves that they work.
 16. **The search of the site is a `GET` route, and not an Astro Action.** The client of an action accepts no signal, and Astro does not export the function that reads its answer. A page that was open before the deploy must load again before its search works.
 
@@ -72,7 +72,7 @@ effect(() => {
 | #147: A change in another tab changes the signal. | Browser test with two pages: a change, a removal and `clear()` | "savedSignal keeps its value after a reload, and follows the other tabs" in `e2e/saved-signal.test.ts`, in the three browsers. Without the change of the signal, it failed. |
 | #147: An author can select `sessionStorage`. | Browser test, and a unit test with an own storage | "savedSignal in the sessionStorage stays in its own tab", in the three browsers, and "storage selects another storage". |
 | #147: `swarupa` has no new dependency. | `package.json` has no `dependencies`, and `pnpm test:package` passes | There are no `dependencies`. `pnpm test:package`: 34 tests pass. |
-| #147: The function has a page, an example and a type test. The page describes a different value from the server. | `saved-signal.md`, `draft-field` and `shown-columns` with their browser tests, `types.test.ts` | All exist and pass. "If the server sent a different value" has the script in the `<head>` and the cookie. |
+| #147: The function has a page, an example and a type test. The page describes a different value from the server. | `saved-signal.md`, its four examples with their browser tests, `types.test.ts` | All exist and pass. "If the server sent a different value" has the script in the `<head>` and the cookie. |
 | #147: A component of the site uses it. | `commands.test.ts` and `shell.test.ts`, with a choice that changes a second tab | "a tab applies to the other open pages" and "a choice also changes the other open tabs", in the three browsers. Both failed with the defect. |
 | Decision 7: A value that JSON cannot contain changes nothing. | Unit test with a circular object | "a value that JSON cannot contain throws an error, and changes nothing" passes. |
 | #148: In an effect, the signal aborts before the next run and when the effect stops. | Unit tests in `get-abort-signal.test.ts` | "in an effect, the signal aborts before the next run and when the effect stops". It failed without the cleanup. |
@@ -83,4 +83,4 @@ effect(() => {
 | Both: The full browser code has less than 5,120 bytes, and at most 4,669. | `pnpm size` | `pnpm size`: 4,661 bytes. |
 | Both: A bundle without the new functions does not have their code. | `pnpm test:package` | The bundle with only `on()` has no `localStorage` and no `AbortController`. |
 
-The full `pnpm test:browser` has 2,343 passed and 3 skipped.
+The full `pnpm test:browser` has 2,355 passed and 3 skipped.
