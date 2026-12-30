@@ -127,7 +127,7 @@ A **source** is a value that code can follow: a signal or a computed value. A **
 2. The getter of `.value` connects the source with the current reader. A read outside a reader connects nothing.
 3. The setter of `.value` stops if the value is the same ([`Object.is`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is)). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share.
 4. The first waiting effect starts a microtask. Many changes before the microtask thus start an effect only one time.
-5. The microtask empties the waiting list, then checks each effect. An effect runs only if a source is different from what its last run read. A source that throws an error always counts as different. A change that an effect makes goes into a new batch. An effect that still waits in this batch uses the change in this batch. If an error stops the batch, the other effects go into the next one.
+5. The microtask empties the waiting list, then checks each effect. An effect runs only if a source is different from what its last run read. A change that an effect makes goes into a new batch. An effect that still waits in this batch uses the change in this batch. If an error stops the batch, the other effects go into the next one.
 6. An effect stops when its scope goes away. It leaves all its sources, so the browser can free it.
 7. Each effect is an owner, and `fn` runs with it. The effect undoes this work before each run and when it stops. Use `onCleanup()` in an effect to undo the work of the last run. An effect in an effect stops in the same way.
 8. If a run throws an error, the effect gives the error to `reportError()`. The caller and the other effects continue. The effect keeps the sources that it read before the error, so the next change starts it again.
@@ -153,12 +153,12 @@ Signals, computed values and effects are classes in [`signals.ts`](../../../pack
 
 A link connects one source with one reader. It also keeps the value that the reader got.
 
-1. Each link is in two linked lists: the sources of the reader, and the readers of the source. To remove a link, the code does not search a list.
+1. Each link is in two linked lists: the sources of the reader, and the readers of the source. To remove a link, the code does not search a list. The list of the readers is a circle through the source, so its first and last link need no special code.
 2. The list of sources has the sequence of the reads. In a run, a cursor goes through this list.
 3. At each read, the run looks at the link after the cursor. If the link has the correct source, the run uses it again. Most runs read the same sources in the same sequence, so they make no new links.
 4. If there is no such link, the run adds a new one at the cursor. A repeated read usually adds none.
 5. After the run, the reader removes all links after the cursor. It thus follows only the sources that its last run read.
-6. `fn` can change a source that it read already. The effect then always runs again, because a part of the run used the old value.
+6. `fn` can change a source that it read already. The effect then runs again, because a part of the run used the old value. If it read only a computed value of this source, it runs again only after a new result.
 
 The check before a run uses the same list. `hasChanged()` compares each source with the value in its link, in the sequence of the reads. It stops at the first difference. A later source can depend on an earlier one, for example in `if (user.value) show(user.value.name)`.
 
@@ -174,9 +174,17 @@ A signal can change and get its old value again before the microtask. Its effect
 2. A read of a stale value does the same check as an effect. After the first calculation, it calls `fn` only if one of its sources is different, or if `fn` changed a source itself. The other reads get the kept result.
 3. If the new result is the same as the old one, the readers see no difference and do not run.
 4. A computed value tells its readers one time, until code reads it again. In a **diamond**, two or more paths lead to the same computed value. Without this rule, the work multiplies at each level.
-5. If `fn` throws an error, the reader gets the error. The computed value keeps the error in the same way as a result, until a source changes. A computed value that reads itself is also an error.
+5. If `fn` throws an error, the reader gets the error. The computed value keeps the error in the same way as a result, until a source changes. Each new error is a different result. A computed value that reads itself is also an error.
 6. A computed value is an owner, as an effect is. `onCleanup()` in `fn` runs before the next calculation, and when the computed value stops.
 7. When the scope around it goes away, a computed value leaves its sources. A signal that lives longer thus does not keep the component in memory. After that, no signal tells it about a change, so it calculates at each read.
+
+If two or more effects follow a computed value, a change does not put all of them into the waiting list. It puts one job there:
+
+1. The job checks the effects in their sequence, until one of them asks for the new result. If no effect needs the value anymore, it does not calculate.
+2. If the result is the same, the job ends. The time thus does not grow with the number of effects.
+3. If the result is different, the job checks the other effects too.
+
+Only the effects after the last computed value in the list of readers wait in this way. The effects before it go into the waiting list. An outer effect thus runs before the effects in it.
 
 ## Bindings and properties
 
