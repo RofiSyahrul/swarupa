@@ -335,6 +335,14 @@ const meta = metaOf({ title, path, site: Astro.site ?? Astro.url });
     view-transition-name: content;
   }
 
+  /*
+   * The parts of the page have their names only during a navigation. An example can have its own
+   * transition, and it must not move the page around it. A name in `style` still counts.
+   */
+  :root:root:not([data-astro-transition]) * {
+    view-transition-name: none;
+  }
+
   /* The search makes the page behind it dim. The page then goes away in this form, in one piece. */
   body:has(dialog[open]) :is(site-header, #content, #content *) {
     view-transition-name: none;
