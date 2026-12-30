@@ -4,7 +4,7 @@ import { expect, openExample, test } from '../site.ts';
 const ADDRESS = '/examples/user-search/users';
 
 const openSearch = (page: Page) =>
-  openExample(page, '/api/setup/on-cleanup', 'user-search', 'User search');
+  openExample(page, '/api/setup/get-abort-signal', 'user-search', 'User search');
 
 test('the server finds the users, and nothing stops a single search', async ({ page }) => {
   const example = await openSearch(page);
@@ -41,7 +41,7 @@ test('a new search stops the old request, and the page counts it', async ({ page
   expect(stopped).toEqual(['?name=a']);
   await field.fill('');
   await expect(example.getByRole('listitem')).toHaveCount(0);
-  await expect(example.getByRole('status')).toHaveText('Users: 0');
+  await expect(example.getByRole('status')).toHaveText('Type a name, such as “an”.');
 });
 
 test('the request stops when the component leaves the page', async ({ page }) => {

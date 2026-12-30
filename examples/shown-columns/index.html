@@ -1,0 +1,31 @@
+<link rel="stylesheet" href="./shown-columns.css" />
+<script type="module" src="./shown-columns.ts"></script>
+
+<shown-columns>
+  <fieldset>
+    <legend>Columns</legend>
+    <label><input type="checkbox" name="time" checked /> Time</label>
+    <label><input type="checkbox" name="price" checked /> Price</label>
+  </fieldset>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Ferry to</th>
+        <th scope="col" data-column="time">Time</th>
+        <th scope="col" data-column="price">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Lombok</th>
+        <td data-column="time">09:30</td>
+        <td data-column="price">$12</td>
+      </tr>
+      <tr>
+        <th scope="row">Nusa Penida</th>
+        <td data-column="time">11:00</td>
+        <td data-column="price">$8</td>
+      </tr>
+    </tbody>
+  </table>
+</shown-columns>

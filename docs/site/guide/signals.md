@@ -22,13 +22,11 @@ A plain function is sufficient for a short calculation: `() => count.value * 2`.
 
 ## Do work after a change
 
-[`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page: a timer, [`localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage) or a request.
+[`effect()`](../api/signals/effect.md) runs a function now, and again after each change of a signal that it read. Use it for work outside the page, such as a timer or a request.
 
-[Draft field](../../../examples/draft-field/)
+[User search](../../../examples/user-search/)
 
-Change the text. Then load the page again. The signal starts from the draft of the last visit, or from the text of the server if there is no draft. The effect runs after each change, and saves a text that is not the one of the server. [`defaultValue`](https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/defaultValue) has the text of the server.
-
-A browser can block `localStorage`, and each use of it then throws an error. The two functions at the top catch this error, so the input always works.
+Type fast. Each change of `name` runs the effect again, and [`getAbortSignal()`](../api/setup/get-abort-signal.md) stops the request of the last run. An old answer thus never replaces a newer one.
 
 | Need | Use |
 |---|---|
@@ -37,7 +35,16 @@ A browser can block `localStorage`, and each use of it then throws an error. The
 | A value comes from the browser, and an event says when it changes. | [`readOnEvent()`](../api/setup/read-on-event.md) |
 | A value comes from an attribute, or says if an element is in view. | [`readAttr()`](../api/setup/read-attr.md), [`readVisible()`](../api/setup/read-visible.md) |
 | Your code writes the value. | `signal()` |
+| Your code writes the value, and the browser keeps it for the next visit. | [`savedSignal()`](../api/signals/saved-signal.md) |
 | All other work | `effect()` |
+
+## Keep a value for the next visit
+
+[`savedSignal()`](../api/signals/saved-signal.md) makes a signal that the browser saves in [`localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage):
+
+[Draft field](../../../examples/draft-field/)
+
+Change the text, then load the page again. The field has your draft, or the text of the server if there is no draft. If the browser blocks the storage, the field still works, but the draft is gone after a reload.
 
 ## Change an array or an object
 

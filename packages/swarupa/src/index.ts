@@ -8,7 +8,8 @@ export { flush } from './flush.ts';
 export { getJson } from './get-json.ts';
 export { readAttr } from './read-attr.ts';
 export { readOnEvent } from './read-on-event.ts';
-export { onCleanup } from './scope.ts';
+export { savedSignal } from './saved-signal.ts';
+export { getAbortSignal, onCleanup } from './scope.ts';
 export { readFromParent, shareWithChildren, type Token } from './shared-values.ts';
 export {
   computed,

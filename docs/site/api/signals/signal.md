@@ -41,6 +41,7 @@ console.log(count.value); // 6
 
 ## Details
 
+- To keep the value for the next visit, use [`savedSignal()`](saved-signal.md).
 - A binding, an [effect](effect.md) and a [computed value](computed.md) follow each signal that they read. Other code only gets the value.
 - The page changes in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), not immediately. Many changes together thus cause only one update. Use [`flush()`](flush.md) if you cannot wait.
 - The same value again changes nothing. Swarupa compares with [`Object.is()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is).

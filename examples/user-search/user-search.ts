@@ -1,4 +1,4 @@
-import { bindText, define, each, on, onCleanup, signal } from 'swarupa';
+import { bindInput, bindText, define, each, effect, getAbortSignal, signal } from 'swarupa';
 
 interface User {
   id: string;
@@ -8,40 +8,42 @@ interface User {
 define('user-search', ({ host, get }) => {
   const input = get('input');
   const status = get('output');
+  const help = status.textContent;
+  const name = signal(input.value);
   const users = signal<User[]>([]);
-  const message = signal(status.textContent);
+  const message = signal(help);
   const stopped = signal(0);
-  let request: AbortController | undefined;
 
-  // This call must be in the setup. After an `await`, it does nothing.
-  onCleanup(() => request?.abort());
-
-  on(input, 'input', async () => {
-    if (request) {
-      request.abort();
-      stopped.value++;
-    }
-    // `abort()` of this controller stops the `fetch()` that has its signal.
-    const controller = new AbortController();
-    request = controller;
+  async function load(text: string, request: AbortSignal) {
     message.value = 'Searching …';
     try {
-      const name = encodeURIComponent(input.value);
-      const response = await fetch(`${host.dataset.url}?name=${name}`, {
-        signal: controller.signal,
-      });
+      const address = `${host.dataset.url}?name=${encodeURIComponent(text)}`;
+      const response = await fetch(address, { signal: request });
       if (!response.ok) throw new Error(`The server answered with ${response.status}`);
-      users.value = await response.json();
-      message.value = `Users: ${users.value.length}`;
+      const found: User[] = await response.json();
+      users.value = found;
+      message.value = `Users: ${found.length}`;
     } catch (error) {
       // A new search stopped this one, and shows its own result.
-      if (controller.signal.aborted) return;
+      if (request.aborted) {
+        stopped.value++;
+        return;
+      }
       users.value = [];
       message.value = 'The search does not work now. Try again.';
       console.info(error);
     }
-    // This search is complete, so the next one has nothing to stop.
-    request = undefined;
+  }
+
+  bindInput(input, 'value', name);
+  effect(() => {
+    if (name.value) {
+      // The request stops when the name changes, or when the component leaves the page.
+      load(name.value, getAbortSignal());
+    } else {
+      users.value = [];
+      message.value = help;
+    }
   });
 
   bindText(status, () => message.value);

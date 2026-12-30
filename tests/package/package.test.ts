@@ -77,7 +77,7 @@ describe('the packed files', () => {
     assert.ok(output[0].code.includes('addEventListener'));
     const all = readModules();
     // The full code proves that define(), signal(), onVisible() and readVisible(), readAttr(),
-    // bindInput() and readOnEvent() have these texts.
+    // bindInput(), readOnEvent(), savedSignal() and getAbortSignal() have these texts.
     for (const text of [
       'customElements',
       'Endless loop',
@@ -85,6 +85,8 @@ describe('the packed files', () => {
       'MutationObserver',
       'getRootNode',
       'function readOnEvent',
+      'localStorage',
+      'AbortController',
     ]) {
       assert.ok(all.includes(text), `${text} is gone`);
       assert.ok(!output[0].code.includes(text), `${text} is in a page that uses only on()`);
