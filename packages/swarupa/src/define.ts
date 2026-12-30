@@ -1,7 +1,7 @@
 import { canStart } from './batches.ts';
 import { nameOf } from './name.ts';
 import { enqueue, type Job } from './queue.ts';
-import { createScope } from './scope.ts';
+import { Scope } from './scope.ts';
 import type { ElementOf, Match } from './types.ts';
 
 /** What a setup gets: its host, and the functions that find elements in it. */
@@ -33,6 +33,35 @@ export function createContext<Host extends HTMLElement>(host: Host): SetupContex
   return { host, get, query, queryAll };
 }
 
+type Setup = (context: SetupContext<never>) => void;
+
+/** The job of a component is also its scope, so that a component needs only one object. */
+class ComponentJob extends Scope implements Job {
+  readonly host: HTMLElement;
+  readonly #setup: Setup;
+  #active = false;
+
+  constructor(host: HTMLElement, setup: Setup) {
+    super();
+    this.host = host;
+    this.#setup = setup;
+  }
+
+  start() {
+    if (this.#active || !canStart(this.host)) return;
+    this.#active = true;
+    // Not `this.#setup()`, because the setup would get this object as `this`.
+    const setup = this.#setup;
+    this.setUp(() => setup(createContext(this.host as never)));
+  }
+
+  stop() {
+    if (!this.#active) return;
+    this.#active = false;
+    this.dispose();
+  }
+}
+
 /**
  * Register a component. `setup` runs in a microtask when an element with this tag comes on the page,
  * but not before the browser read all the HTML of the page.
@@ -44,22 +73,7 @@ export function define<Tag extends string>(
   customElements.define(
     tag,
     class extends HTMLElement {
-      #active = false;
-      #scope = createScope();
-
-      readonly #job: Job = {
-        host: this,
-        start: () => {
-          if (this.#active || !canStart(this)) return;
-          this.#active = true;
-          this.#scope.setUp(() => setup(createContext(this as HTMLElement as ElementOf<Tag>)));
-        },
-        stop: () => {
-          if (!this.#active) return;
-          this.#active = false;
-          this.#scope.dispose();
-        },
-      };
+      readonly #job = new ComponentJob(this, setup);
 
       connectedCallback() {
         enqueue(this.#job);

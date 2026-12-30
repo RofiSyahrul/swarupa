@@ -1,18 +1,12 @@
 import type { Fn } from './types.ts';
 
+/** Undoes work. An object needs less memory than a function of its own. */
+export type Cleanup = Fn | { dispose(): void };
+
 /** Has work to undo: a scope, an effect or a computed value. */
 export interface Owner {
-  /** The functions that undo the work. The first onCleanup() makes the list. */
-  cleanups?: Fn[] | undefined;
-}
-
-export interface Scope {
-  /** Run `fn` with this scope as the current one. */
-  run(fn: Fn): void;
-  /** Run the setup `fn` with this scope. After an error, report it and run all the cleanups. */
-  setUp(fn: Fn): void;
-  /** Run all the cleanups, the last one first. */
-  dispose(): void;
+  /** The first cleanup makes the list. */
+  cleanups?: Cleanup[] | undefined;
 }
 
 let currentOwner: Owner | null = null;
@@ -60,7 +54,9 @@ export function undoWork({ cleanups }: Owner) {
   while (cleanups?.length) {
     try {
       try {
-        cleanups.pop()?.();
+        const cleanup = cleanups.pop() as Cleanup;
+        if (typeof cleanup === 'function') cleanup();
+        else cleanup.dispose();
       } catch (error) {
         reportError(error);
       }
@@ -72,31 +68,46 @@ export function undoWork({ cleanups }: Owner) {
   if (failure) throw failure.error;
 }
 
-export function createScope(): Scope {
-  const owner: Owner = {};
-  return {
-    run: (fn) => runWith(owner, fn),
-    setUp: (fn) => {
-      try {
-        runWith(owner, fn);
-      } catch (error) {
-        // As the last cleanup, so that undoWork() reports it first and then runs the others.
-        owner.cleanups ??= [];
-        owner.cleanups.push(() => {
-          throw error;
-        });
-        undoWork(owner);
-      }
-    },
-    dispose: () => undoWork(owner),
-  };
+/** A class, so that all scopes share the methods. */
+export class Scope implements Owner {
+  cleanups: Cleanup[] | undefined = undefined;
+
+  /** Run `fn` with this scope as the current one. */
+  run(fn: Fn) {
+    runWith(this, fn);
+  }
+
+  /** Run the setup `fn` with this scope. After an error, report it and run all the cleanups. */
+  setUp(fn: Fn) {
+    try {
+      this.run(fn);
+    } catch (error) {
+      // As the last cleanup, so that undoWork() reports it first and then runs the others.
+      addCleanup(() => {
+        throw error;
+      }, this);
+      this.dispose();
+    }
+  }
+
+  /** Run all the cleanups, the last one first. */
+  dispose() {
+    undoWork(this);
+  }
+}
+
+export const createScope = (): Scope => new Scope();
+
+/** As onCleanup(), but also for an object, and for a different owner. */
+export function addCleanup(cleanup: Cleanup, owner = currentOwner) {
+  if (!owner) return;
+  owner.cleanups ??= [];
+  owner.cleanups.push(cleanup);
 }
 
 /** Run `fn` when the current scope goes away. Outside a scope it does nothing. */
 export function onCleanup(fn: Fn): void {
-  if (!currentOwner) return;
-  currentOwner.cleanups ??= [];
-  currentOwner.cleanups.push(fn);
+  addCleanup(fn);
 }
 
 /**
