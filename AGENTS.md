@@ -30,7 +30,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 The user starts a change with `/dev #<issue>`: decisions, spec, build, review, verify, pull request. It waits for the approval of the decisions and of the spec, unless the user says "skip gates". The user merges. `/manage-issues` creates and updates the issues. `/release` and `/benchmark` have their own steps. A merge does not deploy the site: `/release site` does, with a Git tag.
 
 - Run `pnpm check` after each change.
-- If `pnpm api` fails, read the changed lines. If the issue asks for this change of the public API, run `pnpm api:update` and commit `docs/public-api.md`.
+- If `pnpm api` fails, read the changed lines. If the issue asks for this change of the public API, run `pnpm api:update`. Then commit `docs/public-api.md`.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
 - Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/` or `benchmarks/results/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
 - `pnpm test:live` checks a deployed site. GitHub Actions runs it after each deploy. It needs the build of the same version, and its address in `SITE_URL`.

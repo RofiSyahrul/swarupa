@@ -12,6 +12,7 @@ import { typesOnly } from '../build/types.ts';
 import { compareApi, makeApi, readTypes, type Section } from './rules.ts';
 
 const LINT = 'swarupa-lint';
+const USED_TEXT = 'Declarations without an export of their own, which the exports use.';
 
 const root = join(import.meta.dirname, '..', '..');
 const packages = join(root, 'packages');
@@ -21,7 +22,7 @@ const readJson = (...path: string[]) => JSON.parse(readFileSync(join(packages, .
 /** The name that a user imports: `./node` of `swarupa-testing` is `swarupa-testing/node`. */
 const entryName = (name: string, entry: string) => `${name}${entry.slice(1)}`;
 
-/** With the rules of this repo, so a long signature has one parameter on each line. */
+/** With the rules of this repo, so a long signature has more than one line. */
 const format = (code: string, extension: string) =>
   execFileSync(
     join(root, 'node_modules', '.bin', 'biome'),
@@ -51,10 +52,7 @@ function typedPackage(name: string): Promise<Section>[] {
     const { exported, used } = await typesOf(name, source);
     return {
       title: entryName(name, entry),
-      blocks: [
-        ...typeBlock(exported),
-        ...typeBlock(used, 'Declarations without an export of their own, which the exports use.'),
-      ],
+      blocks: [...typeBlock(exported), ...typeBlock(used, USED_TEXT)],
     };
   });
 }
@@ -78,7 +76,7 @@ async function lintPackage(): Promise<Section> {
         .map((rule) => [`${plugin.meta.name}/${rule}`, plugin.rules[rule]?.meta.schema]),
     ),
   };
-  const { exported } = await typesOf(LINT, './src/settings.ts');
+  const { exported, used } = await typesOf(LINT, './src/settings.ts');
   return {
     title: LINT,
     blocks: [
@@ -88,6 +86,7 @@ async function lintPackage(): Promise<Section> {
         code: format(JSON.stringify(names), 'json'),
       },
       ...typeBlock(exported, 'The field in `package.json` that the command reads.'),
+      ...typeBlock(used, USED_TEXT),
     ],
   };
 }
