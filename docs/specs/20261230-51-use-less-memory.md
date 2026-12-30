@@ -11,7 +11,7 @@ In the benchmark, one component needs about 1 KB of JavaScript memory, and nobod
 2. **The gain is small on a normal page.** A page with 50 components saves about 16 KB. More bytes of code for less memory are thus not planned.
 3. **A scope is an object of a class, and all scopes share its methods.** Before, each scope had three functions of its own.
 4. **The job of a component in the queue is also its scope.** One object replaces two objects and two functions.
-5. **A list of cleanups can have a function, or an object with `stop()`.** An effect and a computed value go into the list themselves. `onCleanup()` still takes only a function.
+5. **A list of cleanups can have a function, or an object with `dispose()`.** An effect, a computed value and a scope go into the list themselves. `onCleanup()` still takes only a function.
 6. **`effect()` makes its stop function before the first run, as before.** After the run, the function is in another place in the memory. "Stop 10,000 effects" was then 6% slower.
 7. **`on()` keeps a list only if it got a list.** It copies this list, so a later change by the caller does not matter. Most calls have one type.
 8. **The listener of `on()` stays a function.** One object for the listener and its removal saves 126 bytes more for each component. But it needs 65 bytes more code, and the library is near its limit of 5,120 bytes.
