@@ -13,10 +13,12 @@ export function on<Target extends EventTarget, Type extends string>(
 ): Fn {
   // Each call has its own listener. The browser adds the same function only one time.
   const listener = (event: Event) => handler(event as EventOf<Target, Type>);
-  const types = [type].flat() as Type[];
-  for (const name of types) target.addEventListener(name, listener, options);
+  // One type needs no list. A list needs a copy, because the caller can change it later.
+  const types = typeof type === 'string' ? type : [...type];
+  for (const name of [types].flat() as Type[]) target.addEventListener(name, listener, options);
   const cleanup = () => {
-    for (const name of types) target.removeEventListener(name, listener, options);
+    for (const name of [types].flat() as Type[])
+      target.removeEventListener(name, listener, options);
   };
   onCleanup(cleanup);
   return cleanup;

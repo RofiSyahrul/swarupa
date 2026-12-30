@@ -91,6 +91,17 @@ test('on listens to a list of events, and its function removes all the listeners
   assert.deepEqual(seen, ['save', 'send']);
 });
 
+test('on removes all its listeners, also when the caller changes the list of events later', () => {
+  const target = page('<p></p>');
+  const types = ['save', 'send'];
+  let calls = 0;
+  const off = on(target, types, () => calls++);
+  types.pop();
+  off();
+  target.dispatchEvent(new Event('send'));
+  assert.equal(calls, 0);
+});
+
 test('delegate listens to a list of events', () => {
   const root = page('<section><button type="button">Save</button></section>');
   const button = within(root).getByRole('button', { name: 'Save' });
