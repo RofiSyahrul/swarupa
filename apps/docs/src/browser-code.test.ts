@@ -15,8 +15,8 @@ const SHARED = siteFile('shared');
 const BROWSER = siteFile('browser');
 /** The kinds of files that can import a browser file, and the tests. */
 const IMPORTERS = /\.(?:client|browser|test)\.ts$/;
-/** `astro:actions` calls the server. The scripts of the examples also run in the browser. */
-const OTHERS = ['swarupa', 'astro:actions', '@examples/*/*.ts'];
+/** The scripts of the examples also run in the browser. */
+const OTHERS = ['swarupa', '@examples/*/*.ts'];
 
 /** The one script that is not a component. It must run before the first paint. */
 const THEME_SCRIPT = join('shell', 'theme-script', 'theme-script.client.ts');
