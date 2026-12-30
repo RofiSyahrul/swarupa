@@ -32,6 +32,13 @@ export declare function bindAttr(
 
 export declare function bindClass(element: Element, name: string, fn: () => boolean): Fn;
 
+export declare function bindGroup(element: HTMLFieldSetElement, signal: Signal<string>): Fn;
+
+export declare function bindGroup(
+  element: HTMLFieldSetElement | HTMLSelectElement,
+  signal: Signal<string[]>,
+): Fn;
+
 export declare function bindInput<
   Field extends FormField,
   Name extends keyof Field & FieldProperty,

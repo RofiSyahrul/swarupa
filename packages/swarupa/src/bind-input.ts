@@ -8,21 +8,22 @@ type FormField = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 type FieldProperty = 'value' | 'valueAsNumber' | 'checked';
 
 /**
- * Keep a property of an input equal to `signal`, in both directions. The signal wins at the start.
- * Returns a function that stops it.
+ * Keep `source[property]` equal to `signal`, in both directions. `element` gets the events of the
+ * user, and its form can be reset.
  */
-export function bindInput<Field extends FormField, Name extends keyof Field & FieldProperty>(
-  element: Field,
+export function connect<Source, Name extends keyof Source>(
+  element: FormField | HTMLFieldSetElement,
+  source: Source,
   property: Name,
-  signal: Signal<Field[Name]>,
+  signal: Signal<Source[Name]>,
 ): Fn {
   const scope = createScope();
   let stopped = false;
   /** The last value that the input or the signal got from the other one. */
-  let last = element[property];
+  let last: Source[Name];
 
   const write = () => {
-    if (!Object.is(element[property], last)) element[property] = last;
+    if (!Object.is(source[property], last)) source[property] = last;
   };
 
   const update = () => {
@@ -38,7 +39,7 @@ export function bindInput<Field extends FormField, Name extends keyof Field & Fi
   // Not tracked, because an effect can send the event.
   const read = () =>
     untracked(() => {
-      signal.value = element[property];
+      signal.value = source[property];
       // A setter can give a different value. The cursor moves if the input shows it immediately.
       last = signal.value;
       reads.value++;
@@ -73,12 +74,23 @@ export function bindInput<Field extends FormField, Name extends keyof Field & Fi
       stopped = true;
     });
 
-    if (element instanceof HTMLSelectElement) {
-      // The browser selects another option when the options change, and sends no event.
-      const observer = new MutationObserver(write);
-      observer.observe(element, { childList: true, subtree: true });
-      onCleanup(() => observer.disconnect());
-    }
+    // The browser selects another option when the options change, and sends no event. A late checkbox
+    // does not know the signal. Not only for these elements, because a check costs too many bytes.
+    const observer = new MutationObserver(write);
+    observer.observe(element, { childList: true, subtree: true });
+    onCleanup(() => observer.disconnect());
   });
   return scope.dispose;
+}
+
+/**
+ * Keep a property of an input equal to `signal`, in both directions. The signal wins at the start.
+ * Returns a function that stops it.
+ */
+export function bindInput<Field extends FormField, Name extends keyof Field & FieldProperty>(
+  element: Field,
+  property: Name,
+  signal: Signal<Field[Name]>,
+): Fn {
+  return connect(element, element, property, signal);
 }

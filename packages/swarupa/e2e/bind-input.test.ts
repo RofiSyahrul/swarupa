@@ -284,3 +284,13 @@ test('a textarea, a number and a checkbox stay equal to their signals', async ({
   await expect(count).toHaveValue('');
   await expect(done).toBeChecked();
 });
+
+test('the signal wins when code replaces the text in a textarea', async ({ page, open }) => {
+  await open('<label>Note <textarea>One</textarea></label>');
+  await page.evaluate(() => {
+    const note = document.querySelector('textarea') as HTMLTextAreaElement;
+    swarupa.bindInput(note, 'value', swarupa.signal('One'));
+    note.textContent = 'Two';
+  });
+  await expect(page.getByRole('textbox', { name: 'Note' })).toHaveValue('One');
+});

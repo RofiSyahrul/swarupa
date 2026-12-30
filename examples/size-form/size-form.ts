@@ -1,11 +1,11 @@
-import { bindText, define, on, readOnEvent } from 'swarupa';
+import { bindGroup, bindText, define, on, signal } from 'swarupa';
 
-define('size-form', ({ get }) => {
-  const form = get('form');
-  const readSize = () => String(new FormData(form).get('size') ?? '');
-  const size = readOnEvent(form, 'change', readSize);
+define('size-form', ({ get, query }) => {
+  // The first value comes from the button that the server selected.
+  const size = signal(query('input:checked')?.value ?? '');
 
+  bindGroup(get('fieldset'), size);
   bindText(get('output'), () => size.value);
   // The Enter key sends a form without a button, and this form has nothing to send.
-  on(form, 'submit', (event) => event.preventDefault());
+  on(get('form'), 'submit', (event) => event.preventDefault());
 });

@@ -15,7 +15,7 @@
 3. **The first value of the signal decides what it connects.** A text connects the radio buttons, and `''` means none. An array connects the checkboxes or the options. The value thus always has the type that TypeScript shows. Two groups of the same kind need two fieldsets.
 4. **After a change by the user, the signal has only the checked values on the page, in the order of the page.** This is what the form sends. Until then, a value without a checkbox stays. To keep it always costs about 26 bytes.
 5. **All else is as in `bindInput()`:** the signal wins, a refused choice goes back, and a reset changes the signal in the next task. Both functions share one implementation.
-6. **An input gets a `MutationObserver` only if the limit of 150 bytes forces it.** Without a check of the element, the code is about 13 bytes smaller. The signal would then also win when code replaces the text in a `<textarea>`. The build tries to keep the check, and this decision then says the result.
+6. **Each bound input gets a `MutationObserver`, and not only a select or a group.** The limit of 150 bytes forced this. With a check of the element, the smallest form had 154 bytes, and the clear ones had more. The signal now also wins when code replaces the text in a `<textarea>`.
 
 ### Rows
 
@@ -46,7 +46,7 @@ document.startViewTransition(() => {
 });
 ```
 
-- `bind-input.ts` gets an internal function with the code of `bindInput()`. It takes the element for the events, and the object with the value. `bindGroup()` gives it an object that reads and writes the full group.
+- `bind-group.ts` has `bindGroup()`. `bind-input.ts` gets an internal function with the code of `bindInput()`. It takes the element for the events, and the object with the value. `bindGroup()` gives it an object that reads and writes the full group.
 - `benchmark-results` becomes a component. Each of its two results has its own checkboxes. A checkbox hides the rows of its library with `hidden`. Without JavaScript, the checkboxes are hidden and all rows are visible.
 - During a navigation, the Astro router sets `data-astro-transition` on `<html>`. The names of the page shell use this attribute.
 - We looked at five other places. The theme button could offer "System", "Light" and "Dark", but #147 probably changes it at the same time. The tabs of the commands are tabs, and not a form. A filter in the search needs a change of the server, and the site is small. The columns of "Comparison" come from Markdown, and hiding them needs more code for the same use. The menus have no choice to make.

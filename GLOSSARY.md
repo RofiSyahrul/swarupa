@@ -91,7 +91,10 @@ A connection that keeps one part of the page equal to signals.
 _Avoid_: Directive
 
 **Two-way binding**:
-A binding that also writes the input of the user into the signal. `bindInput()` makes it.
+A binding that also writes the input of the user into the signal. `bindInput()` makes it for one input, and `bindGroup()` for a group.
+
+**Group**:
+The radio buttons or the checkboxes of a `<fieldset>`, or the options of a `<select multiple>`. One signal has their value.
 
 **Row**:
 One element of a list that `each()` keeps.

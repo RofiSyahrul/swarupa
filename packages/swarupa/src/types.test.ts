@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   bindAttr,
   bindClass,
+  bindGroup,
   bindInput,
   bindStyle,
   bindText,
@@ -380,6 +381,26 @@ test('a token connects the type of the shared value with the type of the signal'
     // @ts-expect-error A parent could then share a text that the child does not expect.
     const any: Token<string> = theme;
     return [size, any];
+  };
+  assert.ok(check);
+});
+
+test('bindGroup accepts a text or an array of texts, for the correct element', () => {
+  const check = ({ get }: SetupContext) => {
+    const size = signal<'s' | 'm'>('s');
+    const extras = signal<string[]>([]);
+    const stop = bindGroup(get('fieldset'), size);
+    same<typeof stop, () => void>(true);
+    bindGroup(get('fieldset.extras'), extras);
+    bindGroup(get('select'), extras);
+    // @ts-expect-error bindInput() connects a select with a text.
+    bindGroup(get('select'), size);
+    // @ts-expect-error The value of an input is a text.
+    bindGroup(get('fieldset'), signal([1]));
+    // @ts-expect-error One checkbox needs bindInput().
+    bindGroup(get('fieldset'), signal(true));
+    // @ts-expect-error A form can have more than one group.
+    bindGroup(get('form'), size);
   };
   assert.ok(check);
 });
