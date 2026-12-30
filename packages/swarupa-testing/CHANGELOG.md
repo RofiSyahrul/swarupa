@@ -1,5 +1,12 @@
 # swarupa-testing
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [[`0738edd`](https://github.com/RofiSyahrul/swarupa/commit/0738edd595a7e16500272dedc7af9488bca09e24), [`0738edd`](https://github.com/RofiSyahrul/swarupa/commit/0738edd595a7e16500272dedc7af9488bca09e24), [`436d145`](https://github.com/RofiSyahrul/swarupa/commit/436d14544eb53ddd4070c78ecdcc9d09efa5451b)]:
+  - swarupa@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes
