@@ -3,7 +3,7 @@ import { type Signal, untracked } from './signals.ts';
 import type { Fn } from './types.ts';
 
 /** An input has only `checked`, and an option has only `selected`. */
-type Item = HTMLInputElement & HTMLOptionElement;
+type GroupInput = HTMLInputElement & HTMLOptionElement;
 
 /**
  * Keep a group equal to `signal`, in both directions. The signal wins at the start. A text is the
@@ -24,18 +24,18 @@ export function bindGroup(
   const property = isSelect ? 'selected' : 'checked';
   // The events come from the select itself, and not from an option.
   const selector = isSelect ? 'select,option' : isList ? '[type=checkbox]' : '[type=radio]';
-  const readItems = () => [...element.querySelectorAll<Item>(selector)];
+  const readInputs = () => [...element.querySelectorAll<GroupInput>(selector)];
   const group = {
     get value() {
       // Not with `:checked`, because happy-dom does not find an option with it.
-      const values = readItems()
-        .filter((item) => item[property])
-        .map((item) => item.value);
+      const values = readInputs()
+        .filter((input) => input[property])
+        .map((input) => input.value);
       return isList ? values : `${values}`;
     },
     set value(next: string | string[]) {
       const values = [next].flat();
-      for (const item of readItems()) item[property] = values.includes(item.value);
+      for (const input of readInputs()) input[property] = values.includes(input.value);
     },
   };
   return connect(element, group, 'value', signal as Signal<string | string[]>, selector);

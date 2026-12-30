@@ -9,7 +9,7 @@ type FieldProperty = 'value' | 'valueAsNumber' | 'checked';
 
 /**
  * Keep `source[property]` equal to `signal`, in both directions. `element` gets the events of the
- * user, and its form can be reset. Only an input that matches `selector` can change the signal.
+ * user, and its form can send a reset. Only an input that matches `selector` can change the signal.
  */
 export function connect<Source, Name extends keyof Source>(
   element: FormField | HTMLFieldSetElement,

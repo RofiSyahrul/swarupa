@@ -30,11 +30,11 @@
 ### The site
 
 11. **The page "Benchmarks" gets a group of checkboxes that selects the libraries.** A reader who compares two libraries now reads 13 tables with up to 7 rows. This is real use of `bindGroup()` with an array.
-12. **All libraries are visible at the start, and Swarupa has no checkbox.** The page thus still shows all cases (ADR 0011). The bars and the titles do not change, and a text says that they count all libraries. The site does not save the selection.
+12. **All libraries are visible at the start, and Swarupa has no checkbox.** The page thus still shows all cases (ADR 0011). The bars and the titles do not change, and a text says that they count all libraries. The site does not save the selection, but a browser can restore it after a reload.
 13. **The parts of the page have a `view-transition-name` only during a navigation.** If not, the transition of an example also animates the menus and the text.
 14. **The pages have no note "Needs `swarupa` 0.3 or later".** The site deploys only with its own tag (#161), and this comes after the release on npm.
 
-15. **The two issues can add 185 bytes, and not 150.** The first version had 148 bytes, but the review found four bugs. Other inputs in the fieldset changed the signal or the group, a getter that makes a new array lost the form reset, and an error in the signal wrote "undefined" into an input. The user approved the new limit during the build.
+15. **The two issues can add 185 bytes, and not 150.** The first version had 148 bytes, but the review found four bugs. The user approved the new limit during the build.
 
 ## Design
 
