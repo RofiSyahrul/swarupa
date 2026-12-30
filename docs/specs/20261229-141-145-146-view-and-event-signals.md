@@ -1,3 +1,5 @@
+> **Superseded in part by [#26](./20261230-26-149-groups-and-row-animation.md):** decision 16 (`size-form` uses `bindGroup()`).
+
 # A component can follow the view and an event of the browser
 
 **Status:** implemented. **Issues:** #141, #145, #146
