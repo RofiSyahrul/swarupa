@@ -51,11 +51,21 @@ interface Reader extends Owner {
   cursor: Link | undefined;
 }
 
-/** No effect waits for the result of a computed value. */
-const IDLE = {};
+// The states of a computed value. The code compares them as numbers.
+const FRESH = 0;
+/** A source changed, so the result can be old. The readers do not know it. */
+const STALE = 1;
+/** As STALE, but the readers know it. */
+const NOTIFIED = 2;
+const CALCULATING = 3;
 
 let currentReader: Reader | null = null;
 let queuedEffects: Effect[] = [];
+/**
+ * The computed values with a job that waits, and the result that their effects know. Not a field,
+ * because each field makes the first calculation slower.
+ */
+const knownResults = new Map<Computed<unknown>, unknown>();
 let runs = 0;
 
 // The classes are internal. All objects of a class share its methods. Each class sets all its
@@ -155,13 +165,8 @@ class Computed<T> extends Source implements Reader {
   override tail: Place = this;
   readonly #fn: () => T;
   #result: T | Failure | undefined = undefined;
-  #calculating = false;
-  /** A source changed, so the result can be old. */
-  #stale = true;
-  /** The readers know that this value is stale. */
-  #notified = false;
-  /** The result that the effects in the tail know, while a job waits to ask for the new one. */
-  #known: unknown = IDLE;
+  /** One field, because each field makes the first calculation slower. */
+  #state = STALE;
 
   constructor(fn: () => T) {
     super();
@@ -169,19 +174,19 @@ class Computed<T> extends Source implements Reader {
   }
 
   notify(link: Link) {
-    this.#stale = true;
+    const state = this.#state;
     // Before the first read of a calculation, the link can be an old one. No later check removes it.
-    if (!this.#calculating || this.cursor) noteChange(this, link);
-    if (this.#notified) return;
+    if (state !== CALCULATING || this.cursor) noteChange(this, link);
+    if (state > STALE) return;
     // Before the message, because a value that read itself is its own reader.
-    this.#notified = true;
+    this.#state = NOTIFIED;
     try {
       // One effect alone can ask for the result itself.
       if (this.tail !== this && this.tail !== this.prevReader) this.#wait();
       else notifyReaders(this);
     } catch (error) {
       // An error on its way must not hide the next change.
-      this.#notified = false;
+      this.#state = STALE;
       throw error;
     }
   }
@@ -195,27 +200,27 @@ class Computed<T> extends Source implements Reader {
     notifyReaders(this, this.tail);
     // An effect that reads this value again gets a new link, because the result can be different.
     this.readBy = 0;
-    if (this.#known === IDLE) {
-      this.#known = this.#result;
+    if (!knownResults.has(this)) {
+      knownResults.set(this, this.#result);
       // Not a real effect: that one would report an error of reportError() a second time.
       enqueueEffect({ nextCheck: true, start: () => this.#ask() } as unknown as Effect);
-    } else if (!Object.is(this.#known, this.#result)) {
-      // The effects know different results, so the new result is different for some of them.
-      this.#known = {};
+    } else if (!Object.is(knownResults.get(this), this.#result)) {
+      // The effects know different results, so the new one is different for some of them.
+      knownResults.set(this, {});
     }
   }
 
   /** Run the effects that do not know the result. If it is the same, only the first one checks. */
   #ask() {
-    const known = this.#known;
+    const known = knownResults.get(this);
     const lastRun = runs;
-    this.#known = IDLE;
+    knownResults.delete(this);
     try {
       // A removed link keeps its next one. An effect can change this value again: the others then
       // check the newest result.
       for (
         let link = this.nextReader;
-        link !== this && (this.#notified || !Object.is(known, this.#result));
+        link !== this && (this.#state || !Object.is(known, this.#result));
         link = link.nextReader
       ) {
         const { reader, run } = link as Link;
@@ -227,16 +232,16 @@ class Computed<T> extends Source implements Reader {
     } catch (error) {
       // The effects that did not run wait for the next batch.
       this.#wait();
-      this.#known = {};
+      knownResults.set(this, {});
       throw error;
     }
   }
 
   peek() {
-    if (this.#calculating) return new Failure(new Error('A computed value reads itself'));
+    if (this.#state === CALCULATING) return new Failure(new Error('A computed value reads itself'));
     // No signal tells a stopped value about a change.
-    if (this.#stale || this.stopped) {
-      this.#calculating = true;
+    if (this.#state || this.stopped) {
+      this.#state = CALCULATING;
       try {
         // Not in hasChanged(), because more code there makes the other readers slower.
         if (this.stopped || hasChanged(this)) {
@@ -247,10 +252,8 @@ class Computed<T> extends Source implements Reader {
         // Each error is a new result.
         this.#result = new Failure(error);
       } finally {
-        this.#calculating = false;
-        this.#stale = false;
         // At the end, because `fn` can change its own source.
-        this.#notified = false;
+        this.#state = FRESH;
       }
     }
     return this.#result;
