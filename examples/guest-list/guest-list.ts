@@ -8,11 +8,13 @@ function animate(change: () => void) {
     change();
     return;
   }
-  document.startViewTransition(() => {
+  const transition = document.startViewTransition(() => {
     change();
     // The browser takes the new picture directly after this function.
     flush();
   });
+  // A newer animation can replace this one. The change is on the page in each case.
+  transition.ready.catch(() => {});
 }
 
 define('guest-list', ({ get, queryAll }) => {

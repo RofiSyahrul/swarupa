@@ -9,18 +9,19 @@ type FieldProperty = 'value' | 'valueAsNumber' | 'checked';
 
 /**
  * Keep `source[property]` equal to `signal`, in both directions. `element` gets the events of the
- * user, and its form can be reset.
+ * user, and its form can be reset. Only an input that matches `selector` can change the signal.
  */
 export function connect<Source, Name extends keyof Source>(
   element: FormField | HTMLFieldSetElement,
   source: Source,
   property: Name,
   signal: Signal<Source[Name]>,
+  selector: string,
 ): Fn {
   const scope = createScope();
   let stopped = false;
   /** The last value that the input or the signal got from the other one. */
-  let last: Source[Name];
+  let last = source[property];
 
   const write = () => {
     if (!Object.is(source[property], last)) source[property] = last;
@@ -54,7 +55,8 @@ export function connect<Source, Name extends keyof Source>(
     nextTask(() => {
       if (stopped || event.defaultPrevented) return;
       // The signal wins if code changed it after the event.
-      if (Object.is(signal.value, before)) read();
+      // As text, because the getter of an object can make a new array each time.
+      if (String(signal.value) === String(before)) read();
       write();
     });
   };
@@ -66,7 +68,8 @@ export function connect<Source, Name extends keyof Source>(
       reads.value;
       update();
     });
-    on(element, 'input', read);
+    // Not with delegate(), because it does not find a select in happy-dom.
+    on(element, 'input', ({ target }) => (target as Element).matches(selector) && read());
     on(element, 'change', write);
     // On the root, because the component can move to another form without a new setup.
     on(element.getRootNode(), 'reset', onReset, { capture: true });
@@ -92,5 +95,5 @@ export function bindInput<Field extends FormField, Name extends keyof Field & Fi
   property: Name,
   signal: Signal<Field[Name]>,
 ): Fn {
-  return connect(element, element, property, signal);
+  return connect(element, element, property, signal, '*');
 }

@@ -182,13 +182,17 @@ export function readResults(file: ResultFile): {
     total: bytes,
     text: `${WHOLE.format(bytes)} bytes`,
   }));
-  const bars = cases.flatMap(({ chart }) => chart.bars).filter(({ isSwarupa }) => !isSwarupa);
+  const sections: Section[] = [
+    ...groups.filter(({ charts }) => charts.length > 0),
+    ...(sizes.length > 0 ? [{ title: 'Size of the code', charts: [chartOf(SIZE, sizes)] }] : []),
+  ];
+  const libraries = sections
+    .flatMap(({ charts }) => charts.flatMap(({ bars }) => bars))
+    .filter(({ isSwarupa }) => !isSwarupa)
+    .map(({ name }) => name);
   return {
-    libraries: [...new Set(bars.map(({ name }) => name))].sort((a, b) => a.localeCompare(b, 'en')),
-    sections: [
-      ...groups.filter(({ charts }) => charts.length > 0),
-      ...(sizes.length > 0 ? [{ title: 'Size of the code', charts: [chartOf(SIZE, sizes)] }] : []),
-    ],
+    sections,
+    libraries: [...new Set(libraries)].sort((a, b) => a.localeCompare(b, 'en')),
     facts: factsOf(file),
     commit: file.commit,
   };

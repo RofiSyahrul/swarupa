@@ -143,3 +143,25 @@ test('an effect that calls bindGroup does not follow its signal', () => {
   assert.deepEqual(selected(group), ['Medium', 'Gift']);
   stop();
 });
+
+test('the other inputs in the fieldset do not change the signal', async () => {
+  const user = setupUser();
+  const group = page(`<fieldset>
+    <label>Filter <input></label>
+    <label><input type="checkbox" value="a"> A</label>
+    <label><input type="checkbox" value="b"> B</label>
+    <label>Sort <select><option>a</option><option>b</option></select></label>
+  </fieldset>`) as HTMLFieldSetElement;
+  const { getByRole } = within(group);
+  const first = ['a', 'late'];
+  const letters = signal(first);
+  bindGroup(group, letters);
+  await user.type(getByRole('textbox'), 'x');
+  await user.selectOptions(getByRole('combobox'), 'b');
+  assert.ok(letters.value === first, 'a value without a checkbox stays, and no effect runs');
+
+  await user.click(getByRole('checkbox', { name: 'B' }));
+  assert.deepEqual(letters.value, ['a', 'b']);
+  await user.click(getByRole('checkbox', { name: 'A' }));
+  assert.deepEqual(letters.value, ['b'], 'an option with the same value does not count');
+});

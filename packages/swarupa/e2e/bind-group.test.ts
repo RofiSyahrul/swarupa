@@ -108,3 +108,26 @@ test('a refused choice goes back to the signal', async ({ page, open }) => {
   await page.getByRole('radio', { name: 'Small' }).click();
   await expect(page.getByRole('radio', { name: 'Medium' })).toBeChecked();
 });
+
+test('a reset works with a getter that makes a new array each time', async ({ page, open }) => {
+  await open(`${ORDER} <p role="alert"></p>`);
+  await page.evaluate(() => {
+    const { bindGroup, bindText, signal } = swarupa;
+    const text = signal('paper');
+    bindGroup(document.querySelector('.extras') as HTMLFieldSetElement, {
+      get value() {
+        return text.value.split(',').filter(Boolean);
+      },
+      set value(next) {
+        text.value = next.join();
+      },
+    });
+    bindText(document.querySelector('[role=alert]') as HTMLElement, () => text.value);
+  });
+  const text = page.getByRole('alert');
+  await page.getByRole('checkbox', { name: 'Card' }).check();
+  await expect(text).toHaveText('card,paper');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(text).toHaveText('card');
+  await expect(page.getByRole('checkbox', { name: 'Paper' })).not.toBeChecked();
+});

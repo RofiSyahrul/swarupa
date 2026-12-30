@@ -66,6 +66,21 @@ test.describe('during the transition between two pages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Comparison');
   });
 
+  test('the parts of the page also move in a second navigation', async ({ page }) => {
+    await openLanding(page);
+    await moveTo(page, compare(page));
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Comparison');
+    await expect(stopped(page)).toBeAttached();
+    const parts = await page.evaluate(() =>
+      document.getAnimations().map(({ effect }) => (effect as KeyframeEffect).pseudoElement),
+    );
+    for (const name of ['site-header', 'page-title', 'content']) {
+      expect(parts).toContain(`::view-transition-group(${name})`);
+    }
+  });
+
   for (const button of ['left', 'middle'] as const) {
     test(`a click with the ${button} button opens the link when the transition ends before the release`, async ({
       page,

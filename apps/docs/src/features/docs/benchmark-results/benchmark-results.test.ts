@@ -179,7 +179,12 @@ test('a reader can hide each library, but not Swarupa', () => {
     { name: 'a', engines },
     { name: 'b', engines },
   ];
-  assert.deepEqual(readResults({ ...signals, cases }).libraries, ['alien-signals', 'Solid']);
+  const sizes = { swarupa: 1, lit: 2 };
+  assert.deepEqual(readResults({ ...signals, cases, sizes }).libraries, [
+    'alien-signals',
+    'Lit',
+    'Solid',
+  ]);
 });
 
 test('the facts name the date, the computer, the browser or Node, and the versions', () => {

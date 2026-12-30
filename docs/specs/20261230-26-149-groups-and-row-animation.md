@@ -15,7 +15,7 @@
 3. **The first value of the signal decides what it connects.** A text connects the radio buttons, and `''` means none. An array connects the checkboxes or the options. The value thus always has the type that TypeScript shows. Two groups of the same kind need two fieldsets.
 4. **After a change by the user, the signal has only the checked values on the page, in the order of the page.** This is what the form sends. Until then, a value without a checkbox stays. To keep it always costs about 26 bytes.
 5. **All else is as in `bindInput()`:** the signal wins, a refused choice goes back, and a reset changes the signal in the next task. Both functions share one implementation.
-6. **Each bound input gets a `MutationObserver`, and not only a select or a group.** The limit of 150 bytes forced this. With a check of the element, the smallest form had 154 bytes, and the clear ones had more. The signal now also wins when code replaces the text in a `<textarea>`.
+6. **Each bound input gets a `MutationObserver`, and not only a select or a group.** A check of the element costs about 20 bytes, and the limit has no place for it. The signal now also wins when code replaces the text in a `<textarea>`.
 
 ### Rows
 
@@ -33,6 +33,8 @@
 12. **All libraries are visible at the start, and Swarupa has no checkbox.** The page thus still shows all cases (ADR 0011). The bars and the titles do not change, and a text says that they count all libraries. The site does not save the selection.
 13. **The parts of the page have a `view-transition-name` only during a navigation.** If not, the transition of an example also animates the menus and the text.
 14. **The pages have no note "Needs `swarupa` 0.3 or later".** The site deploys only with its own tag (#161), and this comes after the release on npm.
+
+15. **The two issues can add 185 bytes, and not 150.** The first version had 148 bytes, but the review found four bugs. Other inputs in the fieldset changed the signal or the group, a getter that makes a new array lost the form reset, and an error in the signal wrote "undefined" into an input. The user approved the new limit during the build.
 
 ## Design
 
@@ -75,4 +77,4 @@ document.startViewTransition(() => {
 | #149: no animation for a user who prefers less motion. | `guest-list.test.ts`: with `reducedMotion: 'reduce'`, no transition starts. | |
 | Decisions 11 and 12: the reader selects libraries. | `benchmarks.test.ts` in three browsers: all rows at the start, a hidden library, and a page without JavaScript. | |
 | Decision 13: navigation still animates, and an example animates only its rows. | `transitions.test.ts` passes, and `guest-list.test.ts` looks at the names of the animated parts. | |
-| Both: at most 150 bytes more, and less than 5,120 in total. | `pnpm size`. `main` has 4,449 bytes. | |
+| Both: at most 185 bytes more, and less than 5,120 in total. | `pnpm size`. `main` has 4,449 bytes. | |

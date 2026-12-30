@@ -20,21 +20,23 @@ export function bindGroup(
   signal: Signal<string> | Signal<string[]>,
 ): Fn {
   const isList = untracked(() => Array.isArray(signal.value));
-  // Not with `:checked`, because happy-dom does not find an option with it.
-  const property = element instanceof HTMLSelectElement ? 'selected' : 'checked';
-  const readItems = () => [
-    ...element.querySelectorAll<Item>(isList ? '[type=checkbox],option' : '[type=radio]'),
-  ];
+  const isSelect = element.matches('select');
+  const property = isSelect ? 'selected' : 'checked';
+  // The events come from the select itself, and not from an option.
+  const selector = isSelect ? 'select,option' : isList ? '[type=checkbox]' : '[type=radio]';
+  const readItems = () => [...element.querySelectorAll<Item>(selector)];
   const group = {
     get value() {
+      // Not with `:checked`, because happy-dom does not find an option with it.
       const values = readItems()
         .filter((item) => item[property])
         .map((item) => item.value);
       return isList ? values : `${values}`;
     },
     set value(next: string | string[]) {
-      for (const item of readItems()) item[property] = [next].flat().includes(item.value);
+      const values = [next].flat();
+      for (const item of readItems()) item[property] = values.includes(item.value);
     },
   };
-  return connect(element, group, 'value', signal as Signal<string | string[]>);
+  return connect(element, group, 'value', signal as Signal<string | string[]>, selector);
 }

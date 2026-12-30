@@ -230,6 +230,22 @@ test('bindInput() stops after an error in its first run, also when reportError()
   flush();
 });
 
+test('an input keeps its value when the first read of its signal throws an error', () => {
+  const failure = new Error('broken signal');
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const input = page('<input value="Ada">') as HTMLInputElement;
+  bindInput(input, 'value', {
+    get value(): string {
+      throw failure;
+    },
+    set value(_next) {},
+  });
+  assert.deepEqual(reported, [failure]);
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  assert.equal(input.value, 'Ada');
+});
+
 test('all shared values stop after an error in one, also when reportError() throws', () => {
   const log: string[] = [];
   const tokens: Token<string>[] = ['first', 'second', 'third'].map(Symbol);

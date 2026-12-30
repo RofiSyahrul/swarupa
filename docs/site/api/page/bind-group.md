@@ -48,6 +48,6 @@ The guide has [an example with radio buttons](../../guide/forms.md#groups-of-rad
 
 - After a change by the user, the signal has only the values on the page. Before that, it keeps a value without a checkbox. The form also sends only the checkboxes on the page.
 - Two groups of radio buttons need two fieldsets, and so do two groups of checkboxes. Other inputs can be in the same fieldset.
-- It does not see code that writes `input.checked`. Write the signal.
+- It does not see code that writes `input.checked`, or a new `value` attribute of an input that is on the page. Write the signal.
 - [`flush()`](../signals/flush.md) does not wait for a form reset or for new checkboxes.
 - Call it when the element is on the page. It does not see a form reset without that.
