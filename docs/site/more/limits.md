@@ -29,7 +29,8 @@ Each line has a link to the page with the details.
 ### Signals
 
 - An effect does not follow signals that it reads [after `await` or in a timer](../api/signals/effect.md#limits).
-- A cleanup must be ready [before the first `await`](../api/setup/on-cleanup.md#limits).
+- A cleanup must be ready [before the first `await`](../api/setup/on-cleanup.md#limits), and so must the signal of [`getAbortSignal()`](../api/setup/get-abort-signal.md#limits).
+- Two saved signals with the same key on one page [do not follow each other](../api/signals/saved-signal.md#limits).
 - A long chain of computed values [has a limit](../api/signals/computed.md#limits).
 - Swarupa stops an [endless loop](how-it-works.md#endless-loops) with an error, but it cannot find each one.
 
@@ -60,7 +61,7 @@ We decided against these features. Each one has its reason.
 | `batch()` | Effects [always wait](../../adr/0004-own-signals.md) for a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), so many changes start an effect only one time. `batch()` would do nothing. |
 | A cleanup as the result of an effect: `effect(() => stop)` | [`onCleanup()`](../api/setup/on-cleanup.md) does this. It also works in a setup and in a row. |
 | A binding for raw HTML | The text of a user could then run as code. The server writes the HTML. |
-| Functions that send requests, or that change the page without a load (routing) | The browser and your server do this, and more functions cost size. |
+| Functions that send requests, or that change the page without a load (routing) | The browser and your server do this, and more functions cost size. [`getAbortSignal()`](../api/setup/get-abort-signal.md) only stops a request. |
 | Filters for keys, a delay for events (debounce), or `peek()` | They save one or two lines. [`untracked()`](../api/signals/untracked.md) reads a signal without following it. |
 | Polyfills and support for older browsers | [They cost size for all users](../../adr/0013-browser-support.md). |
 | Runtime dependencies, or a size of 5 KB or more | [The small size is a promise](../../adr/0008-size-and-dependencies.md), with all functions included. |

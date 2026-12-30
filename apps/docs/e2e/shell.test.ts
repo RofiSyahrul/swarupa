@@ -77,22 +77,37 @@ test.describe('the search', () => {
 
   test('it says that it does not work, and works again later', async ({ page, errors }) => {
     await open(page, '/');
-    await page.route('**/_actions/**', (route) => route.abort());
+    await page.route('**/search.json*', (route) => route.abort());
     await searchButton(page).click();
     const dialog = page.getByRole('dialog');
     await page.keyboard.type('define');
     await expect(dialog.getByRole('status')).toHaveText(
       'The search does not work now. Try again later.',
     );
-    await page.unroute('**/_actions/**');
+    await page.unroute('**/search.json*');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(api);
     errors.length = 0;
   });
 
+  test('a new search stops the request of the old one', async ({ page }) => {
+    await open(page, '/');
+    // The first answer never comes.
+    await page.route('**/search.json?query=form', () => {});
+    await searchButton(page).click();
+    const field = page.getByRole('searchbox');
+    const requested = page.waitForRequest('**/search.json?query=form');
+    const stopped = page.waitForEvent('requestfailed');
+    await field.fill('form');
+    await requested;
+    await field.fill('zebra');
+    expect((await stopped).url()).toMatch(/query=form$/);
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('No results');
+  });
+
   test('an error goes away when the reader empties the field', async ({ page, errors }) => {
     await open(page, '/');
-    await page.route('**/_actions/**', (route) => route.abort());
+    await page.route('**/search.json*', (route) => route.abort());
     await searchButton(page).click();
     const status = page.getByRole('dialog').getByRole('status');
     await page.keyboard.type('define');
@@ -110,13 +125,13 @@ test.describe('the search', () => {
     const released = new Promise<void>((resolve) => {
       release = resolve;
     });
-    await page.route('**/_actions/**', async (route) => {
+    await page.route('**/search.json*', async (route) => {
       await released;
       await route.continue();
     });
     await searchButton(page).click();
     await page.keyboard.type('define');
-    const answer = page.waitForResponse('**/_actions/**');
+    const answer = page.waitForResponse('**/search.json*');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Escape');
     release();
@@ -138,34 +153,6 @@ test.describe('the search', () => {
     await expect(dialog).toBeVisible();
     await page.mouse.click(5, 500);
     await expect(dialog).toBeHidden();
-  });
-
-  test('an old answer does not replace a new one', async ({ page }) => {
-    await open(page, '/');
-    let release = () => {};
-    const released = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await page.route('**/_actions/**', async (route) => {
-      if (route.request().postData()?.includes('zebra')) await released;
-      await route.continue();
-    });
-    await searchButton(page).click();
-    const oldAnswer = page.waitForResponse((response) =>
-      Boolean(response.request().postData()?.includes('zebra')),
-    );
-    const oldRequest = page.waitForRequest((request) =>
-      Boolean(request.postData()?.includes('zebra')),
-    );
-    await page.getByRole('searchbox').fill('zebra');
-    await oldRequest;
-    await page.getByRole('searchbox').fill('define');
-    const status = page.getByRole('dialog').getByRole('status');
-    await expect(status).toHaveText(RESULTS);
-    release();
-    await (await oldAnswer).finished();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expect(status).toHaveText(RESULTS);
   });
 });
 
@@ -254,6 +241,25 @@ test.describe('the theme button', () => {
     await button.click();
     await expect(status).toHaveText('Light theme');
     expect(await themeOf(page)).toBe('light');
+  });
+
+  test('a choice also changes the other open tabs', async ({ page, context }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, '/');
+    const other = await context.newPage();
+    await other.emulateMedia({ colorScheme: 'light' });
+    await open(other, '/guide');
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect.poll(() => themeOf(other)).toBe('dark');
+    // Only the tab of the click says the result.
+    await expect(other.getByRole('banner').getByRole('status')).toHaveText('');
+    await other.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect.poll(() => themeOf(page)).toBe('light');
+    const status = page.getByRole('banner').getByRole('status');
+    // The same message again would be silent, so the change in the other tab removed it.
+    await expect(status).toHaveText('');
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(status).toHaveText('Dark theme');
   });
 
   test('it works until the page closes when the browser blocks the storage', async ({ page }) => {

@@ -1,26 +1,8 @@
-import { define, signal } from 'swarupa';
+import { define, savedSignal } from 'swarupa';
 import { bindTabs } from '#lib/tabs.browser.ts';
 
-const KEY = 'package-manager';
-
-function readManager(): string | null {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveManager(manager: string) {
-  try {
-    localStorage.setItem(KEY, manager);
-  } catch {
-    // The browser can block the storage. The choice then lasts until the page closes.
-  }
-}
-
 /** All commands of the site share it. */
-const selected = signal(readManager());
+const selected = savedSignal('package-manager');
 
 define('command-tabs', ({ queryAll }) => {
   const tabs = queryAll('button');
@@ -29,9 +11,7 @@ define('command-tabs', ({ queryAll }) => {
   const getSelected = () => Math.max(0, managers.indexOf(selected.value ?? ''));
 
   function select(index: number) {
-    const manager = managers[index] ?? '';
-    selected.value = manager;
-    saveManager(manager);
+    selected.value = managers[index] ?? '';
   }
 
   bindTabs({ tabs, panels: queryAll('.panel'), getSelected, select });

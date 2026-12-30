@@ -1,5 +1,16 @@
-import { actions } from 'astro:actions';
-import { bindAttr, bindText, define, delegate, each, flush, on, onCleanup, signal } from 'swarupa';
+import {
+  bindAttr,
+  bindText,
+  define,
+  delegate,
+  each,
+  effect,
+  flush,
+  getAbortSignal,
+  on,
+  onCleanup,
+  signal,
+} from 'swarupa';
 import type { SearchResult } from './search.ts';
 
 const APPLE = /Mac|iPhone|iPad/;
@@ -7,13 +18,12 @@ const APPLE = /Mac|iPhone|iPad/;
 const WAIT = 150;
 const STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
-/** The results from the server, or undefined if there is an error on the way or on the server. */
-async function request(query: string): Promise<SearchResult[] | undefined> {
-  try {
-    return (await actions.search({ query })).data;
-  } catch {
-    return undefined;
-  }
+async function request(query: string, stopped: AbortSignal): Promise<SearchResult[]> {
+  const response = await fetch(`/search.json?query=${encodeURIComponent(query)}`, {
+    signal: stopped,
+  });
+  if (!response.ok) throw new Error(`The server answered with ${response.status}`);
+  return response.json();
 }
 
 define('site-search', ({ get, queryAll }) => {
@@ -21,37 +31,33 @@ define('site-search', ({ get, queryAll }) => {
   const input = get('input');
   const results = signal<SearchResult[]>([]);
   const message = signal('');
+  /** The text that the user looks for. After an error it is undefined, so the same text can work again. */
+  const query = signal<string | undefined>('');
   let timer: ReturnType<typeof setTimeout> | undefined;
-  /** The query of the last request. Its answer is the only one that counts. */
-  let lastQuery: string | undefined = '';
   let lastSearch = Promise.resolve();
 
   if (APPLE.test(navigator.platform)) get('kbd').textContent = '⌘K';
 
-  async function load(query: string) {
-    const data = query ? await request(query) : [];
-    if (query !== lastQuery) return;
-    results.value = data ?? [];
-    if (!data) {
-      // The same query can work the next time.
-      lastQuery = undefined;
+  async function load(text: string, stopped: AbortSignal) {
+    try {
+      const found = text ? await request(text, stopped) : [];
+      results.value = found;
+      const count = found.length === 1 ? '1 result' : `${found.length || 'No'} results`;
+      message.value = text && count;
+    } catch {
+      // A new search stopped this one, and shows its own results.
+      if (stopped.aborted) return;
+      results.value = [];
+      query.value = undefined;
       message.value = 'The search does not work now. Try again later.';
-    } else if (query) {
-      const { length } = results.value;
-      message.value = length === 1 ? '1 result' : `${length || 'No'} results`;
-    } else {
-      message.value = '';
     }
   }
 
   /** Resolves when the results of the text in the field are ready. */
   function search(): Promise<void> {
     clearTimeout(timer);
-    const query = input.value.trim();
-    if (query !== lastQuery) {
-      lastQuery = query;
-      lastSearch = load(query);
-    }
+    query.value = input.value.trim();
+    flush();
     return lastSearch;
   }
 
@@ -73,6 +79,9 @@ define('site-search', ({ get, queryAll }) => {
     },
   );
 
+  effect(() => {
+    if (query.value !== undefined) lastSearch = load(query.value, getAbortSignal());
+  });
   onCleanup(() => clearTimeout(timer));
   on(get('.open'), 'click', open);
   on(get('.close'), 'click', () => dialog.close());
@@ -87,9 +96,9 @@ define('site-search', ({ get, queryAll }) => {
   });
   on(get('form'), 'submit', async (event) => {
     event.preventDefault();
-    const query = input.value;
+    const text = input.value;
     await search();
-    if (!dialog.open || input.value !== query) return;
+    if (!dialog.open || input.value !== text) return;
     flush();
     queryAll('.results a')[0]?.click();
   });

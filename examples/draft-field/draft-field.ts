@@ -1,39 +1,25 @@
-import { bindInput, bindText, define, effect, signal } from 'swarupa';
+import { bindInput, bindText, define, savedSignal } from 'swarupa';
 
-const KEY = 'draft';
-
-// A browser can block the storage. Each use of it then throws an error.
-function readDraft(): string | null {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** Saves a text that is not the one of the server, and says what happened. */
-function saveDraft(text: string, serverText: string): string {
-  try {
-    if (text === serverText) {
-      localStorage.removeItem(KEY);
-      return 'There is no draft.';
-    }
-    localStorage.setItem(KEY, text);
-    return `Saved in this browser: ${text.length} characters.`;
-  } catch {
-    return 'This browser cannot save the draft.';
-  }
-}
+const draft = savedSignal('draft');
 
 define('draft-field', ({ get }) => {
   const input = get('textarea');
-  // The draft of the last visit, or the text of the server
-  const text = signal(readDraft() ?? input.value);
-  const status = signal('');
+  const text = {
+    get value() {
+      return draft.value ?? input.defaultValue;
+    },
+    // The text of the server is not a draft. A later text of the server can thus replace it.
+    set value(next) {
+      draft.value = next === input.defaultValue ? null : next;
+    },
+  };
 
+  // The user can type before the script runs.
+  if (draft.value === null) text.value = input.value;
   bindInput(input, 'value', text);
-  bindText(get('output'), () => status.value);
-  effect(() => {
-    status.value = saveDraft(text.value, input.defaultValue);
-  });
+  bindText(get('output'), () =>
+    draft.value === null
+      ? 'There is no draft.'
+      : `Your draft has ${draft.value.length} characters.`,
+  );
 });

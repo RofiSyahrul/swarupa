@@ -22,7 +22,7 @@ for (const [title, path] of [
 }
 
 test('the answer of the search has the security headers', async ({ request }) => {
-  const response = await request.post('/_actions/search', { data: { query: 'form' } });
+  const response = await request.get('/search.json?query=form');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-security-policy']).toBe(POLICY);
 });

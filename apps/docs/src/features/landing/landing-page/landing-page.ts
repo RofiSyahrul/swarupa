@@ -24,6 +24,8 @@ export const FUNCTIONS: FunctionGroup[] = [
     names: ['readOnEvent()', 'readAttr()'],
     text: 'Follow a value of the browser with a signal',
   },
+  { names: ['savedSignal()'], text: 'Keep a value for the next visit' },
+  { names: ['getAbortSignal()'], text: 'Stop an old request' },
   { names: ['onVisible()', 'readVisible()'], text: 'Know when an element is in view' },
   { names: ['bindInput()', 'bindGroup()'], text: 'Connect form inputs with a signal' },
   {

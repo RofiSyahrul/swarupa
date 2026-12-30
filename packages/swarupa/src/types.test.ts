@@ -15,6 +15,7 @@ import {
   effect,
   exposeProp,
   flush,
+  getAbortSignal,
   getJson,
   on,
   onCleanup,
@@ -26,6 +27,7 @@ import {
   readVisible,
   type SetupContext,
   type Signal,
+  savedSignal,
   shareWithChildren,
   signal,
   type Token,
@@ -321,6 +323,41 @@ test('readVisible gives a read-only signal, and has the option of onVisible', ()
     readVisible(element, { margin: 40 });
     // @ts-expect-error The document cannot come into view.
     readVisible(document);
+  };
+  assert.ok(check);
+});
+
+test('savedSignal has a text, or the type of the result of parse', () => {
+  const check = (get: SetupContext['get']) => {
+    const theme = savedSignal('theme');
+    same<typeof theme, Signal<string | null>>(true);
+    const tab = savedSignal('tab', { storage: () => sessionStorage });
+    same<typeof tab, Signal<string | null>>(true);
+    const count = savedSignal('count', { parse: Number, storage: () => localStorage });
+    same<typeof count, Signal<number | null>>(true);
+    count.value = null;
+    // @ts-expect-error The value is a number.
+    count.value = 'one';
+    savedSignal('count', {
+      parse: (saved) => same<typeof saved, unknown>(true),
+    });
+    // @ts-expect-error The library calls JSON.parse() itself.
+    savedSignal('count', { parse: (saved) => JSON.parse(saved) });
+    // @ts-expect-error The storage must answer immediately.
+    savedSignal('tab', { storage: () => ({ ...sessionStorage, getItem: async () => null }) });
+    // @ts-expect-error The storage is a function, because a browser can block it.
+    savedSignal('tab', { storage: sessionStorage });
+    // @ts-expect-error The value can be null.
+    bindInput(get('input'), 'value', theme);
+  };
+  assert.ok(check);
+});
+
+test('getAbortSignal gives the signal of the browser', () => {
+  const check = () => {
+    const request = getAbortSignal();
+    same<typeof request, AbortSignal>(true);
+    return fetch('/users', { signal: request });
   };
   assert.ok(check);
 });

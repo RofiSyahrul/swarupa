@@ -1,6 +1,6 @@
 import { expect, openExample, test } from '../site.ts';
 
-const PATH = '/guide/signals';
+const PATH = '/api/signals/saved-signal';
 const NAME = 'draft-field';
 
 test('the draft is there again after a reload', async ({ page }) => {
@@ -12,13 +12,13 @@ test('the draft is there again after a reload', async ({ page }) => {
   await expect(status).toHaveText('There is no draft.');
   expect(await page.evaluate(() => localStorage.getItem('draft'))).toBe(null);
   await field.fill('Dear Alan,');
-  await expect(status).toHaveText('Saved in this browser: 10 characters.');
+  await expect(status).toHaveText('Your draft has 10 characters.');
   await openExample(page, PATH, NAME, 'Draft field');
   await expect(field).toHaveValue('Dear Alan,');
-  await expect(status).toHaveText('Saved in this browser: 10 characters.');
+  await expect(status).toHaveText('Your draft has 10 characters.');
   // An empty draft is a draft too.
   await field.fill('');
-  await expect(status).toHaveText('Saved in this browser: 0 characters.');
+  await expect(status).toHaveText('Your draft has 0 characters.');
   await openExample(page, PATH, NAME, 'Draft field');
   await expect(field).toHaveValue('');
   await field.fill('Dear Ada,');
@@ -38,5 +38,5 @@ test('the field also works when the browser blocks the storage', async ({ page }
   await expect(field).toHaveValue('Dear Ada,');
   await field.fill('Dear Alan,');
   await expect(field).toHaveValue('Dear Alan,');
-  await expect(example.getByRole('status')).toHaveText('This browser cannot save the draft.');
+  await expect(example.getByRole('status')).toHaveText('Your draft has 10 characters.');
 });
