@@ -11,10 +11,10 @@ The server renders a form field and a text:
 ```html
 <name-field>
   <form>
-    <label>Name <input name="name" value="Ada" autocomplete="off" /></label>
+    <label>Name <input name="name" value="Luffy" autocomplete="off" /></label>
     <button type="reset">Reset</button>
   </form>
-  <p>Hello, <output>Ada</output>!</p>
+  <p>Hello, <output>Luffy</output>!</p>
 </name-field>
 ```
 

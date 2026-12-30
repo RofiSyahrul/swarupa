@@ -39,9 +39,9 @@ test('a row leaves with an animation, and only the rows move', async ({ page }) 
   await recordTransitions(page);
   const example = await openGuests(page);
   const names = example.getByRole('listitem').locator('.name');
-  await expect(names).toHaveText(['Ada', 'Grace', 'Alan']);
-  await example.getByRole('button', { name: 'Remove Grace' }).click();
-  await expect(names).toHaveText(['Ada', 'Alan']);
+  await expect(names).toHaveText(['Luffy', 'Nami', 'Zoro']);
+  await example.getByRole('button', { name: 'Remove Nami' }).click();
+  await expect(names).toHaveText(['Luffy', 'Zoro']);
   await expect(example.getByRole('list', { name: 'Guests' })).toBeFocused();
   const [parts = []] = await readTransitions(page);
   expect(parts).toContain('::view-transition-old(guest-2)');
@@ -53,17 +53,17 @@ test('a row leaves with an animation, and only the rows move', async ({ page }) 
   await page.evaluate(() => {
     const find = (name: string) =>
       document.querySelector<HTMLButtonElement>(`guest-list ${name}`)?.click();
-    find('[aria-label="Remove Ada"]');
+    find('[aria-label="Remove Luffy"]');
     find('.reset');
   });
-  await expect(names).toHaveText(['Ada', 'Grace', 'Alan']);
+  await expect(names).toHaveText(['Luffy', 'Nami', 'Zoro']);
 });
 
 test('no animation starts for a user who prefers less motion', async ({ page }) => {
   await recordTransitions(page);
   const example = await openGuests(page);
-  await example.getByRole('button', { name: 'Remove Grace' }).click();
-  await expect(example.getByRole('listitem').locator('.name')).toHaveText(['Ada', 'Alan']);
+  await example.getByRole('button', { name: 'Remove Nami' }).click();
+  await expect(example.getByRole('listitem').locator('.name')).toHaveText(['Luffy', 'Zoro']);
   await expect(example.getByRole('list', { name: 'Guests' })).toBeFocused();
   expect(await readTransitions(page)).toEqual([]);
 });
@@ -75,8 +75,8 @@ test('the list is correct in a browser without view transitions', async ({ page 
   });
   const example = await openGuests(page);
   const names = example.getByRole('listitem').locator('.name');
-  await example.getByRole('button', { name: 'Remove Grace' }).click();
-  await expect(names).toHaveText(['Ada', 'Alan']);
+  await example.getByRole('button', { name: 'Remove Nami' }).click();
+  await expect(names).toHaveText(['Luffy', 'Zoro']);
   await example.getByRole('button', { name: 'Show all guests' }).click();
-  await expect(names).toHaveText(['Ada', 'Grace', 'Alan']);
+  await expect(names).toHaveText(['Luffy', 'Nami', 'Zoro']);
 });

@@ -7,7 +7,7 @@ import { answerTo, WORKSHOPS } from './booking-answer.ts';
 
 const OPTION = /<option value="(\w+)">([^<]+)</g;
 const folder = join(import.meta.dirname, '../../../../../examples/booking-form');
-const correct = { name: 'Ada', email: 'ada@example.com', workshop: 'bread', seats: '2' };
+const correct = { name: 'Luffy', email: 'luffy@example.com', workshop: 'bread', seats: '2' };
 
 function formOf(values: Record<string, string>) {
   const form = new FormData();
@@ -23,11 +23,11 @@ test('a correct booking has no error', () => {
 test('each field has a rule', () => {
   assert.deepEqual(checkBooking({ name: '', email: '', workshop: '', seats: '' }), {
     name: 'Write your name.',
-    email: 'Write an email address, such as ada@example.com.',
+    email: 'Write an email address, such as luffy@example.com.',
     workshop: 'Select a workshop.',
     seats: 'Write a number from 1 to 4.',
   });
-  for (const email of ['ada', 'ada@', '@example.com', 'a b@example.com']) {
+  for (const email of ['luffy', 'luffy@', '@example.com', 'a b@example.com']) {
     assert.deepEqual(Object.keys(errorsOf({ email })), ['email'], email);
   }
   for (const seats of ['0', '5', '1.5', 'two', '-1', '1e0']) {
@@ -36,7 +36,7 @@ test('each field has a rule', () => {
 });
 
 test('the form gives texts without outer spaces, and at most 100 characters', () => {
-  assert.deepEqual(readBooking(formOf({ ...correct, name: ' Ada ' })), correct);
+  assert.deepEqual(readBooking(formOf({ ...correct, name: ' Luffy ' })), correct);
   assert.equal(readBooking(formOf({ name: 'a'.repeat(500) })).name.length, 100);
   assert.deepEqual(readBooking(new FormData()), { name: '', email: '', workshop: '', seats: '' });
 });
@@ -50,7 +50,7 @@ test('a file in place of a text is an empty text', () => {
 test('the server confirms a correct booking', () => {
   assert.deepEqual(answerTo(correct), {
     errors: {},
-    message: 'Ada, your booking for “Bread baking” with 2 seats is correct.',
+    message: 'Luffy, your booking for “Bread baking” with 2 seats is correct.',
   });
   assert.match(answerTo({ ...correct, seats: '1' }).message, /with 1 seat is/);
 });

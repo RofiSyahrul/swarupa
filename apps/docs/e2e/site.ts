@@ -15,7 +15,7 @@ export const PAGES = [
     .map((file) => `/${file.replaceAll('\\', '/').replace(HTML, '')}`),
   '/cities?city=an',
   '/demos/table?planet=ar&sort=-diameter',
-  '/demos/tasks?task=Buy+bread&done=Call+Ada',
+  '/demos/tasks?task=Buy+bread&done=Call+Luffy',
 ].sort();
 
 /** The pages of the examples that need the full window. They have no header, and `noindex`. */

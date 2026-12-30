@@ -24,8 +24,8 @@ async function openDemo(page: Page) {
 }
 
 async function fill(page: Page, workshop: string, seats = '2') {
-  await page.getByLabel('Name').fill('Ada');
-  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByLabel('Name').fill('Luffy');
+  await page.getByLabel('Email').fill('luffy@example.com');
   await page.getByLabel('Workshop').selectOption(workshop);
   await page.getByLabel('Seats, 1 to 4').fill(seats);
 }
@@ -45,10 +45,10 @@ test('an error comes when a keyboard user leaves a field, and goes when the valu
   await expect(name).toHaveAccessibleDescription('Write your name.');
   await expect(email).not.toHaveAttribute('aria-invalid');
 
-  await page.keyboard.type('ada');
+  await page.keyboard.type('luffy');
   await page.keyboard.press('Shift+Tab');
   await expect(email).toHaveAccessibleDescription(/^Write an email address/);
-  await page.keyboard.type('Ada');
+  await page.keyboard.type('Luffy');
   await expect(name).not.toHaveAttribute('aria-invalid');
   await expect(name).toHaveAccessibleDescription('');
 
@@ -58,7 +58,7 @@ test('an error comes when a keyboard user leaves a field, and goes when the valu
   await expect(page.getByLabel('Workshop')).toHaveAccessibleDescription('Select a workshop.');
   await page.keyboard.press('End');
   await page.keyboard.type('@example.com');
-  await expect(email).toHaveValue('ada@example.com');
+  await expect(email).toHaveValue('luffy@example.com');
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Workshop')).toBeFocused();
   // On a Mac, a letter opens the menu of the system in WebKit.
@@ -67,7 +67,7 @@ test('an error comes when a keyboard user leaves a field, and goes when the valu
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(statusOf(page)).toHaveText(
-    'Ada, your booking for “Bread baking” with 1 seat is correct.',
+    'Luffy, your booking for “Bread baking” with 1 seat is correct.',
   );
   await expect(page).toHaveURL(PATH);
 });

@@ -25,16 +25,16 @@ test('a keyboard adds, completes, shows and removes tasks', async ({ page }) => 
   await expect(statusOf(page)).toHaveText('Open tasks: 2 of 3.');
 
   await tabTo(page, field);
-  await page.keyboard.type('Call Ada');
+  await page.keyboard.type('Call Luffy');
   await page.keyboard.press('Enter');
-  await expect(toggles(page).last()).toHaveText('Call Ada');
+  await expect(toggles(page).last()).toHaveText('Call Luffy');
   await expect(field).toHaveValue('');
   await expect(field).toBeFocused();
 
-  await tabTo(page, toggleOf(page, 'Call Ada'));
+  await tabTo(page, toggleOf(page, 'Call Luffy'));
   await page.keyboard.press('Space');
-  await expect(toggleOf(page, 'Call Ada')).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggleOf(page, 'Call Ada')).toBeFocused();
+  await expect(toggleOf(page, 'Call Luffy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggleOf(page, 'Call Luffy')).toBeFocused();
   await expect(statusOf(page)).toHaveText('Open tasks: 2 of 4.');
 
   await tabTo(page, viewOf(page, 'Open'), 'Shift+Tab');
@@ -52,7 +52,7 @@ test('a keyboard adds, completes, shows and removes tasks', async ({ page }) => 
   await expect(field).toBeFocused();
   await expect(page.getByText('This view has no tasks.')).toBeVisible();
   await expect(page).toHaveURL(
-    `${PATH}?done=Water+the+plants&done=Repair+the+lamp&done=Call+Ada&show=open`,
+    `${PATH}?done=Water+the+plants&done=Repair+the+lamp&done=Call+Luffy&show=open`,
   );
 });
 
@@ -80,14 +80,14 @@ test('a reload keeps the tasks, and the server renders the same list', async ({
 
 test('a task that comes directly before a reload is not lost', async ({ page }) => {
   await openDemo(page);
-  await page.getByLabel('New task').fill('Call Ada');
+  await page.getByLabel('New task').fill('Call Luffy');
   const isReloaded = page.waitForEvent('load');
   await page.evaluate(() => {
     document.querySelector<HTMLFormElement>('task-board form')?.requestSubmit();
     queueMicrotask(() => location.reload());
   });
   await isReloaded;
-  await expect(toggles(page).last()).toHaveText('Call Ada');
+  await expect(toggles(page).last()).toHaveText('Call Luffy');
 });
 
 test('the Enter key can fill the list', async ({ page }) => {
@@ -124,13 +124,13 @@ test.describe('without JavaScript', () => {
   test('each button loads the page with the new list', async ({ page }) => {
     await page.goto(PATH);
     const field = page.getByLabel('New task');
-    await field.fill('Call Ada');
+    await field.fill('Call Luffy');
     await field.press('Enter');
     await expect(toggles(page)).toHaveText([
       'Water the plants',
       'Repair the lamp',
       'Buy bread',
-      'Call Ada',
+      'Call Luffy',
     ]);
     await page.reload();
     await expect(toggles(page)).toHaveCount(4);
@@ -138,11 +138,11 @@ test.describe('without JavaScript', () => {
     await toggleOf(page, 'Water the plants').click();
     await expect(toggleOf(page, 'Water the plants')).toHaveAttribute('aria-pressed', 'true');
     await viewOf(page, 'Open').click();
-    await expect(toggles(page)).toHaveText(['Buy bread', 'Call Ada']);
+    await expect(toggles(page)).toHaveText(['Buy bread', 'Call Luffy']);
     await removeOf(page, 'Buy bread').click();
-    await expect(toggles(page)).toHaveText(['Call Ada']);
+    await expect(toggles(page)).toHaveText(['Call Luffy']);
     await viewOf(page, 'All').click();
-    await expect(toggles(page)).toHaveText(['Water the plants', 'Repair the lamp', 'Call Ada']);
+    await expect(toggles(page)).toHaveText(['Water the plants', 'Repair the lamp', 'Call Luffy']);
     await expect(statusOf(page)).toHaveText('Open tasks: 1 of 3.');
   });
 });

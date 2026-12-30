@@ -10,7 +10,7 @@ const openForm = (page: Page) => openExample(page, PATH, 'contact-form', 'Contac
 const send = (page: Page) => page.getByRole('button', { name: 'Send', exact: true }).click();
 
 async function fill(page: Page, message: string) {
-  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByLabel('Email').fill('luffy@example.com');
   await page.getByLabel('Message').fill(message);
 }
 

@@ -129,7 +129,7 @@ test('no word touches a link or a code', async ({ page, request, baseURL }) => {
     request.post('/demos/form/result', {
       // The server refuses a form from another site.
       headers: { origin: baseURL ?? '' },
-      form: { name: 'Ada', email: 'ada@example.com', workshop, seats: '2' },
+      form: { name: 'Luffy', email: 'luffy@example.com', workshop, seats: '2' },
     }),
   );
   const responses = await Promise.all([

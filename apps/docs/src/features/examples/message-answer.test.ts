@@ -9,9 +9,9 @@ const formOf = (fields: Record<string, string | Blob>) => {
 };
 
 test('a message needs an email address and a text', () => {
-  assert.equal(isMessage(formOf({ email: 'ada@example.com', message: 'Hello' })), true);
-  assert.equal(isMessage(formOf({ email: 'ada', message: 'Hello' })), false);
-  assert.equal(isMessage(formOf({ email: 'ada@example.com', message: ' \n ' })), false);
-  assert.equal(isMessage(formOf({ email: 'ada@example.com' })), false);
-  assert.equal(isMessage(formOf({ email: 'ada@example.com', message: new Blob(['a']) })), false);
+  assert.equal(isMessage(formOf({ email: 'luffy@example.com', message: 'Hello' })), true);
+  assert.equal(isMessage(formOf({ email: 'luffy', message: 'Hello' })), false);
+  assert.equal(isMessage(formOf({ email: 'luffy@example.com', message: ' \n ' })), false);
+  assert.equal(isMessage(formOf({ email: 'luffy@example.com' })), false);
+  assert.equal(isMessage(formOf({ email: 'luffy@example.com', message: new Blob(['a']) })), false);
 });

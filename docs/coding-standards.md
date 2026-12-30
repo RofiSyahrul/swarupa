@@ -83,6 +83,16 @@ These rules apply to specs, ADRs, issues, code comments, commit messages, agent 
 8. Write without idioms and slang.
 9. Write a decision in full. Do not refer to a question number from a chat.
 
+### Names of people
+
+These rules apply to the examples, the demos, `docs/site/`, the README files and their tests.
+
+- For an invented person, use the name of a fictional character from pop culture. Do not use the name of a real person.
+- Use the characters of one work in all the examples. The list in `apps/docs/src/features/examples/users.ts` shows which one.
+- Use only the name, and no picture, logo or quote. A reader who does not know the character must understand the example.
+- Put an email address on `example.com`.
+- Credits, authors and sources keep their real names.
+
 ### Links to MDN
 
 A page in `docs/site/` explains only Swarupa. For a Web API, it links to MDN:
