@@ -100,7 +100,7 @@ A view transition has these limits:
 - The function runs a short time after the click. Read the values that it needs, such as the new array, in it.
 - A new transition ends the one before it, and its promise `ready` then has an error. Catch it, as the example does.
 - During the animation, the page does not get clicks. Use a short animation.
-- The browser changes the full page from the old picture to the new one. Other elements with a `view-transition-name` move too.
+- The browser changes the full page from the old picture to the new one. Other elements with a `view-transition-name` move too. If the list keeps its height, as in the example, the page below it stays in its place.
 
 ## An empty list
 

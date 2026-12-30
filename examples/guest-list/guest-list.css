@@ -1,4 +1,6 @@
 guest-list ul {
+  /* The list keeps its height, so the page below it does not move during the animation. */
+  min-height: 11.25rem;
   margin: 0 0 0.75rem;
   padding: 0;
   list-style: "";

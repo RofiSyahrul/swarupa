@@ -391,6 +391,8 @@ test.describe('a navigation', () => {
           return transition;
         };
       });
+    /** After a navigation, no part has a name. A name in the `style` of a link would still show here. */
+    const NO_NAME: string[] = [];
     const seenIn = async (page: Page, count: number) => {
       const read = () => page.evaluate(() => (window as unknown as { seen: string[][] }).seen);
       await expect.poll(async () => (await read()).length).toBe(count);
@@ -408,12 +410,11 @@ test.describe('a navigation', () => {
       await page.getByRole('main').getByRole('link', { name: 'define()' }).click();
       await expect(page).toHaveURL(api);
       const title = ['title: define()'];
-      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, title]);
+      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, NO_NAME]);
 
       await page.goBack();
       await expect(page).toHaveURL('/');
-      const landing = ['title: The HTML keeps its form.'];
-      expect((await seenIn(page, 6)).slice(3)).toEqual([title, ['link: define()'], landing]);
+      expect((await seenIn(page, 6)).slice(3)).toEqual([title, ['link: define()'], NO_NAME]);
     });
 
     test('the forward button of the browser moves the text of the link too', async ({ page }) => {
@@ -427,7 +428,7 @@ test.describe('a navigation', () => {
       await page.goForward();
       await expect(page).toHaveURL(api);
       const title = ['title: define()'];
-      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, title]);
+      expect(await seenIn(page, 3)).toEqual([['link: define()'], title, NO_NAME]);
     });
 
     test('the title moves back to the link that the reader selected', async ({ page }) => {
@@ -464,11 +465,11 @@ test.describe('a navigation', () => {
         await page.getByRole('link', { name: 'API', exact: true }).click();
         await expect(page).toHaveURL('/api');
         const title = ['title: API'];
-        expect(await seenIn(page, 3)).toEqual([['link: API'], title, title]);
+        expect(await seenIn(page, 3)).toEqual([['link: API'], title, NO_NAME]);
         await page.goBack();
         await expect(page).toHaveURL('/');
         const landing = ['title: The HTML keeps its form.'];
-        expect((await seenIn(page, 6)).slice(3)).toEqual([title, landing, landing]);
+        expect((await seenIn(page, 6)).slice(3)).toEqual([title, landing, NO_NAME]);
       });
 
       test('the title does not move to a link that the header covers', async ({ page }) => {
@@ -503,7 +504,7 @@ test.describe('a navigation', () => {
         await menu.getByRole('link', { name: 'Forms' }).click();
         await expect(page).toHaveURL('/guide/forms');
         const title = ['title: Forms'];
-        expect(await seenIn(page, 3)).toEqual([['link: Forms'], title, title]);
+        expect(await seenIn(page, 3)).toEqual([['link: Forms'], title, NO_NAME]);
       });
     }
 
@@ -554,7 +555,7 @@ test.describe('a navigation', () => {
       await page.getByRole('dialog').getByRole('link', { name: 'Getting started' }).click();
       await expect(page).toHaveURL(guide);
       const title = ['title: Getting started'];
-      expect(await seenIn(page, 3)).toEqual([['link: Getting started'], title, title]);
+      expect(await seenIn(page, 3)).toEqual([['link: Getting started'], title, NO_NAME]);
       await expect(page.getByRole('dialog')).toBeHidden();
     });
 
@@ -573,7 +574,7 @@ test.describe('a navigation', () => {
       release();
       await expect(page).toHaveURL(guide);
       const title = ['title: Getting started'];
-      expect(await seenIn(page, 3)).toEqual([['link: Get started'], title, title]);
+      expect(await seenIn(page, 3)).toEqual([['link: Get started'], title, NO_NAME]);
     });
 
     test('a link in the header moves, and the logo does not', async ({ page }) => {
@@ -581,7 +582,7 @@ test.describe('a navigation', () => {
       await page.getByRole('link', { name: 'Guide', exact: true }).click();
       await expect(page).toHaveURL('/guide');
       const title = ['title: Guide'];
-      expect(await seenIn(page, 3)).toEqual([['link: Guide'], title, title]);
+      expect(await seenIn(page, 3)).toEqual([['link: Guide'], title, NO_NAME]);
       await page.getByRole('link', { name: 'Swarupa, start page' }).click();
       await expect(page).toHaveURL('/');
       expect((await seenIn(page, 6))[3]).toEqual(title);
