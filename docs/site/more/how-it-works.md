@@ -27,7 +27,8 @@ An **owner** is an object that can have a list of cleanups: a scope, an effect o
 3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none.
 4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
 5. `scope.dispose()` removes the functions from the end of the list and calls each one. Later work can depend on earlier work, so it undoes the last work first.
-6. If a cleanup throws an error, `undoWork()` gives the error to [`reportError()`](https://developer.mozilla.org/docs/Web/API/Window/reportError) and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
+6. `getAbortSignal()` makes an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController), and adds a cleanup that calls its `abort()`. Without a current owner, it throws an error.
+7. If a cleanup throws an error, `undoWork()` gives the error to [`reportError()`](https://developer.mozilla.org/docs/Web/API/Window/reportError) and continues. If `reportError()` throws, the other cleanups still run. The caller then gets the first error.
 
 ## Components and the queue
 
@@ -139,6 +140,14 @@ Signals, computed values and effects are classes in [`signals.ts`](../../../pack
 1. A function that returns an object with functions makes new functions for each object. All objects of a class share one set of methods. With 10,000 signals, this is the largest difference in speed.
 2. Each class sets all its fields when it makes an object. The objects then have the same fields in the same sequence, and the browser can read them faster.
 3. A run makes no new function, except to undo work. `runReader()` sets the current reader and the current owner, calls `fn`, and puts the previous ones back.
+
+## Saved signals
+
+`savedSignal()` in [`saved-signal.ts`](../../../packages/swarupa/src/saved-signal.ts) returns an object with a getter and a setter around a normal signal.
+
+1. The signal starts with the text of the storage. With `parse`, it starts with the result of `parse` for the JSON.
+2. The setter makes the JSON first, then changes the signal, then writes the storage. An error of [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) thus changes nothing. The setter ignores an error of the storage.
+3. The browser sends the event [`storage`](https://developer.mozilla.org/docs/Web/API/Window/storage_event) to the other tabs, and not to the page that made the change. An `on()` listener reads the storage again if the event has the same key. After `clear()`, the event has no key.
 
 ## Links
 

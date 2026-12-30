@@ -1,3 +1,5 @@
+> **Superseded in part by [#147](./20261230-147-148-saved-and-abort-signals.md):** decision 10 (`draft-field` does not say if the browser refused the draft).
+
 # A reader can use each component of the documentation
 
 **Status:** implemented. **Issue:** #102

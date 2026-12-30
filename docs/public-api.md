@@ -77,6 +77,8 @@ export declare function exposeProp<Host extends HTMLElement, Name extends keyof 
 
 export declare function flush(): void;
 
+export declare function getAbortSignal(): AbortSignal;
+
 export declare function getJson<T>(root: ParentNode, name: string): T;
 
 export declare function on<Target extends EventTarget, Type extends string>(
@@ -108,6 +110,13 @@ export declare function readVisible(
   element: Element,
   options?: VisibleOptions,
 ): ReadonlySignal<boolean>;
+
+export declare function savedSignal(
+  key: string,
+  options?: StorageOption & { parse?: undefined },
+): Signal<string | null>;
+
+export declare function savedSignal<T>(key: string, options: ParseOption<T>): Signal<T | null>;
 
 export declare function shareWithChildren<T>(
   host: HTMLElement,
@@ -166,6 +175,14 @@ type Match<Selector extends string> =
   Bare<Selector> extends `${string},${string}`
     ? HTMLElement
     : FoundElement<TagOf<LastPart<Bare<Selector>>>>;
+
+interface ParseOption<T> extends StorageOption {
+  parse: (saved: unknown) => T;
+}
+
+interface StorageOption {
+  storage?: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+}
 
 type TagOf<Part extends string> = Part extends `${infer Start}${'.' | '#' | ':'}${string}`
   ? TagOf<Start>

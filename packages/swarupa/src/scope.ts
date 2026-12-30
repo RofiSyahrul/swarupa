@@ -99,6 +99,17 @@ export function onCleanup(fn: Fn): void {
   currentOwner.cleanups.push(fn);
 }
 
+/**
+ * An AbortSignal that aborts when the current scope goes away, or before the current effect or
+ * computed value runs again. Each call makes a new one. Outside a scope it throws an error.
+ */
+export function getAbortSignal(): AbortSignal {
+  if (!currentOwner) throw new Error('getAbortSignal() needs a scope');
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  return controller.signal;
+}
+
 /** Make a function that runs `fn` later, in the scope that is current now. `fn` can call flush(). */
 export function inThisScope(fn: Fn): Fn {
   const owner = currentOwner;

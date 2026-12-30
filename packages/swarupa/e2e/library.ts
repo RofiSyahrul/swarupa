@@ -20,19 +20,19 @@ const documentOf = (html: string) => `<!doctype html>
 ${html}`;
 
 interface Fixtures {
-  /** Open a page with `html`, as the server sends it. */
+  /** Open a page with `html`, as the server sends it. Another tab of the test can open its address too. */
   open(html: string): Promise<void>;
   /** A test also fails when its page has an error, or when the library reports one. */
   noErrors: undefined;
 }
 
 export const test = base.extend<Fixtures>({
-  open: ({ page }, use) =>
+  open: ({ page, context }, use) =>
     use(async (html) => {
-      await page.route(`${ORIGIN}/`, (route) =>
+      await context.route(`${ORIGIN}/`, (route) =>
         route.fulfill({ contentType: 'text/html', body: documentOf(html) }),
       );
-      await page.route(`${ORIGIN}/swarupa.min.js`, (route) => route.fulfill({ path: library }));
+      await context.route(`${ORIGIN}/swarupa.min.js`, (route) => route.fulfill({ path: library }));
       await page.goto(`${ORIGIN}/`);
     }),
   noErrors: [

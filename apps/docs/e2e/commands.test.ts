@@ -55,6 +55,14 @@ test('the keyboard moves between the package managers', async ({ page }) => {
   await expectAll(page, /np[mx] /);
 });
 
+test('a tab applies to the other open pages', async ({ page, context }) => {
+  await open(page, guide);
+  const other = await context.newPage();
+  await open(other, '/');
+  await blocks(page).first().getByRole('tab', { name: 'pnpm' }).click();
+  await expectAll(other, /pnpm add swarupa/);
+});
+
 test('a command works without the storage of the browser', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {

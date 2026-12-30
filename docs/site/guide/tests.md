@@ -57,6 +57,19 @@ flush();
 
 [user-event](https://testing-library.com/docs/user-event/intro) does this for you, with each key and the focus.
 
+## Reset a saved signal
+
+A [saved signal](../api/signals/saved-signal.md) at the top of a file keeps its value for all tests of the file. [`localStorage.clear()`](https://developer.mozilla.org/docs/Web/API/Storage/clear) does not change it, because the browser tells only the other tabs. Export the signal, and write `null` after each test:
+
+```ts
+import { afterEach } from 'node:test';
+import { draft } from '../src/draft.ts';
+
+afterEach(() => {
+  draft.value = null;
+});
+```
+
 ## The helpers
 
 | Export | Description |

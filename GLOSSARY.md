@@ -65,6 +65,10 @@ _Avoid_: Store, observable, atom, state
 **Read-only signal**:
 A signal that code can read but not write. A computed value is one.
 
+**Saved signal**:
+A signal that the browser saves. `savedSignal()` makes it.
+_Avoid_: Persistent signal, stored signal
+
 **Computed value**:
 A read-only value that comes from other sources.
 _Avoid_: Derived, memo
@@ -98,7 +102,7 @@ One element of a list that `each()` keeps.
 _Avoid_: Item (an item is the data of a row)
 
 **Key**:
-The text that connects an item with its row.
+The text that connects an item with its row. For a saved signal, the name of its value in the storage.
 
 ## Project
 
