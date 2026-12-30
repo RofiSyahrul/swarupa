@@ -6,8 +6,7 @@ import { join } from 'node:path';
 import { type BuildOptions, build } from 'rolldown';
 import { dts } from 'rolldown-plugin-dts';
 import { browserCode } from './browser-code.ts';
-
-const PACKAGE_NAME = /^[^./]/;
+import { externalPackages, tsconfigOf, typesOnly } from './types.ts';
 
 interface Entries {
   typed: string[];
@@ -17,18 +16,17 @@ interface Entries {
 
 const folderOf = (name: string) => join(import.meta.dirname, '..', '..', 'packages', name);
 
-// With `./`, because PACKAGE_NAME must not match an entry.
+// With `./`, because an entry must not look like the name of a package.
 const fileOf = (entry: string) => `./src/${entry}.ts`;
-const tsconfigOf = (name: string) => join(folderOf(name), 'tsconfig.json');
 
 /** ES modules without types. The dependencies stay imports. */
 function code(name: string, entries: string[], options: BuildOptions) {
   const cwd = folderOf(name);
   return {
     ...options,
+    ...externalPackages,
     cwd,
     input: Object.fromEntries(entries.map((entry) => [entry, fileOf(entry)])),
-    external: PACKAGE_NAME,
     output: { dir: join(cwd, 'dist'), format: 'esm', cleanDir: true },
   } satisfies BuildOptions;
 }
@@ -40,7 +38,7 @@ function modules(name: string, entries: Entries, options: BuildOptions): BuildOp
   return {
     ...code(name, [...typed, ...untyped], options),
     plugins: [
-      dts({ cwd, entry: typed.map((entry) => `src/${entry}.ts`), tsconfig: tsconfigOf(name) }),
+      dts({ cwd, entry: typed.map((entry) => `src/${entry}.ts`), tsconfig: tsconfigOf(cwd) }),
     ],
   };
 }
@@ -51,12 +49,11 @@ function modules(name: string, entries: Entries, options: BuildOptions): BuildOp
  */
 function separateModules(name: string, entry: string, options: BuildOptions): BuildOptions[] {
   const base = code(name, [entry], options);
-  const cwd = folderOf(name);
   return [
     { ...base, output: { ...base.output, preserveModules: true } },
     {
       ...base,
-      plugins: [dts({ cwd, tsconfig: tsconfigOf(name), dtsOnly: true })],
+      ...typesOnly(folderOf(name)),
       output: { ...base.output, cleanDir: false },
     },
   ];

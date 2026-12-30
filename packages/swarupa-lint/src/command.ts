@@ -7,11 +7,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseSync, Visitor } from 'oxc-parser';
 import { selectors } from './selectors.ts';
-
-interface Pair {
-  scripts: string | string[];
-  markup: string;
-}
+import type { PackageSettings, Pair } from './settings.ts';
 
 const SETTINGS_ERROR =
   'package.json needs "swarupa-lint": { "selectors": [{ "scripts": "src/**/*.client.ts", "markup": "{dir}/{name}.astro" }] }';
@@ -28,7 +24,9 @@ const isPair = (value: Partial<Pair> | null): value is Pair =>
   isPatterns(value?.scripts) && typeof value?.markup === 'string';
 
 function readPairs(): Pair[] {
-  const settings = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+  const settings: Partial<PackageSettings> = JSON.parse(
+    readFileSync(join(cwd, 'package.json'), 'utf8'),
+  );
   const pairs = settings['swarupa-lint']?.selectors;
   if (Array.isArray(pairs) && pairs.length > 0 && pairs.every(isPair)) return pairs;
   throw new Error(SETTINGS_ERROR);

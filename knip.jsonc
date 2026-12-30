@@ -6,9 +6,8 @@
       "entry": [".claude/skills/show-this/build-page/main.ts"],
       // A test copies this project to a different folder and uses it there.
       "ignore": ["tests/package/project/**"],
-      // biome.json loads `swarupa-lint`, and knip does not read the plugins of Biome.
-      // The package test starts the other two as commands.
-      "ignoreDependencies": ["swarupa-lint", "publint", "@arethetypeswrong/cli"]
+      // The package test starts these two as commands.
+      "ignoreDependencies": ["publint", "@arethetypeswrong/cli"]
     },
     // The site loads each script by its path.
     "examples": { "entry": ["*/*.ts"] },
