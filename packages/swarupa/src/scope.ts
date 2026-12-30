@@ -98,6 +98,12 @@ export class Scope implements Owner {
 
 export const createScope = (): Scope => new Scope();
 
+/** Not in the caller, because the function would keep all variables of the caller in memory. */
+export const stopOf =
+  (scope: Scope): Fn =>
+  () =>
+    scope.dispose();
+
 /** As onCleanup(), but also for an object, and for a different owner. */
 export function addCleanup(cleanup: Cleanup, owner = currentOwner) {
   if (!owner) return;

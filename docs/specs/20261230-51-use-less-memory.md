@@ -21,7 +21,7 @@ In the benchmark, one component needs about 1 KB of JavaScript memory, and nobod
 
 **Method.** A script used the page of "Memory of 1,000 components" and "Memory of 1,000 rows" in Chrome 159. It compared a heap snapshot before the start with one after it. It gave each new object a name from its properties, its owner or its line in the code. Objects of the DOM do not count, as in the benchmark.
 
-**The objects before the change.** The numbers are bytes. About 128 KB of the 1,094 KB is compiled code. It does not grow with the number of components.
+**The objects before the change.** The numbers are bytes. About 128 KB of the 1,094 KB is compiled code. It does not grow with the number of components. About 40 bytes for each component are in the number of the benchmark, but not in the snapshot.
 
 | Part | One component | One row |
 |---|---|---|

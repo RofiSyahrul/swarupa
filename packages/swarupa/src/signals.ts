@@ -401,7 +401,8 @@ export function readOnly<T>(source: Signal<T>): ReadonlySignal<T> {
 /** Run `fn` now, and again when a signal that it read changes. Returns a function that stops it. */
 export function effect(fn: Fn): Fn {
   const self = new Effect(fn);
-  // Before the first run. Later, it gets another place in the memory, and many stops are slower.
+  // Make this function here, and before the first run. With stopOf() or after the run, the stop of
+  // many effects is slower.
   const stop = () => stopReader(self);
   addCleanup(self);
   self.start();

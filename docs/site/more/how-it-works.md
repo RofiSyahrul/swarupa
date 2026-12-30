@@ -22,9 +22,9 @@ A scope remembers how to undo work. [`scope.ts`](../../../packages/swarupa/src/s
 
 An **owner** is an object that can have a list of cleanups: a scope, an effect or a computed value.
 
-1. `createScope()` makes an owner. All scopes share the methods of one class, so a scope needs little memory. The browser can free the list together with the owner.
+1. `createScope()` makes an owner. A component is an exception: its job in the queue is its scope. All scopes share the methods of one class, so a scope needs little memory. The browser can free the list together with the owner.
 2. `scope.run(fn)` makes this owner the current one, then calls `fn`.
-3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first call makes the list, so an owner without work has none. An effect, a computed value or a scope goes into the list itself, without a function.
+3. `onCleanup()` adds a function to the list of the current owner. It needs no argument, because JavaScript runs one function at a time. The first cleanup makes the list, so an owner without work has none. An effect, a computed value or a scope goes into the list itself, without a function.
 4. `runWith()` keeps the previous owner in a local variable and puts it back in a `finally` block. Each call has its own variable. Scopes can thus run inside other scopes, and an error does not leave an incorrect owner behind.
 5. `scope.dispose()` starts at the end of the list. It removes each cleanup and runs it. Later work can depend on earlier work, so it undoes the last work first.
 6. `getAbortSignal()` makes an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController), and adds a cleanup that calls its `abort()`. Without a current owner, it throws an error.

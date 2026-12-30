@@ -35,7 +35,10 @@ export function createContext<Host extends HTMLElement>(host: Host): SetupContex
 
 type Setup = (context: SetupContext<never>) => void;
 
-/** The job of a component is also its scope, so that a component needs only one object. */
+/**
+ * The job of a component is also its scope, so that a component needs only one object. Only stop()
+ * may end it, because dispose() does not make it inactive.
+ */
 class ComponentJob extends Scope implements Job {
   readonly host: HTMLElement;
   readonly #setup: Setup;

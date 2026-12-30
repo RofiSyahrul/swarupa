@@ -28,7 +28,7 @@ _Avoid_: Context
 An object that can have cleanups: a scope, an effect or a computed value.
 
 **Cleanup**:
-A function that undoes work.
+A function that undoes work, or an object whose `dispose()` does it. `onCleanup()` takes only a function.
 _Avoid_: Destructor, teardown
 
 **Queue**:

@@ -1,6 +1,6 @@
 import { on } from './events.ts';
 import { nextTask } from './next-task.ts';
-import { addCleanup, createScope, onCleanup } from './scope.ts';
+import { addCleanup, createScope, onCleanup, stopOf } from './scope.ts';
 import { signal as createSignal, effect, type Signal, untracked } from './signals.ts';
 import type { Fn } from './types.ts';
 
@@ -83,7 +83,7 @@ export function connect<Source, Name extends keyof Source>(
     observer.observe(element, { childList: true, subtree: true });
     onCleanup(() => observer.disconnect());
   });
-  return () => scope.dispose();
+  return stopOf(scope);
 }
 
 /**
