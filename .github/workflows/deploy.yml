@@ -55,7 +55,9 @@ jobs:
         with:
           cache: true
           install-scripts: true
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --only-shell chromium
+      # The browser must start before the upload, because the check of the public site needs it.
+      - run: pnpm exec playwright screenshot about:blank "$RUNNER_TEMP/browser.png"
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
       # A newer tag can come during the build. "Re-run failed jobs" does not run the job `examine` again.

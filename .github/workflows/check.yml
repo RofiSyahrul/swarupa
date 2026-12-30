@@ -56,16 +56,28 @@ jobs:
         with:
           cache: true
           install-scripts: true
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:package
 
-  browser:
-    # The tests open each page of the site, so one job for all browsers is too slow.
+  # The tests open each page of the site, so two jobs divide the tests of each browser.
+  browser-tests:
+    name: browser-tests (${{ matrix.browser }}, ${{ matrix.part }}/2)
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        part: [1, 2]
+        include:
+          # The mirror of Ubuntu is sometimes too slow for the many system packages of WebKit. The
+          # image has them. For the other browsers, the runner has the system packages already.
+          - browser: webkit
+            container:
+              # `pnpm lint` compares the version with `@playwright/test`.
+              image: mcr.microsoft.com/playwright:v1.66.1-resolute
+              # The user of the runner owns the files of the checkout.
+              options: --user 1001 --ipc=host --init
     runs-on: ubuntu-latest
+    container: ${{ matrix.container || '' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,19 +87,32 @@ jobs:
         with:
           cache: true
           install-scripts: true
-      - run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
-      - run: pnpm test:browser --project=${{ matrix.browser }}
+      - if: ${{ !matrix.container }}
+        run: pnpm exec playwright install --only-shell ${{ matrix.browser }}
+      - run: pnpm test:browser --project=${{ matrix.browser }} --shard=${{ matrix.part }}/2
       # Finds a wrong configuration before the merge. It uploads nothing, and needs no token.
-      - if: ${{ matrix.browser == 'chromium' }}
+      - if: ${{ matrix.browser == 'chromium' && matrix.part == 1 }}
         run: pnpm --filter swarupa-docs exec cf deploy --prebuilt --dry-run
       # The traces show each step of a failed test. A job that reaches its time limit is cancelled.
       - if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-traces-${{ matrix.browser }}
+          name: browser-traces-${{ matrix.browser }}-${{ matrix.part }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # The ruleset of `main` requires this name. A new division of the tests thus needs no new rule.
+  browser:
+    needs: browser-tests
+    # GitHub accepts a skipped check as passed, so this job also runs after a failure or a cancel.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.browser-tests.result }}
 
   preview:
     # GitHub gives no secrets to a fork or to Dependabot.
@@ -115,7 +140,7 @@ jobs:
         with:
           cache: true
           install-scripts: true
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --only-shell chromium
       # The build has no token, because it runs the code of many packages.
       - run: pnpm build && pnpm build:docs
       - run: pnpm --filter swarupa-docs exec cf previews deploy --prebuilt --preview-name "pr-$NUMBER"
