@@ -61,7 +61,7 @@ The full change has 16 bytes more code than the prototype, because of an error i
 | The other eight cases of the enhancers | -6.8% to -0.5% |
 | The 13 cases of the signals | -1.8% to +0.5% |
 
-**The folder of the code changes one time.** "Create 10,000 signals and effects" needs 0.485 ms in one folder and 0.510 ms in another, with the same code. This is also true for `main`. We do not know why. In the first runs, each version had its own folder, and this case was 5.1% slower. So each version then ran in both folders, with 30 processes in each. The table has the result of all 60. The enhancers did not run with changed folders. Catalyst, which has the same code in both, differs there by at most 1.5%. In one folder alone, "Chain of 1,000 computed values" was 6% slower, and in the other one 10% faster.
+**The folder of the code changes the time of one case.** "Create 10,000 signals and effects" needs 0.485 ms in one folder and 0.510 ms in another, with the same code. This is also true for `main`. We do not know why. In the first runs, each version had its own folder, and this case was 5.1% slower. So each version then ran in both folders, with 30 processes in each. The table has the result of all 60. The enhancers did not run with changed folders. Catalyst, which has the same code in both, differs there by at most 1.5%. In one folder alone, "Chain of 1,000 computed values" was 6% slower, and in the other one 10% faster.
 
 ## Out of scope
 
