@@ -24,7 +24,7 @@ define('user-search', ({ host, get }) => {
       users.value = found;
       message.value = `Users: ${found.length}`;
     } catch (error) {
-      // A new search stopped this one, and shows its own result.
+      // The name changed, or the component left the page.
       if (request.aborted) {
         stopped.value++;
         return;

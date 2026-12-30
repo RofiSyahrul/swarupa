@@ -15,7 +15,7 @@ define('draft-field', ({ get }) => {
   };
 
   // The user can type before the script runs.
-  if (input.value !== input.defaultValue) text.value = input.value;
+  if (draft.value === null) text.value = input.value;
   bindInput(input, 'value', text);
   bindText(get('output'), () =>
     draft.value === null

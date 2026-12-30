@@ -146,7 +146,7 @@ Signals, computed values and effects are classes in [`signals.ts`](../../../pack
 `savedSignal()` in [`saved-signal.ts`](../../../packages/swarupa/src/saved-signal.ts) returns an object with a getter and a setter around a normal signal.
 
 1. The signal starts with the text of the storage. With `parse`, it starts with the result of `parse` for the JSON.
-2. The setter makes the JSON first, then changes the signal, then writes the storage. An error of `JSON.stringify()` thus changes nothing. The setter ignores an error of the storage.
+2. The setter makes the JSON first, then changes the signal, then writes the storage. An error of [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) thus changes nothing. The setter ignores an error of the storage.
 3. The browser sends the event [`storage`](https://developer.mozilla.org/docs/Web/API/Window/storage_event) to the other tabs, and not to the page that made the change. An `on()` listener reads the storage again if the event has the same key. After `clear()`, the event has no key.
 
 ## Links

@@ -12,8 +12,12 @@ const isDark = () =>
   'dark';
 
 define('theme-button', ({ get }) => {
-  const message = signal('');
-  bindText(get('.message'), () => message.value);
+  /** The theme of the last click. After a change in another tab, there is no message. */
+  const announced = signal<string | null>(null);
+  bindText(get('.message'), () => {
+    if (announced.value === null || announced.value !== saved.value) return '';
+    return announced.value === 'dark' ? 'Dark theme' : 'Light theme';
+  });
   effect(() => {
     const theme = readChoice();
     if (theme) root.dataset.theme = theme;
@@ -22,6 +26,6 @@ define('theme-button', ({ get }) => {
   on(get('button'), 'click', () => {
     const theme = isDark() ? 'light' : 'dark';
     saved.value = theme;
-    message.value = theme === 'dark' ? 'Dark theme' : 'Light theme';
+    announced.value = theme;
   });
 });

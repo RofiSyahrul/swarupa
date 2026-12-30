@@ -46,6 +46,8 @@ test('savedSignal keeps its value after a reload, and follows the other tabs', a
   await expect(page.locator('.theme')).toHaveText('dark');
   await expect(page.locator('.names')).toHaveText('Ada and Alan');
 
+  // The field is empty after the reload in some browsers, so an empty text alone sends no event.
+  await page.getByLabel('theme').fill('light');
   await page.getByLabel('theme').fill('');
   await expect(other.locator('.theme')).toHaveText('none');
   await page.evaluate(() => localStorage.clear());

@@ -18,7 +18,7 @@ The user approved all decisions.
 4. **`parse` gets the saved value after `JSON.parse()`, as `unknown`, and returns the value of the signal.** It can check the value, and also change it, such as a text into a `Date`. Zod uses the same word. If it got the text, a simple text would have quotes. It must accept the JSON of its own result, and cannot return a promise.
 5. **The value is `null` without a saved value, for JSON that is not correct, and after an error in `parse`.** A write of `null` removes the saved value.
 6. **`storage` is a function that returns the storage. The default is `() => localStorage`.** A blocked browser throws an error when code reads `localStorage`, and the library can catch it only in a function. Each object with `getItem()`, `setItem()` and `removeItem()` works, if it answers immediately.
-7. **A write goes to the storage immediately. If the storage refuses it, the signal keeps the new value, without an error.** If JSON cannot contain the value, such as a circular object, the write throws an error and changes nothing.
+7. **A write goes to the storage immediately. If the storage refuses it, the signal keeps the new value, without an error.** If `JSON.stringify()` throws an error, for example for a circular object, the write throws it and changes nothing. JSON leaves out `undefined` and functions without an error, and the documentation says so.
 8. **The signal follows the other tabs until its scope goes away.** At the top of a file, this is until the page closes.
 9. **For a different value from the server, the page recommends `saved.value ?? serverValue`.** If the first paint must be correct, it recommends a script in the `<head>`, or a storage that uses a cookie.
 
@@ -48,7 +48,7 @@ effect(() => {
 ```
 
 - The event `storage` with the same key, or without a key after `clear()`, reads the storage again.
-- The build tests a return with the Back button. If a browser then shows an old value, the page has this limit.
+- After the Back button, Firefox shows an old value, and Chrome shows the new one. The page has this limit. The WebKit of Playwright loads the page again, so Safari is not tested.
 - The API pages have no note about the version. The next deploy of the site thus waits until `swarupa` 0.3 is on npm, as `/release` says. The landing page, "Signals", "Tests", "Limits", "How it works" and `on-cleanup.md` change too.
 - The library may have at most 4,669 bytes: 220 more than before. The prototype has 4,665.
 
@@ -57,6 +57,7 @@ effect(() => {
 - Two calls with the same key that follow each other → not planned
 - A storage that answers with a promise → not planned
 - A message when the storage refuses a write → not planned
+- The newest value after the Back button in Firefox → #170
 
 ## Checks
 

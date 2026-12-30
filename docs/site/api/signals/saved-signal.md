@@ -4,7 +4,7 @@ order: 15
 
 # `savedSignal()`
 
-Makes a signal that the browser saves. It has the same value after a reload, and in the next visit.
+Makes a signal that the browser saves. It has the same value after a reload. By default, it also has it in the next visit.
 
 ```ts
 savedSignal(key, { parse, storage })
@@ -16,7 +16,7 @@ savedSignal(key, { parse, storage })
 |---|---|
 | `key` | The name of the value in the storage. |
 | `parse` | Optional. A function that makes the value from the saved data. Without it, the value is a text. |
-| `storage` | Optional. A function that returns the storage. The default is `() => localStorage`. |
+| `storage` | Optional. A function that returns the storage. The default is [`() => localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage). |
 
 ## Example
 
@@ -24,7 +24,7 @@ The draft is there again after a reload. Without a draft, the field has the text
 
 [Draft field](../../../../examples/draft-field/)
 
-- `savedSignal('draft')` returns a [`Signal<string | null>`](signal.md#types). It is `null` if [`localStorage`](https://developer.mozilla.org/docs/Web/API/Window/localStorage) has no value with this key.
+- `savedSignal('draft')` returns a [`Signal<string | null>`](signal.md#types). It is `null` if `localStorage` has no value with this key.
 - A write of `null` removes the saved value.
 - The storage has the text itself, without quotes. A script without Swarupa can thus read it.
 - The object `text` connects the draft with the text of the server. [`bindInput()`](../page/bind-input.md) accepts each object with a `value`.
@@ -35,7 +35,7 @@ With `parse`, the storage has JSON. `parse` gets the data after [`JSON.parse()`]
 
 [Shown columns](../../../../examples/shown-columns/)
 
-The type of the data is `unknown`, because an old version of your page can have saved it. Check it before you use it. If `parse` throws an error, or if the text is not correct JSON, the value is `null`.
+The type of the data is `unknown`, because it can come from an old version of your page. Check it before you use it. If `parse` throws an error, or if the text is not correct JSON, the value is `null`.
 
 A library such as [Zod](https://zod.dev/), [Valibot](https://valibot.dev/) or [ArkType](https://arktype.io/) can do this check:
 
@@ -84,11 +84,11 @@ For a theme, this change is a flash. There are two solutions:
 - A change in another tab changes the signal too, in `localStorage`. This includes [`clear()`](https://developer.mozilla.org/docs/Web/API/Storage/clear).
 - A write goes to the storage immediately. The page changes in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), as with each signal.
 - If the browser blocks the storage, or if it is full, there is no error. The signal then works until the page closes.
-- If JSON cannot contain a value, such as an object that contains itself, the write throws an error and changes nothing.
+- If JSON cannot contain a value, such as an object that contains itself, the write throws an error and changes nothing. JSON leaves out other values without an error, such as `undefined` or a function. They are `null` after a reload.
 - At the top of a file, the signal follows the other tabs until the page closes. In a setup, it stops when the component leaves the page.
 
 ## Limits
 
 - Each call makes its own signal. Two signals with the same key on one page do not follow each other. Make one at the top of a file, and [import it](../../guide/signals.md#share-a-signal) in each component that needs it.
 - The signal does not see a change by other code on the same page, such as `localStorage.setItem()`.
-- After the Back button, Firefox can show the page as the reader left it. The signal then does not have a change from a later page of the same tab.
+- After the Back button, Firefox can show the page as the user left it. The signal then does not have a change from a later page of the same tab.

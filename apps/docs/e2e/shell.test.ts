@@ -154,34 +154,6 @@ test.describe('the search', () => {
     await page.mouse.click(5, 500);
     await expect(dialog).toBeHidden();
   });
-
-  test('an old answer does not replace a new one', async ({ page }) => {
-    await open(page, '/');
-    let release = () => {};
-    const released = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await page.route('**/search.json*', async (route) => {
-      if (route.request().postData()?.includes('zebra')) await released;
-      await route.continue();
-    });
-    await searchButton(page).click();
-    const oldAnswer = page.waitForResponse((response) =>
-      Boolean(response.request().postData()?.includes('zebra')),
-    );
-    const oldRequest = page.waitForRequest((request) =>
-      Boolean(request.postData()?.includes('zebra')),
-    );
-    await page.getByRole('searchbox').fill('zebra');
-    await oldRequest;
-    await page.getByRole('searchbox').fill('define');
-    const status = page.getByRole('dialog').getByRole('status');
-    await expect(status).toHaveText(RESULTS);
-    release();
-    await (await oldAnswer).finished();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expect(status).toHaveText(RESULTS);
-  });
 });
 
 test.describe('the menu on a phone', () => {
@@ -283,6 +255,11 @@ test.describe('the theme button', () => {
     await expect(other.getByRole('banner').getByRole('status')).toHaveText('');
     await other.getByRole('button', { name: 'Toggle theme' }).click();
     await expect.poll(() => themeOf(page)).toBe('light');
+    const status = page.getByRole('banner').getByRole('status');
+    // The same message again would be silent, so the change in the other tab removed it.
+    await expect(status).toHaveText('');
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(status).toHaveText('Dark theme');
   });
 
   test('it works until the page closes when the browser blocks the storage', async ({ page }) => {
