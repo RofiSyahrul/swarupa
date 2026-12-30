@@ -120,7 +120,7 @@ export declare function signal<T>(initial: T): Signal<T>;
 export declare function untracked<T>(fn: () => T): T;
 ```
 
-Types that the exports use. Other code cannot import them.
+Declarations without an export of their own, which the exports use.
 
 ```ts
 type Bare<Selector extends string> = Selector extends `${infer Start}[${string}]${infer End}`

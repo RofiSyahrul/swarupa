@@ -7,11 +7,10 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { build } from 'rolldown';
-import { dts } from 'rolldown-plugin-dts';
 import plugin from 'swarupa-lint';
+import { typesOnly } from '../build/types.ts';
 import { compareApi, makeApi, readTypes, type Section } from './rules.ts';
 
-const PACKAGE_NAME = /^[^./]/;
 const LINT = 'swarupa-lint';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -32,15 +31,8 @@ const format = (code: string, extension: string) =>
 
 /** The types of one source file, as the published package has them. */
 async function typesOf(name: string, input: string) {
-  const cwd = join(packages, name);
-  const { output } = await build({
-    cwd,
-    input,
-    external: PACKAGE_NAME,
-    logLevel: 'warn',
-    write: false,
-    plugins: [dts({ cwd, tsconfig: join(cwd, 'tsconfig.json'), dtsOnly: true })],
-  });
+  const options = typesOnly(join(packages, name));
+  const { output } = await build({ ...options, input, logLevel: 'warn', write: false });
   return readTypes(output[0].code);
 }
 
@@ -50,14 +42,18 @@ const typeBlock = (declarations: string[], text?: string) =>
     : [];
 
 function typedPackage(name: string): Promise<Section>[] {
-  const entries: Record<string, string> = readJson(name, 'package.json').exports;
-  return Object.entries(entries).map(async ([entry, source]) => {
+  const { exports, publishConfig } = readJson(name, 'package.json');
+  // The published entries, because a user gets these. `exports` has the source of each one.
+  return Object.keys(publishConfig.exports).map(async (entry) => {
+    const source = exports[entry];
+    if (!source)
+      throw new Error(`"exports" of ${name} has no "${entry}", but "publishConfig" does`);
     const { exported, used } = await typesOf(name, source);
     return {
       title: entryName(name, entry),
       blocks: [
         ...typeBlock(exported),
-        ...typeBlock(used, 'Types that the exports use. Other code cannot import them.'),
+        ...typeBlock(used, 'Declarations without an export of their own, which the exports use.'),
       ],
     };
   });
@@ -65,9 +61,12 @@ function typedPackage(name: string): Promise<Section>[] {
 
 /** `swarupa-lint` has no functions for users. Its API is the names that they write in their config. */
 async function lintPackage(): Promise<Section> {
-  const { bin, exports } = readJson(LINT, 'package.json');
-  const manifest = readJson(LINT, 'biome-manifest.json');
-  const biomeRules: Record<string, string>[] = manifest.plugins.rules;
+  const { bin, exports } = readJson(LINT, 'package.json').publishConfig;
+  // Biome finds its rules only through this condition.
+  const manifest = exports['.'].biome;
+  const biomeRules: Record<string, string>[] = manifest
+    ? readJson(LINT, manifest).plugins.rules
+    : [];
   const names = {
     commands: Object.keys(bin),
     entries: Object.keys(exports).map((entry) => entryName(LINT, entry)),
@@ -96,6 +95,7 @@ async function lintPackage(): Promise<Section> {
 const { update } = parseArgs({ options: { update: { type: 'boolean', default: false } } }).values;
 const sections = await Promise.all(
   readdirSync(packages)
+    .filter((name) => existsSync(join(packages, name, 'package.json')))
     .sort()
     .flatMap((name) => (name === LINT ? lintPackage() : typedPackage(name))),
 );

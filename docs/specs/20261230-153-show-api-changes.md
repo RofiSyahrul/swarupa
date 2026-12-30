@@ -22,7 +22,8 @@ The user approved all decisions.
 ## Design
 
 - `scripts/public-api/main.ts` reads the packages, and compares or writes the file. `rules.ts` has the logic without files: it sorts the declarations, removes the comments, makes the Markdown and compares two texts.
-- The entries come from `exports` in each `package.json`. A new entry is thus in the file without a change of the script. `swarupa-testing/node` has no exports, and the file says so.
+- The entries come from `publishConfig.exports` in each `package.json`, because a user gets these. A new entry is thus in the file without a change of the script.
+- `scripts/build/types.ts` has the settings of the types for the build and for the check, so both have the same types. `swarupa-testing/node` has no exports, and the file says so.
 - `AGENTS.md` gets the file and the command. `lefthook.yml` gets the job.
 
 ## Out of scope

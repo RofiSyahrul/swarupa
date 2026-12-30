@@ -8,12 +8,13 @@ type Statement = Parsed['program']['body'][number];
 const NEW_LINE = /\s*\n\s*/g;
 /** The tag starts a line. In a sentence, it is only a word. */
 const DEPRECATED = /^[\s*]*@deprecated\b([\s\S]*?)(?=^[\s*]*@|(?![\s\S]))/m;
+const DECLARATION = /^(?:export|type|interface|declare) /;
 const LINE_START = /\s*\n[\s*]*/g;
 
 /** The declarations of an entry, in the sequence of their names. */
 export interface Types {
   exported: string[];
-  /** Types that no code can import. A change of one can still break the code of a user. */
+  /** Declarations without an export. A change of one can still break the code of a user. */
   used: string[];
 }
 
@@ -24,11 +25,14 @@ interface Declaration {
   text: string;
 }
 
+/** An empty text for an import, `export * from` or a statement with more than one declaration. */
 function nameOf(node: Statement): string {
   const declaration = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
-  const named =
-    declaration?.type === 'VariableDeclaration' ? declaration.declarations[0] : declaration;
-  const id = named && 'id' in named ? named.id : null;
+  if (declaration?.type === 'VariableDeclaration') {
+    const [first, ...others] = declaration.declarations;
+    return others.length === 0 && first?.id.type === 'Identifier' ? first.id.name : '';
+  }
+  const id = declaration && 'id' in declaration ? declaration.id : null;
   return id?.type === 'Identifier' ? id.name : '';
 }
 
@@ -67,40 +71,42 @@ export function readTypes(code: string): Types {
   const { program, comments, errors } = parseSync('types.d.ts', code);
   if (errors[0]) throw new Error(`The types have an error: ${errors[0].message}`);
   const exported: Declaration[] = [];
-  const others: Declaration[] = [];
-  /** The names in `export { … }`, for declarations that have no `export` of their own. */
-  const names = new Set<string>();
+  const others = new Set<Declaration>();
+  /** The parts of `export { … }`, for declarations that have no `export` of their own. */
+  const specifiers: { local: string; name: string; text: string }[] = [];
+  const read = ({ start, end }: { start: number; end: number }) => code.slice(start, end);
   let end = 0;
   for (const node of program.body) {
     const text = textOf(code, comments, node.start, node.end);
     const tag = textOf(code, comments, end, node.start);
-    // An import or `export * from` has no name of its own.
     const declaration = { name: nameOf(node) || text, tag, text };
     end = node.end;
     if (node.type !== 'ExportNamedDeclaration') {
-      (node.type.startsWith('Export') ? exported : others).push(declaration);
+      if (node.type.startsWith('Export')) exported.push(declaration);
+      else others.add(declaration);
     } else if (node.declaration || node.source) {
       exported.push(declaration);
     } else {
       for (const specifier of node.specifiers) {
-        const local = code.slice(specifier.local.start, specifier.local.end);
-        const name = code.slice(specifier.exported.start, specifier.exported.end);
-        if (local === name) names.add(name);
-        else {
-          const text = `export { ${code.slice(specifier.start, specifier.end)} };`;
-          exported.push({ name, tag: '', text });
-        }
+        const { local, exported: name } = specifier;
+        specifiers.push({ local: read(local), name: read(name), text: read(specifier) });
       }
     }
   }
-  for (const declaration of others) {
-    if (!names.has(declaration.name)) continue;
-    exported.push({ ...declaration, text: `export ${declaration.text}` });
+  const declarations = [...others];
+  for (const { local, name, text } of specifiers) {
+    const found = declarations.filter((declaration) => declaration.name === local);
+    if (found.length > 0 && local === name) {
+      for (const declaration of found) {
+        others.delete(declaration);
+        exported.push({ ...declaration, text: `export ${declaration.text}` });
+      }
+    } else {
+      // A different name, an import, or a statement that also declares other values.
+      exported.push({ name, tag: found[0]?.tag ?? '', text: `export { ${text} };` });
+    }
   }
-  return {
-    exported: inSequence(exported),
-    used: inSequence(others.filter(({ name }) => !names.has(name))),
-  };
+  return { exported: inSequence(exported), used: inSequence([...others]) };
 }
 
 interface Block {
@@ -134,12 +140,22 @@ export function makeApi(sections: readonly Section[]): string {
 /** The error if the file is not equal to the API of the code, or null. */
 export function compareApi(file: string, current: string): string | null {
   if (file === current) return null;
-  const changes = diff(file.split('\n'), current.split('\n'))
-    .filter(([operation]) => operation !== 0)
-    .map(([operation, line]) => `${operation > 0 ? '-' : '+'} ${line}`);
+  const lines: string[] = [];
+  /** The equal lines that say where the next change is: the entry and the declaration. */
+  let place: string[] = [];
+  for (const [operation, line] of diff(file.split('\n'), current.split('\n'))) {
+    if (operation !== 0) {
+      lines.push(...place, `${operation > 0 ? '-' : '+'} ${line}`);
+      place = [];
+    } else if (line.startsWith('## ')) {
+      place = [`  ${line}`];
+    } else if (DECLARATION.test(line)) {
+      place = [...place.filter((item) => item.startsWith('  ## ')), `  ${line}`];
+    }
+  }
   return [
     'docs/public-api.md does not agree with the code:',
-    ...changes,
+    ...lines,
     'If you want this change of the public API, run `pnpm api:update` and commit the file.',
   ].join('\n');
 }
