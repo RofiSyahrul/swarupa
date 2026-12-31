@@ -562,6 +562,31 @@ test('a computed value that keeps its result costs the same with 10 and with 1,0
   assert.equal(countComparisons(1000), countComparisons(10));
 });
 
+test('an effect does not keep an old result when others change the source in the same batch', () => {
+  const count = signal(0);
+  const isStarted = signal(false);
+  const isLarge = computed(() => count.value > 1);
+  const seen: boolean[] = [];
+  // It gets the new result, then gives the source its old value again.
+  effect(() => {
+    seen[0] = isLarge.value;
+    if (untracked(() => count.value) === 2) count.value = 0;
+  });
+  // It is thus correct with the old result, and does not run.
+  effect(() => {
+    seen[1] = isLarge.value;
+  });
+  // It runs later in the same batch, and the result changes one more time.
+  effect(() => {
+    if (isStarted.value) count.value = 3;
+  });
+  count.value = 2;
+  isStarted.value = true;
+  runEffects();
+  runEffects();
+  assert.deepEqual(seen, [true, true]);
+});
+
 test('many effects that do not need a computed value anymore do not start its calculation', () => {
   const show = signal(true);
   const count = signal(1);
@@ -682,6 +707,76 @@ test('the other effects of a computed value run after an error that stops the ba
   assert.deepEqual(seen, []);
   runEffects();
   assert.deepEqual(seen, [4, 4]);
+});
+
+test('an effect gets the last value of a computed value that stops before the batch', () => {
+  const count = signal(1);
+  const scope = createScope();
+  const seen: number[] = [];
+  let follow = () => 0;
+  scope.run(() => {
+    const double = computed(() => count.value * 2);
+    follow = () => double.value;
+  });
+  for (let index = 0; index < 2; index += 1) {
+    effect(() => {
+      seen[index] = follow();
+    });
+  }
+  count.value = 2;
+  count.value = 1;
+  assert.equal(follow(), 2);
+  scope.dispose();
+  // No signal tells the stopped value about this change, but the effects wait for the batch already.
+  count.value = 2;
+  runEffects();
+  assert.deepEqual(seen, [4, 4]);
+});
+
+test('an error in an effect of a stopped computed value does not start the effect again', () => {
+  let reports = 0;
+  globalThis.reportError = (error) => {
+    reports += 1;
+    throw error;
+  };
+  const count = signal(1);
+  const scope = createScope();
+  let follow = () => ({ count: 0 });
+  scope.run(() => {
+    // A new object is a new result at each read after the stop.
+    const copy = computed(() => ({ count: count.value }));
+    follow = () => copy.value;
+  });
+  effect(() => {
+    if (follow().count === 2) throw new Error('broken effect');
+  });
+  let last = 0;
+  effect(() => {
+    last = follow().count;
+  });
+  count.value = 2;
+  scope.dispose();
+  assert.throws(runEffects, /broken effect/);
+  runEffects();
+  runEffects();
+  assert.equal(reports, 1);
+  assert.equal(last, 2);
+});
+
+test('an effect of many that changes the source, but not the result, does not run again', () => {
+  const count = signal(1);
+  const isPositive = computed(() => count.value > 0);
+  let runs = 0;
+  effect(() => {
+    isPositive.value;
+  });
+  effect(() => {
+    runs += 1;
+    if (isPositive.value) untracked(() => (count.value += 1));
+  });
+  runEffects();
+  assert.equal(runs, 1);
+  assert.equal(count.value, 2);
 });
 
 test('an outer effect stops its inner effect before that one reads a value that is gone', () => {

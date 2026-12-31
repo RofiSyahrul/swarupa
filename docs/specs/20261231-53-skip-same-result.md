@@ -22,10 +22,19 @@ The user approved decisions 1 to 5 on 2026-12-30, and decisions 6 to 9 on 2026-1
 ## Design
 
 1. A computed value knows its `tail`: the place in the circle after which all readers are effects.
-2. A change tells the readers before the tail, as before. For two or more effects in the tail, it adds one job to the batch. The value keeps the result that these effects know.
+2. A change tells the readers before the tail, as before. For two or more effects in the tail, it adds one job to the batch. The job knows the result that these effects have.
 3. The job checks the effects in their sequence, until one of them asks for the new result. An effect that does not need the value anymore thus starts no calculation.
 4. If the new result is the known one, the job ends. If not, it checks the other effects.
 5. The job checks only links that are older than itself. An effect that adds a link in each run thus cannot make the job endless. Its next run waits for the next batch, where the limits for endless loops count it.
+6. If an error stops the job, the effects after the current one go into the waiting list one by one, as before.
+
+**Three limits.** They cost time or change a case without a promise. No effect that follows a running value keeps an old result.
+
+- Code outside an effect can read a different result before the batch, and the result can then change back. The job then checks all effects one time.
+- The effects before the last computed value stay before the tail when that computed value stops.
+- No signal reports a change to a computed value that stopped. Before, the check for another source could find such a change by chance. Now this check does not always occur.
+
+**The fields of a computed value.** Each field makes "Create 10,000 computed values" slower. One field thus has the full state of a value, and an error is a kind of result. The known results are in one `Map`, and only while a job waits.
 
 ## Out of scope
 

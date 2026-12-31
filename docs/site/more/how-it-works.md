@@ -158,7 +158,7 @@ A link connects one source with one reader. It also keeps the value that the rea
 3. At each read, the run looks at the link after the cursor. If the link has the correct source, the run uses it again. Most runs read the same sources in the same sequence, so they make no new links.
 4. If there is no such link, the run adds a new one at the cursor. A repeated read usually adds none.
 5. After the run, the reader removes all links after the cursor. It thus follows only the sources that its last run read.
-6. `fn` can change a source that it read already. The effect then runs again, because a part of the run used the old value. If it read only a computed value of this source, it runs again only after a new result.
+6. `fn` can change a source that it read already. The effect then runs again, because a part of the run used the old value. If it read only a computed value of this source and the result stays the same, it does not always run again.
 
 The check before a run uses the same list. `hasChanged()` compares each source with the value in its link, in the sequence of the reads. It stops at the first difference. A later source can depend on an earlier one, for example in `if (user.value) show(user.value.name)`.
 
@@ -184,7 +184,7 @@ If two or more effects follow a computed value, a change does not put all of the
 2. If the result is the same, the job ends. The time thus does not grow with the number of effects.
 3. If the result is different, the job checks the other effects too.
 
-Only the effects after the last computed value in the list of readers wait in this way. The effects before it go into the waiting list. An outer effect thus runs before the effects in it.
+Only the effects after the last computed value in the list of readers wait in this way. The effects before it go into the waiting list, also after that computed value stops. An outer effect thus usually runs before the effects in it.
 
 ## Bindings and properties
 

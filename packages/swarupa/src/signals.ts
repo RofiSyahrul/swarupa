@@ -198,41 +198,40 @@ class Computed<T> extends Source implements Reader {
   /** One job waits for the batch, and not all the effects in the tail. */
   #wait() {
     notifyReaders(this, this.tail);
-    // An effect that reads this value again gets a new link, because the result can be different.
-    this.readBy = 0;
     if (!knownResults.has(this)) {
       knownResults.set(this, this.#result);
-      // Not a real effect: that one would report an error of reportError() a second time.
+      // Not a real effect: that one would report an error of reportError() a second time. With `true`,
+      // the check before the run ends at once and needs no other field.
       enqueueEffect({ nextCheck: true, start: () => this.#ask() } as unknown as Effect);
     } else if (!Object.is(knownResults.get(this), this.#result)) {
-      // The effects know different results, so the new one is different for some of them.
+      // Code read another result while the job waited. The effects can thus know different results.
       knownResults.set(this, {});
     }
+    // An effect that reads this value again gets a new link, because the result can be different.
+    this.readBy = 0;
   }
 
-  /** Run the effects that do not know the result. If it is the same, only the first one checks. */
+  /** Check the effects until one asks for the result. Check the others only if it is different. */
   #ask() {
     const known = knownResults.get(this);
     const lastRun = runs;
+    let link = this.nextReader;
     knownResults.delete(this);
     try {
-      // A removed link keeps its next one. An effect can change this value again: the others then
-      // check the newest result.
-      for (
-        let link = this.nextReader;
-        link !== this && (this.#state || !Object.is(known, this.#result));
-        link = link.nextReader
-      ) {
+      // An effect can change this value again: the others then check the newest result. No signal
+      // tells a stopped value about a change.
+      while (link !== this && (this.#state || this.stopped || !Object.is(known, this.#result))) {
         const { reader, run } = link as Link;
         // Not a new link, because an effect that adds one in each run would never end the loop.
         if (run <= lastRun && reader instanceof Effect && hasChanged(reader) && !reader.stopped) {
           reader.start();
         }
+        // A removed link keeps its next one.
+        link = link.nextReader;
       }
     } catch (error) {
-      // The effects that did not run wait for the next batch.
-      this.#wait();
-      knownResults.set(this, {});
+      // The effects after this one wait for the next batch.
+      notifyReaders(link, this);
       throw error;
     }
   }
@@ -284,9 +283,8 @@ function addLink(source: Source, seen: unknown) {
   if (!reader) return;
   const { cursor, run } = reader;
   const next = (cursor ?? reader).nextSource;
-  // First, because most reads end here. A stopped reader has no links, so `next` is empty. Two links
-  // in sequence never have the same source, so the cursor cannot have this one. V8 is slower with
-  // `next?.source` here.
+  // First, because most reads end here. A stopped reader has no links, so `next` is empty. V8 is
+  // slower with `next?.source` here.
   if (next !== undefined && next.source === source) {
     if (source.readBy === run) return;
     source.readBy = run;
@@ -296,7 +294,7 @@ function addLink(source: Source, seen: unknown) {
     return;
   }
   // This run read the source before. A run of another reader between two reads can hide that, and
-  // then the reader gets one more link.
+  // then the reader gets one more link. It also gets one if the result changed since the last read.
   if (
     reader.stopped ||
     source.readBy === run ||
@@ -334,9 +332,9 @@ function removeOldLinks(reader: Reader) {
   }
 }
 
-/** Tell the readers before `end`. */
-function notifyReaders(source: Source, end: Place = source) {
-  for (let link = source.nextReader; link !== end; link = link.nextReader) {
+/** Tell the readers between `start` and `end`. Without `end`, tell all readers of a source. */
+function notifyReaders(start: Place, end = start) {
+  for (let link = start.nextReader; link !== end; link = link.nextReader) {
     (link as Link).reader.notify(link as Link);
   }
 }
