@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "selectors": "swarupa-lint",
+    "lint": "swarupa-lint",
     "typecheck": "tsc --noEmit"
   },
   "swarupa-lint": {
@@ -20,7 +20,8 @@
         "scripts": "*/*.client.ts",
         "markup": "{dir}/{name}.astro"
       }
-    ]
+    ],
+    "needs-scope": "*/*.ts"
   },
   "dependencies": {
     "swarupa": "workspace:*"

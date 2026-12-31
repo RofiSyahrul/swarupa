@@ -16,7 +16,7 @@
     "build": "node scripts/build/main.ts",
     "build:docs": "pnpm --filter swarupa-docs build",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm api && pnpm size",
-    "lint": "biome check . && node scripts/docs-check/main.ts && node scripts/image-check/main.ts && pnpm --filter swarupa-docs --filter swarupa-examples selectors && knip",
+    "lint": "biome check . && node scripts/docs-check/main.ts && node scripts/image-check/main.ts && pnpm --filter swarupa-docs --filter swarupa-examples lint && knip",
     "lint:fix": "biome check --write .",
     "preview:docs": "pnpm build && pnpm build:docs && pnpm --filter swarupa-docs preview",
     "size": "node scripts/size-check/main.ts",
