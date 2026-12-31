@@ -190,6 +190,24 @@ define('my-list', async (follow) => {
       effect(run); // await: effect
     }
   }
+  async function read() {
+    try {
+      for await (const part of parts) show(part);
+    } catch {
+      effect(run); // await: effect
+    }
+  }
+  async function leave() {
+    while (true) {
+      try {
+        if (ready) break;
+        return;
+      } finally {
+        await close();
+      }
+    }
+    effect(run); // await: effect
+  }
   async function correct() {
     try {
       effect(run);
@@ -310,6 +328,56 @@ define('my-list', ({ host }) => {
   const setTimeout = (fn) => fn();
   setTimeout(() => effect(run));
 });`),
+  'reports a listener with once for a list of events': setup(`
+  on(host, 'pointerdown', () => {
+    on(document, ['pointerup', 'pointercancel'], run, { once: true }); // handler: on
+  });`),
+  'reports a call in an event handler when the code loses the returned function': setup(`
+  on(host, 'click', () => {
+    untracked(() => effect(run)); // handler: effect
+    (() => effect(run))(); // handler: effect
+    ready, effect(run); // handler: effect
+    items.forEach((item) => {
+      return on(item, 'click', run); // handler: on
+    });
+    return effect(run); // handler: effect
+  });
+  on(host, 'click', () => {
+    const start = () => effect(run);
+    const stops = items.map((item) => {
+      return on(item, 'click', run);
+    });
+  });`),
+  'reads a callback in a condition': setup(`
+  on(host, 'click', ready ? () => {
+    effect(run); // handler: effect
+  } : open);
+  setTimeout(ready && (() => effect(run))); // callback: effect
+  function open() {
+    onCleanup(run); // handler: onCleanup
+  }`),
+  'each block has its own names': setup(`
+  if (ready) {
+    const open = () => {
+      effect(run); // handler: effect
+    };
+    on(host, 'click', open);
+  } else {
+    const open = () => {
+      onCleanup(run); // handler: onCleanup
+    };
+    on(host, 'click', open);
+  }
+  async function load() {
+    for (const effect of effects) effect();
+    try {
+      await request();
+    } catch (onCleanup) {
+      onCleanup();
+    }
+    effect(run); // await: effect
+    onCleanup(run); // await: onCleanup
+  }`),
   'reads a function after a return': setup(`
   return;
   async function load() {

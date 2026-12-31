@@ -8,7 +8,7 @@ import {
 
 export type FunctionNode = NamedFunction | ArrowFunctionExpression;
 
-/** The names that one function makes, or the file. */
+/** The names that one block of code makes. */
 export interface Names {
   /** The function of each name. It is undefined for a name of a different value. */
   own: Map<string, LocalFunction | undefined>;
@@ -48,37 +48,49 @@ export function unwrap(node: Node): Node {
   return inner;
 }
 
+/** The statements with their own names. A function has its parameters here, and its body is a block. */
+const BLOCKS = new Set([
+  'BlockStatement',
+  'CatchClause',
+  'ForInStatement',
+  'ForOfStatement',
+  'ForStatement',
+  'StaticBlock',
+  'SwitchStatement',
+]);
+
+export const isBlock = (node: Node): boolean => BLOCKS.has(node.type);
+
 /** The names in a pattern, such as a parameter. */
 function namesIn(pattern: Node): string[] {
   if (pattern.type === 'Identifier') return [pattern.name];
+  if (pattern.type === 'TSTypeAnnotation') return [];
   // The key of a property and a default value make no name.
   if (pattern.type === 'Property') return namesIn(pattern.value);
   if (pattern.type === 'AssignmentPattern') return namesIn(pattern.left);
   return childrenOf(pattern).flatMap(namesIn);
 }
 
-/** The names that the code in `node` makes, but not those in its functions. */
+/** The names that `node` makes, but not those in its functions and blocks. */
 export function readNames(node: Node, outer?: Names): Names {
   const names: Names = { own: new Map(), outer };
   const add = (name: string, value?: Node | null) => {
-    const known = names.own.has(name);
     const fn = value && unwrap(value);
-    // Two blocks can use one name. The function is then not certain.
-    names.own.set(name, fn && isFunction(fn) && !known ? { node: fn, names } : undefined);
+    names.own.set(name, fn && isFunction(fn) ? { node: fn, names } : undefined);
   };
   const read = (child: Node) => {
     if (child.type === 'FunctionDeclaration' && child.id) add(child.id.name, child);
-    if (isFunction(child)) return;
+    if (isFunction(child) || isBlock(child)) return;
     if (child.type === 'VariableDeclarator') {
       for (const name of namesIn(child.id)) add(name, child.init);
-    }
-    if (child.type === 'CatchClause' && child.param) {
-      for (const name of namesIn(child.param)) add(name);
     }
     childrenOf(child).forEach(read);
   };
   if (isFunction(node)) {
     for (const name of (node.params as Node[]).flatMap(namesIn)) add(name);
+  }
+  if (node.type === 'CatchClause' && node.param) {
+    for (const name of namesIn(node.param)) add(name);
   }
   childrenOf(node).forEach(read);
   return names;

@@ -17,7 +17,7 @@ const SETTINGS_ERROR =
 const cwd = process.cwd();
 
 const isPatterns = (value: unknown): value is Pair['scripts'] =>
-  typeof value === 'string' ||
+  (typeof value === 'string' && value !== '') ||
   (Array.isArray(value) &&
     value.every((item) => typeof item === 'string') &&
     value.some((item) => !item.startsWith('!')));

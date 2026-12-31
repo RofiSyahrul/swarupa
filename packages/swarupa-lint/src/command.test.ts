@@ -89,6 +89,18 @@ test('the field "needs-scope" checks its scripts, also without "selectors"', () 
   assert.match(stderr, /^src\/card\.ts:4: Call effect\(\) before the first await\. .+\n$/);
 });
 
+test('a name in a type does not hide a function of swarupa', () => {
+  const script = `import { define, effect } from 'swarupa';
+define('my-card', () => {
+  const load = async ({ stop }: { stop: ReturnType<typeof effect>; effect: Item }) => {
+    await ready();
+    effect(run as () => void);
+  };
+});`;
+  const { stderr } = check({ 'src/card.ts': script }, { 'needs-scope': 'src/*.ts' });
+  assert.match(stderr, /^src\/card\.ts:5: Call effect\(\) .+\n$/);
+});
+
 test('the command checks only the rules that have a field', () => {
   const files = { 'src/card.client.ts': LATE, 'src/card.client.astro': '' };
   assert.deepEqual(check({ ...files, 'src/card.astro': '<p></p>' }, { selectors: [pair] }), {
@@ -134,6 +146,7 @@ test('incorrect settings are an error that shows the correct form', () => {
     'a',
     onlyNot,
     { 'needs-scope': [] },
+    { 'needs-scope': '' },
     { 'needs-scope': 'src/*.ts', selectors: [] },
     { 'needs-scope': [1], selectors: [pair] },
   ];

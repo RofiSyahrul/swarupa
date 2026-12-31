@@ -4,6 +4,7 @@ import {
   childrenOf,
   type FunctionNode,
   findName,
+  isBlock,
   isFunction,
   type LocalFunction,
   type Names,
@@ -100,8 +101,12 @@ interface Round {
 
 const isTrue = (node: Node) => node.type === 'Literal' && node.value === true;
 
-/** The call has `{ once: true }`, so the browser removes the listener after the first event. */
+/**
+ * The call has `{ once: true }`, so the browser removes the listener after the first event. For a list
+ * of events, it removes only the listener of that event.
+ */
 const isOnce = (call: CallExpression) =>
+  call.arguments[1]?.type !== 'ArrayExpression' &&
   call.arguments.some(
     (argument) =>
       argument.type === 'ObjectExpression' &&
@@ -130,12 +135,13 @@ class ScopeCheck {
   /** The starts of each function that the check knows already. */
   readonly #known = new Map<FunctionNode, Set<string>>();
   readonly #reported = new Set<Node>();
-  /** The calls whose result the code does not keep. */
+  /** The calls whose result the code does not keep, and the functions whose caller does not keep it. */
   readonly #unused = new Set<Node>();
 
   // These fields are for the function that the check reads now.
   #names: Names = { own: new Map(), outer: undefined };
   #isInSetup = false;
+  #isResultUnused = false;
   #targets: Target[] = [];
   #label: string | undefined = undefined;
   /** The states from which the code can throw an error, all together. */
@@ -156,23 +162,35 @@ class ScopeCheck {
   #checkFunction({ node, names, state, isInSetup }: LocalFunction & Start) {
     this.#names = readNames(node, names);
     this.#isInSetup = isInSetup;
+    this.#isResultUnused = this.#unused.has(node);
     this.#targets = [];
     this.#visitAll(childrenOf(node), state);
   }
 
-  /** Check the function later. An unknown value is not a function of this file. */
-  #start(value: Node, start: Start) {
+  /** The functions of this file that `value` can be. */
+  #functionsOf(value: Node): LocalFunction[] {
     const node = unwrap(value);
-    const fn = isFunction(node)
-      ? { node, names: this.#names }
-      : node.type === 'Identifier' && findName(this.#names, node.name).fn;
-    if (!fn) return;
-    const known = this.#known.get(fn.node) ?? new Set();
-    this.#known.set(fn.node, known);
-    const key = `${start.state} ${start.isInSetup}`;
-    if (known.has(key)) return;
-    known.add(key);
-    this.#waiting.push({ ...fn, ...start });
+    if (isFunction(node)) return [{ node, names: this.#names }];
+    if (node.type === 'LogicalExpression') {
+      return [node.left, node.right].flatMap((side) => this.#functionsOf(side));
+    }
+    if (node.type === 'ConditionalExpression') {
+      return [node.consequent, node.alternate].flatMap((side) => this.#functionsOf(side));
+    }
+    const fn = node.type === 'Identifier' && findName(this.#names, node.name).fn;
+    return fn ? [fn] : [];
+  }
+
+  /** Check the functions in `value` later. */
+  #start(value: Node, start: Start) {
+    for (const fn of this.#functionsOf(value)) {
+      const known = this.#known.get(fn.node) ?? new Set();
+      this.#known.set(fn.node, known);
+      const key = `${start.state} ${start.isInSetup}`;
+      if (known.has(key)) continue;
+      known.add(key);
+      this.#waiting.push({ ...fn, ...start });
+    }
   }
 
   /** Nothing keeps the value of `value`. */
@@ -180,6 +198,9 @@ class ScopeCheck {
     const node = unwrap(value);
     if (node.type === 'CallExpression') this.#unused.add(node);
     if (node.type === 'LogicalExpression') this.#noteUnused(node.right);
+    if (node.type === 'SequenceExpression') {
+      for (const item of node.expressions) this.#noteUnused(item);
+    }
     if (node.type === 'UnaryExpression') this.#noteUnused(node.argument);
     if (node.type === 'ConditionalExpression') {
       this.#noteUnused(node.consequent);
@@ -187,11 +208,13 @@ class ScopeCheck {
     }
   }
 
-  /** The result of an arrow function without braces goes to the caller, which does not keep it. */
+  /** The caller of the functions in `value` does not keep their result. */
   #noteUnusedResult(value: Node) {
-    const node = unwrap(value);
-    const fn = node.type === 'Identifier' ? findName(this.#names, node.name).fn?.node : node;
-    if (fn?.type === 'ArrowFunctionExpression' && fn.expression) this.#noteUnused(fn.body);
+    for (const { node } of this.#functionsOf(value)) {
+      this.#unused.add(node);
+      // An arrow function without braces has no return.
+      if (node.type === 'ArrowFunctionExpression' && node.expression) this.#noteUnused(node.body);
+    }
   }
 
   /** Go through `nodes` in their sequence. Returns the state after them. */
@@ -211,10 +234,14 @@ class ScopeCheck {
     }
     const label = this.#label;
     this.#label = undefined;
+    const outer = this.#names;
+    if (isBlock(node)) this.#names = readNames(node, outer);
     const visitNode = this.#visitors[node.type];
-    return visitNode
+    const after = visitNode
       ? visitNode(node as never, state, label)
       : this.#visitAll(childrenOf(node), state);
+    this.#names = outer;
+    return after;
   }
 
   readonly #visitors: {
@@ -242,6 +269,7 @@ class ScopeCheck {
     ConditionalExpression: (node, state) => this.#visitBranches(node, state),
     IfStatement: (node, state) => this.#visitBranches(node, state),
     ReturnStatement: (node, state) => {
+      if (node.argument && this.#isResultUnused) this.#noteUnused(node.argument);
       this.#visitAll([node.argument], state);
       return 'ended';
     },
@@ -289,6 +317,15 @@ class ScopeCheck {
     },
     TryStatement: ({ block, handler, finalizer }, state) => {
       const outer = this.#thrown;
+      const targets = this.#targets;
+      // A break in this statement runs finally before it leaves.
+      if (finalizer) {
+        this.#targets = targets.map((target) => ({
+          ...target,
+          breaks: 'ended',
+          continues: 'ended',
+        }));
+      }
       this.#thrown = state;
       const afterBlock = this.#visit(block, state);
       const afterHandler = handler ? this.#visit(handler, this.#thrown) : 'ended';
@@ -297,6 +334,13 @@ class ScopeCheck {
       this.#thrown = join(outer, all);
       const after = join(afterBlock, afterHandler);
       if (!finalizer) return after;
+      const jumps = this.#targets;
+      this.#targets = targets;
+      for (const [index, target] of targets.entries()) {
+        const { breaks = 'ended', continues = 'ended' } = jumps[index] ?? {};
+        target.breaks = join(target.breaks, this.#visit(finalizer, breaks));
+        target.continues = join(target.continues, this.#visit(finalizer, continues));
+      }
       this.#visit(finalizer, all);
       return this.#visit(finalizer, after);
     },
@@ -335,7 +379,9 @@ class ScopeCheck {
     let state = start;
     let after: State = 'ended';
     const visitTest = (current: State) => {
-      const tested = this.#visitAll([test], isAwait ? afterAwait(current) : current);
+      const next = isAwait ? afterAwait(current) : current;
+      this.#thrown = join(this.#thrown, next);
+      const tested = this.#visitAll([test], next);
       if (!isEndless) after = join(after, tested);
       return tested;
     };
@@ -369,7 +415,10 @@ class ScopeCheck {
       node.arguments,
       isInline ? state : this.#visit(node.callee, state),
     );
-    if (isInline) this.#startCallback(callee, after);
+    if (isInline) {
+      if (this.#unused.has(node)) this.#noteUnusedResult(callee);
+      this.#startCallback(callee, after);
+    }
 
     const { name = '', isMethod = false } = this.#nameOf(callee);
     const imported = isMethod ? undefined : this.#imports.get(name);
@@ -406,6 +455,7 @@ class ScopeCheck {
         this.#noteUnusedResult(argument);
         this.#start(argument, { state: 'handler', isInSetup });
       } else if (imported === 'untracked') {
+        if (this.#unused.has(node)) this.#noteUnusedResult(argument);
         this.#startCallback(argument, after);
       } else {
         this.#start(argument, { state: 'scope', isInSetup });
