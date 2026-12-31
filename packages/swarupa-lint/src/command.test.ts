@@ -77,6 +77,53 @@ test('the command does not check node_modules', () => {
   assert.match(stderr, /finds no script/);
 });
 
+const LATE =
+  "import { define, effect } from 'swarupa';\ndefine('my-card', async () => {\n  await ready();\n  effect(run);\n});";
+
+test('the field "needs-scope" checks its scripts, also without "selectors"', () => {
+  const files = { 'src/card.ts': LATE, 'src/list.ts': SCRIPT, 'src/card.test.ts': LATE };
+  const { status, stderr } = check(files, {
+    'needs-scope': ['src/**/*.ts', '!src/**/*.test.ts'],
+  });
+  assert.equal(status, 1);
+  assert.match(stderr, /^src\/card\.ts:4: Call effect\(\) before the first await\. .+\n$/);
+});
+
+test('the command checks only the rules that have a field', () => {
+  const files = { 'src/card.client.ts': LATE, 'src/card.client.astro': '' };
+  assert.deepEqual(check({ ...files, 'src/card.astro': '<p></p>' }, { selectors: [pair] }), {
+    status: 0,
+    stdout: '✓ The selectors of 1 scripts are in the markup\n',
+    stderr: '',
+  });
+});
+
+test('the command shows the result of each rule, and all errors together', () => {
+  const field = { selectors: [pair], 'needs-scope': 'src/**/*.ts' };
+  const correct = check({ 'src/card.ts': SCRIPT, 'src/card.astro': '<p></p>' }, field);
+  assert.deepEqual(correct, {
+    status: 0,
+    stdout:
+      '✓ The selectors of 1 scripts are in the markup\n✓ The calls of 1 scripts have the scope that they need\n',
+    stderr: '',
+  });
+  const files = { 'src/card.ts': LATE, 'src/list.ts': SCRIPT };
+  const markup = { 'src/card.astro': '<p></p>', 'src/list.astro': '<b></b>' };
+  const { status, stderr } = check({ ...files, ...markup }, field);
+  assert.equal(status, 1);
+  assert.match(stderr, /^src\/list\.ts:3: "p" .+\nsrc\/card\.ts:4: Call effect\(\) .+\n$/);
+});
+
+test('the errors of a script are in the sequence of its lines', () => {
+  const script = `import { define, effect, on } from 'swarupa';
+define('my-card', ({ host }) => {
+  on(host, 'click', () => { effect(run); });
+  const load = async () => { await ready(); effect(run); };
+});`;
+  const { stderr } = check({ 'src/card.ts': script }, { 'needs-scope': 'src/*.ts' });
+  assert.match(stderr, /^src\/card\.ts:3: .+\nsrc\/card\.ts:4: .+\n$/);
+});
+
 test('incorrect settings are an error that shows the correct form', () => {
   const onlyNot = { selectors: [{ ...pair, scripts: ['!src/a.ts'] }] };
   const fields = [
@@ -86,11 +133,17 @@ test('incorrect settings are an error that shows the correct form', () => {
     { selectors: [{ scripts: 'a' }] },
     'a',
     onlyNot,
+    { 'needs-scope': [] },
+    { 'needs-scope': 'src/*.ts', selectors: [] },
+    { 'needs-scope': [1], selectors: [pair] },
   ];
   for (const field of fields) {
     const { status, stderr } = check({}, field);
     assert.equal(status, 1);
-    assert.match(stderr, /^package\.json needs "swarupa-lint": \{ "selectors": \[\{ "scripts": /);
+    assert.match(
+      stderr,
+      /^package\.json needs "swarupa-lint": \{ "selectors": \[\{ "scripts": .+"needs-scope": /,
+    );
   }
 });
 
@@ -113,7 +166,7 @@ test('a script or markup with a syntax error is an error', () => {
     'src/list.ts': SCRIPT,
     'src/list.astro': '<p><b></p>',
   };
-  const { status, stderr } = check(files, { selectors: [pair] });
+  const { status, stderr } = check(files, { selectors: [pair], 'needs-scope': 'src/*.ts' });
   assert.equal(status, 1);
   assert.match(
     stderr,

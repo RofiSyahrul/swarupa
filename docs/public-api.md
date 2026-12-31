@@ -212,6 +212,7 @@ The names that a user writes, and the JSON schemas for the options of each rule.
   "entries": ["swarupa-lint"],
   "biomePlugins": ["swarupa-lint/useDefine"],
   "rules": {
+    "swarupa/needs-scope": [],
     "swarupa/selectors": [
       {
         "type": "object",
@@ -229,7 +230,7 @@ The field in `package.json` that the command reads.
 
 ```ts
 export interface PackageSettings {
-  'swarupa-lint': { selectors: Pair[] };
+  'swarupa-lint': { selectors?: Pair[]; 'needs-scope'?: string | string[] };
 }
 
 export interface Pair {

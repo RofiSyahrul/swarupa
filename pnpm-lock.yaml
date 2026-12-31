@@ -217,6 +217,9 @@ importers:
       oxlint:
         specifier: ^1.99.0
         version: 1.99.0
+      swarupa:
+        specifier: workspace:*
+        version: link:../swarupa
 
   packages/swarupa-testing:
     devDependencies:

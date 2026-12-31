@@ -8,7 +8,7 @@ After an `await`, there is no current scope. A listener, an effect or a cleanup 
 ## Decisions
 
 1. **The name is `needs-scope`, and it has no options.** The name says what is wrong, so the rule can also find other places without a scope later.
-2. **It reports the 19 functions of `swarupa` that add a cleanup.** They are `on`, `delegate`, `onCleanup`, `getAbortSignal`, `effect`, `computed`, `each`, the six `bind…`, the four `read…`, `onVisible`, `shareWithChildren` and `savedSignal`. A test compares this list with the exports, so that a new export is not forgotten.
+2. **It reports the 20 functions of `swarupa` that add a cleanup.** They are `on`, `delegate`, `onCleanup`, `getAbortSignal`, `effect`, `computed`, `each`, the six `bind…`, the four `read…`, `onVisible`, `shareWithChildren` and `savedSignal`. A test compares this list with the exports, so that a new export is not forgotten.
 3. **It checks the functions inside a setup of `define()` or `each()`, at any depth.** The setup can be inline, or a function of the same file. It does not check other helpers of the file, because it would then also report correct tests.
 4. **It follows the paths of the code, and not the position.** It reports a call if an `await` can run before it. A rule that reports correct code gets disabled.
 5. **An unknown callback has the state of the code around it.** `items.forEach((item) => on(item, …))` is thus correct before an `await`, and an error after it. A callback of a Swarupa function has a scope, except an event handler.
@@ -42,7 +42,7 @@ The user approved all decisions. Decisions 6 to 8 are more than the first text o
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The rule reports each function of `swarupa` that adds a cleanup. | `needs-scope.test.ts`: one error for each of the 19 functions. A second test compares the list with the exports of `swarupa`. | |
+| The rule reports each function of `swarupa` that adds a cleanup. | `needs-scope.test.ts`: one error for each of the 20 functions. A second test compares the list with the exports of `swarupa`. | |
 | It reports them after an `await` in an `async` function that belongs to a setup. | `needs-scope.test.ts`: cases for the setup itself, a nested function, a handler, a loop, `try`, and an unknown callback. | |
 | It reports them in an event handler, in a timer and in a callback of `.then()`. In an event handler, it accepts a call if the code keeps the function that stops the work. | `needs-scope.test.ts`: cases for decisions 6 to 8, inline and by name. | |
 | It does not report a call before the first `await`, or a call at the top of a file. | `needs-scope.test.ts`: correct cases, also for a branch that returns after its `await`. `pnpm lint` finds no error in the site and the examples. | |

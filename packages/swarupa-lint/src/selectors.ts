@@ -5,8 +5,8 @@ import type {
   CallExpression,
   Function as NamedFunction,
   ParamPattern,
-  Program,
 } from 'oxc-parser';
+import { importsOf, SETUPS } from './imports.ts';
 import { type Markup, readMarkup } from './markup.ts';
 import { DYNAMIC, namesInSelector } from './selector-names.ts';
 import type { Rule } from './types.ts';
@@ -15,8 +15,6 @@ import type { Rule } from './types.ts';
 const LOOKUPS = new Set(['get', 'query', 'queryAll']);
 /** The position of the selector in the arguments of `delegate()`. */
 const DELEGATE_SELECTOR = 2;
-/** The position of the setup in the arguments. The first parameter of a setup is its context. */
-const SETUPS: Record<string, number> = { define: 1, each: 3 };
 
 const SCRIPT_EXTENSION = /(?:\.client)?\.[cm]?[jt]s$/;
 
@@ -39,20 +37,6 @@ function selectorOf(node: Argument | undefined): string | undefined {
   if (node?.type !== 'TemplateLiteral') return undefined;
   const text = node.quasis.map(({ value }) => value.cooked ?? '').join(DYNAMIC);
   return text === DYNAMIC ? undefined : text;
-}
-
-/** The names that `import { … } from 'swarupa'` makes, with the name of the export. */
-function importsOf({ body }: Program): Map<string, string> {
-  const imports = new Map<string, string>();
-  for (const node of body) {
-    if (node.type !== 'ImportDeclaration' || node.source.value !== 'swarupa') continue;
-    for (const specifier of node.specifiers) {
-      if (specifier.type !== 'ImportSpecifier' || specifier.imported.type !== 'Identifier')
-        continue;
-      imports.set(specifier.local.name, specifier.imported.name);
-    }
-  }
-  return imports;
 }
 
 type FunctionNode = NamedFunction | ArrowFunctionExpression;

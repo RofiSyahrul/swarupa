@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * Check the selectors of the scripts that `swarupa-lint` in `package.json` names.
+ * Check the scripts that `swarupa-lint` in `package.json` names, with each rule that has a field.
  * Usage: swarupa-lint
  */
 import { globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseSync, Visitor } from 'oxc-parser';
+import { needsScope } from './needs-scope.ts';
 import { selectors } from './selectors.ts';
 import type { PackageSettings, Pair } from './settings.ts';
+import type { Rule } from './types.ts';
 
 const SETTINGS_ERROR =
-  'package.json needs "swarupa-lint": { "selectors": [{ "scripts": "src/**/*.client.ts", "markup": "{dir}/{name}.astro" }] }';
+  'package.json needs "swarupa-lint": { "selectors": [{ "scripts": "src/**/*.client.ts", "markup": "{dir}/{name}.astro" }], "needs-scope": "src/**/*.client.ts" }, or one of the two fields';
 
 const cwd = process.cwd();
 
@@ -23,17 +25,23 @@ const isPatterns = (value: unknown): value is Pair['scripts'] =>
 const isPair = (value: Partial<Pair> | null): value is Pair =>
   isPatterns(value?.scripts) && typeof value?.markup === 'string';
 
-function readPairs(): Pair[] {
-  const settings: Partial<PackageSettings> = JSON.parse(
+type Settings = Partial<PackageSettings['swarupa-lint']>;
+
+function readSettings(): Settings {
+  const { 'swarupa-lint': settings }: Partial<PackageSettings> = JSON.parse(
     readFileSync(join(cwd, 'package.json'), 'utf8'),
   );
-  const pairs = settings['swarupa-lint']?.selectors;
-  if (Array.isArray(pairs) && pairs.length > 0 && pairs.every(isPair)) return pairs;
-  throw new Error(SETTINGS_ERROR);
+  const { selectors: pairs, 'needs-scope': patterns } = settings ?? {};
+  const isCorrect =
+    (pairs !== undefined || patterns !== undefined) &&
+    (pairs === undefined || (Array.isArray(pairs) && pairs.length > 0 && pairs.every(isPair))) &&
+    (patterns === undefined || isPatterns(patterns));
+  if (!isCorrect) throw new Error(SETTINGS_ERROR);
+  return { selectors: pairs, 'needs-scope': patterns };
 }
 
-/** The scripts of a pair. Each pattern must find one, because a typing error would hide a problem. */
-function findScripts({ scripts }: Pair): string[] {
+/** Each pattern must find a script, because a typing error would hide a problem. */
+function findScripts(scripts: Pair['scripts']): string[] {
   const patterns = [scripts].flat();
   const exclude = patterns.filter((item) => item.startsWith('!')).map((item) => item.slice(1));
   const files = patterns
@@ -47,35 +55,48 @@ function findScripts({ scripts }: Pair): string[] {
 }
 
 /** The errors in one script, as `path:line: message`. */
-function checkScript(file: string, markup: string): string[] {
+function checkScript(file: string, rule: Rule, options: unknown[]): string[] {
   const filename = resolve(cwd, file);
   const code = readFileSync(filename, 'utf8');
-  const problems: string[] = [];
+  const problems: { start: number; message: string }[] = [];
   const add = (start: number, message: string) => {
-    problems.push(`${file}:${code.slice(0, start).split('\n').length}: ${message}`);
+    problems.push({ start, message });
   };
+  const inOrder = () =>
+    problems
+      .sort((a, b) => a.start - b.start)
+      .map(
+        ({ start, message }) => `${file}:${code.slice(0, start).split('\n').length}: ${message}`,
+      );
   const { program, errors } = parseSync(filename, code);
   for (const { message, labels } of errors) add(labels[0]?.start ?? 0, message);
-  if (errors.length > 0) return problems;
+  if (errors.length > 0) return inOrder();
 
   const context = {
     filename,
     cwd,
-    options: [{ markup }],
+    options,
     report: ({ node, message }: { node: { start: number }; message: string }) =>
       add(node.start, message),
   };
-  new Visitor(selectors.create(context)).visit(program);
-  return problems;
+  new Visitor(rule.create(context)).visit(program);
+  return inOrder();
 }
 
 try {
-  const checks = readPairs().flatMap((pair) =>
-    findScripts(pair).map((file) => checkScript(file, pair.markup)),
+  const { selectors: pairs, 'needs-scope': patterns } = readSettings();
+  const ofSelectors = pairs?.flatMap(({ scripts, markup }) =>
+    findScripts(scripts).map((file) => checkScript(file, selectors, [{ markup }])),
   );
-  const problems = checks.flat();
+  const ofScopes =
+    patterns && findScripts(patterns).map((file) => checkScript(file, needsScope, []));
+  // Both rules report a syntax error.
+  const problems = [...new Set([ofSelectors ?? [], ofScopes ?? []].flat(2))];
   if (problems.length > 0) throw new Error(problems.join('\n'));
-  console.log(`✓ The selectors of ${checks.length} scripts are in the markup`);
+  if (ofSelectors)
+    console.log(`✓ The selectors of ${ofSelectors.length} scripts are in the markup`);
+  if (ofScopes)
+    console.log(`✓ The calls of ${ofScopes.length} scripts have the scope that they need`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

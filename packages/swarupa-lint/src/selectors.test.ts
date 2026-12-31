@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
-import {
-  createProject,
-  type Found,
-  removeProject,
-  runCommand,
-  runEslint,
-  runOxlint,
-} from './testing/project.ts';
+import { after, test } from 'node:test';
+import { testInLinters } from './testing/cases.ts';
+import { createProject, removeProject, runEslint, runOxlint } from './testing/project.ts';
 
 interface Case {
   /** The code in the setup. Its first line is line 3 of the script. */
@@ -239,9 +233,6 @@ const htmlCases: Record<string, Case> = {
   },
 };
 
-const COMMAND_LINE = /^(.+?):(\d+): (.+)$/;
-
-/** Each case has its own folder in one project, because a linter needs some time to start. */
 function testCases(extension: string, all: Record<string, Case>) {
   const folders = Object.keys(all).map((name, index) => [`case-${index}`, name] as const);
   const project = Object.fromEntries(
@@ -271,33 +262,12 @@ ${setup}
   after(() => removeProject(root));
 
   const rules = { 'swarupa/selectors': ['error', { markup }] };
-  const linters: Record<string, () => Found[] | Promise<Found[]>> = {
-    ESLint: () => runEslint(root, rules),
-    Oxlint: () => runOxlint(root, rules),
-    'the command': () =>
-      runCommand(root)
-        .stderr.split('\n')
-        .flatMap((text) => {
-          const [, file = '', line, message = ''] = COMMAND_LINE.exec(text) ?? [];
-          return file ? [{ file, line: Number(line), message }] : [];
-        }),
-  };
-
-  for (const [linter, lint] of Object.entries(linters)) {
-    let found: Found[] = [];
-    before(async () => {
-      found = await lint();
-    });
-    for (const [folder, name] of folders) {
-      test(`selectors with ${extension} in ${linter}: ${name}`, () => {
-        const errors = found
-          .filter(({ file }) => file.startsWith(`${folder}/`))
-          .sort((a, b) => a.line - b.line)
-          .map(({ line, message }) => `${line}: ${message}`);
-        assert.deepEqual(errors, all[name]?.errors);
-      });
-    }
-  }
+  testInLinters(
+    `selectors with ${extension}`,
+    root,
+    rules,
+    folders.map(([folder, name]) => ({ folder, name, errors: all[name]?.errors ?? [] })),
+  );
 }
 
 testCases('.astro', cases);
