@@ -15,6 +15,8 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - scripts/build/**
+      - scripts/compare-versions.ts
+      - scripts/latest-release/**
       - scripts/thank-authors/**
       - tests/package/**
 
@@ -172,6 +174,10 @@ jobs:
           for file in "$RUNNER_TEMP"/packed/packages/*.tgz; do
             pnpm stage publish "$file" --json --access public --tag latest --no-git-checks --dry-run
           done
+      - name: Find the release for the label "Latest"
+        run: node scripts/latest-release/main.ts --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   stage:
     needs: [pack, test]
@@ -190,12 +196,39 @@ jobs:
       contents: write
       # For the identity on npm. No other job has it.
       id-token: write
+    outputs:
+      # `true` if the action made Git tags and GitHub releases.
+      published: ${{ steps.publish.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
       # `stagedPublishing` in the configuration of Changesets makes this a staging.
-      - uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      - id: publish
+        uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.artifact-id }}
+
+  # GitHub gives the label "Latest" to any of the new releases.
+  mark-latest:
+    needs: stage
+    # `stage` can fail after it made releases.
+    if: ${{ !cancelled() && needs.stage.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A slow older run could replace the label of a newer one.
+    concurrency:
+      group: mark-latest
+      cancel-in-progress: false
+    permissions:
+      # For the label of the GitHub release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: node scripts/latest-release/main.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
