@@ -222,5 +222,6 @@ After an `await` and in a function that runs later, the rule reports these forms
 - The rule checks the setup of `define()` and `each()`, and the functions in it. If a setup or an event handler is a different function of the same file, the rule checks it too.
 - It does not check a function that such code calls, for example `open()` in `on(button, 'click', () => open())`.
 - It does not know when another library calls a function, or an observer of the browser. It handles this function as the code around it.
+- It does not report a call in the function of [`readOnEvent()`](../api/setup/read-on-event.md), or in the function of [`onVisible()`](../api/setup/on-visible.md) in an event handler.
 - It does not check a function in an object, for example `{ onOpen: () => effect(update) }`.
 - It reads only `import { effect } from 'swarupa'`, and not `import * as swarupa from 'swarupa'`.
