@@ -25,6 +25,6 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/alpinejs": "^3.17.0",
-    "rolldown": "^1.5.1"
+    "rolldown": "^1.6.0"
   }
 }
