@@ -29,7 +29,7 @@ Each line has a link to the page with the details.
 ### Signals
 
 - An effect does not follow signals that it reads [after `await` or in a timer](../api/signals/effect.md#limits).
-- A cleanup must be ready [before the first `await`](../api/setup/on-cleanup.md#limits), and so must the signal of [`getAbortSignal()`](../api/setup/get-abort-signal.md#limits).
+- A cleanup must be ready [before the first `await`](../api/setup/on-cleanup.md#limits), and so must the signal of [`getAbortSignal()`](../api/setup/get-abort-signal.md#limits). The lint rule [`needs-scope`](../guide/lint-rules.md#what-needs-scope-reads) finds the calls after it.
 - Two saved signals with the same key on one page [do not follow each other](../api/signals/saved-signal.md#limits).
 - A long chain of computed values [has a limit](../api/signals/computed.md#limits).
 - Swarupa stops an [endless loop](how-it-works.md#endless-loops) with an error, but it cannot find each one.

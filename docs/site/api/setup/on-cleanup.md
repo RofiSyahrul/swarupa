@@ -40,4 +40,4 @@ The effect starts a timer, and the cleanup stops it. Click "Pause" to see it.
 
 ## Limits
 
-- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them.
+- Outside this work, it does nothing. An event handler and the code after `await` are outside. Call `onCleanup()` before them. The lint rule [`needs-scope`](../../guide/lint-rules.md#what-needs-scope-reads) finds a call that is too late.
