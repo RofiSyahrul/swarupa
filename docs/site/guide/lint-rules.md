@@ -188,7 +188,7 @@ on(host, 'click', () => {
 });
 ```
 
-To correct it, start the work in the setup, and put the answer in a [signal](../api/signals/signal.md). The work then follows the signal:
+To correct it, start the work in the setup. Put the answer in a [signal](../api/signals/signal.md), which the work follows:
 
 ```ts
 const order = signal<Order | null>(null);
@@ -198,11 +198,17 @@ async function load() {
 }
 ```
 
-The rule checks each function of Swarupa that cleans up: `on()`, `delegate()`, `onCleanup()`, `getAbortSignal()`, `effect()`, `computed()`, `each()`, `onVisible()`, `shareWithChildren()`, `savedSignal()`, and all functions that start with `bind` or `read`. It reports them in these places of a setup:
+The rule checks each function of Swarupa that adds a cleanup:
+
+- `on()`, `delegate()`, `onCleanup()`, `getAbortSignal()` and `onVisible()`
+- `effect()`, `computed()` and `savedSignal()`
+- `each()`, `shareWithChildren()`, and all functions that start with `bind` or `read`
+
+It reports them in these places of a setup:
 
 - **After an `await`.** The rule follows `if`, `return`, `try` and loops. It reports a call only if an `await` can run before it.
 - **In an event handler** of `on()`, `delegate()` or [`addEventListener()`](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener).
-- **In a function that runs later:** in [`setTimeout()`](https://developer.mozilla.org/docs/Web/API/Window/setTimeout), `setInterval()`, `requestAnimationFrame()`, `requestIdleCallback()`, `queueMicrotask()`, and in the `then()`, `catch()` or `finally()` of a [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise).
+- **In a function that runs later:** in [`setTimeout()`](https://developer.mozilla.org/docs/Web/API/Window/setTimeout), `setInterval()`, [`requestAnimationFrame()`](https://developer.mozilla.org/docs/Web/API/Window/requestAnimationFrame), [`requestIdleCallback()`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback), [`queueMicrotask()`](https://developer.mozilla.org/docs/Web/API/Window/queueMicrotask), and in the `then()`, `catch()` or `finally()` of a [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 
 In an event handler, two forms are correct, because the component is still on the page:
 
@@ -215,13 +221,15 @@ on(handle, 'pointerdown', () => {
 });
 ```
 
+A function that returns no such function, for example `each()` or `computed()`, is always an error there. So is `once` with a list of events, because the browser removes only the listener of the first event.
+
 After an `await` and in a function that runs later, the rule reports these forms too. The component can leave the page before this code runs. If your code checks this, disable the rule for that line. The command cannot disable one line.
 
 ### Limits of `needs-scope`
 
-- The rule checks the setup of `define()` and `each()`, and the functions in it. If a setup or an event handler is a different function of the same file, the rule checks it too.
-- It does not check a function that such code calls, for example `open()` in `on(button, 'click', () => open())`.
+- The rule checks the setup of `define()` and `each()`, and the functions in it. If the code gives a function of the same file by its name, such as `on(button, 'click', open)`, the rule checks it too.
+- It does not know that an event handler calls another function, for example `open()` in `on(button, 'click', () => open())`.
 - It does not know when another library calls a function, or an observer of the browser. It handles this function as the code around it.
 - It does not report a call in the function of [`readOnEvent()`](../api/setup/read-on-event.md), or in the function of [`onVisible()`](../api/setup/on-visible.md) in an event handler.
-- It does not check a function in an object, for example `{ onOpen: () => effect(update) }`.
+- It does not know when other code calls a function in an object, for example `{ onOpen: () => effect(update) }`. It then reports only the calls after an `await` in this function.
 - It reads only `import { effect } from 'swarupa'`, and not `import * as swarupa from 'swarupa'`.

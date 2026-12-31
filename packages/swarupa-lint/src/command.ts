@@ -16,11 +16,13 @@ const SETTINGS_ERROR =
 
 const cwd = process.cwd();
 
-const isPatterns = (value: unknown): value is Pair['scripts'] =>
-  (typeof value === 'string' && value !== '') ||
-  (Array.isArray(value) &&
-    value.every((item) => typeof item === 'string') &&
-    value.some((item) => !item.startsWith('!')));
+const isPatterns = (value: unknown): value is Pair['scripts'] => {
+  const patterns: unknown[] = [value].flat();
+  return (
+    patterns.every((item) => typeof item === 'string' && item !== '') &&
+    patterns.some((item) => !`${item}`.startsWith('!'))
+  );
+};
 
 const isPair = (value: Partial<Pair> | null): value is Pair =>
   isPatterns(value?.scripts) && typeof value?.markup === 'string';

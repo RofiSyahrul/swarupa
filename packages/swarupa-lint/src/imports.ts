@@ -2,7 +2,10 @@
 import type { Program } from 'oxc-parser';
 
 /** The position of the setup in the arguments. */
-export const SETUPS: Record<string, number> = { define: 1, each: 3 };
+export const SETUPS = new Map([
+  ['define', 1],
+  ['each', 3],
+]);
 
 /** The names that `import { … } from 'swarupa'` makes, with the name of the export. */
 export function importsOf({ body }: Program): Map<string, string> {

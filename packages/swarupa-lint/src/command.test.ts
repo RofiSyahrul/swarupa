@@ -147,6 +147,7 @@ test('incorrect settings are an error that shows the correct form', () => {
     onlyNot,
     { 'needs-scope': [] },
     { 'needs-scope': '' },
+    { 'needs-scope': '!src/a.ts' },
     { 'needs-scope': 'src/*.ts', selectors: [] },
     { 'needs-scope': [1], selectors: [pair] },
   ];

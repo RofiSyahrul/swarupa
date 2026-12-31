@@ -450,7 +450,7 @@ class ScopeCheck {
   /** Start the functions that a function of `swarupa` gets. */
   #startOfSwarupa(node: CallExpression, imported: string, after: State) {
     for (const [index, argument] of node.arguments.entries()) {
-      const isInSetup = this.#isInSetup || SETUPS[imported] === index;
+      const isInSetup = this.#isInSetup || SETUPS.get(imported) === index;
       if (LISTENERS.has(imported)) {
         this.#noteUnusedResult(argument);
         this.#start(argument, { state: 'handler', isInSetup });

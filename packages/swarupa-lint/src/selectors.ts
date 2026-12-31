@@ -151,7 +151,7 @@ export const selectors: Rule = {
         const { callee } = node;
         if (callee.type === 'Identifier') {
           const imported = imports.get(callee.name) ?? '';
-          const setup = node.arguments[SETUPS[imported] ?? -1];
+          const setup = node.arguments[SETUPS.get(imported) ?? -1];
           if (setup) setups.add(setup.type === 'Identifier' ? setup.name : setup);
           if (imported === 'delegate') check('delegate', node, DELEGATE_SELECTOR);
           const { owner, lookup } = meaningOf(callee.name) ?? {};

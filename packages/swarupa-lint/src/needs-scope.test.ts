@@ -40,7 +40,7 @@ const messages: Record<string, (name: string) => string> = {
     `This callback has no scope, so nothing cleans up ${name}() when the component goes away. Call it in the setup.`,
 };
 
-const IMPORTS = `import { define, each, effect, on, onCleanup, signal, untracked } from 'swarupa';`;
+const IMPORTS = `import { define, delegate, each, effect, on, onCleanup, signal, untracked } from 'swarupa';`;
 /** Put the code in a setup. */
 const setup = (code: string) => `${IMPORTS}
 define('my-card', ({ host, get }) => {
@@ -272,6 +272,7 @@ define('my-list', async (follow) => {
     onCleanup(run); // handler: onCleanup
   });
   on(host, 'click', () => effect(run)); // handler: effect
+  delegate(host, 'click', 'a', () => effect(run)); // handler: effect
   host.addEventListener('click', function () {
     ready && effect(run); // handler: effect
   });
@@ -306,6 +307,10 @@ function openAll() {
   };`),
   'reports a later callback, also with a kept result': setup(`
   setTimeout(() => effect(run)); // callback: effect
+  setInterval(() => effect(run), 9); // callback: effect
+  requestIdleCallback(() => effect(run)); // callback: effect
+  queueMicrotask(() => effect(run)); // callback: effect
+  request().finally(() => effect(run)); // callback: effect
   window.requestAnimationFrame(() => {
     const stop = effect(run); // callback: effect
   });

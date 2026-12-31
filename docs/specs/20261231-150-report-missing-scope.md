@@ -11,14 +11,14 @@ After an `await`, there is no current scope. A listener, an effect or a cleanup 
 2. **It reports the 20 functions of `swarupa` that add a cleanup.** They are `on`, `delegate`, `onCleanup`, `getAbortSignal`, `effect`, `computed`, `each`, the six `bind…`, the four `read…`, `onVisible`, `shareWithChildren` and `savedSignal`. A test compares this list with the exports, so that a new export is not forgotten.
 3. **It checks the functions inside a setup of `define()` or `each()`, at any depth.** The setup can be inline, or a function of the same file. It does not check other helpers of the file, because it would then also report correct tests.
 4. **It follows the paths of the code, and not the position.** It reports a call if an `await` can run before it. A rule that reports correct code gets disabled.
-5. **An unknown callback has the state of the code around it.** `items.forEach((item) => on(item, …))` is thus correct before an `await`, and an error after it. A callback of a Swarupa function has a scope, except an event handler.
+5. **An unknown callback has the state of the code around it.** `items.forEach((item) => on(item, …))` is thus correct before an `await`, and an error after it. A callback of a Swarupa function has a scope, except an event handler. The callback of `untracked()` runs at once, so it is as an unknown one.
 6. **An event handler and a later callback have no scope.** A handler is a function that `on()`, `delegate()` or `addEventListener()` gets. A later callback is one that `setTimeout`, `setInterval`, `requestAnimationFrame`, `requestIdleCallback`, `queueMicrotask`, `.then()`, `.catch()` or `.finally()` gets. It can be inline, or a function of the same file.
-7. **In an event handler, a call is correct if the code keeps the function that it returns, or if it has `{ once: true }`.** The component is still on the page, so the code can stop the work. A drag needs this.
+7. **In an event handler, a call is correct if the code keeps the function that it returns, or if it has `{ once: true }`.** The component is still on the page, so the code can stop the work. A drag needs this. `once` with a list of events is an error, because the browser removes only the listener of the first event.
 8. **After an `await` and in a later callback, the rule also reports a call with a kept result.** The component can leave before this code runs. Its cleanups have then run already.
 9. **The command has the rule, with the optional field `needs-scope`.** Its value is a pattern or a list of patterns, as `scripts` in `selectors`. `selectors` becomes optional too, but one of the two must be there. Biome gets no plugin rule, as ADR 0018 says.
 10. **The site and the examples of this repo use the rule through the command.**
 
-The user approved all decisions. Decisions 6 to 8 are more than the first text of the issue, so the issue got a new title and a new criterion.
+The user approved all decisions. Decisions 6 to 8 are more than the first text of the issue, so the issue got a new title and a new criterion. After the review, decisions 5 and 7 became more exact about `untracked()` and a list of events.
 
 ## Design
 
@@ -35,7 +35,7 @@ The user approved all decisions. Decisions 6 to 8 are more than the first text o
 
 ## Out of scope
 
-- The callbacks of observers and other libraries, and a function that a handler calls. The guide names them as limits → not planned
+- The callbacks of observers and other libraries, a function that a handler calls, and the functions of `readOnEvent()` and `onVisible()` in an event handler. The guide names them as limits → not planned
 - `import * as swarupa`, as in `selectors` → not planned
 
 ## Checks
