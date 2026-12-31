@@ -536,6 +536,302 @@ test('an effect does not run when the result of its computed value is the same',
   assert.deepEqual(log, ['positive', 'cleanup', 'not positive']);
 });
 
+test('a computed value that keeps its result costs the same with 10 and with 1,000 effects', (t) => {
+  const countComparisons = (effects: number) => {
+    const count = signal(1);
+    const isPositive = computed(() => count.value > 0);
+    let runs = 0;
+    for (let index = 0; index < effects; index += 1) {
+      effect(() => {
+        isPositive.value;
+        runs += 1;
+      });
+    }
+    const compare = t.mock.method(Object, 'is');
+    count.value = 2;
+    runEffects();
+    const comparisons = compare.mock.callCount();
+    compare.mock.restore();
+    assert.equal(runs, effects, 'no effect runs again');
+
+    count.value = -1;
+    runEffects();
+    assert.equal(runs, 2 * effects, 'each effect runs after a new result');
+    return comparisons;
+  };
+  assert.equal(countComparisons(1000), countComparisons(10));
+});
+
+test('an effect does not keep an old result when others change the source in the same batch', () => {
+  const count = signal(0);
+  const isStarted = signal(false);
+  const isLarge = computed(() => count.value > 1);
+  const seen: boolean[] = [];
+  // It gets the new result, then gives the source its old value again.
+  effect(() => {
+    seen[0] = isLarge.value;
+    if (untracked(() => count.value) === 2) count.value = 0;
+  });
+  // It is thus correct with the old result, and does not run.
+  effect(() => {
+    seen[1] = isLarge.value;
+  });
+  // It runs later in the same batch, and the result changes one more time.
+  effect(() => {
+    if (isStarted.value) count.value = 3;
+  });
+  count.value = 2;
+  isStarted.value = true;
+  runEffects();
+  runEffects();
+  assert.deepEqual(seen, [true, true]);
+});
+
+test('many effects that do not need a computed value anymore do not start its calculation', () => {
+  const show = signal(true);
+  const count = signal(1);
+  let calculations = 0;
+  const double = computed(() => {
+    calculations += 1;
+    return count.value * 2;
+  });
+  const seen: (number | string)[] = [];
+  for (let index = 0; index < 3; index += 1) {
+    effect(() => {
+      seen.push(show.value ? double.value : 'Hidden');
+    });
+  }
+  seen.length = 0;
+  count.value = 2;
+  show.value = false;
+  runEffects();
+  assert.deepEqual(seen, ['Hidden', 'Hidden', 'Hidden']);
+  assert.equal(calculations, 1);
+});
+
+test('an effect that starts between a change and its batch does not keep an old result', () => {
+  const count = signal(1);
+  const isPositive = computed(() => count.value > 0);
+  const seen: string[] = [];
+  const follow = (name: string) => {
+    effect(() => {
+      seen.push(`${name} ${isPositive.value}`);
+    });
+  };
+  follow('a');
+  follow('b');
+  count.value = -1;
+  follow('late');
+  // The first two effects know this result already, but the last one does not.
+  count.value = 1;
+  seen.length = 0;
+  runEffects();
+  assert.deepEqual(seen, ['late true']);
+
+  seen.length = 0;
+  count.value = -1;
+  runEffects();
+  assert.deepEqual(seen, ['a false', 'b false', 'late false']);
+});
+
+test('one of many effects can change the source of the computed value that they follow', async () => {
+  const count = signal(1);
+  const double = computed(() => count.value * 2);
+  const last: number[] = [];
+  const follow = (index: number, limit: number) => {
+    effect(() => {
+      last[index] = double.value;
+      if (count.value < limit) count.value += 1;
+    });
+  };
+  follow(0, 0);
+  follow(1, 5);
+  follow(2, 0);
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.deepEqual(last, [10, 10, 10]);
+
+  count.value = 2;
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.equal(count.value, 5);
+  assert.deepEqual(last, [10, 10, 10]);
+});
+
+test('one of many effects of a computed value can stop itself and the next one', () => {
+  const count = signal(1);
+  const double = computed(() => count.value * 2);
+  const seen: string[] = [];
+  const stops: (() => void)[] = [];
+  const follow = (name: string, stopped: number[] = []) => {
+    stops.push(
+      effect(() => {
+        seen.push(`${name} ${double.value}`);
+        if (count.value === 2) for (const index of stopped) stops[index]?.();
+      }),
+    );
+  };
+  follow('a', [0, 1]);
+  follow('b');
+  follow('c');
+  seen.length = 0;
+  count.value = 2;
+  runEffects();
+  assert.deepEqual(seen, ['a 4', 'c 4']);
+
+  seen.length = 0;
+  count.value = 3;
+  runEffects();
+  assert.deepEqual(seen, ['c 6']);
+});
+
+test('the other effects of a computed value run after an error that stops the batch', () => {
+  let reports = 0;
+  globalThis.reportError = (error) => {
+    reports += 1;
+    throw error;
+  };
+  const count = signal(1);
+  const double = computed(() => count.value * 2);
+  const seen: number[] = [];
+  effect(() => {
+    if (double.value === 4) throw new Error('broken effect');
+  });
+  for (let index = 0; index < 2; index += 1) {
+    effect(() => {
+      seen.push(double.value);
+    });
+  }
+  seen.length = 0;
+  count.value = 2;
+  assert.throws(runEffects, /broken effect/);
+  assert.equal(reports, 1);
+  assert.deepEqual(seen, []);
+  runEffects();
+  assert.deepEqual(seen, [4, 4]);
+});
+
+test('an effect gets the last value of a computed value that stops before the batch', () => {
+  const count = signal(1);
+  const scope = createScope();
+  const seen: number[] = [];
+  let follow = () => 0;
+  scope.run(() => {
+    const double = computed(() => count.value * 2);
+    follow = () => double.value;
+  });
+  for (let index = 0; index < 2; index += 1) {
+    effect(() => {
+      seen[index] = follow();
+    });
+  }
+  count.value = 2;
+  count.value = 1;
+  assert.equal(follow(), 2);
+  scope.dispose();
+  // No signal tells the stopped value about this change, but the effects wait for the batch already.
+  count.value = 2;
+  runEffects();
+  assert.deepEqual(seen, [4, 4]);
+});
+
+test('an error in an effect of a stopped computed value does not start the effect again', () => {
+  let reports = 0;
+  globalThis.reportError = (error) => {
+    reports += 1;
+    throw error;
+  };
+  const count = signal(1);
+  const scope = createScope();
+  let follow = () => ({ count: 0 });
+  scope.run(() => {
+    // A new object is a new result at each read after the stop.
+    const copy = computed(() => ({ count: count.value }));
+    follow = () => copy.value;
+  });
+  effect(() => {
+    if (follow().count === 2) throw new Error('broken effect');
+  });
+  let last = 0;
+  effect(() => {
+    last = follow().count;
+  });
+  count.value = 2;
+  scope.dispose();
+  assert.throws(runEffects, /broken effect/);
+  runEffects();
+  runEffects();
+  assert.equal(reports, 1);
+  assert.equal(last, 2);
+});
+
+test('an effect of many that changes the source, but not the result, does not run again', () => {
+  const count = signal(1);
+  const isPositive = computed(() => count.value > 0);
+  let runs = 0;
+  effect(() => {
+    isPositive.value;
+  });
+  effect(() => {
+    runs += 1;
+    if (isPositive.value) untracked(() => (count.value += 1));
+  });
+  runEffects();
+  assert.equal(runs, 1);
+  assert.equal(count.value, 2);
+});
+
+test('an outer effect stops its inner effect before that one reads a value that is gone', () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  for (const hasEarlierEffect of [false, true]) {
+    const source = signal<{ name: string } | null>({ name: 'Luke' });
+    const user = computed(() => source.value);
+    const isKnown = computed(() => user.value !== null);
+    const names: string[] = [];
+    if (hasEarlierEffect) {
+      effect(() => {
+        user.value;
+      });
+    }
+    effect(() => {
+      if (!isKnown.value) return;
+      effect(() => {
+        names.push((user.value as { name: string }).name);
+      });
+    });
+    source.value = null;
+    runEffects();
+    source.value = { name: 'Leia' };
+    runEffects();
+    assert.deepEqual(names, ['Luke', 'Leia']);
+  }
+  assert.deepEqual(reported, []);
+});
+
+test('an endless loop stops when many effects of a computed value change its source', async () => {
+  const reported: unknown[] = [];
+  globalThis.reportError = (error) => reported.push(error);
+  const count = signal(0);
+  const others = [signal(0), signal(0)];
+  const double = computed(() => count.value * 2);
+  let runs = 0;
+  for (let index = 0; index < 3; index += 1) {
+    let ownRuns = 0;
+    effect(() => {
+      runs += 1;
+      ownRuns += 1;
+      // A different first signal in each run, so that the link to the computed value is always new.
+      others[ownRuns % 2]?.value;
+      double.value;
+      // The limit of 5,000 is for the test only. Without it, a missing guard blocks the test.
+      if (runs < 5000) count.value += 1;
+    });
+  }
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.ok(runs < 5000, `the guard stops the loop, but the effects ran ${runs} times`);
+  assert.ok(reported.length > 0);
+  for (const error of reported) assert.match(String(error), /loop/i);
+});
+
 test('an effect does not run when a signal gets its old value again in the same task', async () => {
   const count = signal(1);
   const seen: number[] = [];
