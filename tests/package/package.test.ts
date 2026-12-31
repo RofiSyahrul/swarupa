@@ -337,11 +337,19 @@ describe('the packed swarupa-testing', () => {
   });
 
   test('the tests of a project pass in Node with a setup file', () => {
-    const name = '@happy-dom/global-registrator';
-    outside.install(`${name}@${readManifest('swarupa-testing').devDependencies[name]}`);
-    const args = ['--import', './setup-tests.js', '--test'];
-    const { ok, output } = run(outside.root, process.execPath, args);
-    assert.ok(ok, output);
-    assert.match(output, /pass 2\n/);
+    const install = (name: string) =>
+      outside.install(`${name}@${readManifest('swarupa-testing').devDependencies[name]}`);
+    const runTests = (files: string[]) =>
+      run(outside.root, process.execPath, ['--import', './setup-tests.js', '--test', ...files]);
+
+    install('@happy-dom/global-registrator');
+    const withoutFields = runTests(['test/info-panel.test.js']);
+    assert.ok(withoutFields.ok, withoutFields.output);
+    assert.match(withoutFields.output, /pass 2\n/);
+
+    install('element-internals-polyfill');
+    const all = runTests([]);
+    assert.ok(all.ok, all.output);
+    assert.match(all.output, /pass 3\n/);
   });
 });

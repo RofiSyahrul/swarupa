@@ -34,6 +34,7 @@ export function createContext<Host extends HTMLElement>(host: Host): SetupContex
 }
 
 type Setup = (context: SetupContext<never>) => void;
+type FormFieldSetup = (context: SetupContext<never> & { internals: ElementInternals }) => void;
 
 /**
  * The job of a component is also its scope, so that a component needs only one object. Only stop()
@@ -44,10 +45,11 @@ class ComponentJob extends Scope implements Job {
   readonly #setup: Setup;
   #active = false;
 
-  constructor(host: HTMLElement, setup: Setup) {
+  constructor(host: HTMLElement, setup: FormFieldSetup, internals: ElementInternals | undefined) {
     super();
     this.host = host;
-    this.#setup = setup;
+    // Not a field for the internals, because a field needs memory in each component.
+    this.#setup = internals ? (context) => setup({ ...context, internals }) : (setup as Setup);
   }
 
   start() {
@@ -67,16 +69,26 @@ class ComponentJob extends Scope implements Job {
 
 /**
  * Register a component. `setup` runs in a microtask when an element with this tag comes on the page,
- * but not before the browser read all the HTML of the page.
+ * but not before the browser read all the HTML of the page. With `formAssociated`, the component is
+ * a form field, and its setup also gets the `internals` of the host.
  */
 export function define<Tag extends string>(
   tag: Tag,
   setup: (context: SetupContext<ElementOf<Tag>>) => void,
-): void {
+): void;
+export function define<Tag extends string>(
+  tag: Tag,
+  setup: (context: SetupContext<ElementOf<Tag>> & { internals: ElementInternals }) => void,
+  options: { formAssociated: true },
+): void;
+export function define(tag: string, setup: FormFieldSetup, options?: { formAssociated: true }) {
+  const formAssociated = options?.formAssociated;
   customElements.define(
     tag,
     class extends HTMLElement {
-      readonly #job = new ComponentJob(this, setup);
+      static formAssociated = formAssociated;
+      // The browser gives the internals only one time, and the setup can run again.
+      readonly #job = new ComponentJob(this, setup, formAssociated && this.attachInternals());
 
       connectedCallback() {
         enqueue(this.#job);

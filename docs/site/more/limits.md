@@ -39,6 +39,7 @@ Each line has a link to the page with the details.
 - In a browser without `moveBefore()`, a row that moves [loses the focus](../api/page/each.md#limits).
 - After a change by the user, a group has [only the values on the page](../api/page/bind-group.md#limits).
 - `bindInput()` does not support [file inputs](../guide/forms.md#a-file-input), because a script can only clear their `value`. Use `on()`.
+- A component that is a form field [does not get its value again](../guide/forms.md#a-component-as-a-form-field) after the Back button.
 
 ### Shared values
 

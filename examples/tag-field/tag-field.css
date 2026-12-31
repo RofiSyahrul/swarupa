@@ -1,0 +1,20 @@
+tag-field {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+tag-field ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  min-height: 2.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: "";
+}
+
+/* The text has its space from the start, so the page does not move. */
+book-form p {
+  min-height: 1.6em;
+  margin: 0.75rem 0 0;
+}

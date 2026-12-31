@@ -2,7 +2,7 @@
 import { BUILT_FILES, expect, test } from './site.ts';
 
 const POLICY =
-  "default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self' https://github.com; base-uri 'none'; frame-ancestors 'none'";
 
 for (const [title, path] of [
   ['a static page', '/guide'],

@@ -59,6 +59,12 @@ export declare function define<Tag extends string>(
   setup: (context: SetupContext<ElementOf<Tag>>) => void,
 ): void;
 
+export declare function define<Tag extends string>(
+  tag: Tag,
+  setup: (context: SetupContext<ElementOf<Tag>> & { internals: ElementInternals }) => void,
+  options: { formAssociated: true },
+): void;
+
 export declare function delegate<Type extends string, Selector extends string>(
   root: Document | (Element & GlobalEventHandlers),
   type: Type | readonly Type[],

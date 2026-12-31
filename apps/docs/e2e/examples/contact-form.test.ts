@@ -7,7 +7,9 @@ const RESULT = '/examples/contact-form/result';
 const REFUSED = 'The server refused the message.';
 
 const openForm = (page: Page) => openExample(page, PATH, 'contact-form', 'Contact form');
-const send = (page: Page) => page.getByRole('button', { name: 'Send', exact: true }).click();
+// Another example on this page also has a button with this name.
+const send = (page: Page) =>
+  page.locator('contact-form').getByRole('button', { name: 'Send' }).click();
 
 async function fill(page: Page, message: string) {
   await page.getByLabel('Email').fill('luffy@example.com');

@@ -8,6 +8,7 @@ import type { DocPage } from '#lib/doc-pages.ts';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import BenchmarkResults from '../benchmark-results/benchmark-results.astro';
 import PageMenu from '../page-menu/page-menu.astro';
+import ProblemReport from '../problem-report/problem-report.astro';
 import RunningExample from '../running-example/running-example.astro';
 import SectionMenu from '../section-menu/section-menu.astro';
 import StickyTable from '../sticky-table/sticky-table.astro';
@@ -63,6 +64,7 @@ const sheets = import.meta.glob<string>('@examples/*/*.css', {
           )}
         </nav>
       )}
+      <ProblemReport path={page.path} />
     </article>
   </div>
 </PageShell>

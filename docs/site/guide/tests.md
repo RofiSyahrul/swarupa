@@ -125,6 +125,14 @@ node --import ./setup-tests.js --test
 - **The browser globals of happy-dom.** If your test runner has a `document` already, the import keeps it.
 - **[`reportError()`](https://developer.mozilla.org/docs/Web/API/Window/reportError).** Swarupa gives it each error in a setup, an effect or a cleanup.
 
+To test a component that is a [form field](forms.md#a-component-as-a-form-field), also install [`element-internals-polyfill`](https://github.com/calebdwilliams/element-internals-polyfill). happy-dom does not have the function that such a component needs, and starts it with an error. `swarupa-testing/node` loads the package if your project has it.
+
+```sh
+npm install --save-dev element-internals-polyfill
+```
+
+Click the button that sends the form, as a user does. In happy-dom, [`form.checkValidity()`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/checkValidity) and [`form.requestSubmit()`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/requestSubmit) do not ask the component.
+
 Node 22.18 and later run TypeScript files directly. To check their types with `tsc`, install `typescript` and `@types/node`. This `tsconfig.json` is for the components and the tests:
 
 ```json
@@ -174,5 +182,6 @@ happy-dom has no layout. Test these things in a browser, for example with [Playw
 - The size, the position and the visibility of an element, and thus [`onVisible()`](../api/setup/on-visible.md) and [`readVisible()`](../api/setup/read-visible.md).
 - The focus, and rows that move.
 - A [form reset](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event), and the options of a `<select>`.
+- For a form field: the message of the browser, a [`<fieldset disabled>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/fieldset), and the value after the component leaves the page and returns.
 
 In a browser, call `mount()` after the HTML loaded, for example from a normal [`<script type="module">`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type). Components do not start or stop before that.

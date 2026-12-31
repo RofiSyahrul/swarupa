@@ -7,7 +7,7 @@ order: 10
 Registers a component: a [custom element](https://developer.mozilla.org/docs/Web/API/Web_components/Using_custom_elements) and its setup function.
 
 ```ts
-define(tag, setup)
+define(tag, setup, options?)
 ```
 
 ## Parameters
@@ -16,6 +16,7 @@ define(tag, setup)
 |---|---|
 | `tag` | The name of the custom element. The browser requires a hyphen in it. |
 | `setup` | A function that adds the behavior. It gets the setup context, and runs each time the element comes on the page. |
+| `options` | `{ formAssociated: true }` makes the component a [form field](../../guide/forms.md#a-component-as-a-form-field). There are no other options. |
 
 ## Example
 
@@ -33,6 +34,7 @@ The setup gets an object with these parts. All selectors are [CSS selectors](../
 | `get(selector)` | The only element that matches. It throws an error if there is none, or more than one. |
 | `query(selector)` | The only element that matches, or `null`. It throws an error if there is more than one. |
 | `queryAll(selector)` | An array of all elements that match, in document order. |
+| `internals` | Only with `formAssociated`: the [`ElementInternals`](https://developer.mozilla.org/docs/Web/API/ElementInternals) of the component. Each run of the setup gets the same object. |
 
 The guide [Elements](../../guide/elements.md) explains the selectors and their types.
 

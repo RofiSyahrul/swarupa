@@ -94,6 +94,28 @@ test('the context of a setup has the host with the type of its tag', () => {
   assert.ok(check);
 });
 
+test('only a form field gets internals', () => {
+  const check = () => {
+    define(
+      'star-count',
+      (context) => {
+        same<typeof context.host, StarCount>(true);
+        same<typeof context.internals, ElementInternals>(true);
+      },
+      { formAssociated: true },
+    );
+    define('star-count', (context) => {
+      // @ts-expect-error The component is not a form field.
+      context.internals;
+    });
+    // @ts-expect-error Without the option, a component is not a form field.
+    define('star-count', () => {}, { formAssociated: false });
+    // @ts-expect-error The option has a different name.
+    define('star-count', () => {}, { formAssociatd: true });
+  };
+  assert.ok(check);
+});
+
 test('a component can only make a property that its type has', () => {
   define('star-count', ({ host }) => {
     exposeProp(host, 'value', 1).value.toFixed();

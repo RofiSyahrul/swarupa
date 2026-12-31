@@ -12,6 +12,10 @@ _Avoid_: Widget, island
 The element of a component. In a row, the element of that row.
 _Avoid_: Root
 
+**Form field**:
+A component whose value the form sends. It uses the option `formAssociated`. An input in a component is not one.
+_Avoid_: Form-associated custom element, custom input
+
 **Setup**:
 The function that adds behavior to a host. It runs when the component comes on the page.
 _Avoid_: Constructor, mount function, initializer

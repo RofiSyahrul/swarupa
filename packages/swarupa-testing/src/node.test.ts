@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { define } from 'swarupa';
+import { define, effect, flush, on, signal } from 'swarupa';
 import { cleanup, mount } from './index.ts';
 
 /** With `NODE_TEST_CONTEXT`, a test run in the new process does not print its own results. */
@@ -64,6 +64,81 @@ for (const kind of ['', 'async ']) {
     assert.equal(status, 1);
   });
 }
+
+test('a form field sends its value, refuses an incorrect one and follows a reset', () => {
+  define(
+    'rating-field',
+    ({ get, internals }) => {
+      const value = signal('');
+      effect(() => {
+        internals.setFormValue(value.value);
+        internals.setValidity({ valueMissing: !value.value }, value.value ? '' : 'Select a rating');
+      });
+      on(get('button'), 'click', () => {
+        value.value = 'good';
+      });
+      on(document, 'reset', ({ target }) => {
+        if (target === internals.form) value.value = '';
+      });
+    },
+    { formAssociated: true },
+  );
+  const form = mount<HTMLFormElement>(`
+    <form>
+      <rating-field name="food"><button type="button">Good</button></rating-field>
+      <button class="send">Send</button>
+    </form>
+  `);
+  const sent: unknown[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    sent.push([...new FormData(form)]);
+  });
+  const send = form.querySelector<HTMLButtonElement>('.send');
+  send?.click();
+  assert.deepEqual(sent, []);
+
+  form.querySelector('button')?.click();
+  flush();
+  send?.click();
+  assert.deepEqual(sent, [[['food', 'good']]]);
+
+  form.reset();
+  flush();
+  send?.click();
+  assert.equal(sent.length, 1);
+  cleanup();
+});
+
+test('the import needs no package for form fields', () => {
+  const { status, stderr } = run(`
+    import assert from 'node:assert/strict';
+    import { registerHooks } from 'node:module';
+    registerHooks({
+      resolve(name, context, next) {
+        if (name !== 'element-internals-polyfill') return next(name, context);
+        throw Object.assign(new Error('not installed'), { code: 'MODULE_NOT_FOUND' });
+      },
+    });
+    await import('swarupa-testing/node');
+    assert.equal('attachInternals' in HTMLElement.prototype, false);
+    assert.equal(typeof reportError, 'function');
+  `);
+  assert.equal(status, 0, stderr);
+});
+
+test('the import keeps an attachInternals() that exists', () => {
+  const { status, stderr } = run(`
+    import assert from 'node:assert/strict';
+    import { GlobalRegistrator } from '@happy-dom/global-registrator';
+    GlobalRegistrator.register();
+    const attachInternals = () => {};
+    HTMLElement.prototype.attachInternals = attachInternals;
+    await import('swarupa-testing/node');
+    assert.ok(HTMLElement.prototype.attachInternals === attachInternals);
+  `);
+  assert.equal(status, 0, stderr);
+});
 
 test('the import does not need happy-dom when a document exists', () => {
   const { status, stderr } = run(`

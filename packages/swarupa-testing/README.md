@@ -18,6 +18,6 @@ test('the chart shows the total', () => {
 });
 ```
 
-Node has no page. `swarupa-testing/node` gives it one, with happy-dom. In a real browser, you do not need happy-dom.
+Node has no page. `swarupa-testing/node` gives it one, with happy-dom. In a real browser, you do not need happy-dom. To test a component that is a form field, also install `element-internals-polyfill`.
 
 [Tests](https://swarupa.sr0f.workers.dev/guide/tests) explains the setup, the three helpers and the errors in components.
