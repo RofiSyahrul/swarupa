@@ -39,7 +39,7 @@ define(
     on(get('.add'), 'click', add);
     on(input, 'keydown', (event) => {
       if (event.key !== 'Enter' || event.isComposing) return;
-      // The Enter key would send the form.
+      // Without this, the Enter key sends the form.
       event.preventDefault();
       add();
     });

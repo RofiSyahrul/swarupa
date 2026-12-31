@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { getByRole } from '@testing-library/dom';
 import { define, effect, exposeProp, flush, onCleanup } from './index.ts';
-import { page, throwReportedErrors } from './testing/dom.ts';
+import { page, setupUser, throwReportedErrors } from './testing/dom.ts';
 
 throwReportedErrors();
 // Not with `import`, because the types of the package replace the types of the DOM in all files.
@@ -42,7 +43,8 @@ function open(fields: string) {
   return { form, fields: [...form.querySelectorAll('rating-field')] };
 }
 
-test('the form sends the value of a form field, and refuses an incorrect one', () => {
+test('the form sends the value of a form field, and refuses an incorrect one', async () => {
+  const user = setupUser();
   const { form, fields } = open('<rating-field name="food"></rating-field>');
   const sent: unknown[] = [];
   form.addEventListener('submit', (event) => {
@@ -50,8 +52,8 @@ test('the form sends the value of a form field, and refuses an incorrect one', (
     sent.push([...new FormData(form)]);
   });
   // Not with form.checkValidity(), because happy-dom does not ask a component there.
-  const send = form.querySelector('button');
-  send?.click();
+  const send = () => user.click(getByRole(form, 'button', { name: 'Send' }));
+  await send();
   assert.deepEqual(sent, []);
   assert.equal(seen[0]?.validationMessage, 'Select a rating');
 
@@ -59,7 +61,7 @@ test('the form sends the value of a form field, and refuses an incorrect one', (
   assert.ok(food);
   food.value = '4';
   flush();
-  send?.click();
+  await send();
   assert.deepEqual(sent, [[['food', '4']]]);
 });
 
@@ -111,6 +113,10 @@ test('only a component with the option is a form field, and has internals', () =
   });
   page('<plain-field></plain-field>');
   flush();
+  const isFormField = (tag: string) =>
+    (customElements.get(tag) as { formAssociated?: boolean } | undefined)?.formAssociated;
+  assert.equal(isFormField('rating-field'), true);
+  assert.equal(isFormField('plain-field'), undefined);
   assert.equal(contexts.length, 1);
   assert.equal('internals' in (contexts[0] ?? {}), false);
 });

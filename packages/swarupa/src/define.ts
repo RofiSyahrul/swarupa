@@ -48,7 +48,7 @@ class ComponentJob extends Scope implements Job {
   constructor(host: HTMLElement, setup: FormFieldSetup, internals: ElementInternals | undefined) {
     super();
     this.host = host;
-    // Not a field for the internals, because each component would then need more memory.
+    // Not a field for the internals, because a field needs memory in each component.
     this.#setup = internals ? (context) => setup({ ...context, internals }) : (setup as Setup);
   }
 

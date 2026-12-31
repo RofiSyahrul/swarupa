@@ -51,7 +51,7 @@ for (const kind of ['', 'async ']) {
     const { status, stdout } = run(`
       import 'swarupa-testing/node';
       import { test } from 'node:test';
-      import { define, effect, flush, on, signal } from 'swarupa';
+      import { define } from 'swarupa';
       import { mount } from 'swarupa-testing';
       define('broken-card', () => {
         throw new Error('broken setup');
@@ -123,6 +123,19 @@ test('the import needs no package for form fields', () => {
     await import('swarupa-testing/node');
     assert.equal('attachInternals' in HTMLElement.prototype, false);
     assert.equal(typeof reportError, 'function');
+  `);
+  assert.equal(status, 0, stderr);
+});
+
+test('the import keeps an attachInternals() that exists', () => {
+  const { status, stderr } = run(`
+    import assert from 'node:assert/strict';
+    import { GlobalRegistrator } from '@happy-dom/global-registrator';
+    GlobalRegistrator.register();
+    const attachInternals = () => {};
+    HTMLElement.prototype.attachInternals = attachInternals;
+    await import('swarupa-testing/node');
+    assert.ok(HTMLElement.prototype.attachInternals === attachInternals);
   `);
   assert.equal(status, 0, stderr);
 });

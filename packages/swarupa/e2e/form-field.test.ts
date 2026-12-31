@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './library.ts';
 
-/** In Firefox, the message of the browser would cover a button directly below the component. */
+/** In Firefox, the message of the browser covers a button directly below the component. */
 const FORM = `
   <form>
     <button>Send</button> <button type="reset">Reset</button>

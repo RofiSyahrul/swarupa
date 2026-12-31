@@ -90,9 +90,9 @@ The component gets the `name`, as an input does. Its setup gets `internals`, the
 - [`setValidity()`](https://developer.mozilla.org/docs/Web/API/ElementInternals/setValidity) says what is wrong. The form then does not send. The browser shows the text next to the element in the third argument, and gives it the focus. This element must be in the component and accept the focus.
 - `internals.form` is the form around the component, or `null`.
 
-**A form reset.** Listen to `reset` on the document, as the example does. The component can then also move to another form. Write the first value into the signal, but only for its own form.
+**A form reset.** Listen to [`reset`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event) on the document, as the example does. The component can then also move to another form. Write the first value into the signal, but only for its own form.
 
-**Disable the component.** Put it in a [`<fieldset disabled>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/fieldset). The form then does not send or check it, and the browser disables all inputs and buttons in it. The attribute `disabled` on the component itself does not disable the inputs and buttons inside.
+**Disable the component.** Put it in a `<fieldset disabled>`. The form then does not send or check it. The browser also disables all inputs and buttons in it. The attribute `disabled` on the component itself does not disable the inputs and buttons inside.
 
 The browsers have three more limits:
 
