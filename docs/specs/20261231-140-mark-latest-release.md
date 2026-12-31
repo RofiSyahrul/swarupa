@@ -1,6 +1,6 @@
 # GitHub shows the release of `swarupa` as "Latest"
 
-**Status:** planned. **Issue:** #140
+**Status:** implemented. **Issue:** #140
 
 Each version has three GitHub releases, and Changesets makes them at almost the same time. GitHub gives the label "Latest" to a new release, so a helper package can get it. This occurred with `0.1.1` and `0.2.0`. The release workflow now gives the label to `swarupa`.
 
@@ -40,7 +40,7 @@ If `stage` fails after it made releases, `mark-latest` still runs when the actio
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| After a release from the workflow, "Latest" is on the release of `swarupa` with the newest version. | Unit tests of the choice, also for `0.10.0` after `0.9.0`. The script runs on this repo, and `releases/latest` then gives `swarupa@0.2.0`. The rehearsal is green. The first run in a real release is after the merge. | |
-| A run that makes no GitHub release does not change the label. | `mark-latest` needs `published == 'true'`. The source of the action gives this output only after it made a release. In the pull request, the job is skipped. | |
-| A run for an older version does not move the label back to that version. | Unit test: the choice does not depend on the order of the releases or on the run. A second run of the script changes nothing. | |
-| `/release` checks the label. | Step 5 of `/release` has the command and the expected result. A new subagent reads the steps, and says what to do for a wrong label. | |
+| After a release from the workflow, "Latest" is on the release of `swarupa` with the newest version. | Unit tests of the choice, also for `0.10.0` after `0.9.0`. The script runs on this repo, and `releases/latest` then gives `swarupa@0.2.0`. The rehearsal is green. The first run in a real release is after the merge. | `rules.test.ts`: "the highest version is the newest, in each order of the releases", and 3 more tests. Before the script, `releases/latest` gave `swarupa-testing@0.2.0`. The script printed `✓ swarupa@0.2.0 has the label "Latest" now`, and `releases/latest` then gave `swarupa@0.2.0`. The body of the pull request has the rehearsal. **Not verified before the merge:** the job `mark-latest` in a real release. |
+| A run that makes no GitHub release does not change the label. | `mark-latest` needs `published == 'true'`. The source of the action gives this output only after it made a release. In the pull request, the job is skipped. | In `src/publish/index.ts` of the action, `published` is `true` only if Changesets made a tag. `actionlint` finds no error. The body of the pull request has the skipped job. |
+| A run for an older version does not move the label back to that version. | Unit test: the choice does not depend on the order of the releases or on the run. A second run of the script changes nothing. | The same unit test. The second run printed `✓ swarupa@0.2.0 has the label "Latest" already`. Without a release of `swarupa`, the script fails and changes nothing. |
+| `/release` checks the label. | Step 5 of `/release` has the command and the expected result. A new subagent reads the steps, and says what to do for a wrong label. | Step 5 and "After a rejection" of `/release`. A new subagent planned a red `mark-latest`, a wrong label, a missing release and a rejection. Each plan has the script and then the check. |
