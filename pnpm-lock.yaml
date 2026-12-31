@@ -32,8 +32,8 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
       knip:
-        specifier: ^6.57.0
-        version: 6.57.0(@clack/prompts@1.9.0)
+        specifier: ^6.58.0
+        version: 6.58.0
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
@@ -41,11 +41,11 @@ importers:
         specifier: ^0.3.25
         version: 0.3.25
       rolldown:
-        specifier: ^1.5.1
-        version: 1.5.1
+        specifier: ^1.6.0
+        version: 1.6.0
       rolldown-plugin-dts:
         specifier: ^0.31.3
-        version: 0.31.3(rolldown@1.5.1)(typescript@7.1.2)
+        version: 0.31.3(rolldown@1.6.0)(typescript@7.1.2)
       swarupa-docs:
         specifier: workspace:*
         version: link:apps/docs
@@ -74,8 +74,8 @@ importers:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       satteri:
-        specifier: ^0.11.7
-        version: 0.11.7
+        specifier: ^0.12.0
+        version: 0.12.0
       swarupa:
         specifier: workspace:*
         version: link:../../packages/swarupa
@@ -108,7 +108,7 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1
       rolldown:
-        specifier: ^1.5.1
+        specifier: ^1.6.0
         version: 1.6.0
       sharp:
         specifier: ^0.35.6
@@ -166,8 +166,8 @@ importers:
         specifier: ^3.17.0
         version: 3.17.0
       rolldown:
-        specifier: ^1.5.1
-        version: 1.5.1
+        specifier: ^1.6.0
+        version: 1.6.0
 
   design: {}
 
@@ -447,8 +447,18 @@ packages:
     cpu: [arm64]
     os: [android]
 
+  '@bruits/satteri-android-arm64@0.12.0':
+    resolution: {integrity: sha512-SqzjjzRyEwvTdlpCG7ZysdMsM9qf2zJ+Bh56U3UQNKbaFkbENbCG7yLtGPTxRkh7Zq3xPGLHCWRTIIhZlp8nQw==}
+    cpu: [arm64]
+    os: [android]
+
   '@bruits/satteri-darwin-arm64@0.11.7':
     resolution: {integrity: sha512-yllQOX1kVWrwqL7tamQlp4NP0loIb4KuadjuNrAe4JEOerHpgYISPRDb8DqLipgvP7Ks4e87LydZpdakMR1rhQ==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@bruits/satteri-darwin-arm64@0.12.0':
+    resolution: {integrity: sha512-vjRYh6vqnrq90JB05v04sk4+MIW4GsS3a/hoahlO1H1cYdTq80E1bBnv0UprBe7THEEMw5RMUwaPqScf4amSPw==}
     cpu: [arm64]
     os: [darwin]
 
@@ -457,13 +467,29 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@bruits/satteri-darwin-x64@0.12.0':
+    resolution: {integrity: sha512-iQ6rZhgGNvA/z0eNfd0Zp9btKxx8g28dbaACKbiMNlCXZVX7a5ZGR+eVsfL/y38HgN/lwXO+ZCUxOkS2ocT6IA==}
+    cpu: [x64]
+    os: [darwin]
+
   '@bruits/satteri-freebsd-x64@0.11.7':
     resolution: {integrity: sha512-EFlqw+RDRo3wYdy1ZSR/dNYhfWjuZL86PYwRcpLWWEZskjfpNnhIdxS13Xw2QJE1hSjTGVq4aZaVvlUjoj8p5A==}
     cpu: [x64]
     os: [freebsd]
 
+  '@bruits/satteri-freebsd-x64@0.12.0':
+    resolution: {integrity: sha512-AXjJUhh3Ez2a10KZAC9KV6qn1oAystJO3jISZiEsYgMaUoa2/ZZSbLClKpO7qwpqnE8xmKBAn1yrquDmMuXjzA==}
+    cpu: [x64]
+    os: [freebsd]
+
   '@bruits/satteri-linux-arm64-gnu@0.11.7':
     resolution: {integrity: sha512-aeH365GHaqv01wRSiHaGUlpL28U8e9UnV9LxjIF6BOyTj71/M5bop4HKomcis4VxFZjd68fDqNyU22yFkF/h7A==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@bruits/satteri-linux-arm64-gnu@0.12.0':
+    resolution: {integrity: sha512-1bbxVaGQQ5WQU1XE8r4rJeI6KzficJa7ceUFZffbrM3QiuouY2haehkqzi0Z16ALkEdkUQ7d6zqWTlubVbi2Yg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
@@ -474,14 +500,32 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@bruits/satteri-linux-arm64-musl@0.12.0':
+    resolution: {integrity: sha512-E7UKTuwy0/Dg78x/LnTraQO1RvJ1YTO18hyt2o9fSo18beuGGuKsT9wTpYk8wkAjgtXU3M/L8y42zncMK6IIYA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   '@bruits/satteri-linux-x64-gnu@0.11.7':
     resolution: {integrity: sha512-gDp4v1jjckeNCetLtrMUfDV4CKGYL6fayDPdoaQq09nkDCSrclxEFK7kAmRuHhoalgsao4bZMFqQr3HQtN2NEQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
+  '@bruits/satteri-linux-x64-gnu@0.12.0':
+    resolution: {integrity: sha512-huZBILf75L4RxxJy4F5/lSb4YxPbb/zOZCTdswjUfB3ByNJyUad1fM7vit0ve89NRvwUSTICLtkZ6B5d441ZWg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
   '@bruits/satteri-linux-x64-musl@0.11.7':
     resolution: {integrity: sha512-zqzSpQLA6V3J/TO2Vjuc1VRQPIQQdoSYmzKKFL+3GwGlbXiFQP2ZUDSLw9xlm0tTKXkCM9ANr4jMiDASZ+JGUw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@bruits/satteri-linux-x64-musl@0.12.0':
+    resolution: {integrity: sha512-EdzNtru7m/QkAMwkvyMID0BIG0i3EfmyqYcAgHnWiigLKtELoDpdXpf2M+R7eU6hcKAEaXKKL/nGHWXPPguSkA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
@@ -496,8 +540,18 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@bruits/satteri-win32-arm64-msvc@0.12.0':
+    resolution: {integrity: sha512-AGMtH8g1ZbMdNNNYp98imovSuQSsd2Hy3aCBPhDhfG3tW3nzPyfI/TLxYg8IyVUV/2Q7gFjTxtLjt6hZQR/aCQ==}
+    cpu: [arm64]
+    os: [win32]
+
   '@bruits/satteri-win32-x64-msvc@0.11.7':
     resolution: {integrity: sha512-OIyBFJ35uMu5CH5RWnIR3bKsZwScKZ7vXmhCohZ+qonT1SkxmHCEf4H8YRWThRL2EXdVDjkjhfOsaiA4O24Vvw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@bruits/satteri-win32-x64-msvc@0.12.0':
+    resolution: {integrity: sha512-bZfZLFtCNReJp28Uv7TrbGenQdWQD9HhDcn1dfx/88BINbjo1jXivlbOT8/ala8NKDi7hxr3rntIuKIknEP4cg==}
     cpu: [x64]
     os: [win32]
 
@@ -2556,8 +2610,8 @@ packages:
     resolution: {integrity: sha512-Wp1zXWPVUPBmfoa3Cqc9ctaKuzKAV6uLstRqlR56kSjplf5uAce+qeyYym7F+PHbGTk+tCEdkCW6RD7DX/gBZw==}
     engines: {node: '>=20'}
 
-  formatly@0.12.3:
-    resolution: {integrity: sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w==}
+  formatly@0.14.0:
+    resolution: {integrity: sha512-u0TAvQ2eDBofHhrvHVmNkxDeOwk6vlrchZIqGD5ZSaos6d3jzvavgcfec9GAcOLucscCK5qBG/7DDHZ7g1q8ig==}
     engines: {node: ^20.12.0 || >=22}
     hasBin: true
 
@@ -2574,8 +2628,8 @@ packages:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
     engines: {node: 6.* || 8.* || >= 10.*}
 
-  get-tsconfig@4.14.7:
-    resolution: {integrity: sha512-uT5DTS9DxGH3MRSl+tqgUAeHHOG9eiJQQS6U3fWoP3W2o3qeo8EZTGXVy97+/0RGZTykasxCr2coaVs/vGsujA==}
+  get-tsconfig@4.14.8:
+    resolution: {integrity: sha512-aqQA2jGYL4N1yJe7hVWK/XqClvOfnRf5xfUU/cvML3TSVv57LBHrpJmFjnH/6WjNYY8K94nwD51VdtpSmIAfLg==}
 
   get-tsconfig@5.0.0-beta.7:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
@@ -2707,8 +2761,8 @@ packages:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
-  knip@6.57.0:
-    resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
+  knip@6.58.0:
+    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -3053,14 +3107,9 @@ packages:
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
 
-  parse-standard-args@0.3.0:
-    resolution: {integrity: sha512-SH663jox6V7vxSZgroZJw9DgvSbcNHWOnjHjgvsPyj0/+OIbFraNJyDQbA+ATaAUIi0OGAmV27bIGUgcAEM41g==}
+  parse-standard-args@0.6.0:
+    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
     engines: {node: '>=18.7.0'}
-    peerDependencies:
-      '@clack/prompts': '>=0.11'
-    peerDependenciesMeta:
-      '@clack/prompts':
-        optional: true
 
   parse5-htmlparser2-tree-adapter@6.0.1:
     resolution: {integrity: sha512-qPuWvbLgvDGilKc5BoicRovlT4MtYT6JfJyBOMDsKoiT+GiuP5qyrPCnR9HcPECIJJmZh5jRndyNThnhhb/vlA==}
@@ -3218,6 +3267,14 @@ packages:
 
   satteri@0.11.7:
     resolution: {integrity: sha512-xDOSxkc1ew3z3IovIjmsqJaVHRXTGYJkPvx0LL/U6o90km8kSU+pmrZVvnWd5creJeE0UnvMEienlkPuYQdJaA==}
+
+  satteri@0.12.0:
+    resolution: {integrity: sha512-Uo44RKjeCbmEPhk9oGCFv9+jTF/Jpo34BYClZmCrfZuA9Tlu+Xk8Z6GmCZRP4VTMp83YMDgalA8K8eH2+GkuGQ==}
+    peerDependencies:
+      '@bruits/satteri-wasm32-wasip1': 0.12.0
+    peerDependenciesMeta:
+      '@bruits/satteri-wasm32-wasip1':
+        optional: true
 
   sax@1.6.1:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
@@ -3889,25 +3946,49 @@ snapshots:
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true
 
+  '@bruits/satteri-android-arm64@0.12.0':
+    optional: true
+
   '@bruits/satteri-darwin-arm64@0.11.7':
+    optional: true
+
+  '@bruits/satteri-darwin-arm64@0.12.0':
     optional: true
 
   '@bruits/satteri-darwin-x64@0.11.7':
     optional: true
 
+  '@bruits/satteri-darwin-x64@0.12.0':
+    optional: true
+
   '@bruits/satteri-freebsd-x64@0.11.7':
+    optional: true
+
+  '@bruits/satteri-freebsd-x64@0.12.0':
     optional: true
 
   '@bruits/satteri-linux-arm64-gnu@0.11.7':
     optional: true
 
+  '@bruits/satteri-linux-arm64-gnu@0.12.0':
+    optional: true
+
   '@bruits/satteri-linux-arm64-musl@0.11.7':
+    optional: true
+
+  '@bruits/satteri-linux-arm64-musl@0.12.0':
     optional: true
 
   '@bruits/satteri-linux-x64-gnu@0.11.7':
     optional: true
 
+  '@bruits/satteri-linux-x64-gnu@0.12.0':
+    optional: true
+
   '@bruits/satteri-linux-x64-musl@0.11.7':
+    optional: true
+
+  '@bruits/satteri-linux-x64-musl@0.12.0':
     optional: true
 
   '@bruits/satteri-wasm32-wasi@0.11.7':
@@ -3920,7 +4001,13 @@ snapshots:
   '@bruits/satteri-win32-arm64-msvc@0.11.7':
     optional: true
 
+  '@bruits/satteri-win32-arm64-msvc@0.12.0':
+    optional: true
+
   '@bruits/satteri-win32-x64-msvc@0.11.7':
+    optional: true
+
+  '@bruits/satteri-win32-x64-msvc@0.12.0':
     optional: true
 
   '@cacheable/memory@2.2.2':
@@ -5594,15 +5681,13 @@ snapshots:
     dependencies:
       tiny-inflate: 1.0.3
 
-  formatly@0.12.3(@clack/prompts@1.9.0):
+  formatly@0.14.0:
     dependencies:
       fd-package-json: 2.0.0
       package-manager-detector: 1.10.0
-      parse-standard-args: 0.3.0(@clack/prompts@1.9.0)
+      parse-standard-args: 0.6.0
       tinyexec: 1.6.0
       zod: 4.6.7
-    transitivePeerDependencies:
-      - '@clack/prompts'
 
   formdata-polyfill@4.0.10:
     dependencies:
@@ -5613,7 +5698,7 @@ snapshots:
 
   get-caller-file@2.0.5: {}
 
-  get-tsconfig@4.14.7:
+  get-tsconfig@4.14.8:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
@@ -5740,10 +5825,10 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knip@6.57.0(@clack/prompts@1.9.0):
+  knip@6.58.0:
     dependencies:
-      formatly: 0.12.3(@clack/prompts@1.9.0)
-      get-tsconfig: 4.14.7
+      formatly: 0.14.0
+      get-tsconfig: 4.14.8
       globster: 1.0.2
       jiti: 2.7.0
       oxc-parser: 0.162.0
@@ -5753,8 +5838,6 @@ snapshots:
       strip-json-comments: 5.0.3
       unbash: 6.0.6
       yaml: 2.9.1
-    transitivePeerDependencies:
-      - '@clack/prompts'
 
   launch-editor@2.14.2:
     dependencies:
@@ -6148,11 +6231,9 @@ snapshots:
 
   package-manager-detector@1.10.0: {}
 
-  parse-standard-args@0.3.0(@clack/prompts@1.9.0):
+  parse-standard-args@0.6.0:
     dependencies:
       '@standard-schema/spec': 1.1.0
-    optionalDependencies:
-      '@clack/prompts': 1.9.0
 
   parse5-htmlparser2-tree-adapter@6.0.1:
     dependencies:
@@ -6249,11 +6330,11 @@ snapshots:
       nlcst-to-string: 4.0.0
       unist-util-visit: 5.2.0
 
-  rolldown-plugin-dts@0.31.3(rolldown@1.5.1)(typescript@7.1.2):
+  rolldown-plugin-dts@0.31.3(rolldown@1.6.0)(typescript@7.1.2):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
-      rolldown: 1.5.1
+      rolldown: 1.6.0
       yuku: 0.30.2
     optionalDependencies:
       typescript: 7.1.2
@@ -6326,6 +6407,24 @@ snapshots:
       '@bruits/satteri-wasm32-wasi': 0.11.7
       '@bruits/satteri-win32-arm64-msvc': 0.11.7
       '@bruits/satteri-win32-x64-msvc': 0.11.7
+
+  satteri@0.12.0:
+    dependencies:
+      '@types/estree-jsx': 1.0.5
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      '@types/unist': 3.0.3
+    optionalDependencies:
+      '@bruits/satteri-android-arm64': 0.12.0
+      '@bruits/satteri-darwin-arm64': 0.12.0
+      '@bruits/satteri-darwin-x64': 0.12.0
+      '@bruits/satteri-freebsd-x64': 0.12.0
+      '@bruits/satteri-linux-arm64-gnu': 0.12.0
+      '@bruits/satteri-linux-arm64-musl': 0.12.0
+      '@bruits/satteri-linux-x64-gnu': 0.12.0
+      '@bruits/satteri-linux-x64-musl': 0.12.0
+      '@bruits/satteri-win32-arm64-msvc': 0.12.0
+      '@bruits/satteri-win32-x64-msvc': 0.12.0
 
   sax@1.6.1: {}
 
