@@ -75,3 +75,27 @@ The first value of the signal decides which inputs it connects. Read it from the
 [Photo form](../../../examples/photo-form/)
 
 The button removes the selection with `input.value = ''`. This sends no event, so the script also changes the signal.
+
+## A component as a form field
+
+In most cases, put a real input in the component. The form then also works without JavaScript. For example, stars for a rating can be radio buttons with a different style.
+
+Some values have no input in HTML, such as a list of tags. The option `formAssociated` makes the component a form field:
+
+[Tag field](../../../examples/tag-field/)
+
+The component gets the `name`, as an input does. Its setup gets `internals`, the [`ElementInternals`](https://developer.mozilla.org/docs/Web/API/ElementInternals) of the component:
+
+- [`setFormValue()`](https://developer.mozilla.org/docs/Web/API/ElementInternals/setFormValue) gives the value to the form. Write it in an effect, so that it follows the signal. With `null`, the form sends nothing.
+- [`setValidity()`](https://developer.mozilla.org/docs/Web/API/ElementInternals/setValidity) says what is wrong. The form then does not send. The browser shows the text next to the element in the third argument, and gives it the focus. This element must be in the component and accept the focus.
+- `internals.form` is the form around the component, or `null`.
+
+**A form reset.** Listen to `reset` on the document, as the example does. The component can then also move to another form. Write the first value into the signal, but only for its own form.
+
+**Disable the component.** Put it in a [`<fieldset disabled>`](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/fieldset). The form then does not send or check it, and the browser disables all inputs and buttons in it. The attribute `disabled` on the component itself does not disable the inputs and buttons inside.
+
+The browsers have three more limits:
+
+- After the Back button, the browser can restore the text of an input, but not the value of the component. It starts with the value from the server.
+- Firefox shows the message until the element in the third argument gets the event `input`, or loses the focus. It can cover a button. A text input closes it when the user types. For a component with only buttons, send this event to the button after a click.
+- Firefox also writes an error in the console, which says that the component is not focusable. You can ignore it if the element in the third argument gets the focus.

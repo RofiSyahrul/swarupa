@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="./tag-field.css" />
+<script type="module" src="./tag-field.ts"></script>
+
+<book-form>
+  <form>
+    <tag-field name="tags">
+      <label>New tag <input maxlength="30" /></label>
+      <button class="add" type="button">Add</button>
+      <ul aria-label="Tags">
+        <template>
+          <li><span class="tag"></span> <button type="button">Remove</button></li>
+        </template>
+        <li data-key="Manga">
+          <span class="tag">Manga</span>
+          <button type="button" aria-label="Remove Manga">Remove</button>
+        </li>
+      </ul>
+    </tag-field>
+    <button type="submit">Send</button>
+    <button type="reset">Reset</button>
+  </form>
+  <p><output></output></p>
+</book-form>
