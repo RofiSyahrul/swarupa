@@ -1,4 +1,5 @@
 /** The rules for a Git tag that deploys the site. */
+import { compareVersions } from '../compare-versions.ts';
 
 const TAG = /^swarupa-docs@(\d+\.\d+\.\d+)$/;
 const NEWEST_ENTRY = /^## (.+)$/m;
@@ -27,8 +28,6 @@ function checkProblems({ commit, checks }: SiteTag): string[] {
     .filter(({ conclusion }) => conclusion !== 'success')
     .map(({ conclusion }) => `The workflow Check for ${commit} has the result "${conclusion}"`);
 }
-
-const compareVersions = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
 
 function tagProblems({ tag, commit, tags, isPushed, contains }: SiteTag): string[] {
   const problems: string[] = [];
