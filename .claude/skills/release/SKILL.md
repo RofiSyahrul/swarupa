@@ -15,7 +15,7 @@ For `/release site`, do only "The site".
    - **For `1.0.0`,** read [#158](https://github.com/RofiSyahrul/swarupa/issues/158) first. If it has an open blocker or an open condition, stop and name each one. Only two conditions can still be open: the same library code as the last 0.x version, and the texts about the time before 1.0. After the approval of the version, open a pull request that has only a `major` changeset. The texts change after the release, in the pull request of step 7 that changes the CDN address.
 3. **Check the benchmarks.** For a new minor or major version, the recorded results must be from this code. If they are old, tell the user to run `/benchmark`.
 4. **Review the version pull request** that the workflow opens. Its checks are green. Each line of the changelog says what changes for a user. A breaking change says how to change the code. The user merges.
-5. **Watch the workflow** until its job `stage` is green. It stages the three packages, and makes their Git tags and GitHub releases. If it fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. Make a missing one with `gh release create <package>@<version> --target <commit of the run>` and the text from its changelog. *Done when:* `gh release view <package>@<version>` finds the release of each package.
+5. **Watch the workflow** until its jobs `stage` and `mark-latest` are green. `stage` stages the three packages, and makes their Git tags and GitHub releases. `mark-latest` gives the label "Latest" to the newest release of `swarupa`. If `stage` fails, find the cause and stop. A new run does not make the tags and releases of packages that are staged already. Make a missing one with `gh release create <package>@<version> --target <commit of the run>` and the text from its changelog. Then correct the label. If only `mark-latest` fails, or the label is wrong, only correct the label: `node scripts/latest-release/main.ts`. *Done when:* `gh release view <package>@<version>` finds the release of each package, and `gh release view --json tagName --jq .tagName` prints `swarupa@<version>`.
 6. **Ask the user to approve** the three staged packages on npm, `swarupa` first. Do not delay this. The GitHub releases are public already. If the user rejects a package, do "After a rejection".
 7. **Verify the release** with the files from npm, at the tag of the release. The tree has no changes before you start. Go back to your branch at the end.
 
@@ -75,7 +75,7 @@ All packages need the same version. Ask the user to reject the other packages th
 The workflow stages the same version again after each push to `main`, until npm has it. Thus do these steps in sequence, each with the approval of the user:
 
 1. Correct the cause in a pull request with a changeset. After its merge, `main` has a changeset, and the workflow stages nothing. Leave the new version pull request open until step 3.
-2. Delete the release and the tag of each rejected package: `gh release delete <package>@<version> --cleanup-tag`.
+2. Delete the release and the tag of each rejected package: `gh release delete <package>@<version> --cleanup-tag`. Then run `node scripts/latest-release/main.ts`, because the label "Latest" can move to a helper package. `gh release view --json tagName --jq .tagName` must print the newest release of `swarupa` that remains.
 3. Start again at step 1. The next version is a new number. The changelog keeps the rejected version. Say in the new changeset that npm never had that version.
 
 ## A broken release
