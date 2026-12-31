@@ -1,0 +1,29 @@
+name: Documentation
+description: A text or an example on the site is wrong or not clear.
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. The link at the end of each page of the documentation fills in its fields.
+        There is no promise of support.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page.
+      placeholder: https://swarupa.sr0f.workers.dev/guide/forms
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Quote
+      description: The text on the page, if the problem is in one place.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or not clear?
+    validations:
+      required: true

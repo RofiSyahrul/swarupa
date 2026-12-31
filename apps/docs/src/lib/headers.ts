@@ -8,7 +8,8 @@ const POLICY = [
   "img-src 'self'",
   "font-src 'self'",
   "connect-src 'self'",
-  "form-action 'self'",
+  // GitHub gets the report of a problem on a page.
+  "form-action 'self' https://github.com",
   "base-uri 'none'",
   "frame-ancestors 'none'",
 ].join('; ');

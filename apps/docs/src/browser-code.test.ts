@@ -44,7 +44,7 @@ test('each script of the site is a Swarupa component without another library', (
   assert.ok(scripts.length >= 5);
   for (const file of scripts) {
     const code = read(file);
-    assert.match(code, /^define\('[a-z]+-[a-z-]+', /m, file);
+    assert.match(code, /^define\(\s*'[a-z]+-[a-z-]+',\s/m, file);
     assert.doesNotMatch(code, /addEventListener/, file);
     assert.deepEqual(forbiddenOf(file), [], file);
   }
