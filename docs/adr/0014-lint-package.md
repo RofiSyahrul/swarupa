@@ -1,5 +1,7 @@
 # The lint rules for components are a separate package
 
+> **Superseded in part by [ADR 0018](0018-command-for-biome-gaps.md):** the package has more rules, and the command has each rule that Biome cannot have.
+
 `swarupa-lint` checks code that uses Swarupa. It has two rules. `use-define` rejects a component that is a class. `selectors` finds a selector that does not match the markup of its component.
 
 The rules do not depend on one linter, because users have different linters. One package has three entries:
