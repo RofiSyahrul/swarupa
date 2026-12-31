@@ -30,15 +30,20 @@
   },
   "peerDependencies": {
     "@happy-dom/global-registrator": ">=21",
+    "element-internals-polyfill": "^3.0.2",
     "swarupa": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@happy-dom/global-registrator": {
       "optional": true
+    },
+    "element-internals-polyfill": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
+    "element-internals-polyfill": "^3.0.2",
     "swarupa": "workspace:*"
   }
 }
