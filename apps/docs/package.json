@@ -19,7 +19,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview --ignore-lock --port 4521",
-    "selectors": "swarupa-lint",
+    "lint": "swarupa-lint",
     "test:live": "playwright test -c live",
     "typecheck": "astro sync --silent && tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p live"
   },
@@ -29,6 +29,10 @@
         "scripts": "src/**/*.client.ts",
         "markup": "{dir}/{name}.astro"
       }
+    ],
+    "needs-scope": [
+      "src/**/*.client.ts",
+      "src/**/*.browser.ts"
     ]
   },
   "dependencies": {

@@ -8,6 +8,7 @@ npm install --save-dev swarupa-lint
 
 - `use-define` reports a component that is a class.
 - `selectors` reports a selector with a name that is not in the markup of the component.
+- `needs-scope` reports a listener, an effect or other work that starts where no component cleans it up, for example after an `await`.
 
 ```js
 import swarupa from 'swarupa-lint';
@@ -20,6 +21,7 @@ export default [
     plugins: { swarupa },
     rules: {
       'swarupa/use-define': 'error',
+      'swarupa/needs-scope': 'error',
       'swarupa/selectors': ['error', { markup: '{dir}/{name}.astro' }],
     },
   },

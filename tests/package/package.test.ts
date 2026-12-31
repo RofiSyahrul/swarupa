@@ -11,6 +11,7 @@ import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
 const PACKAGES = ['swarupa', 'swarupa-testing', 'swarupa-lint'];
 const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
 const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
+const NEEDS_SCOPE = /Call effect\(\) before the first await/;
 
 let outside: Outside;
 before(() => {
@@ -230,6 +231,7 @@ describe('the packed swarupa-lint', () => {
   const component = '<my-card><button>Save</button></my-card>\n';
   const rules = {
     'swarupa/use-define': 'error',
+    'swarupa/needs-scope': 'error',
     'swarupa/selectors': ['error', { markup: '{dir}/{name}.astro' }],
   };
   const files: Record<string, string> = {
@@ -239,6 +241,9 @@ describe('the packed swarupa-lint', () => {
     'selector/card.astro': component,
     'class/card.client.js': 'export class Card extends HTMLElement {}\n',
     'class/card.astro': component,
+    'scope/card.client.js':
+      "import { define, effect } from 'swarupa';\ndefine('my-card', async () => {\n  await fetch('/card');\n  effect(() => {});\n});\n",
+    'scope/card.astro': component,
     'eslint.config.js': `import swarupa from 'swarupa-lint';\nexport default [{ files: ['**/*.client.js'], plugins: { swarupa }, rules: ${JSON.stringify(rules)} }];\n`,
     '.oxlintrc.json': JSON.stringify({
       jsPlugins: ['swarupa-lint'],
@@ -253,6 +258,7 @@ describe('the packed swarupa-lint', () => {
   const settings = {
     'swarupa-lint': {
       selectors: [{ scripts: '**/*.client.js', markup: '{dir}/{name}.astro' }],
+      'needs-scope': '**/*.client.js',
     },
   };
 
@@ -261,7 +267,7 @@ describe('the packed swarupa-lint', () => {
       mkdirSync(join(outside.root, 'lint', file, '..'), { recursive: true });
       writeFileSync(join(outside.root, 'lint', file), content);
     }
-    for (const folder of ['correct', 'selector', 'class']) {
+    for (const folder of ['correct', 'selector', 'class', 'scope']) {
       const content = JSON.stringify({ type: 'module', ...settings });
       writeFileSync(join(outside.root, 'lint', folder, 'package.json'), content);
     }
@@ -276,10 +282,13 @@ describe('the packed swarupa-lint', () => {
   const incorrect = [
     { name: 'ESLint', folder: 'class', message: USE_DEFINE },
     { name: 'ESLint', folder: 'selector', message: SELECTORS },
+    { name: 'ESLint', folder: 'scope', message: NEEDS_SCOPE },
     { name: 'Oxlint', folder: 'class', message: USE_DEFINE },
     { name: 'Oxlint', folder: 'selector', message: SELECTORS },
+    { name: 'Oxlint', folder: 'scope', message: NEEDS_SCOPE },
     { name: 'Biome', folder: 'class', message: USE_DEFINE },
     { name: 'the command', folder: 'selector', message: SELECTORS },
+    { name: 'the command', folder: 'scope', message: NEEDS_SCOPE },
   ];
 
   for (const [name, lint] of Object.entries(linters)) {

@@ -4,7 +4,7 @@ export interface Pair {
   markup: string;
 }
 
-/** The field of `package.json` that the command reads. */
+/** The field of `package.json` that the command reads. It has at least one of the rules. */
 export interface PackageSettings {
-  'swarupa-lint': { selectors: Pair[] };
+  'swarupa-lint': { selectors?: Pair[]; 'needs-scope'?: string | string[] };
 }

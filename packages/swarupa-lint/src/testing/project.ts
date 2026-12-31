@@ -65,6 +65,8 @@ export function runOxlint(root: string, rules: Rules): Found[] {
   const config = {
     jsPlugins: ['swarupa-lint'],
     categories: { correctness: 'off' },
+    // Oxlint follows the link to this package, which has the build of `swarupa` in its node_modules.
+    ignorePatterns: ['node_modules'],
     // Oxlint also reads the scripts in .astro files.
     overrides: [{ files: ['**/*.js'], rules }],
   };
