@@ -9,6 +9,9 @@ dist/
 *.log
 *.tgz
 
+# `pnpm test:old-browsers` copies the browser tests into this folder.
+tests/old-browsers/copy/
+
 # Drafts and verification evidence stay local.
 .scratch/
 playwright-report/

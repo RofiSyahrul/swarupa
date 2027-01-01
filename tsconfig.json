@@ -15,10 +15,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": [
-    "scripts/**/*.ts",
-    ".claude/skills/**/*.ts",
-    "playwright.config.ts",
-    "tests/package/*.ts"
-  ]
+  "include": ["scripts/**/*.ts", ".claude/skills/**/*.ts", "playwright.config.ts", "tests/*/*.ts"]
 }

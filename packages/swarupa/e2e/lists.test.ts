@@ -87,10 +87,15 @@ test('a row from the server keeps the text that the user typed before the script
   await expectValues(page, ['Apple', 'Butter', 'Coffee', '']);
 });
 
-test('a row that moves keeps the focus and the selection', async ({ browserName, page, open }) => {
+test('a row that moves keeps the focus and the selection', async ({
+  browserName,
+  isOldBrowser,
+  page,
+  open,
+}) => {
   await open(LIST);
   const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
-  if (browserName !== 'webkit') expect(canMove).toBe(true);
+  if (browserName !== 'webkit' && !isOldBrowser) expect(canMove).toBe(true);
   test.skip(!canMove, 'This browser does not have moveBefore()');
 
   await page.evaluate(defineList);

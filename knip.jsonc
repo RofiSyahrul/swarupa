@@ -2,8 +2,12 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      // The agent starts this script as page.md of the skill says.
-      "entry": [".claude/skills/show-this/build-page/main.ts"],
+      // The agent starts the first script as page.md of the skill says.
+      "entry": [
+        ".claude/skills/show-this/build-page/main.ts",
+        // The old Playwright reads it.
+        "tests/old-browsers/playwright.config.ts"
+      ],
       // A test copies this project to a different folder and uses it there.
       "ignore": ["tests/package/project/**"],
       // The package test starts these two as commands.

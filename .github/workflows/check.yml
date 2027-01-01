@@ -105,17 +105,44 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Browsers that are about 30 months old, because the library supports them.
+  old-browsers:
+    runs-on: ubuntu-latest
+    container:
+      # `pnpm lint` compares the version with `tests/old-browsers/`.
+      image: mcr.microsoft.com/playwright:v1.45.3-jammy
+      # The user of the runner owns the files of the checkout.
+      options: --user 1001 --ipc=host --init
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: true
+          install-scripts: true
+      - run: pnpm test:old-browsers
+      # The traces show each step of a failed test. A job that reaches its time limit is cancelled.
+      - if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-traces-old-browsers
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   # The ruleset of `main` requires this name. A new division of the tests thus needs no new rule.
   browser:
-    needs: browser-tests
+    needs: [browser-tests, old-browsers]
     # GitHub accepts a skipped check as passed, so this job also runs after a failure or a cancel.
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$RESULT" = "success success"
         env:
-          RESULT: ${{ needs.browser-tests.result }}
+          RESULT: ${{ needs.browser-tests.result }} ${{ needs.old-browsers.result }}
 
   preview:
     # GitHub gives no secrets to a fork or to Dependabot.

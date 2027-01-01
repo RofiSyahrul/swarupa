@@ -1,4 +1,4 @@
-> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 8 (one job for each browser, so #24 must require five checks).
+> **Superseded in part by [#18](./20261226-18-guides-and-api-pages.md):** decision 8 (one job for each browser, so #24 must require five checks), and by [#154](./20270101-154-155-156-test-support-promises.md): decision 10 (the tests also use older versions).
 
 # The library has tests in Chromium, Firefox and WebKit
 

@@ -1,5 +1,5 @@
 /**
- * Check that the container image of Playwright has the version of `@playwright/test`.
+ * Check that each container image of Playwright has the version of `@playwright/test` in a lockfile.
  * Usage: node scripts/image-check/main.ts
  */
 import { globSync, readFileSync } from 'node:fs';
@@ -12,9 +12,9 @@ const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const files = globSync('.github/**/*.yml', { cwd: root });
 const problems = checkImages(
   new Map(files.map((file) => [file, read(file)])),
-  read('pnpm-lock.yaml'),
+  ['pnpm-lock.yaml', 'tests/old-browsers/pnpm-lock.yaml'].map(read),
 );
 
 for (const { file, message } of problems) console.error(`${file}: ${message}`);
 if (problems.length > 0) process.exitCode = 1;
-else console.log('✓ The image of Playwright has the version of @playwright/test');
+else console.log('✓ The images of Playwright have the versions of @playwright/test');
