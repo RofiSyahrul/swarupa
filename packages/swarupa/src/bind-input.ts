@@ -24,13 +24,16 @@ export function connect<Source, Name extends keyof Source>(
   let last = source[property];
 
   const write = () => {
-    if (!Object.is(source[property], last)) source[property] = last;
+    if (Object.is(source[property], last)) return;
+    // WebKit 18.0 and older throw an error for `valueAsNumber = NaN`.
+    // biome-ignore lint/suspicious/noSelfCompare: `Number.isNaN()` has too many bytes.
+    if (last !== last) (element as FormField).value = '';
+    else source[property] = last;
   };
 
   const update = () => {
-    const next = signal.value;
-    if (Object.is(next, last)) return;
-    last = next;
+    if (Object.is(signal.value, last)) return;
+    last = signal.value;
     write();
   };
 
