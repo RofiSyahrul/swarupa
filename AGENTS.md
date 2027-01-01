@@ -12,6 +12,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
+| `tests/old-browsers/` | The command that runs the browser tests of the library in the oldest supported browsers. |
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. It has its own version and changelog. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |
@@ -33,6 +34,7 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 - If `pnpm api` fails, read the changed lines. If the issue asks for this change of the public API, run `pnpm api:update`. Then commit `docs/public-api.md`.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
 - Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/` or `benchmarks/results/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:old-browsers` after a change to `packages/swarupa/`. It installs its own old browsers. A test of a function that they do not have uses `isOldBrowser`, as `lists.test.ts` does.
 - `pnpm test:live` checks a deployed site. GitHub Actions runs it after each deploy. It needs the build of the same version, and its address in `SITE_URL`.
 - `pnpm test:redirect` checks that an old address redirects each page. It needs the same build, and the addresses in `REDIRECT_FROM`.
 - Run `pnpm test:bench` after a change to `benchmarks/enhancers/`. It needs an installed Chrome.

@@ -42,6 +42,7 @@ A correction can come in a patch. The other changes come in a minor version.
 - **Something new,** such as an export, an option or a part of the [setup context](../api/setup/define.md#the-setup-context).
 - **The results of a lint rule.** It can find more real problems.
 - **A type,** if a new version of TypeScript forces this.
+- **The oldest TypeScript version.** A minor version can need a newer one that is [at least 30 months old](limits.md#typescript). The changelog names it.
 - **The oldest browsers.** They leave [the supported browsers](limits.md#supported-browsers) with time.
 - **The oldest Node version of `swarupa-lint`,** when the Node project does not maintain it anymore.
 

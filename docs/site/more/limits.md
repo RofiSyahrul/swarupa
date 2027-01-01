@@ -4,7 +4,7 @@ order: 40
 
 # Limits
 
-This page has the supported browsers, the known limits of Swarupa and the features that will not come. Read it before you select Swarupa for a project.
+This page has the supported browsers and TypeScript versions, the known limits of Swarupa and the features that will not come. Read it before you select Swarupa for a project.
 
 ## Supported browsers
 
@@ -12,8 +12,26 @@ Swarupa works in each browser version that Baseline calls [Widely Available](htt
 
 - **There are no polyfills.** They cost size for all users.
 - **A newer browser function is only an extra.** Swarupa also works without it. An example is a row that [keeps the focus when it moves](../api/page/each.md#limits).
-- **The tests run in Chromium, Firefox and WebKit.** They use current versions, and not old ones.
+- **The tests run in current and in old versions.** The current ones are those of the newest [Playwright](https://playwright.dev). The old ones are Chromium 127, Firefox 127 and WebKit 17.4, from Playwright 1.45 of June 2024.
+- **The old versions change with time.** Before each new minor version of Swarupa, we take the newest Playwright that is at least 30 months old.
 - **Without JavaScript,** the page shows the HTML from the server, and the components do not start.
+
+## TypeScript
+
+The types need TypeScript 5.4 or later. The tests check them with 5.4 and with the newest version. [A later minor version](versions.md#what-can-change-without-a-major-version) of Swarupa can need a newer TypeScript, but only one that is at least 30 months old.
+
+## Security rules of the page
+
+A site can limit its scripts with a [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP). `swarupa` works with a strict one:
+
+- **It does not run text as code,** so it does not need `unsafe-eval`.
+- **The data for [`getJson()`](../api/setup/get-json.md) is permitted.** The browser does not run a script with this type.
+- **[`bindStyle()`](../api/page/bind-style.md) is permitted.** The attribute `style` is not, also through [`bindAttr()`](../api/page/bind-attr.md).
+
+It also works with [Trusted Types](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API), the rule `require-trusted-types-for 'script'`. `swarupa` never writes HTML from a text, so it needs no policy. A test proves this with `trusted-types 'none'`. There are two limits:
+
+- **`bindAttr()` cannot write an attribute that runs code,** such as `onclick`. Use [`on()`](../api/setup/on.md).
+- **[`mount()`](../guide/tests.md#the-helpers) of `swarupa-testing` does not work there.** It makes elements from a text. Use it only on a page for tests, without this rule.
 
 ## Known limits
 

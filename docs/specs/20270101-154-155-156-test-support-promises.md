@@ -45,7 +45,7 @@ The user approved decisions 1 to 11 in the chat, and skipped gate 2.
 | #154: A text says how and when the old versions change. | "Limits" and the skill `/release` have the rule. | |
 | #154: "Limits" says what the tests use. | The built page names the three versions. | |
 | #155: The documentation names the oldest version. | "Limits" on the built site names TypeScript 5.4. | |
-| #155: CI checks the types of the packed packages with this version and with the newest one. | `pnpm test:package`: "a correct component passes the typecheck" and "an incorrect type is an error", with both versions. With 5.3.3, the first one fails. | |
+| #155: CI checks the types of the packed packages with this version and with the newest one. | `pnpm test:package`: "a correct component passes the typecheck" and "an incorrect type is an error", each with both versions. With 5.3.3, the first one fails. | |
 | #155: A text says when a minor version can need a newer TypeScript. | "Versions" and ADR 0019 have the rule. | |
-| #156: A browser test uses the library with `require-trusted-types-for 'script'`. It covers components, bindings, lists and `getJson()`. | `trusted-types.test.ts`, in the three browsers. A text in `innerHTML` in `each()` makes it fail. | |
+| #156: A browser test uses the library with `require-trusted-types-for 'script'`. It covers components, bindings, lists and `getJson()`. | `trusted-types.test.ts`, in the three browsers. A text in `innerHTML` in `bindText()` makes it fail. | |
 | #156: The documentation says this, together with the text about the Content-Security-Policy. | "Limits" has one section about both. | |
