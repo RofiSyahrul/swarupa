@@ -3,6 +3,7 @@ import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { OWN_PAGES as OWN_PAGE_LIST } from '../src/lib/own-pages.ts';
+import { PAGE_TYPES } from './page-types.ts';
 
 const HTML = /(?:^index)?\.html$/;
 /** The folder with the static files of the build. */
@@ -17,6 +18,9 @@ export const PAGES = [
   '/demos/table?planet=ar&sort=-diameter',
   '/demos/tasks?task=Buy+bread&done=Call+Luffy',
 ].sort();
+
+/** The address of a page without its query. */
+export const pathnameOf = (path: string) => path.split('?')[0] ?? '';
 
 /** The address of each Markdown and text file in the build. */
 export const TEXT_FILES = globSync('**/*.{md,txt}', { cwd: ASSETS }).map(
@@ -49,6 +53,10 @@ export function fileOf(example: string, type: 'js' | 'css'): string {
 
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };
+
+/** The details of a test that does not run in each browser. `playwright.config.ts` reads the tags. */
+export const CHROMIUM_ONLY = { tag: '@chromium-only' };
+export const NOT_CHROMIUM = { tag: '@not-chromium' };
 
 /** The router preloads the CSS of the next page. On a slow computer, the browser looks for unused preloads before the swap. */
 const CSS_PRELOAD = /\.css was preloaded using link preload but not used/;
@@ -114,6 +122,12 @@ export async function open(page: Page, path: string) {
   );
 }
 
+/** Changes the size of the open page. */
+export async function resize(page: Page, viewport: { width: number; height: number }) {
+  await page.setViewportSize(viewport);
+  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(viewport.width);
+}
+
 /** Waits until the script of an example is ready. It comes after the scripts of the page. */
 export async function waitForExample(page: Page, name: string) {
   await page.waitForFunction((tag) => customElements.get(tag) !== undefined, name);
@@ -146,4 +160,4 @@ export const extraWidthOf = (page: Page) =>
     return scrollWidth - clientWidth;
   });
 
-export { expect };
+export { expect, PAGE_TYPES };
