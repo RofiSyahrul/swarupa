@@ -3,11 +3,13 @@ import {
   addCleanup,
   type Cleanup,
   currentOwner,
+  FOLLOWING,
   mode,
   type Owner,
   runWith,
   setCurrent,
   undoWork,
+  WORKING,
 } from './scope.ts';
 import type { Fn } from './types.ts';
 
@@ -273,7 +275,7 @@ class Computed<T> extends Source implements Reader {
 
   get value() {
     const result = this.peek();
-    if (mode > 1) {
+    if (mode === FOLLOWING) {
       const reader = currentOwner as Reader;
       const { prevReader } = this;
       // Also after an error, so that the reader runs again when this value works.
@@ -292,7 +294,7 @@ class Computed<T> extends Source implements Reader {
 
 /** Connect `source` with the current reader. Uses the link of the last run if it has the same place. */
 function addLink(source: Source, seen: unknown) {
-  if (mode < 2) return;
+  if (mode !== FOLLOWING) return;
   const reader = currentOwner as Reader;
   const { cursor, run } = reader;
   const next = (cursor ?? reader).nextSource;
@@ -380,7 +382,7 @@ function hasChanged(reader: Reader): boolean {
  * that `fn` reads.
  */
 export function untracked<T>(fn: () => T): T {
-  return runWith(currentOwner, fn, mode && 1);
+  return runWith(currentOwner, fn, mode && WORKING);
 }
 
 function undoLastRun(reader: Reader) {
@@ -389,11 +391,12 @@ function undoLastRun(reader: Reader) {
 
 /** Call `fn` for `reader`, after undoLastRun(). The reader follows only the sources that `fn` reads. */
 function runReader<T>(reader: Reader, fn: () => T): T {
+  // Not with runWith(), because each call here makes long chains of computed values less deep.
   const outerOwner = currentOwner;
   const outerMode = mode;
   reader.run = ++runs;
   reader.nextCheck = undefined;
-  setCurrent(reader, 2);
+  setCurrent(reader, FOLLOWING);
   try {
     return fn();
   } finally {
@@ -419,14 +422,12 @@ function stopReader(reader: Reader) {
 }
 
 function enqueueEffect(effect: Effect) {
-  if (lastEffect) {
-    effect.next = lastEffect.next;
-    lastEffect.next = effect;
-  } else {
-    effect.next = effect;
-    addBatch(runEffects);
-  }
+  const last = lastEffect;
   lastEffect = effect;
+  effect.next = last ? last.next : effect;
+  if (last) last.next = effect;
+  // At the end, because it can throw near the limit of the call stack.
+  else addBatch(runEffects);
 }
 
 export function runEffects() {

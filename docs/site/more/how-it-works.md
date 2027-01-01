@@ -123,9 +123,9 @@ A signal is a value that remembers its readers. An effect is a function that run
 
 A **source** is a value that code can follow: a signal or a computed value. A **reader** follows sources: an effect or a computed value.
 
-1. `effect(fn)` makes an object for the effect. Each run makes this object the current reader, calls `fn`, then puts the previous reader back. This is the same method as in a scope.
-2. The getter of `.value` connects the source with the current reader. A read outside a reader connects nothing.
-3. The setter of `.value` stops if the value is the same ([`Object.is`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is)). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share.
+1. `effect(fn)` makes an object for the effect. Each run makes this object the current owner, calls `fn`, then puts the previous owner back. This is the same method as in a scope. A number, the mode, says that this owner follows what `fn` reads.
+2. The getter of `.value` connects the source with the current owner in this mode. In another mode, it connects nothing.
+3. The setter of `.value` stops if the value is the same ([`Object.is`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is)). If not, it calls `notify()` of each reader. An effect then goes into one waiting list that all signals share. The list is a circle of the effects, so a batch makes no new array.
 4. The first waiting effect starts a microtask. Many changes before the microtask thus start an effect only one time.
 5. The microtask empties the waiting list, then checks each effect. An effect runs only if a source is different from what its last run read. A change that an effect makes goes into a new batch. An effect that still waits in this batch uses the change in this batch. If an error stops the batch, the other effects go into the next one.
 6. An effect stops when its scope goes away. It leaves all its sources, so the browser can free it.
@@ -139,7 +139,7 @@ Signals, computed values and effects are classes in [`signals.ts`](../../../pack
 
 1. A function that returns an object with functions makes new functions for each object. All objects of a class share one set of methods. With 10,000 signals, this is the largest difference in speed.
 2. Each class sets all its fields when it makes an object. The objects then have the same fields in the same sequence, and the browser can read them faster.
-3. A run makes no new function, except to undo work. `runReader()` sets the current reader and the current owner, calls `fn`, and puts the previous ones back.
+3. A run makes no new function. `runReader()` sets the current owner and the mode, calls `fn`, and puts the previous ones back.
 
 ## Saved signals
 
@@ -157,7 +157,7 @@ A link connects one source with one reader. It also keeps the value that the rea
 2. The list of sources has the sequence of the reads. In a run, a cursor goes through this list.
 3. At each read, the run looks at the link after the cursor. If the link has the correct source, the run uses it again. Most runs read the same sources in the same sequence, so they make no new links.
 4. If there is no such link, the run adds a new one at the cursor. A repeated read usually adds none.
-5. After the run, the reader removes all links after the cursor. It thus follows only the sources that its last run read.
+5. After the run, the reader removes all links after the cursor, if there are any. It thus follows only the sources that its last run read.
 6. `fn` can change a source that it read already. The effect then runs again, because a part of the run used the old value. If it read only a computed value of this source and the result stays the same, it does not always run again.
 
 The check before a run uses the same list. `hasChanged()` compares each source with the value in its link, in the sequence of the reads. It stops at the first difference. A later source can depend on an earlier one, for example in `if (user.value) show(user.value.name)`.
@@ -243,7 +243,7 @@ A binding connects one part of the page to signals. [`bindings.ts`](../../../pac
 5. A row has a signal with its item. A change of the item goes into this signal, and the bindings write only the parts that differ. The setup does not run again.
 6. A row has its own scope. It stops when the row goes away, and when the component goes away.
 7. The setup of a row gets the same setup context as a component, but `host` is the row. `get('.name')` thus finds the element in this row only.
-8. The setup runs without a current reader. A signal that it reads outside a binding does not start the list again.
+8. The setup runs in a mode that follows nothing. A signal that it reads outside a binding does not start the list again.
 9. If the setup of a row throws an error, the error goes to `reportError()` and the other rows continue. The row stays on the page as it is.
 10. If a cleanup of a row throws an error, the error goes to `reportError()` and the list completes its change.
 11. If `reportError()` throws an error, as in some tests, the list still completes its change. The caller then gets the first error. In the first run of `each()`, the setup of the component then fails, so all rows stop.
