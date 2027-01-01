@@ -24,6 +24,7 @@
     "test:bench": "node --test 'benchmarks/e2e/**/*.test.ts'",
     "test:browser": "pnpm build && pnpm build:docs && playwright test",
     "test:live": "pnpm --filter swarupa-docs test:live",
+    "test:redirect": "pnpm --filter swarupa-docs test:redirect",
     "test:package": "node --test 'tests/**/*.test.ts'",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks && pnpm --filter swarupa-docs --filter swarupa-examples typecheck",
     "version-packages": "changeset version && node scripts/thank-authors/main.ts"

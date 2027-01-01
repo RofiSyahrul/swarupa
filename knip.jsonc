@@ -9,6 +9,8 @@
       // The package test starts these two as commands.
       "ignoreDependencies": ["publint", "@arethetypeswrong/cli"]
     },
+    // `cf` reads it for the redirect of the old address.
+    "apps/docs": { "entry": ["redirect/cloudflare.config.ts"] },
     // The site loads each script by its path.
     "examples": { "entry": ["*/*.ts"] },
     // The benchmark starts the first two files in a new process, and bundles the others for the page.

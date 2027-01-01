@@ -1,9 +1,9 @@
 /** Opens each page of the deployed site, and compares it with the build on this computer. */
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { ASSETS, BUILT_FILES, expect, open, PAGES, test } from '../e2e/site.ts';
+import { ASSETS, BUILT_FILES, expect, open, PAGES, TEXT_FILES, test } from '../e2e/site.ts';
 import { responseHeaders } from '../src/lib/headers.ts';
 
 const { SITE_URL, SITE_PREVIEW } = process.env;
@@ -12,9 +12,6 @@ if (!SITE_URL) throw new Error('Set SITE_URL to the address of the deployed site
 const MARKDOWN = /\.md$/;
 const BUILT_FILE = /\/_astro\/[\w/-]+\.\w+/g;
 const isPreview = SITE_PREVIEW === 'true';
-const TEXT_FILES = globSync('**/*.{md,txt}', { cwd: ASSETS }).map(
-  (file) => `/${file.replaceAll('\\', '/')}`,
-);
 const FONTS = BUILT_FILES.filter((file) => file.endsWith('.woff2'));
 
 const fileOf = (path: string) => {

@@ -1,5 +1,5 @@
 /** Open the built site, and collect each error. */
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { OWN_PAGES as OWN_PAGE_LIST } from '../src/lib/own-pages.ts';
@@ -17,6 +17,11 @@ export const PAGES = [
   '/demos/table?planet=ar&sort=-diameter',
   '/demos/tasks?task=Buy+bread&done=Call+Luffy',
 ].sort();
+
+/** The address of each Markdown and text file in the build. */
+export const TEXT_FILES = globSync('**/*.{md,txt}', { cwd: ASSETS }).map(
+  (file) => `/${file.replaceAll('\\', '/')}`,
+);
 
 /** The pages of the examples that need the full window. They have no header, and `noindex`. */
 export const OWN_PAGES = OWN_PAGE_LIST.map(({ path }) => path);

@@ -20,5 +20,11 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": [".astro/types.d.ts", "astro.config.ts", "cloudflare.config.ts", "src/**/*.ts"]
+  "include": [
+    ".astro/types.d.ts",
+    "astro.config.ts",
+    "cloudflare.config.ts",
+    "redirect/cloudflare.config.ts",
+    "src/**/*.ts"
+  ]
 }
