@@ -3,13 +3,11 @@ import {
   addCleanup,
   type Cleanup,
   currentOwner,
-  FOLLOWING,
   mode,
   type Owner,
   runWith,
   setCurrent,
   undoWork,
-  WORKING,
 } from './scope.ts';
 import type { Fn } from './types.ts';
 
@@ -275,7 +273,7 @@ class Computed<T> extends Source implements Reader {
 
   get value() {
     const result = this.peek();
-    if (mode === FOLLOWING) {
+    if (mode > 1) {
       const reader = currentOwner as Reader;
       const { prevReader } = this;
       // Also after an error, so that the reader runs again when this value works.
@@ -294,7 +292,7 @@ class Computed<T> extends Source implements Reader {
 
 /** Connect `source` with the current reader. Uses the link of the last run if it has the same place. */
 function addLink(source: Source, seen: unknown) {
-  if (mode !== FOLLOWING) return;
+  if (mode < 2) return;
   const reader = currentOwner as Reader;
   const { cursor, run } = reader;
   const next = (cursor ?? reader).nextSource;
@@ -382,7 +380,7 @@ function hasChanged(reader: Reader): boolean {
  * that `fn` reads.
  */
 export function untracked<T>(fn: () => T): T {
-  return runWith(currentOwner, fn, mode && WORKING);
+  return runWith(currentOwner, fn, mode && 1);
 }
 
 function undoLastRun(reader: Reader) {
@@ -396,7 +394,7 @@ function runReader<T>(reader: Reader, fn: () => T): T {
   const outerMode = mode;
   reader.run = ++runs;
   reader.nextCheck = undefined;
-  setCurrent(reader, FOLLOWING);
+  setCurrent(reader, 2);
   try {
     return fn();
   } finally {

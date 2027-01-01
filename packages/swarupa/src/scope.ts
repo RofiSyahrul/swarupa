@@ -11,12 +11,13 @@ export interface Owner {
 
 export let currentOwner: Owner | null = null;
 
-// The modes of the current code. The code compares them as numbers, and flush() can interrupt only 0.
-/** In this mode, flush() is an error. */
-export const WORKING = 1;
-/** As WORKING, but the current owner is an effect or a computed value, and follows what it reads. */
-export const FOLLOWING = 2;
-
+/**
+ * What the current code does. These are numbers without a name, because V8 reads a constant from
+ * another file slowly.
+ * - 0: code that flush() can interrupt.
+ * - 1: work, and flush() is an error.
+ * - 2: work of an effect or a computed value, which follows what it reads. It is the current owner.
+ */
 export let mode = 0;
 
 /** The caller must give the old values back. */
@@ -26,7 +27,7 @@ export function setCurrent(owner: Owner | null, nextMode: number) {
 }
 
 /** Call `fn` with `owner` as the current one. `nextMode` is its mode. */
-export function runWith<T>(owner: Owner | null, fn: () => T, nextMode = WORKING): T {
+export function runWith<T>(owner: Owner | null, fn: () => T, nextMode = 1): T {
   const outerOwner = currentOwner;
   const outerMode = mode;
   setCurrent(owner, nextMode);
@@ -44,7 +45,7 @@ export function runWith<T>(owner: Owner | null, fn: () => T, nextMode = WORKING)
 export function undoWork({ cleanups }: Owner) {
   // Not with runWith(), which needs a new function for each call.
   const outerMode = mode;
-  mode = WORKING;
+  mode = 1;
   let failure: { error: unknown } | undefined;
   while (cleanups?.length) {
     try {
@@ -126,5 +127,5 @@ export function getAbortSignal(): AbortSignal {
 export function inThisScope(fn: Fn): Fn {
   const owner = currentOwner;
   // An effect can call it in its run. Another owner can be a scope, and a scope has no links.
-  return () => runWith(owner, fn, owner === currentOwner ? mode : mode && WORKING);
+  return () => runWith(owner, fn, owner === currentOwner ? mode : mode && 1);
 }
