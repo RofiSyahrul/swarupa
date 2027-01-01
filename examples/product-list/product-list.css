@@ -1,0 +1,6 @@
+/* Without the script, the filter does nothing. */
+@media (scripting: none) {
+  product-list label {
+    display: none;
+  }
+}

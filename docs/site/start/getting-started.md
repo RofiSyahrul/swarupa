@@ -16,7 +16,7 @@ This component has three parts:
 
 Swarupa removes the listener when the element leaves the page. You write no code for that.
 
-Now select the path for your project: [a bundler](#with-a-bundler), [a CDN](#with-a-cdn) or [Astro](#with-astro).
+Now select the path for your project: [a bundler](#with-a-bundler), [a CDN](#with-a-cdn) or [Astro](#with-astro). For the code of the server, [PHP, Rails and Django](server-languages.md) has an example in each language.
 
 ## With a bundler
 

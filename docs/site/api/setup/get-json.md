@@ -33,7 +33,7 @@ The server sends the numbers of the week with the component.
 
 The browser does not run a script with this type. A strict [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP) also permits it.
 
-> **Escape the `<` in the JSON.** A text with `</script>` ends the element, and other HTML can follow. Write each `<` as `\u003c` on the server: `JSON.stringify(data).replaceAll('<', '\\u003c')`.
+> **Escape the `<` in the JSON.** A text with `</script>` ends the element, and other HTML can follow. Write each `<` as `\u003c` on the server: `JSON.stringify(data).replaceAll('<', '\\u003c')`. [PHP, Rails and Django](../../start/server-languages.md) have their own functions for this.
 
 ## Details
 
