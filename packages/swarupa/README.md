@@ -1,6 +1,6 @@
 # Swarupa
 
-A tiny UI framework for HTML that the server renders. The name is Sanskrit for "one's own form". The HTML keeps its form, and the script adds only the behavior.
+Tiny custom elements with signals, for HTML from any server. The name is Sanskrit for "one's own form". The HTML keeps its form, and the script adds only the behavior.
 
 ```sh
 npm install swarupa
@@ -41,6 +41,7 @@ Swarupa has signals, bindings, lists, form inputs and shared values. All of it i
 ## Documentation
 
 - [Getting started](https://swarupa.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
+- [Use Swarupa with an AI agent](https://swarupa.dev/start/ai-agents) has the address of the documentation for your agent, and the text for its rules.
 - [The guide](https://swarupa.dev/guide) explains one subject on each page.
 - [The API](https://swarupa.dev/api) has a page for each function, with an example.
 - [How it works](https://swarupa.dev/more/how-it-works) explains the internals.

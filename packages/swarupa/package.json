@@ -2,7 +2,18 @@
   "name": "swarupa",
   "version": "0.3.0",
   "type": "module",
-  "description": "A tiny UI framework for HTML that the server renders.",
+  "description": "Tiny custom elements with signals, for HTML from any server.",
+  "keywords": [
+    "custom-elements",
+    "web-components",
+    "signals",
+    "reactive",
+    "progressive-enhancement",
+    "server-rendered",
+    "html",
+    "ui-framework",
+    "typescript"
+  ],
   "license": "MIT",
   "homepage": "https://swarupa.dev",
   "repository": {

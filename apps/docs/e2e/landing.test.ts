@@ -90,6 +90,48 @@ test('the page links to the comparison, the benchmarks and the limits', async ({
   }
 });
 
+test('the title and the first line below the heading have the tagline', async ({ page }) => {
+  await open(page, '/');
+  await expect(page).toHaveTitle(
+    'Swarupa: tiny custom elements with signals, for HTML from any server',
+  );
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('The HTML keeps its form.');
+  await expect(main.getByRole('paragraph').first()).toHaveText(
+    'Tiny custom elements with signals, for HTML from any server.',
+  );
+});
+
+test('"Why Swarupa" is before the functions, and each point links to its proof', async ({
+  page,
+}) => {
+  await open(page, '/');
+  const headings = page.getByRole('main').getByRole('heading', { level: 2 });
+  // The example above these sections has headings too.
+  expect((await headings.allTextContents()).slice(-3)).toEqual([
+    'Why Swarupa',
+    'A small set of functions',
+    'When to use something else',
+  ]);
+  const points = page.getByRole('region', { name: 'Why Swarupa' }).getByRole('listitem');
+  const proofs = [
+    ['Any server', '/start/getting-started#with-a-cdn'],
+    [
+      'Under 5 KB, without dependencies',
+      'https://github.com/RofiSyahrul/swarupa/tree/main/scripts/size-check',
+    ],
+    ['Ready for tools and coding agents', '/start/ai-agents'],
+    ['Honest numbers', '/more/benchmarks'],
+  ] as const;
+  await expect(points).toHaveCount(proofs.length);
+  for (const [index, [name, address]] of proofs.entries()) {
+    const point = points.nth(index);
+    await expect(point.getByRole('strong')).toHaveText(`${name}.`);
+    // `pages.test.ts` opens each address of the site, and finds the heading.
+    await expect(point.getByRole('link')).toHaveAttribute('href', address);
+  }
+});
+
 /** Stops each animation of the page at its start, so that a slow computer cannot miss it. */
 const stopAtStart = (page: Page) =>
   page.addInitScript(() => {

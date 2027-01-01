@@ -3,6 +3,16 @@
   "version": "0.3.0",
   "type": "module",
   "description": "Lint rules for components that use Swarupa. For ESLint, Oxlint and Biome, and with its own command.",
+  "keywords": [
+    "swarupa",
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "oxlint",
+    "biome",
+    "lint",
+    "custom-elements"
+  ],
   "license": "MIT",
   "homepage": "https://swarupa.dev/guide/lint-rules",
   "repository": {

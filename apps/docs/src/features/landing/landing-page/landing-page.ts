@@ -1,7 +1,8 @@
 import type { FunctionGroup } from '#lib/functions.ts';
+import { TAGLINE } from '#lib/tagline.ts';
 
 export const LANDING = {
-  title: 'Swarupa: a tiny UI framework for HTML that the server renders',
+  title: `Swarupa: ${TAGLINE.charAt(0).toLowerCase()}${TAGLINE.slice(1, -1)}`,
   description:
     'Your server renders the page. Swarupa adds only the behavior, in under 5 KB, everything included.',
   path: '/',
