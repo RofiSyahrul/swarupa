@@ -1,5 +1,18 @@
 # swarupa-testing
 
+## 0.3.0
+
+### Minor Changes
+
+- [#179](https://github.com/RofiSyahrul/swarupa/pull/179) [`0caee1c`](https://github.com/RofiSyahrul/swarupa/commit/0caee1c57cab5dfdca5cade390663a2a959a39d4) - `swarupa-testing/node` can test a component that is a form field. Install `element-internals-polyfill` next to happy-dom. The import then loads it. A project without form fields does not need it.
+
+### Patch Changes
+
+- Updated dependencies [[`e4baa36`](https://github.com/RofiSyahrul/swarupa/commit/e4baa3682d2532b4069878cc08e79b4220112615), [`0caee1c`](https://github.com/RofiSyahrul/swarupa/commit/0caee1c57cab5dfdca5cade390663a2a959a39d4), [`5440100`](https://github.com/RofiSyahrul/swarupa/commit/5440100f9f806fa197fef5c8183444e164c721fc), [`5440100`](https://github.com/RofiSyahrul/swarupa/commit/5440100f9f806fa197fef5c8183444e164c721fc), [`44b97be`](https://github.com/RofiSyahrul/swarupa/commit/44b97be52687a3bb815c348bad941f37d455886a), [`89f08e5`](https://github.com/RofiSyahrul/swarupa/commit/89f08e5553498d990b633d47c5fff0b9c507cc55), [`e4baa36`](https://github.com/RofiSyahrul/swarupa/commit/e4baa3682d2532b4069878cc08e79b4220112615), [`a0cfb06`](https://github.com/RofiSyahrul/swarupa/commit/a0cfb067288dd9de14f8395444486271033b5762)]:
+  - swarupa@0.3.0
+
+Thanks to [@RofiSyahrul](https://github.com/RofiSyahrul)!
+
 ## 0.2.0
 
 ### Patch Changes
