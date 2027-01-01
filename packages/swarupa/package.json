@@ -4,7 +4,7 @@
   "type": "module",
   "description": "A tiny UI framework for HTML that the server renders.",
   "license": "MIT",
-  "homepage": "https://swarupa.sr0f.workers.dev",
+  "homepage": "https://swarupa.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RofiSyahrul/swarupa.git",

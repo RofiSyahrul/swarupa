@@ -62,9 +62,12 @@ The site has its own version. Only a Git tag `swarupa-docs@<version>` deploys it
    git tag swarupa-docs@<version> <commit> && git push origin refs/tags/swarupa-docs@<version>
    ```
 
-7. **Watch the workflow `Deploy`** until it is green. Its last check opens each page of the public site.
+7. **Watch the workflow `Deploy`** until it is green. It deploys the site, and opens each page of it. Then it deploys the redirect of the old address and of `www`, and checks it.
    - **The job `examine` fails:** the site did not change. If the tag is on a wrong commit, ask the user to approve its removal, because it stops the later tags: `git push --delete origin swarupa-docs@<version> && git tag -d swarupa-docs@<version>`. For a cause outside the repo, such as the network, run the failed job again.
-   - **`pnpm test:live` fails:** the new version is public. Find the cause. Correct it with a new patch version.
+   - **`pnpm test:live` fails:** the new version is public, and the redirect did not change. Find the cause. For a cause outside the repo, run the job again. Correct each other cause with a new patch version.
+   - **The deploy or the check of the redirect fails:** the new site works, but an old address can be wrong. For a cause outside the repo, such as a certificate that is not ready, run the job again. Correct each other cause with a new patch version.
+
+   To run the job again: `gh run rerun <run> --failed`. It deploys the same commit. For a cause in the Cloudflare account, such as a permission of the token, ask the user to correct it first.
 
 To go back to older content, revert the change on `main` and release a new version of the site. An older tag never deploys again.
 

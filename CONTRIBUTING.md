@@ -7,7 +7,7 @@ The [code of conduct](CODE_OF_CONDUCT.md) applies to each contribution.
 ## Report a bug or an idea
 
 1. Search the [issues](https://github.com/RofiSyahrul/swarupa/issues?q=is%3Aissue), also the closed ones.
-2. Read the [limits](https://swarupa.sr0f.workers.dev/more/limits). They name the features that will not come.
+2. Read the [limits](https://swarupa.dev/more/limits). They name the features that will not come.
 3. Open an issue with [one of the forms](https://github.com/RofiSyahrul/swarupa/issues/new/choose).
 
 Report a security problem as [`SECURITY.md`](SECURITY.md) says, not in an issue.

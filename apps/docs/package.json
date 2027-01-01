@@ -20,7 +20,8 @@
     "build": "astro build",
     "preview": "astro preview --ignore-lock --port 4521",
     "lint": "swarupa-lint",
-    "test:live": "playwright test -c live",
+    "test:live": "playwright test -c live live.test.ts",
+    "test:redirect": "playwright test -c live redirect.test.ts",
     "typecheck": "astro sync --silent && tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p live"
   },
   "swarupa-lint": {

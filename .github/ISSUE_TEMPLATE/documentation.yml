@@ -12,7 +12,7 @@ body:
     attributes:
       label: Page
       description: The address of the page.
-      placeholder: https://swarupa.sr0f.workers.dev/guide/forms
+      placeholder: https://swarupa.dev/guide/forms
     validations:
       required: true
   - type: textarea

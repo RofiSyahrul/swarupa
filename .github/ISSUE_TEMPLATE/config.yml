@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/RofiSyahrul/swarupa/security/advisories/new
     about: Report it in this private form, not in an issue.
   - name: Read the documentation
-    url: https://swarupa.sr0f.workers.dev
+    url: https://swarupa.dev
     about: The guide and the API can have the answer.

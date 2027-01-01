@@ -40,10 +40,10 @@ Swarupa has signals, bindings, lists, form inputs and shared values. All of it i
 
 ## Documentation
 
-- [Getting started](https://swarupa.sr0f.workers.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
-- [The guide](https://swarupa.sr0f.workers.dev/guide) explains one subject on each page.
-- [The API](https://swarupa.sr0f.workers.dev/api) has a page for each function, with an example.
-- [How it works](https://swarupa.sr0f.workers.dev/more/how-it-works) explains the internals.
+- [Getting started](https://swarupa.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
+- [The guide](https://swarupa.dev/guide) explains one subject on each page.
+- [The API](https://swarupa.dev/api) has a page for each function, with an example.
+- [How it works](https://swarupa.dev/more/how-it-works) explains the internals.
 
 ## Other packages
 
@@ -52,7 +52,7 @@ Swarupa has signals, bindings, lists, form inputs and shared values. All of it i
 
 ## Speed
 
-[The benchmarks](https://swarupa.sr0f.workers.dev/more/benchmarks) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases. [The comparison](https://swarupa.sr0f.workers.dev/more/comparison) says when another library is the better choice, and [the limits](https://swarupa.sr0f.workers.dev/more/limits) say what Swarupa cannot do.
+[The benchmarks](https://swarupa.dev/more/benchmarks) compare Swarupa with other libraries and with plain JavaScript. Swarupa loses some cases. [The comparison](https://swarupa.dev/more/comparison) says when another library is the better choice, and [the limits](https://swarupa.dev/more/limits) say what Swarupa cannot do.
 
 ## Support
 

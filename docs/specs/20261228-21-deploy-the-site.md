@@ -1,4 +1,4 @@
-> **Superseded in part by [#161](./20261230-161-deploy-site-with-tag.md):** decision 3 (only a tag of the site deploys it, not each merge to `main`).
+> **Superseded in part by [#161](./20261230-161-deploy-site-with-tag.md):** decision 3 (only a tag of the site deploys it, not each merge to `main`). **Also by [#27](./20270101-27-move-site-to-swarupa-dev.md):** decisions 1 and 4 (the Worker is `swarupa-docs`, and a preview has its name).
 
 # A reader opens the site at a public address
 
