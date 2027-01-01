@@ -79,7 +79,7 @@ A memory case has no clock. It collects the garbage before and after the start, 
 
 ## Slow rounds
 
-On a quiet computer, a round can still be slow. There are two kinds. To tell them apart, compare the `rounds` of the libraries in the JSON file. The same index is the same turn.
+On a quiet computer, a round can still be slow. Two kinds can change a median. To tell them apart, compare the `rounds` of the libraries in the JSON file. The same index is the same turn.
 
 | | All libraries are slow in the same turns | Only plain JavaScript is slow |
 |---|---|---|
@@ -87,13 +87,16 @@ On a quiet computer, a round can still be slow. There are two kinds. To tell the
 | Script time | Up to 1.4 times as long, for some minutes | About 3.7 ms, and not 2.8 ms. One round, or a group of rounds |
 | Cause | The computer lowers the clock of its processor | Not known |
 
-**All libraries are slow.** In one test, the clock of an Apple M2 went from 3.2 to 2.4 GHz. The pages needed the same number of processor cycles, so each round was longer. No other program was busy. The run does not read the clock, and its report does not show this.
+**All libraries are slow.** In one test, the clock of an Apple M2 went from 3.2 to 2.4 GHz. The pages needed the same number of processor cycles, so each round was longer. No other program was busy. The run does not read the speed of the processor, so its report cannot name this cause.
 
-**Only plain JavaScript is slow.** The page waits for about 0.8 ms, mostly in `abort()`. Its clock and its processor time stay almost the same. Code that removes the listeners one by one needs the same time, so the benchmark keeps `abort()`. The slow rounds came directly after a round of petite-vue, but plain JavaScript almost always has this place. In a test with 750 rounds, after petite-vue and after other libraries, none was slow.
+**Only plain JavaScript is slow.** The page waits for 0.8 to 0.9 ms, mostly in `abort()`. The speed of the processor and the processor time of the page stay almost the same. Code that removes the listeners one by one needs the same time, so the benchmark keeps `abort()`. The slow rounds came directly after a round of petite-vue, but plain JavaScript almost always has this place. In a test with 750 rounds, after petite-vue and after other libraries, none was slow.
 
-The second kind is rare. In five full runs in sequence, none of the 125 rounds was slow, and all medians agreed. In older runs with many slow rounds, the median was up to 15% higher. Such a difference does not come from the code.
+How often the second kind occurs is different from day to day:
 
-The table does not show two levels, as the benchmark of `signals` does. Some slow rounds of other cases would then look like a level too.
+- **On the first day, on battery:** three of five full runs had 5 to 13 slow rounds of 25. In some of these turns, all libraries were slow too. In the run with 13, the median was 23% higher. Another program also disturbed that run.
+- **On the next day:** five full runs in sequence had no slow round, and all medians agreed. The first run began on AC power, and the others were on battery.
+
+Such a difference alone does not prove a change in the code. Single slow rounds also occur in other cases and libraries, but they are too few to change a median. Because of them, this benchmark does not show two levels. The benchmark of `signals` does.
 
 ## What it does not measure
 
