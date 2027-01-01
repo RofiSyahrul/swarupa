@@ -1,3 +1,5 @@
+> **Superseded in part by [#91](./20270101-91-name-programs-by-median.md):** decision 3 (the limit is for the median of the turns, and not for the average).
+
 # A short disturbance does not change the enhancers benchmark
 
 **Status:** implemented. **Issue:** #86
