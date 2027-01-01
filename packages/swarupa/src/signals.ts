@@ -422,12 +422,14 @@ function stopReader(reader: Reader) {
 }
 
 function enqueueEffect(effect: Effect) {
-  const last = lastEffect;
-  lastEffect = effect;
-  effect.next = last ? last.next : effect;
-  if (last) last.next = effect;
-  // At the end, because it can throw near the limit of the call stack.
-  else addBatch(runEffects);
+  if (lastEffect) {
+    effect.next = lastEffect.next;
+    lastEffect = lastEffect.next = effect;
+  } else {
+    lastEffect = effect.next = effect;
+    // At the end, because it can throw near the limit of the call stack.
+    addBatch(runEffects);
+  }
 }
 
 export function runEffects() {

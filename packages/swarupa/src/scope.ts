@@ -125,6 +125,6 @@ export function getAbortSignal(): AbortSignal {
 /** Make a function that runs `fn` later, in the scope that is current now. `fn` can call flush(). */
 export function inThisScope(fn: Fn): Fn {
   const owner = currentOwner;
-  // An effect can call it. Only an effect that is the owner may follow what `fn` reads.
+  // An effect can call it in its run. Another owner can be a scope, and a scope has no links.
   return () => runWith(owner, fn, owner === currentOwner ? mode : mode && WORKING);
 }
