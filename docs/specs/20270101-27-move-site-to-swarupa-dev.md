@@ -1,6 +1,6 @@
 # A reader opens the site at swarupa.dev, and each old link still works
 
-**Status:** planned. **Issue:** #27
+**Status:** implemented. **Issue:** #27
 **Supersedes:** [#21](./20261228-21-deploy-the-site.md) decisions 1 and 4, [#22](./20261228-22-readme-community-files.md) decision 1
 
 The site has only a `workers.dev` address. It moves to `https://swarupa.dev`. The old address stays online, and redirects each page to the same page of the new one.
@@ -51,7 +51,7 @@ Before the merge, the maintainer does these steps in the Cloudflare account of t
 
 1. The token of GitHub Actions gets the permission "Workers Routes: Edit" for the zone `swarupa.dev`. This is done.
 2. `swarupa.dev` becomes a custom domain of the Worker `swarupa`, for production only. This is done.
-3. "Always Use HTTPS" is on for the zone.
+3. "Always Use HTTPS" is on for the zone. This is done.
 
 After the merge, `/release site` pushes the tag.
 
@@ -65,7 +65,7 @@ After the merge, `/release site` pushes the tag.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The site is at the new domain. | `pnpm test:live` opens each page at `https://swarupa.dev` in the workflow `Deploy`. Before the merge, it passes on the preview of `swarupa-docs`. | |
-| Each page of the old address redirects with a 301 to the same page of the new one. | `redirect.test.ts` asks for each page and each text file, without following the redirect. It compares the status and the full `Location`. It runs on the preview of `swarupa` in the pull request, and on both public addresses in `Deploy`. | |
-| The redirect does not go live before the new domain works. | In `deploy.yml`, the deploy of the redirect comes after `pnpm test:live`, without a condition that ignores a failure. `actionlint` finds no error. | |
-| The repo has no old address, except in the code of the redirect and in old records. | `git grep 'swarupa\.sr0f\.workers\.dev'` finds only the check of the redirect in the two workflows, changelogs and specs. | |
+| The site is at the new domain. | `pnpm test:live` opens each page at `https://swarupa.dev` in the workflow `Deploy`. Before the merge, it passes on the preview of `swarupa-docs`. | The build for `https://swarupa.dev` has this address in the canonical links, the sitemap and the headers, and no other address. Its Worker has the domain `swarupa.dev` and no `workers.dev` address. The body of the pull request has the run on the preview. **Not verified before the merge:** the deploy to the public address. |
+| Each page of the old address redirects with a 301 to the same page of the new one. | `redirect.test.ts` asks for each page and each text file, without following the redirect. It compares the status and the full `Location`. It runs on the preview of `swarupa` in the pull request, and on both public addresses in `Deploy`. | The test passes against the rule in the local Workers runtime. It fails against the old address of today (200 in place of 301), and against a rule without `:splat`. The body of the pull request has the run on the preview. **Not verified before the merge:** the two public addresses. |
+| The redirect does not go live before the new domain works. | In `deploy.yml`, the deploy of the redirect comes after `pnpm test:live`, without a condition that ignores a failure. `actionlint` finds no error. | `deploy.yml` has the sequence of decision 7, and `actionlint` finds no error. A new subagent planned the next steps for a failure before and after the redirect, with the correct steps and stops. |
+| The repo has no old address, except in the code of the redirect and in old records. | `git grep 'swarupa\.sr0f\.workers\.dev'` finds only the check of the redirect in the two workflows, changelogs and specs. | `git grep` finds `check.yml`, `deploy.yml`, the changelog of `swarupa` and two specs. Each new link in the READMEs answers 200. |
