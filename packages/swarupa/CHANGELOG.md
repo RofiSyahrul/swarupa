@@ -1,5 +1,29 @@
 # swarupa
 
+## 0.3.0
+
+### Minor Changes
+
+- [#173](https://github.com/RofiSyahrul/swarupa/pull/173) [`e4baa36`](https://github.com/RofiSyahrul/swarupa/commit/e4baa3682d2532b4069878cc08e79b4220112615) - `bindGroup(element, signal)` connects a full group with one signal, in both directions. For the radio buttons of a `<fieldset>`, the signal has a text. For its checkboxes, or for a `<select multiple>`, the signal has an array.
+
+- [#179](https://github.com/RofiSyahrul/swarupa/pull/179) [`0caee1c`](https://github.com/RofiSyahrul/swarupa/commit/0caee1c57cab5dfdca5cade390663a2a959a39d4) - A component can be a form field: `define(tag, setup, { formAssociated: true })`. The form sends its value. The browser checks it. The setup then also gets the `internals` of the component, with `setFormValue()` and `setValidity()`.
+
+- [#172](https://github.com/RofiSyahrul/swarupa/pull/172) [`5440100`](https://github.com/RofiSyahrul/swarupa/commit/5440100f9f806fa197fef5c8183444e164c721fc) - The new function `getAbortSignal()` gives an `AbortSignal` that aborts when the effect runs again, or when the component leaves the page. An old request thus never replaces a newer one.
+
+- [#172](https://github.com/RofiSyahrul/swarupa/pull/172) [`5440100`](https://github.com/RofiSyahrul/swarupa/commit/5440100f9f806fa197fef5c8183444e164c721fc) - The new function `savedSignal()` makes a signal that the browser saves in `localStorage`, `sessionStorage` or another storage. It follows the changes of the other tabs.
+
+### Patch Changes
+
+- [#176](https://github.com/RofiSyahrul/swarupa/pull/176) [`44b97be`](https://github.com/RofiSyahrul/swarupa/commit/44b97be52687a3bb815c348bad941f37d455886a) - When the result of a `computed()` stays the same, Swarupa usually checks only one of its effects. Before, it checked each effect. The sequence of the effects in a batch can change, which the documentation never promised.
+
+- [#183](https://github.com/RofiSyahrul/swarupa/pull/183) [`89f08e5`](https://github.com/RofiSyahrul/swarupa/commit/89f08e5553498d990b633d47c5fff0b9c507cc55) - Effects start faster after a change. In our benchmark, a change that starts 10,000 effects takes about 17% less time.
+
+- [#173](https://github.com/RofiSyahrul/swarupa/pull/173) [`e4baa36`](https://github.com/RofiSyahrul/swarupa/commit/e4baa3682d2532b4069878cc08e79b4220112615) - `bindInput()` keeps a `<textarea>` equal to its signal, also when code replaces the text in the element, for example with `textContent`. Before, the element then showed a text that the signal did not have.
+
+- [#175](https://github.com/RofiSyahrul/swarupa/pull/175) [`a0cfb06`](https://github.com/RofiSyahrul/swarupa/commit/a0cfb067288dd9de14f8395444486271033b5762) - A component needs about 30% less JavaScript memory, and a row of `each()` about 24% less.
+
+Thanks to [@RofiSyahrul](https://github.com/RofiSyahrul)!
+
 ## 0.2.0
 
 ### Minor Changes

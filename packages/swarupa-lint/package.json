@@ -1,6 +1,6 @@
 {
   "name": "swarupa-lint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Lint rules for components that use Swarupa. For ESLint, Oxlint and Biome, and with its own command.",
   "license": "MIT",
