@@ -1,6 +1,6 @@
 # A test proves each support promise
 
-**Status:** planned. **Issue:** #154, #155, #156
+**Status:** implemented. **Issue:** #154, #155, #156
 **ADRs:** [0013](../adr/0013-browser-support.md), [0016](../adr/0016-stable-api.md), [0019](../adr/0019-newer-typescript-after-30-months.md)
 **Supersedes:** [#4](./20261224-4-test-in-three-browsers.md) decision 10, [#165](./20261230-165-divide-browser-tests.md) decision 6
 
@@ -40,12 +40,12 @@ The user approved decisions 1 to 11 in the chat, and skipped gate 2.
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| #154: The browser tests of `packages/swarupa/` pass in old versions of Chromium, Firefox and WebKit. | `pnpm test:old-browsers`. Without decision 8, a test fails in WebKit. | |
-| #154: CI runs them, and the issue decides when. | The job `old-browsers` is green on the pull request, and `browser` needs it. | |
-| #154: A text says how and when the old versions change. | "Limits" and the skill `/release` have the rule. | |
-| #154: "Limits" says what the tests use. | The built page names the three versions. | |
-| #155: The documentation names the oldest version. | "Limits" on the built site names TypeScript 5.4. | |
-| #155: CI checks the types of the packed packages with this version and with the newest one. | `pnpm test:package`: "a correct component passes the typecheck" and "an incorrect type is an error", each with both versions. With 5.3.3, the first one fails. | |
-| #155: A text says when a minor version can need a newer TypeScript. | "Versions" and ADR 0019 have the rule. | |
-| #156: A browser test uses the library with `require-trusted-types-for 'script'`. It covers components, bindings, lists and `getJson()`. | `trusted-types.test.ts`, in the three browsers. A text in `innerHTML` in `bindText()` makes it fail. | |
-| #156: The documentation says this, together with the text about the Content-Security-Policy. | "Limits" has one section about both. | |
+| #154: The browser tests of `packages/swarupa/` pass in old versions of Chromium, Firefox and WebKit. | `pnpm test:old-browsers`. Without decision 8, a test fails in WebKit. | 168 passed, 6 skipped. Before decision 8 and the skip in `lists.test.ts`, 3 failed. Five skips are for `moveBefore()` and Trusted Types, which these versions do not have. One is a skip for all WebKit versions, from before this change. |
+| #154: CI runs them, and the issue decides when. | The job `old-browsers` is green on the pull request, and `browser` needs it. | `check.yml` has the job, and `browser` needs it. The checks of the pull request show the result. |
+| #154: A text says how and when the old versions change. | "Limits" and the skill `/release` have the rule. | "Limits": "Before each new minor version of Swarupa, we take the newest Playwright that is at least 30 months old." `/release` step 3. A new agent planned a release with the correct steps. |
+| #154: "Limits" says what the tests use. | The built page names the three versions. | Chromium 127, Firefox 127 and WebKit 17.4 are on the built page at 390 and 1440 px, in light and dark. |
+| #155: The documentation names the oldest version. | "Limits" on the built site names TypeScript 5.4. | "The types need TypeScript 5.4 or later." |
+| #155: CI checks the types of the packed packages with this version and with the newest one. | `pnpm test:package`: "a correct component passes the typecheck" and "an incorrect type is an error", each with both versions. With 5.3.3, the first one fails. | 39 passed, 0 failed. With 5.3.3: "Cannot find name 'NoInfer'". |
+| #155: A text says when a minor version can need a newer TypeScript. | "Versions" and ADR 0019 have the rule. | "The oldest TypeScript version" on the built page, and ADR 0019. |
+| #156: A browser test uses the library with `require-trusted-types-for 'script'`. It covers components, bindings, lists and `getJson()`. | `trusted-types.test.ts`, in the three browsers. A text in `innerHTML` in `bindText()` makes it fail. | Passed in the three current browsers and in Chromium 127. The defect made it fail in the three current browsers. |
+| #156: The documentation says this, together with the text about the Content-Security-Policy. | "Limits" has one section about both. | "Security rules of the page" on the built page. |
