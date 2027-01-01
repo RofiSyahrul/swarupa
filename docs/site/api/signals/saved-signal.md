@@ -10,6 +10,8 @@ Makes a signal that the browser saves. It has the same value after a reload. By 
 savedSignal(key, { parse, storage })
 ```
 
+> Needs `swarupa` 0.3 or later.
+
 ## Parameters
 
 | Parameter | Description |

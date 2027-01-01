@@ -84,6 +84,8 @@ Some values have no input in HTML, such as a list of tags. The option `formAssoc
 
 [Tag field](../../../examples/tag-field/)
 
+> Needs `swarupa` 0.3 or later.
+
 The component gets the `name`, as an input does. Its setup gets `internals`, the [`ElementInternals`](https://developer.mozilla.org/docs/Web/API/ElementInternals) of the component:
 
 - [`setFormValue()`](https://developer.mozilla.org/docs/Web/API/ElementInternals/setFormValue) gives the value to the form. Write it in an effect, so that it follows the signal. With `null`, the form sends nothing.

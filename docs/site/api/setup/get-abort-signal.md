@@ -10,6 +10,8 @@ Returns an [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSigna
 getAbortSignal()
 ```
 
+> Needs `swarupa` 0.3 or later.
+
 ## Example
 
 Each change of the name starts a new request, and stops the old one. An old answer thus never replaces a newer one.

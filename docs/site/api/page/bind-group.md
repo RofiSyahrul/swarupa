@@ -10,6 +10,8 @@ Connects a group of radio buttons or checkboxes with one signal, in both directi
 bindGroup(element, signal)
 ```
 
+> Needs `swarupa` 0.3 or later.
+
 ## Parameters
 
 | Parameter | Description |

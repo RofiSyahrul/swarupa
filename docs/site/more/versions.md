@@ -8,9 +8,9 @@ This page says what a version number of Swarupa promises, and when 1.0 comes. `s
 
 ## Before 1.0
 
-A new minor version, such as 0.2, can change the API. A patch, such as 0.1.1, does not. The changelog of each breaking change says how to change your code.
+A new minor version, such as 0.4, can change the API. A patch, such as 0.3.1, does not. The changelog of each breaking change says how to change your code.
 
-npm respects this: `^0.1.1` in your `package.json` never installs 0.2. For a CDN, [use `@0.1`](../start/getting-started.md#with-a-cdn) in the address.
+npm respects this: `^0.3.0` in your `package.json` never installs 0.4. For a CDN, [use `@0.3`](../start/getting-started.md#with-a-cdn) in the address.
 
 ## From 1.0
 
