@@ -4,6 +4,9 @@ import CommandTabs from '#components/command-tabs/command-tabs.astro';
 import FunctionList from '#components/function-list.astro';
 import type { DocPage } from '#lib/doc-pages.ts';
 import { linkFunctions } from '#lib/functions.ts';
+import { REPO } from '#lib/links.ts';
+import { TAGLINE } from '#lib/tagline.ts';
+import ExternalLink from '#shell/external-link.astro';
 import PageShell from '#shell/page-shell/page-shell.astro';
 import ScriptSwitch from '../script-switch/script-switch.astro';
 import { FUNCTIONS, LANDING } from './landing-page.ts';
@@ -20,10 +23,8 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
     <div class="hero">
       <h1>{LANDING.headline}</h1>
       <div>
-        <p>
-          Your server renders the page. Swarupa adds only the behavior, in under 5&nbsp;KB,
-          everything included.
-        </p>
+        <p>{TAGLINE}</p>
+        <p class="idea">Your server renders the page. Swarupa adds only the behavior.</p>
         <div class="actions">
           <Button href="/start/getting-started" isMain><span data-title>Get started</span></Button>
           <Button href="/more/comparison"><span data-title>Compare libraries</span></Button>
@@ -31,6 +32,42 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
       </div>
     </div>
     <ScriptSwitch />
+    <section class="split" aria-labelledby="why">
+      <div class="split-text" data-reveal>
+        <h2 id="why">Why Swarupa</h2>
+        <p>Each point has a link to its proof.</p>
+      </div>
+      <ul class="rows">
+        <li data-reveal>
+          <strong>Any server.</strong>
+          <span>
+            Swarupa starts from the HTML that is on the page.{' '}
+            <a href="/start/getting-started#with-a-cdn">One plain HTML file</a> is sufficient.
+          </span>
+        </li>
+        <li data-reveal>
+          <strong>Under 5&nbsp;KB, without dependencies.</strong>
+          <span>
+            This includes all functions.{' '}
+            <ExternalLink href={`${REPO}/tree/main/scripts/size-check`}>A check</ExternalLink> keeps
+            the limit.
+          </span>
+        </li>
+        <li data-reveal>
+          <strong>Ready for tools and coding agents.</strong>
+          <span>
+            Swarupa has test helpers, lint rules and documentation in Markdown.{' '}
+            <a href="/start/ai-agents">Set up your agent</a> with one page.
+          </span>
+        </li>
+        <li data-reveal>
+          <strong>Honest numbers.</strong>
+          <span>
+            <a href="/more/benchmarks">The results</a> show first the cases that Swarupa loses.
+          </span>
+        </li>
+      </ul>
+    </section>
     <section class="split">
       <div class="split-text" data-reveal>
         <h2>A small set of functions</h2>
@@ -100,6 +137,12 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
     line-height: 1.5;
   }
 
+  .hero .idea {
+    margin-top: var(--space-sm);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -145,6 +188,11 @@ const groups = linkFunctions(FUNCTIONS, Astro.props.pages);
 
   .rows span {
     color: var(--color-muted);
+  }
+
+  /* A link to another site has the color of its text. Here, it looks like the links next to it. */
+  .rows span > :global(a) {
+    color: var(--color-accent-strong);
   }
 
   .install {
