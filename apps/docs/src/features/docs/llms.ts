@@ -2,11 +2,12 @@
 import type { DocPage } from '#lib/doc-pages.ts';
 import { REPO } from '#lib/links.ts';
 import { SECTIONS } from '#lib/sections.shared.ts';
+import { TAGLINE } from '#lib/tagline.ts';
 import { groupsOf } from './groups.ts';
 
 const INTRO = [
   '# Swarupa',
-  '> Swarupa is a tiny UI framework for HTML that the server renders. It adds behavior to this HTML with custom elements and signals, in under 5 KB. It has no templates in JavaScript, and no virtual DOM.',
+  `> ${TAGLINE} Swarupa adds behavior to this HTML in under 5 KB. It has no templates in JavaScript, and no virtual DOM.`,
 ];
 
 export function llmsTxt(

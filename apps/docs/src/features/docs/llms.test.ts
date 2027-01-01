@@ -18,7 +18,10 @@ const pages = [
 test('llms.txt has the name, a summary and the pages in the groups of the menu', () => {
   const [name, summary, ...others] = llmsTxt(pages, site).trimEnd().split('\n\n');
   assert.equal(name, '# Swarupa');
-  assert.match(summary ?? '', /^> Swarupa is /);
+  assert.match(
+    summary ?? '',
+    /^> Tiny custom elements with signals, for HTML from any server\. Swarupa adds /,
+  );
   assert.match(others.join('\n'), /\(https:\/\/swarupa\.example\/llms-full\.txt\)/);
   assert.deepEqual(others.slice(others.indexOf('## Guide: Start')), [
     '## Guide: Start',
@@ -38,7 +41,7 @@ test('llms-full.txt has the Markdown of each page below its address', () => {
     ],
     site,
   );
-  assert.ok(text.startsWith('# Swarupa\n\n> Swarupa is '));
+  assert.ok(text.startsWith('# Swarupa\n\n> Tiny custom elements '));
   assert.ok(
     text.endsWith(
       [

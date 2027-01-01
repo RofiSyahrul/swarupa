@@ -3,6 +3,12 @@
   "version": "0.3.0",
   "type": "module",
   "description": "Helpers to test components that use Swarupa.",
+  "keywords": [
+    "swarupa",
+    "testing",
+    "custom-elements",
+    "web-components"
+  ],
   "license": "MIT",
   "homepage": "https://swarupa.dev/guide/tests",
   "repository": {
