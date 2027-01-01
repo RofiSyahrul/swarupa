@@ -20,12 +20,12 @@ export function checkImages(
   const versions = lockfiles.map(lockedVersion);
   const images = [...workflows].flatMap(([file, text]) =>
     text.split('\n').flatMap((line, index) => {
-      const version = IMAGE.exec(line)?.[1]?.split('-')[0]?.replace('v', '');
-      return version ? [{ file: `${file}:${index + 1}`, version }] : [];
+      const tag = IMAGE.exec(line)?.[1];
+      return tag ? [{ file: `${file}:${index + 1}`, tag: tag.split('-')[0] }] : [];
     }),
   );
-  const wrong = images.filter(({ version }) => !versions.includes(version));
-  const unused = versions.find((version) => !images.some((image) => image.version === version));
+  const wrong = images.filter(({ tag }) => !versions.some((version) => tag === `v${version}`));
+  const unused = versions.find((version) => !images.some(({ tag }) => tag === `v${version}`));
   // A wrong image explains a missing one, and its message has the line.
   if (unused && wrong.length === 0) {
     throw new Error(`There is no workflow with an image of Playwright ${unused}`);

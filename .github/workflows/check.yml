@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The oldest browsers that the library supports.
+  # Browsers that are about 30 months old, because the library supports them.
   old-browsers:
     runs-on: ubuntu-latest
     container:

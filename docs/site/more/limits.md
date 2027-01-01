@@ -25,12 +25,12 @@ The types need TypeScript 5.4 or later. The tests check them with 5.4 and with t
 A site can limit its scripts with a [Content-Security-Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP). `swarupa` works with a strict one:
 
 - **It does not run text as code,** so it does not need `unsafe-eval`.
-- **The data for [`getJson()`](../api/setup/get-json.md) is permitted.** The browser does not run a script with this type.
-- **[`bindStyle()`](../api/page/bind-style.md) is permitted.** The attribute `style` is not, also through [`bindAttr()`](../api/page/bind-attr.md).
+- **The policy permits the data for [`getJson()`](../api/setup/get-json.md).** The browser does not run a script with this type.
+- **The policy permits [`bindStyle()`](../api/page/bind-style.md).** It forbids the attribute `style`, also through [`bindAttr()`](../api/page/bind-attr.md).
 
-It also works with [Trusted Types](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API), the rule `require-trusted-types-for 'script'`. `swarupa` never writes HTML from a text, so it needs no policy. A test proves this with `trusted-types 'none'`. There are two limits:
+It also works with [Trusted Types](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API), the rule `require-trusted-types-for 'script'`. `swarupa` never writes HTML from a text, so it needs no policy. A test uses components, bindings, lists and `getJson()` with `trusted-types 'none'`. There are two limits:
 
-- **`bindAttr()` cannot write an attribute that runs code,** such as `onclick`. Use [`on()`](../api/setup/on.md).
+- **`bindAttr()` cannot write an attribute that Trusted Types protects.** These are the attributes for events, such as `onclick`, the `srcdoc` of an `<iframe>` and the `src` of a `<script>`. For an event, use [`on()`](../api/setup/on.md).
 - **[`mount()`](../guide/tests.md#the-helpers) of `swarupa-testing` does not work there.** It makes elements from a text. Use it only on a page for tests, without this rule.
 
 ## Known limits

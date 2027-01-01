@@ -7,7 +7,7 @@ export default defineConfig<{ isOldBrowser: boolean }>({
   // A retry hides an unstable test.
   retries: 0,
   reporter: 'list',
-  outputDir: '../../test-results',
+  outputDir: '../../test-results/old-browsers',
   use: { isOldBrowser: true, trace: 'retain-on-failure' },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },

@@ -32,6 +32,7 @@ export function connect<Source, Name extends keyof Source>(
   };
 
   const update = () => {
+    // Two reads, because a constant has too many bytes.
     if (Object.is(signal.value, last)) return;
     last = signal.value;
     write();

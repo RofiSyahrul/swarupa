@@ -37,12 +37,14 @@ test('an image with a different version is a problem, with its file and line', (
     ['old.yml', workflow('v1.66.0-resolute')],
     ['longer.yml', workflow('v1.66.10-resolute')],
     ['latest.yml', workflow('latest')],
+    ['no-v.yml', workflow('1.66.1-resolute')],
   ]);
   const message = 'the image of Playwright must have a version of the lockfiles: 1.66.1 or 1.45.3';
   assert.deepEqual(checkImages(workflows, [LOCKFILE, OLD_LOCKFILE]), [
     { file: 'old.yml:4', message },
     { file: 'longer.yml:4', message },
     { file: 'latest.yml:4', message },
+    { file: 'no-v.yml:4', message },
   ]);
 });
 

@@ -1,5 +1,5 @@
 /**
- * Run the browser tests of `packages/swarupa/` in the oldest browsers that the library supports.
+ * Run the browser tests of `packages/swarupa/` in browsers that are about 30 months old.
  * Usage: node tests/old-browsers/main.ts [options of `playwright test`]
  *
  * An old browser works only with the Playwright of its time. The tests import `@playwright/test`, so

@@ -46,5 +46,5 @@ The last column needs `swarupa` 0.2 or later. With 0.1, write `String(isOpen.val
 - `disabled`, `hidden`, `required` and `href` are attributes. Use `bindAttr()` for them.
 - If a different attribute needs the text `"false"`, such as `data-open="false"`, write `String(isOpen.value)`.
 - For `value` and `checked` of an input, use [`bindInput()`](bind-input.md). Their attributes are only the values at the start.
-- It cannot write an attribute that runs code, such as `onclick`, on a page with [Trusted Types](../../more/limits.md#security-rules-of-the-page). Use [`on()`](../setup/on.md).
+- On a page with [Trusted Types](../../more/limits.md#security-rules-of-the-page), it cannot write some attributes, such as `onclick` or `srcdoc`. For an event, use [`on()`](../setup/on.md).
 - For one class, use [`bindClass()`](bind-class.md). `bindAttr(element, 'class', …)` replaces all classes.

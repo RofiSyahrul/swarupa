@@ -58,7 +58,7 @@ export function bindStyle(
   let last = element.style.getPropertyValue(name);
   return effect(() => {
     const next = String(fn());
-    if (last === next) return;
+    if (next === last) return;
     last = next;
     element.style.setProperty(name, next);
   });

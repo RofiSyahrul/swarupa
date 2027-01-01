@@ -19,7 +19,7 @@ The user approved decisions 1 to 11 in the chat, and skipped gate 2.
 4. **One job runs the tests in the three old browsers, for each pull request.** The required check `browser` also waits for it, so the ruleset does not change.
 5. **`tests/old-browsers/` is a project outside the workspace, with its own lockfile.** The tests import `@playwright/test`, and an old browser works only with its own version. The command thus copies the tests into this folder.
 6. **`pnpm lint` accepts an image of Playwright with the version of the repo or of `tests/old-browsers/`.** Each other version is still an error.
-7. **A test that needs a newer browser function fails without it in a current browser, and is skipped in an old one.** The option `isOldBrowser` makes the difference.
+7. **A test that needs a newer browser function fails without it in a current browser. An old browser skips it.** The option `isOldBrowser` makes the difference.
 8. **`bindInput()` writes an empty `value` for `NaN`.** WebKit 17.4 and 18.0 throw an error for `valueAsNumber = NaN`, so the input kept its old number. Without this correction, #154 cannot pass.
 
 ### TypeScript
@@ -28,7 +28,7 @@ The user approved decisions 1 to 11 in the chat, and skipped gate 2.
 
 ### Trusted Types
 
-10. **The promise is only for `swarupa`.** `mount()` of `swarupa-testing` writes HTML from a text. `bindAttr()` cannot write an attribute that runs code, such as `onclick`. The documentation names both.
+10. **The promise is only for `swarupa`.** `mount()` of `swarupa-testing` writes HTML from a text. `bindAttr()` cannot write an attribute that Trusted Types protects, such as `onclick` or `srcdoc`. The documentation names both.
 11. **The test uses `trusted-types 'none'`, which forbids each policy.** A page with its own policies permits more. The test first proves that the browser blocks a text in `innerHTML`.
 
 ## Out of scope

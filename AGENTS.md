@@ -12,7 +12,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
-| `tests/old-browsers/` | The command that runs the browser tests of the library in the oldest supported browsers. |
+| `tests/old-browsers/` | The command that runs the browser tests of the library in browsers that are about 30 months old. |
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. It has its own version and changelog. |
 | `docs/brand.md` | The logo, the colors, the fonts and their rules. |

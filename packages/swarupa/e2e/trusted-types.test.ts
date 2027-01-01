@@ -24,6 +24,7 @@ const ORDER = `<my-order>
 </my-order>`;
 
 test('components, bindings, lists and getJson work with Trusted Types', async ({
+  browserName,
   isOldBrowser,
   open,
   page,
@@ -37,7 +38,8 @@ test('components, bindings, lists and getJson work with Trusted Types', async ({
       return true;
     }
   });
-  if (!isOldBrowser) expect(isBlocked).toBe(true);
+  // The old Chromium has Trusted Types too.
+  if (!isOldBrowser || browserName === 'chromium') expect(isBlocked).toBe(true);
   test.skip(!isBlocked, 'This browser does not have Trusted Types');
 
   await page.evaluate(() => {
