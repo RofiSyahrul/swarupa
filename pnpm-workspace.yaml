@@ -20,3 +20,7 @@ overrides:
   # svgo also needs css-what 7. Its advisories, such as GHSA-4x64-245j-54h4, have a correction only in 8.1.0.
   # Remove this when a new svgo needs css-what 8.
   css-what@7: ^8.1.0
+  # miniflare and @cloudflare/vite-plugin need exactly ws 8.23.1. Some of its advisories,
+  # such as GHSA-8862-65x6-997w, have a correction only in 8.23.4.
+  # Remove this when new versions of both need ws 8.23.4 or later.
+  ws@8: ^8.23.4
