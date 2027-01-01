@@ -1,6 +1,6 @@
 {
   "name": "swarupa-testing",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Helpers to test components that use Swarupa.",
   "keywords": [

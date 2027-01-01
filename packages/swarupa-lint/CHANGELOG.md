@@ -1,5 +1,15 @@
 # swarupa-lint
 
+## 0.3.1
+
+### Patch Changes
+
+- [#187](https://github.com/RofiSyahrul/swarupa/pull/187) [`ad2dfae`](https://github.com/RofiSyahrul/swarupa/commit/ad2dfae94f5bc823453d3844c234135350446fc1) - The documentation is at [swarupa.dev](https://swarupa.dev). The links in the README and on npm go to the new address. The old address redirects to it.
+
+- [#191](https://github.com/RofiSyahrul/swarupa/pull/191) [`f42067f`](https://github.com/RofiSyahrul/swarupa/commit/f42067f5dba1e5f59be35d3fa0bad8a067434238) - npm finds the packages with more words, such as `custom-elements`, `signals` and `eslint-plugin`. The README of `swarupa` links to a new page: [Use Swarupa with an AI agent](https://swarupa.dev/start/ai-agents).
+
+Thanks to [@RofiSyahrul](https://github.com/RofiSyahrul)!
+
 ## 0.3.0
 
 ### Minor Changes
