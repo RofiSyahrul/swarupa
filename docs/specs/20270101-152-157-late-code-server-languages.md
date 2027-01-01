@@ -1,6 +1,6 @@
 # Load a component late, and use Swarupa with PHP, Rails or Django
 
-**Status:** planned. **Issues:** #152, #157
+**Status:** implemented. **Issues:** #152, #157
 **ADRs:** [0001](../adr/0001-enhance-server-html.md), [0012](../adr/0012-docs-in-markdown.md), [0015](../adr/0015-wait-for-the-html.md)
 **Supersedes:** [#17](./20261226-17-running-examples.md) decision 1
 
@@ -36,10 +36,10 @@ The user approved all decisions, and skipped the approval of the spec. The user 
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The guide has an example that loads a component when its element is on the page. | Browser test of the example on the page of the guide. | |
-| It has an example that loads a component when its element comes into view. | Browser test of the example on the page of the guide. | |
-| A test shows that the browser does not request the code before that. | The same two tests look at the requests, without the element and out of view. | |
-| The library does not change. | `git diff origin/main -- packages/` is empty. | |
-| The documentation has an example for PHP, for Rails and for Django. | Browser tests of the page. | |
-| Each example shows a component, a list with `data-key` and its `<template>`, and safe JSON for `getJson()`. | The run of each section: the HTML has the parts, and a name with `</script>` stays a text. | |
-| Somebody ran each example with the real language or framework. | Run the code of the page in the official Docker images. Open each page in Chromium, filter the list, and clear the filter. | |
+| The guide has an example that loads a component when its element is on the page. | Browser test of the example on the page of the guide. | `hat-page.test.ts`: "the sizes work when they are on the page", in the three browsers. |
+| It has an example that loads a component when its element comes into view. | Browser test of the example on the page of the guide. | `recipe-page.test.ts`, in the three browsers. |
+| A test shows that the browser does not request the code before that. | The same two tests look at the requests, without the element and out of view. | The two tests look at the requests, in the three browsers. With a usual `import` in the examples, both failed. |
+| The library does not change. | `git diff origin/main -- packages/` is empty. | It is empty. |
+| The documentation has an example for PHP, for Rails and for Django. | Browser tests of the page. | `product-list.test.ts` and `pages.test.ts`, in the three browsers. Screenshots at 390 and 1,440 pixels, in light and dark, are correct. |
+| Each example shows a component, a list with `data-key` and its `<template>`, and safe JSON for `getJson()`. | The run of each section: the HTML has the parts, and a name with `</script>` stays a text. | The HTML of each section has the parts. A name with `</script>`, `<!--` and an `<img>` stayed a text, with and without JavaScript. |
+| Somebody ran each example with the real language or framework. | Run the code of the page in the official Docker images. Open each page in Chromium, filter the list, and clear the filter. | PHP 8.6.1, Rails 8.1.4.1 and Django 6.1.4, with the code from the Markdown, in Chromium. Each filter worked, the rows came back, and the start did not change the HTML. |
