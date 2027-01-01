@@ -48,7 +48,7 @@ const changed = new Set([
 const { tests, skipped, unknown, withoutTest } = selectTests([...changed], readRepo(), also);
 
 console.log(
-  `${changed.size} changed files since ${base.slice(0, 7)}, the last common commit with origin/main`,
+  `Changed files since ${base.slice(0, 7)}, the last common commit with origin/main: ${changed.size}`,
 );
 if (skipped.length > 0) {
   console.log(`\nThese files cannot affect a browser test:\n${linesOf(skipped)}`);
