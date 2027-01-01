@@ -1,5 +1,7 @@
 import { markupOf } from '#lib/examples.ts';
 
+const SCRIPT = /\/examples\/([^/]+)\/([^/]+\.ts)$/;
+
 interface ExampleFile {
   name: string;
   lang: 'ts' | 'html' | 'css';
@@ -17,8 +19,13 @@ export function readExample(name: string, sources: Record<string, string>) {
     if (code === undefined) throw new Error(`examples/${name}/${file} is missing`);
     return code;
   };
+  const own = `${name}.ts`;
+  const others = Object.keys(sources).flatMap((path) => {
+    const [, example, file = ''] = SCRIPT.exec(path) ?? [];
+    return example === name && file !== own ? [file] : [];
+  });
   const files: ExampleFile[] = [
-    { name: `${name}.ts`, lang: 'ts', code: need(`${name}.ts`) },
+    ...[own, ...others].map((file) => ({ name: file, lang: 'ts' as const, code: need(file) })),
     { name: 'index.html', lang: 'html', code: need('index.html') },
   ];
   const css = read(`${name}.css`);

@@ -37,8 +37,14 @@ test('an example needs its markup, its script and a browser test', async () => {
   }
 });
 
+test('an example can have more scripts, because the page shows each one', async () => {
+  for (const other of ['star-row.ts', 'save-button.shared.ts']) {
+    assert.deepEqual(await messages(PAGE, [...FILES, `examples/save-button/${other}`]), []);
+  }
+});
+
 test('an example has no other files, because the page would not show them', async () => {
-  for (const other of ['helper.ts', 'parts/save-button.ts']) {
+  for (const other of ['helper.css', 'parts/save-button.ts']) {
     const [message, ...rest] = await messages(PAGE, [...FILES, `examples/save-button/${other}`]);
     assert.match(message ?? '', new RegExp(`^examples/save-button/${other}: `));
     assert.deepEqual(rest, []);
@@ -115,11 +121,6 @@ test('a page links to an example with an Astro component, and does not run it', 
   assert.deepEqual(await messages(PAGE, [...ASTRO, TEST]), [
     'docs/site/start/events.md: cannot run examples/save-button, because it is an Astro component. Put the link in a sentence',
   ]);
-});
-
-test('an example can have a file that its script shares with the server', async () => {
-  const shared = 'examples/save-button/save-button.shared.ts';
-  assert.deepEqual(await messages(PAGE, [...FILES, shared]), []);
 });
 
 test('an example that a demo runs needs only a link', async () => {

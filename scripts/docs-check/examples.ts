@@ -21,11 +21,10 @@ function partsOf(name: string, own: string[]) {
     };
   }
   const needed = ['index.html', `${name}.ts`];
-  const known = [...needed, `${name}.shared.ts`, `${name}.css`];
   return {
     needed,
-    isKnown: (file: string) => known.includes(file),
-    rule: `an example has only ${known.join(', ')}`,
+    isKnown: (file: string) => file === 'index.html' || file === `${name}.css` || SCRIPT.test(file),
+    rule: `an example has only index.html, ${name}.css and .ts files`,
     start: [
       ...(own.includes(`${name}.css`) ? [`<link rel="stylesheet" href="./${name}.css" />`] : []),
       `<script type="module" src="./${name}.ts"></script>`,
