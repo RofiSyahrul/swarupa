@@ -1,0 +1,11 @@
+recipe-page .box {
+  height: 8rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 1px solid;
+}
+
+rice-amount {
+  display: block;
+  margin-top: 16rem;
+}

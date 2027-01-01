@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="./product-list.css" />
+<script type="module" src="./product-list.ts"></script>
+
+<product-list>
+  <label>Filter <input type="search" autocomplete="off" /></label>
+  <ul aria-label="Products">
+    <template>
+      <li><span class="name"></span>: $<span class="price"></span></li>
+    </template>
+    <li data-key="1"><span class="name">Straw hat</span>: $<span class="price">25</span></li>
+    <li data-key="2"><span class="name">Cooking pot</span>: $<span class="price">40</span></li>
+    <li data-key="3"><span class="name">Frying pan</span>: $<span class="price">30</span></li>
+  </ul>
+  <script type="application/json" data-json="products">
+    [
+      { "id": 1, "name": "Straw hat", "price": 25, "kind": "clothes" },
+      { "id": 2, "name": "Cooking pot", "price": 40, "kind": "kitchen" },
+      { "id": 3, "name": "Frying pan", "price": 30, "kind": "kitchen" }
+    ]
+  </script>
+</product-list>

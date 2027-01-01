@@ -57,6 +57,7 @@ The [comparison](https://swarupa.dev/more/comparison) says when another library 
 ## Documentation
 
 - [Getting started](https://swarupa.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
+- [PHP, Rails and Django](https://swarupa.dev/start/server-languages) has the code of the server for each one.
 - [The guide](https://swarupa.dev/guide) explains one subject on each page.
 - [The API](https://swarupa.dev/api) has a page for each function, with an example.
 - [How it works](https://swarupa.dev/more/how-it-works) explains the internals.

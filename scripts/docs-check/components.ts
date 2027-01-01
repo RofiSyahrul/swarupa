@@ -8,6 +8,8 @@ const COMPONENT = /\bdefine(?:<[^(]*>)?\(\s*(['"`])(.+?)\1/g;
 export const TEXT_COMPONENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['docs/site/api/setup/define.md', ['info-box']],
   ['docs/site/guide/elements.md', ['user-card']],
+  // It is around all content of a page, and it only joins the two examples of this guide.
+  ['docs/site/guide/load-late.md', ['page-content']],
   ['docs/site/guide/shared-values.md', ['theme-box', 'theme-label']],
   ['docs/site/start/getting-started.md', ['save-button']],
 ]);

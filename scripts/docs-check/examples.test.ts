@@ -37,8 +37,32 @@ test('an example needs its markup, its script and a browser test', async () => {
   }
 });
 
+test('an example can have more scripts, if one of its scripts imports them', async () => {
+  const folder = 'examples/save-button';
+  const check = async (other: string, code: string) => {
+    const files = new Map([
+      [HTML, LOAD_SCRIPT + MARKUP],
+      [`${folder}/save-button.ts`, code],
+      [`${folder}/${other}`, ''],
+      [TEST, ''],
+    ]);
+    const problems = await checkExamples(new Map([['docs/site/start/events.md', PAGE]]), files, []);
+    return problems.map(({ file, message }) => `${file}: ${message}`);
+  };
+  assert.deepEqual(await check('star-row.ts', "import('./star-row.ts');"), []);
+  assert.deepEqual(
+    await check('save-button.shared.ts', "import { a } from './save-button.shared.ts';"),
+    [],
+  );
+  for (const other of ['star-row.ts', 'save-button.test.ts']) {
+    assert.deepEqual(await check(other, ''), [
+      `${folder}/${other}: no script of the example imports this file`,
+    ]);
+  }
+});
+
 test('an example has no other files, because the page would not show them', async () => {
-  for (const other of ['helper.ts', 'parts/save-button.ts']) {
+  for (const other of ['helper.css', 'parts/save-button.ts']) {
     const [message, ...rest] = await messages(PAGE, [...FILES, `examples/save-button/${other}`]);
     assert.match(message ?? '', new RegExp(`^examples/save-button/${other}: `));
     assert.deepEqual(rest, []);
@@ -115,11 +139,6 @@ test('a page links to an example with an Astro component, and does not run it', 
   assert.deepEqual(await messages(PAGE, [...ASTRO, TEST]), [
     'docs/site/start/events.md: cannot run examples/save-button, because it is an Astro component. Put the link in a sentence',
   ]);
-});
-
-test('an example can have a file that its script shares with the server', async () => {
-  const shared = 'examples/save-button/save-button.shared.ts';
-  assert.deepEqual(await messages(PAGE, [...FILES, shared]), []);
 });
 
 test('an example that a demo runs needs only a link', async () => {

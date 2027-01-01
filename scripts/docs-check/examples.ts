@@ -21,11 +21,10 @@ function partsOf(name: string, own: string[]) {
     };
   }
   const needed = ['index.html', `${name}.ts`];
-  const known = [...needed, `${name}.shared.ts`, `${name}.css`];
   return {
     needed,
-    isKnown: (file: string) => known.includes(file),
-    rule: `an example has only ${known.join(', ')}`,
+    isKnown: (file: string) => file === 'index.html' || file === `${name}.css` || SCRIPT.test(file),
+    rule: `an example has only index.html, ${name}.css and .ts files`,
     start: [
       ...(own.includes(`${name}.css`) ? [`<link rel="stylesheet" href="./${name}.css" />`] : []),
       `<script type="module" src="./${name}.ts"></script>`,
@@ -73,6 +72,16 @@ export async function checkExamples(
       ...own
         .filter((file) => !isKnown(file))
         .map((file) => ({ file: `${folder}/${file}`, message: rule })),
+      // The page shows each script, so a script that does not run would confuse the reader.
+      ...own
+        .filter((file) => start && isKnown(file) && SCRIPT.test(file) && !needed.includes(file))
+        .filter(
+          (file) => !own.some((other) => files.get(`${folder}/${other}`)?.includes(`'./${file}'`)),
+        )
+        .map((file) => ({
+          file: `${folder}/${file}`,
+          message: 'no script of the example imports this file',
+        })),
       ...paths
         .filter((path) => !files.has(path))
         .map((path) => ({ file: folder, message: `${path} is missing` })),

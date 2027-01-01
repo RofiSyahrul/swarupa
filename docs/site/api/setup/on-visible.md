@@ -51,6 +51,7 @@ In this example, a link gets a mark when its section reaches the middle of the w
 
 - One visible pixel is sufficient. An element that is in view already also counts.
 - To know also when the element leaves the view, use [`readVisible()`](read-visible.md).
+- To load the code of a component at this time, see [Load a component late](../../guide/load-late.md#when-the-element-comes-into-view).
 - An element with `hidden` or `display: none` is never in view.
 - You can use `on()`, `effect()` and `onCleanup()` in `fn`. They stop with the component.
 - In a test with happy-dom, `fn` does not run, because happy-dom has no layout. Test it in a real browser. Without [`IntersectionObserver`](https://developer.mozilla.org/docs/Web/API/IntersectionObserver), `fn` runs immediately.

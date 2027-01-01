@@ -27,6 +27,22 @@ test('the files of an example start with the script, and the CSS is optional', (
   );
 });
 
+test('the other scripts of an example come after its own one', () => {
+  const { files } = readExample('save-button', {
+    [`${folder}/save-button/late-mark.ts`]: "define('late-mark', setup);\n",
+    ...sources,
+  });
+  assert.deepEqual(
+    files.map(({ name }) => name),
+    ['save-button.ts', 'late-mark.ts', 'index.html', 'save-button.css'],
+  );
+  assert.deepEqual(files[1], {
+    name: 'late-mark.ts',
+    lang: 'ts',
+    code: "define('late-mark', setup);",
+  });
+});
+
 test('the result does not have the tags that load the files, and the tab has them', () => {
   const head =
     '<link rel="stylesheet" href="./a-b.css" />\n<script type="module" src="./a-b.ts"></script>\n';
