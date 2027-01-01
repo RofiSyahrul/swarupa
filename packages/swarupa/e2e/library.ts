@@ -20,17 +20,23 @@ const documentOf = (html: string) => `<!doctype html>
 ${html}`;
 
 interface Fixtures {
-  /** Open a page with `html`, as the server sends it. Another tab of the test can open its address too. */
-  open(html: string): Promise<void>;
+  /** True in `tests/old-browsers/`. An old browser does not have each function that a test needs. */
+  isOldBrowser: boolean;
+  /**
+   * Open a page with `html`, as the server sends it, and with more response headers. Another tab of
+   * the test can open its address too.
+   */
+  open(html: string, headers?: Record<string, string>): Promise<void>;
   /** A test also fails when its page has an error, or when the library reports one. */
   noErrors: undefined;
 }
 
 export const test = base.extend<Fixtures>({
+  isOldBrowser: [false, { option: true }],
   open: ({ page, context }, use) =>
-    use(async (html) => {
+    use(async (html, headers) => {
       await context.route(`${ORIGIN}/`, (route) =>
-        route.fulfill({ contentType: 'text/html', body: documentOf(html) }),
+        route.fulfill({ contentType: 'text/html', headers, body: documentOf(html) }),
       );
       await context.route(`${ORIGIN}/swarupa.min.js`, (route) => route.fulfill({ path: library }));
       await page.goto(`${ORIGIN}/`);
