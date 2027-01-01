@@ -12,7 +12,7 @@ If the problem is a security problem, stop here. Tell the user in the chat only.
 ## Create
 
 1. **Search** open and closed issues for the same subject: `gh issue list --state all --search "<words>"`. If one exists, update it. If it is closed as `wontfix`, tell the user and do not create a new one.
-2. **Write the body** from the template to a file in `.scratch/`. Describe the behavior, not the code change. A reader without this conversation must understand it.
+2. **Write the body** to a file in `.scratch/`, as "Body" says. Describe the behavior, not the code change. A reader without this conversation must understand it.
 3. **Create the issue** with one category label and one state label. The state is `needs-triage`, unless the user approved the complete issue as ready. Set the milestone only if the work is necessary for it.
 4. **Add the blockers** as issue dependencies.
 5. **Add the issue to the project** with the status that "Project" in `issue-tracker.md` gives.
@@ -30,17 +30,22 @@ One issue is one pull request. If the work is larger, tell the user to run `/to-
 4. If the labels or the blockers changed, correct the status in the project. Add the issue to the project if it is not there.
 5. If a spec with the status `planned` exists for the issue, tell the user that it can be old.
 
-## Template
+## Body
+
+The body of a new issue has the fields of an issue form, then the sections that `/dev` needs.
+
+1. Read the form in [`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/):
+
+   | The issue | Form | Category label |
+   |---|---|---|
+   | Something is broken, also in a tool, a test or a benchmark | `bug.yml` | `bug` |
+   | A text or an example on the site is wrong or not clear | `documentation.yml` | `bug` if it is wrong, `enhancement` if it is not clear |
+   | All other work, also new documentation | `idea.yml` | `enhancement` |
+
+2. Write each field as a `##` heading with its `label`, in the order of the form. Its `description` says what the text contains. Fill in each required field, because `gh` does not check them. If you cannot find a fact, write "Not known" and what is missing. Leave out an optional field that is empty.
+3. Add these sections after the fields:
 
 ```markdown
-## Problem
-
-<Who has the problem, and what happens now. For a bug: the steps, the result and the expected result.>
-
-## Result
-
-<What a user can do after this work.>
-
 ## Acceptance criteria
 
 - [ ] <A result that a test or a person can check>
@@ -51,3 +56,5 @@ One issue is one pull request. If the work is larger, tell the user to run `/to-
 ```
 
 Leave out "Notes" when it is empty.
+
+*Done when:* each required field of the form has its heading and text, and the body has at least one acceptance criterion.
