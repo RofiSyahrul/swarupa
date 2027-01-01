@@ -1,4 +1,4 @@
-> **Superseded in part by [#24](./20261228-24-publish-first-release.md):** decision 6 (a third badge shows the version on npm).
+> **Superseded in part by [#24](./20261228-24-publish-first-release.md):** decision 6 (a third badge shows the version on npm). **Also by [#27](./20270101-27-move-site-to-swarupa-dev.md):** decision 1 (the address of the site).
 
 # A visitor sees what Swarupa does and how to report a problem
 
