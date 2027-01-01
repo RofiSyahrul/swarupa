@@ -60,6 +60,24 @@ test('flush runs the waiting effects after the setups', () => {
   assert.deepEqual(seen, [1, 2]);
 });
 
+test('flush runs the effect of a change that could not start a microtask', (t) => {
+  const count = signal(0);
+  const seen: number[] = [];
+  effect(() => {
+    seen.push(count.value);
+  });
+  // As near the limit of the call stack.
+  const start = t.mock.method(globalThis, 'queueMicrotask', () => {
+    throw new RangeError('Maximum call stack size exceeded');
+  });
+  assert.throws(() => {
+    count.value = 1;
+  }, RangeError);
+  start.mock.restore();
+  flush();
+  assert.deepEqual(seen, [0, 1]);
+});
+
 test('flush also runs the effects that an effect starts', () => {
   const count = signal(1);
   const double = signal(0);

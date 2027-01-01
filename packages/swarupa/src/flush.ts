@@ -1,6 +1,6 @@
 import { hasWaitingBatches } from './batches.ts';
 import { runQueue } from './queue.ts';
-import { isWorking, runWith } from './scope.ts';
+import { mode, runWith } from './scope.ts';
 import { runEffects } from './signals.ts';
 
 /**
@@ -9,7 +9,7 @@ import { runEffects } from './signals.ts';
  * a cleanup, because their own work is not complete there.
  */
 export function flush(): void {
-  if (isWorking()) {
+  if (mode) {
     throw new Error('flush() cannot run in a setup, an effect, a computed value or a cleanup');
   }
   // Without an owner, as in a microtask. The caller can have one: the function of onVisible().
