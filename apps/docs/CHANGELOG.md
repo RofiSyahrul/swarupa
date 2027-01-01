@@ -2,6 +2,12 @@
 
 What changes for a reader of [the documentation site](https://swarupa.dev).
 
+## 1.1.0
+
+- New page: [Use Swarupa with an AI agent](https://swarupa.dev/start/ai-agents). It has the address of the documentation for the agent, a text for `AGENTS.md`, and the setup of the lint rules and the tests. [#191](https://github.com/RofiSyahrul/swarupa/pull/191)
+- The start page says why to use Swarupa, with a link to the proof of each point. [#191](https://github.com/RofiSyahrul/swarupa/pull/191)
+- The start page and `llms.txt` have a new first sentence: "Tiny custom elements with signals, for HTML from any server." [#191](https://github.com/RofiSyahrul/swarupa/pull/191)
+
 ## 1.0.0
 
 - The site is at `swarupa.dev`. Each page of the old address redirects to the same page of the new one. [#27](https://github.com/RofiSyahrul/swarupa/issues/27)
