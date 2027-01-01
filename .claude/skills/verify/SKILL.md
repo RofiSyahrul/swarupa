@@ -28,10 +28,12 @@ Put screenshots, traces and logs in `.scratch/verify/<issue>/`. Git ignores this
 
 | Kind | Paths | Evidence |
 |---|---|---|
-| Library | `packages/` | The browser tests pass in Chromium, Firefox and WebKit, and `pnpm test:old-browsers` passes. The size check passes; give the size before and after. `pnpm test:package` passes: the packed packages install and work in the small test project. |
-| Site | `apps/docs/`, `docs/site/`, `examples/` | On the built site, each changed page works at 390 and 1440 px, in light and dark. There are no console errors, failed requests, horizontal scrolling or accessibility violations. Look at the screenshots. |
+| Library | `packages/` | `pnpm test:affected` and `pnpm test:old-browsers` pass. The first one runs the tests of the library in Chromium, Firefox and WebKit. The size check passes; give the size before and after. `pnpm test:package` passes: the packed packages install and work in the small test project. |
+| Site | `apps/docs/`, `docs/site/`, `examples/` | `pnpm test:affected` passes. On the built site, each changed page works at 390 and 1440 px, in light and dark. There are no console errors, failed requests, horizontal scrolling or accessibility violations. Look at the screenshots. |
 | Benchmark | `benchmarks/` | A full run ends. The results of all libraries are equal at the end of each case, and no number is impossible. Recorded results change only through `/benchmark`. |
 | Tooling | `scripts/`, `.github/`, config files | The command runs one time on correct input and one time on incorrect input. A workflow has a green run on the branch. |
 | Agent files | `AGENTS.md`, `.claude/`, `docs/agents/` | A new subagent gets a realistic request and writes its plan, without doing the work. The plan has the correct steps, files and stops. |
+
+CI does the full run of the browser tests after the push. Its result goes in the pull request.
 
 If a check of this table does not exist yet, look for the open issue that adds it. Do the check by hand if you can. Otherwise report it as not verified.

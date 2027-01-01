@@ -33,7 +33,9 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 - Run `pnpm check` after each change.
 - If `pnpm api` fails, read the changed lines. If the issue asks for this change of the public API, run `pnpm api:update`. Then commit `docs/public-api.md`.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
-- Run `pnpm test:browser` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/` or `benchmarks/results/`. It builds the library and the site first. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:affected` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/`, `design/` or `benchmarks/results/`. It builds what it needs, and runs the browser tests that the changes since `origin/main` can affect. It needs the browsers from `pnpm exec playwright install`.
+- To correct a problem of one browser, add this browser: `pnpm test:affected --also firefox`, or `--also webkit`. The tests of the site run only in Chromium without it.
+- Leave the full run of the browser tests, `pnpm test:browser`, to CI. Each pull request runs it in three browsers.
 - Run `pnpm test:old-browsers` after a change to `packages/swarupa/`. It installs its own old browsers. A test of a function that they do not have uses `isOldBrowser`, as `lists.test.ts` does.
 - `pnpm test:live` checks a deployed site. GitHub Actions runs it after each deploy. It needs the build of the same version, and its address in `SITE_URL`.
 - `pnpm test:redirect` checks that an old address redirects each page. It needs the same build, and the addresses in `REDIRECT_FROM`.
