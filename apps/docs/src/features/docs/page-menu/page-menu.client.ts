@@ -1,4 +1,4 @@
-import { bindAttr, bindClass, bindText, define, effect, readOnEvent, readVisible } from 'swarupa';
+import { bindAttr, bindClass, bindText, define, readOnEvent } from 'swarupa';
 import { keepMarkInArea } from '../scroll.browser.ts';
 import { currentSection, TOLERANCE } from './page-menu.shared.ts';
 
@@ -14,13 +14,14 @@ define('page-menu', ({ get, queryAll }) => {
   if (!first) return;
   // This object is live, so it also has the value after a change of the width.
   const style = getComputedStyle(first);
+  /** A link to a heading scrolls it to this position. The header and the bar cover what is above it. */
+  const readLine = () => Number.parseFloat(style.scrollMarginTop);
 
   function findCurrent() {
     const end = document.documentElement.scrollHeight - innerHeight;
     return currentSection({
       tops: headings.map((heading) => heading.getBoundingClientRect().top),
-      // A link to a heading scrolls it to this position.
-      line: Number.parseFloat(style.scrollMarginTop),
+      line: readLine(),
       isAtEnd: scrollY >= end - TOLERANCE,
       isScrolled: scrollY > 0,
       selected: links.findIndex(({ hash }) => hash === location.hash),
@@ -38,12 +39,10 @@ define('page-menu', ({ get, queryAll }) => {
 
   const title = document.querySelector('h1');
   if (!title) return;
-  const titleStyle = getComputedStyle(title);
-  // The header and the bar cover the title before it leaves the window. Their height depends on the width.
-  const covered = readOnEvent(window, 'resize', () => titleStyle.scrollMarginTop);
-  const toTop = get('.to-top');
-  effect(() => {
-    const isTitleInView = readVisible(title, { margin: `-${covered.value} 0px 0px` });
-    bindClass(toTop, 'is-below-title', () => !isTitleInView.value);
-  });
+  const isBelowTitle = readOnEvent(
+    window,
+    ['scroll', 'resize'],
+    () => title.getBoundingClientRect().bottom < readLine(),
+  );
+  bindClass(get('.to-top'), 'is-below-title', () => isBelowTitle.value);
 });

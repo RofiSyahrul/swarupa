@@ -188,15 +188,15 @@ test.describe('the link to the top', () => {
     await page.locator('h1').evaluate((title) => {
       scrollBy(0, title.getBoundingClientRect().bottom - 110);
     });
-    await page.waitForTimeout(400);
+    await waitForMenus(page);
     await expect(toTop(page)).toBeHidden();
     await page.evaluate(() => scrollBy(0, 40));
     await expect(toTop(page)).toBeVisible();
   });
 
-  test('it does not appear for a moment when the page loads', async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await page.addInitScript(() => {
+  /** The link can be visible for only one frame, which an assertion does not see. */
+  const recordFlash = (page: Page) =>
+    page.addInitScript(() => {
       const look = () => {
         const link = document.querySelector('.to-top');
         if (link && getComputedStyle(link).visibility === 'visible') {
@@ -206,9 +206,54 @@ test.describe('the link to the top', () => {
       };
       requestAnimationFrame(look);
     });
+
+  test('it does not appear for a moment when the page loads', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await recordFlash(page);
     await open(page, LONG);
     await page.waitForTimeout(500);
     await expect(page.locator('html')).not.toHaveAttribute('data-flash');
+    await expect(toTop(page)).toBeHidden();
+  });
+
+  test('it does not appear when the browser says late what is in view', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    // On a busy computer, the first answer can take this long.
+    await page.addInitScript(() => {
+      window.IntersectionObserver = class extends IntersectionObserver {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          super((entries, observer) => setTimeout(callback, 600, entries, observer), options);
+        }
+      };
+    });
+    await recordFlash(page);
+    await open(page, LONG);
+    await page.waitForTimeout(1000);
+    await expect(page.locator('html')).not.toHaveAttribute('data-flash');
+    await expect(toTop(page)).toBeHidden();
+  });
+
+  test('it does not appear on the next page after the reader scrolled', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize(DESKTOP);
+    await open(page, LONG);
+    await scrollPageTo(page, 900);
+    await expect(toTop(page)).toBeVisible();
+    await page.evaluate(() => {
+      const oldLink = document.querySelector('.to-top');
+      const look = () => {
+        const link = document.querySelector('.to-top');
+        if (link && link !== oldLink && getComputedStyle(link).visibility === 'visible') {
+          document.body.dataset.flash = 'true';
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await pages(page).getByRole('link', { name: 'bindClass()' }).click();
+    await expect(page.locator('h1')).toHaveText('bindClass()');
+    await page.waitForTimeout(500);
+    await expect(page.locator('body')).not.toHaveAttribute('data-flash');
     await expect(toTop(page)).toBeHidden();
   });
 
