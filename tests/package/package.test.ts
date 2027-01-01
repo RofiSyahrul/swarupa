@@ -6,12 +6,15 @@ import { gzipSync } from 'node:zlib';
 import { type Browser, chromium } from '@playwright/test';
 import { build } from 'rolldown';
 import { checkSize } from '../../scripts/size-check/rules.ts';
-import { createOutside, type Outside, run, runTool, serve } from './outside.ts';
+import { createOutside, type Outside, type Result, run, runTool, serve } from './outside.ts';
 
 const PACKAGES = ['swarupa', 'swarupa-testing', 'swarupa-lint'];
 const USE_DEFINE = /Make a component with define\(\) from swarupa, not with a class/;
 const SELECTORS = /"\.missing" has [^\n]*, which is not in card\.astro/;
 const NEEDS_SCOPE = /Call effect\(\) before the first await/;
+
+/** The first release of the oldest version that the documentation names. */
+const OLDEST_TYPESCRIPT = '5.4.2';
 
 let outside: Outside;
 before(() => {
@@ -210,19 +213,28 @@ describe('the component in a browser', () => {
 });
 
 describe('the types', () => {
-  test('a correct component passes the typecheck', () => {
-    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
-    assert.ok(ok, output);
-  });
+  const compilers: Record<string, () => Result> = {
+    'the newest TypeScript': () => run(outside.root, 'pnpm', ['typecheck']),
+    [`TypeScript ${OLDEST_TYPESCRIPT}`]: () =>
+      run(outside.root, process.execPath, ['node_modules/typescript-oldest/bin/tsc']),
+  };
+  before(() => outside.install(`typescript-oldest@npm:typescript@${OLDEST_TYPESCRIPT}`));
 
-  test('an incorrect type is an error', () => {
-    const file = join(outside.root, 'src', 'incorrect.ts');
-    writeFileSync(file, "import { signal } from 'swarupa';\nsignal(1).value = 'one';\n");
-    const { ok, output } = run(outside.root, 'pnpm', ['typecheck']);
-    rmSync(file);
-    assert.equal(ok, false);
-    assert.match(output, /incorrect\.ts.*error TS2322/);
-  });
+  for (const [name, check] of Object.entries(compilers)) {
+    test(`a correct component passes the typecheck with ${name}`, () => {
+      const { ok, output } = check();
+      assert.ok(ok, output);
+    });
+
+    test(`an incorrect type is an error with ${name}`, () => {
+      const file = join(outside.root, 'src', 'incorrect.ts');
+      writeFileSync(file, "import { signal } from 'swarupa';\nsignal(1).value = 'one';\n");
+      const { ok, output } = check();
+      rmSync(file);
+      assert.equal(ok, false);
+      assert.match(output, /incorrect\.ts.*error TS2322/);
+    });
+  }
 });
 
 describe('the packed swarupa-lint', () => {
