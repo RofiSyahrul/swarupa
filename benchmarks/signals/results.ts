@@ -6,6 +6,14 @@ export interface Result {
   runs: number;
 }
 
+/** What the run knows about one process. */
+interface ProcessTime {
+  /** The median of its rounds. */
+  ms: number;
+  /** Another program used much of the processor during the turn. */
+  isDisturbed: boolean;
+}
+
 interface Summary {
   ms: number;
   /** The low and the high time, if the median can move between two levels. */
@@ -16,9 +24,16 @@ interface Summary {
 /** Smaller distances do not change a median enough for a difference in `pnpm bench:compare`. */
 const LEVEL_DISTANCE = 0.08;
 
-/** The result of one engine and case, from the median of each process. */
-export function summarize(medians: number[]): Summary {
-  const [low, high] = (splitLevels(medians, LEVEL_PROCESSES) ?? []).map(median);
+const timeOf = ({ ms }: ProcessTime) => ms;
+
+/**
+ * The result of one engine and case. The levels come only from the undisturbed processes, because
+ * two processes that another program made slow look like a level.
+ */
+export function summarize(all: ProcessTime[]): Summary {
+  const medians = all.map(timeOf);
+  const undisturbed = all.filter(({ isDisturbed }) => !isDisturbed).map(timeOf);
+  const [low, high] = (splitLevels(undisturbed, LEVEL_PROCESSES) ?? []).map(median);
   const hasLevels = low !== undefined && high !== undefined && high > low * (1 + LEVEL_DISTANCE);
   return { ms: median(medians), ...(hasLevels && { levels: [low, high] }), medians };
 }

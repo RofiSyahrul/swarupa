@@ -26,7 +26,10 @@ function installedVersion(name: string): string {
   return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version;
 }
 
-type EngineMeasurement = Measurement & { engine: string };
+interface EngineMeasurement extends Measurement {
+  engine: string;
+  isDisturbed: boolean;
+}
 
 /**
  * All measurements by the name of the case. Each turn measures all cases, so that a program that
@@ -37,10 +40,12 @@ function measureAll(): Map<string, EngineMeasurement[]> {
   for (let turn = 0; turn < processes; turn++) {
     for (const [name, measurements] of all) {
       watcher?.start(name);
-      for (const engine of takeTurns(engineNames, turn)) {
-        measurements.push({ engine, ...measureInProcess(engine, name, { warmUp, rounds }) });
-      }
-      watcher?.look();
+      const measured = takeTurns(engineNames, turn).map((engine) => ({
+        engine,
+        ...measureInProcess(engine, name, { warmUp, rounds }),
+      }));
+      const isDisturbed = watcher?.look() ?? false;
+      measurements.push(...measured.map((one) => ({ ...one, isDisturbed })));
       checkResults(name, measurements);
     }
   }
@@ -49,8 +54,8 @@ function measureAll(): Map<string, EngineMeasurement[]> {
 
 function summarizeCase([name, measurements]: [string, EngineMeasurement[]]) {
   const byEngine = engineNames.map((engine) => {
-    const medians = measurements.filter((one) => one.engine === engine).map(({ ms }) => ms);
-    return [engine, summarize(medians)] as const;
+    const own = measurements.filter((one) => one.engine === engine);
+    return [engine, summarize(own)] as const;
   });
   return { name, engines: Object.fromEntries(byEngine) };
 }
