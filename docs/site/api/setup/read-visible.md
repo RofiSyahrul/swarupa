@@ -44,7 +44,7 @@ Keep a gap of one pixel between the sections. Without it, the line can touch two
 
 ## Limits
 
-- The browser gives its first answer a moment after the setup. Until then, the signal is `false`, also for an element that is in view. If you show something while the signal is `false`, it can appear for a moment. A short [`transition-delay`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-delay) prevents this.
+- The browser gives its first answer a moment after the setup. Until then, the signal is `false`, also for an element that is in view. If you show something while the signal is `false`, it can appear for a moment. A delay does not always prevent this, because the answer can take longer on a busy computer. To get the correct value immediately, read the position of the element with [`readOnEvent()`](read-on-event.md).
 - [`flush()`](../signals/flush.md) does not wait for the browser.
 - In a test with happy-dom, the signal stays `false`, because happy-dom has no layout. Test it in a real browser.
 - Outside a setup, nothing stops the signal.
