@@ -28,6 +28,8 @@ An element that only moves on the page keeps its state. Steps 3 and 4 do not hap
 
 A component can also come later, for example in HTML from [`fetch()`](https://developer.mozilla.org/docs/Web/API/Window/fetch). Put this HTML on the page, and its components start.
 
+The code of a component can also come later. [Load a component late](load-late.md) shows how.
+
 ## Undo your own work
 
 The functions of Swarupa undo their work themselves. For other work, such as a timer, use [`onCleanup()`](../api/setup/on-cleanup.md):
