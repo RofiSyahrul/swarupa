@@ -123,13 +123,8 @@ const hasSections = headings.length > 0;
     visibility: hidden;
   }
 
-  /*
-   * The browser says a moment after the start if the title is in view. Without the delay, the link
-   * appears for this moment.
-   */
   nav .to-top.is-below-title {
     visibility: visible;
-    transition: visibility 0s 200ms;
   }
 
   @media (scripting: none) {

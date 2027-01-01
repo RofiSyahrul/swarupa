@@ -194,9 +194,9 @@ test.describe('the link to the top', () => {
     await expect(toTop(page)).toBeVisible();
   });
 
-  test('it does not appear for a moment when the page loads', async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await page.addInitScript(() => {
+  /** Looks at the link in each frame, also while the page loads. */
+  const recordFlash = (page: Page) =>
+    page.addInitScript(() => {
       const look = () => {
         const link = document.querySelector('.to-top');
         if (link && getComputedStyle(link).visibility === 'visible') {
@@ -206,8 +206,29 @@ test.describe('the link to the top', () => {
       };
       requestAnimationFrame(look);
     });
+
+  test('it does not appear for a moment when the page loads', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await recordFlash(page);
     await open(page, LONG);
     await page.waitForTimeout(500);
+    await expect(page.locator('html')).not.toHaveAttribute('data-flash');
+    await expect(toTop(page)).toBeHidden();
+  });
+
+  test('it does not appear when the browser says late what is in view', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    // On a busy computer, the first answer can take this long.
+    await page.addInitScript(() => {
+      window.IntersectionObserver = class extends IntersectionObserver {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          super((entries, observer) => setTimeout(callback, 600, entries, observer), options);
+        }
+      };
+    });
+    await recordFlash(page);
+    await open(page, LONG);
+    await page.waitForTimeout(1000);
     await expect(page.locator('html')).not.toHaveAttribute('data-flash');
     await expect(toTop(page)).toBeHidden();
   });

@@ -1,4 +1,4 @@
-import { bindAttr, bindClass, bindText, define, effect, readOnEvent, readVisible } from 'swarupa';
+import { bindAttr, bindClass, bindText, define, readOnEvent } from 'swarupa';
 import { keepMarkInArea } from '../scroll.browser.ts';
 import { currentSection, TOLERANCE } from './page-menu.shared.ts';
 
@@ -40,10 +40,10 @@ define('page-menu', ({ get, queryAll }) => {
   if (!title) return;
   const titleStyle = getComputedStyle(title);
   // The header and the bar cover the title before it leaves the window. Their height depends on the width.
-  const covered = readOnEvent(window, 'resize', () => titleStyle.scrollMarginTop);
-  const toTop = get('.to-top');
-  effect(() => {
-    const isTitleInView = readVisible(title, { margin: `-${covered.value} 0px 0px` });
-    bindClass(toTop, 'is-below-title', () => !isTitleInView.value);
-  });
+  const isBelowTitle = readOnEvent(
+    window,
+    ['scroll', 'resize'],
+    () => title.getBoundingClientRect().bottom < Number.parseFloat(titleStyle.scrollMarginTop),
+  );
+  bindClass(get('.to-top'), 'is-below-title', () => isBelowTitle.value);
 });
