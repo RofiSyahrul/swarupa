@@ -48,15 +48,19 @@ function html(mixed $value): string
     return htmlspecialchars((string) $value);
 }
 
-// Without a product, it writes the row of the template.
-function product_row(?array $product = null): void
+// Without a product, it returns the row of the template.
+function product_row(?array $product = null): string
 {
-    ?>
-    <li <?php if ($product): ?>data-key="<?= html($product['id']) ?>"<?php endif ?>>
-      <span class="name"><?= html($product['name'] ?? '') ?></span>:
-      $<span class="price"><?= html($product['price'] ?? '') ?></span>
-    </li>
-    <?php
+    $key = $product ? ' data-key="' . html($product['id']) . '"' : '';
+    $name = html($product['name'] ?? '');
+    $price = html($product['price'] ?? '');
+
+    return <<<HTML
+        <li{$key}>
+          <span class="name">{$name}</span>:
+          $<span class="price">{$price}</span>
+        </li>
+        HTML;
 }
 ?>
 <!doctype html>
@@ -71,8 +75,8 @@ function product_row(?array $product = null): void
     <product-list>
       <label>Filter <input type="search" autocomplete="off"></label>
       <ul aria-label="Products">
-        <template><?php product_row() ?></template>
-        <?php foreach ($products as $product) product_row($product) ?>
+        <template><?= product_row() ?></template>
+        <?= implode(array_map(product_row(...), $products)) ?>
       </ul>
       <script type="application/json" data-json="products">
         <?= json_encode($products, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>
