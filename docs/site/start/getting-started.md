@@ -81,7 +81,7 @@ This path needs no installation and no build. Save this file as `index.html`, an
       }
     </style>
     <script type="module">
-      import { define, on } from 'https://cdn.jsdelivr.net/npm/swarupa@0.1';
+      import { define, on } from 'https://cdn.jsdelivr.net/npm/swarupa@0.3';
 
       define('save-button', ({ host, get }) => {
         on(get('button'), 'click', () => {
@@ -98,7 +98,7 @@ This path needs no installation and no build. Save this file as `index.html`, an
 </html>
 ```
 
-`@0.1` gets the newest version of 0.1. Before 1.0, a new minor version such as 0.2 [can change the API](../more/versions.md#before-10). All scripts of a page must use the same address, because two copies of the library do not know each other.
+`@0.3` gets the newest version of 0.3. Before 1.0, a new minor version such as 0.4 [can change the API](../more/versions.md#before-10). All scripts of a page must use the same address, because two copies of the library do not know each other.
 
 The examples of this site are in TypeScript. For a CDN, remove the types and import from this address.
 

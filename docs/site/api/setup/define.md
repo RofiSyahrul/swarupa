@@ -16,7 +16,7 @@ define(tag, setup, options?)
 |---|---|
 | `tag` | The name of the custom element. The browser requires a hyphen in it. |
 | `setup` | A function that adds the behavior. It gets the setup context, and runs each time the element comes on the page. |
-| `options` | `{ formAssociated: true }` makes the component a [form field](../../guide/forms.md#a-component-as-a-form-field). There are no other options. |
+| `options` | `{ formAssociated: true }` makes the component a [form field](../../guide/forms.md#a-component-as-a-form-field). It needs `swarupa` 0.3 or later. There are no other options. |
 
 ## Example
 

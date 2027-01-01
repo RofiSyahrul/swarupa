@@ -176,6 +176,8 @@ It checks each tag, class, id and attribute name in the selectors of `get()`, `q
 
 ## What `needs-scope` reads
 
+> Needs `swarupa-lint` 0.3 or later.
+
 A setup, an [effect](../api/signals/effect.md) and a [computed value](../api/signals/computed.md) clean up the work that starts in them. The rule finds work that starts at a different time, so nothing cleans it up. These lines are in a setup:
 
 ```ts
