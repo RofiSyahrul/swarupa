@@ -1,6 +1,6 @@
 import { nameOf } from './name.ts';
 import { nextTask } from './next-task.ts';
-import { runAsWork } from './scope.ts';
+import { runWith } from './scope.ts';
 import type { Fn } from './types.ts';
 
 const MAX_CHAINED_BATCHES = 100;
@@ -46,7 +46,8 @@ export function runBatch(run: Fn, work: Fn) {
   waiting.delete(run);
   chainedBatches = batchesBefore;
   try {
-    runAsWork(work);
+    // Without an owner already, in a microtask and in flush().
+    runWith(null, work);
   } finally {
     chainedBatches = -1;
     // Above the limit of the task, an error handler can add components again and again.

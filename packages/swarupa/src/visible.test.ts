@@ -345,3 +345,27 @@ test('onVisible also works with an observer that answers immediately, as in many
   onVisible(page('<p>Text</p>'), () => calls++, { margin: '1px' });
   assert.equal(calls, 1);
 });
+
+test('the function of onVisible can read a signal when an observer answers in an effect', () => {
+  const element = page('<p>Text</p>');
+  const count = signal(1);
+  const isShown = signal(false);
+  const seen: number[] = [];
+  createScope().run(() => {
+    onVisible(element, () => seen.push(count.value));
+  });
+  let lastShown: boolean | undefined;
+  effect(() => {
+    lastShown = isShown.value;
+    if (lastShown) scrollTo(element);
+  });
+  isShown.value = true;
+  flush();
+  assert.deepEqual(seen, [1]);
+
+  // A link to a wrong reader gives its error only at the next change.
+  count.value = 2;
+  isShown.value = false;
+  flush();
+  assert.equal(lastShown, false, 'the effect still follows its own signal');
+});

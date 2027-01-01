@@ -173,6 +173,42 @@ test('the browser can free an effect that stops itself and then reads a signal',
   assert.equal(today.value, 1, 'the signal itself is still in use');
 });
 
+test('the browser can free the effects that waited for a batch with another one', async () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage: () => void = runInNewContext('gc');
+  const count = signal(0);
+  let runs = 0;
+  const scope = createScope();
+
+  function startEffect() {
+    const element = { name: 'removed element' };
+    scope.run(() => {
+      effect(() => {
+        element.name;
+        count.value;
+      });
+    });
+    return new WeakRef(element);
+  }
+  const before = startEffect();
+  effect(() => {
+    count.value;
+    runs++;
+  });
+  const after = startEffect();
+  count.value = 1;
+  await Promise.resolve();
+  scope.dispose();
+  await new Promise((resolve) => setTimeout(resolve));
+  collectGarbage();
+
+  assert.equal(before.deref(), undefined);
+  assert.equal(after.deref(), undefined);
+  count.value = 2;
+  await Promise.resolve();
+  assert.equal(runs, 3, 'the effect between them still runs');
+});
+
 test('a cleanup in an effect runs before the next run, and when the effect stops', async () => {
   const count = signal(1);
   const log: string[] = [];
@@ -1175,6 +1211,16 @@ test('a batch that an error stops does not block the other effects', async () =>
   count.value = 3;
   await Promise.resolve();
   assert.deepEqual(seen, [1, 3]);
+});
+
+test('the first read of a chain can calculate 1,000 computed values', () => {
+  const count = signal(0);
+  let last: { readonly value: number } = count;
+  for (let i = 0; i < 1000; i++) {
+    const previous = last;
+    last = computed(() => previous.value + 1);
+  }
+  assert.equal(last.value, 1000);
 });
 
 test('a chain that is too deep for the call stack gives an error for each change', () => {

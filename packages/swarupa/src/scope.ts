@@ -9,36 +9,31 @@ export interface Owner {
   cleanups?: Cleanup[] | undefined;
 }
 
-let currentOwner: Owner | null = null;
+export let currentOwner: Owner | null = null;
 
-/** Code runs that flush() cannot interrupt. */
-let working = false;
+/**
+ * What the current code does.
+ * - 0: code that flush() can interrupt.
+ * - 1: work, and flush() is an error.
+ * - 2: work of an effect or a computed value, which follows what it reads. It is the current owner.
+ */
+export let mode = 0;
 
-export const isWorking = (): boolean => working;
-
-/** Call `fn`. A call of flush() in it is an error. */
-export function runAsWork<T>(fn: () => T): T {
-  const wasWorking = working;
-  working = true;
-  try {
-    return fn();
-  } finally {
-    working = wasWorking;
-  }
+/** The caller must give the old values back. */
+export function setCurrent(owner: Owner | null, nextMode: number) {
+  currentOwner = owner;
+  mode = nextMode;
 }
 
-/** Call `fn` with `owner` as the current one. `isWork` says if a call of flush() in it is an error. */
-export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
-  // Not with runAsWork(): each call here makes long chains of computed values less deep.
+/** Call `fn` with `owner` as the current one. `nextMode` is its mode. */
+export function runWith<T>(owner: Owner | null, fn: () => T, nextMode = 1): T {
   const outerOwner = currentOwner;
-  const wasWorking = working;
-  currentOwner = owner;
-  working ||= isWork;
+  const outerMode = mode;
+  setCurrent(owner, nextMode);
   try {
     return fn();
   } finally {
-    currentOwner = outerOwner;
-    working = wasWorking;
+    setCurrent(outerOwner, outerMode);
   }
 }
 
@@ -47,9 +42,9 @@ export function runWith<T>(owner: Owner | null, fn: () => T, isWork = true): T {
  * first error at the end.
  */
 export function undoWork({ cleanups }: Owner) {
-  // Not with runAsWork(), which needs a new function for each call.
-  const wasWorking = working;
-  working = true;
+  // Not with runWith(), which needs a new function for each call.
+  const outerMode = mode;
+  mode = 1;
   let failure: { error: unknown } | undefined;
   while (cleanups?.length) {
     try {
@@ -64,7 +59,7 @@ export function undoWork({ cleanups }: Owner) {
       failure ??= { error };
     }
   }
-  working = wasWorking;
+  mode = outerMode;
   if (failure) throw failure.error;
 }
 
@@ -130,5 +125,6 @@ export function getAbortSignal(): AbortSignal {
 /** Make a function that runs `fn` later, in the scope that is current now. `fn` can call flush(). */
 export function inThisScope(fn: Fn): Fn {
   const owner = currentOwner;
-  return () => runWith(owner, fn, false);
+  // An effect can call it. Only an effect that is the owner may follow what `fn` reads.
+  return () => runWith(owner, fn, owner === currentOwner ? mode : mode && 1);
 }

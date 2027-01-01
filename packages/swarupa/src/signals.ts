@@ -1,5 +1,14 @@
 import { addBatch, checkChange, runBatch } from './batches.ts';
-import { addCleanup, type Cleanup, type Owner, runWith, undoWork } from './scope.ts';
+import {
+  addCleanup,
+  type Cleanup,
+  currentOwner,
+  mode,
+  type Owner,
+  runWith,
+  setCurrent,
+  undoWork,
+} from './scope.ts';
 import type { Fn } from './types.ts';
 
 /** A value that remembers its readers. Read and write it with `value`. */
@@ -59,8 +68,8 @@ const STALE = 1;
 const NOTIFIED = 2;
 const CALCULATING = 3;
 
-let currentReader: Reader | null = null;
-let queuedEffects: Effect[] = [];
+/** The last effect that waits. They are in a circle, so its next one is the first. */
+let lastEffect: Effect | undefined;
 /**
  * The computed values with a job that waits, and the result that their effects know. Not a field,
  * because each field makes the first calculation slower.
@@ -119,7 +128,8 @@ class Effect implements Reader {
   run = 0;
   nextSource: Link | undefined = undefined;
   cursor: Link | undefined = undefined;
-  queued = false;
+  /** The next one that waits, or undefined if this effect does not wait. */
+  next: Effect | undefined = undefined;
   readonly #fn: Fn;
 
   constructor(fn: Fn) {
@@ -127,8 +137,10 @@ class Effect implements Reader {
   }
 
   notify(link: Link) {
-    noteChange(this, link);
-    if (!this.queued) enqueueEffect(this);
+    // Not in a function that a computed value shares, because each effect is then slower.
+    if (this.nextCheck === undefined && !this.cursor) this.nextCheck = link;
+    else if (this.cursor && link.run === this.run) this.nextCheck = true;
+    if (this.next === undefined) enqueueEffect(this);
   }
 
   dispose() {
@@ -176,7 +188,8 @@ class Computed<T> extends Source implements Reader {
   notify(link: Link) {
     const state = this.#state;
     // Before the first read of a calculation, the link can be an old one. No later check removes it.
-    if (state !== CALCULATING || this.cursor) noteChange(this, link);
+    if (state !== CALCULATING) this.nextCheck ??= link;
+    else if (this.cursor && link.run === this.run) this.nextCheck = true;
     if (state > STALE) return;
     // Before the message, because a value that read itself is its own reader.
     this.#state = NOTIFIED;
@@ -260,8 +273,8 @@ class Computed<T> extends Source implements Reader {
 
   get value() {
     const result = this.peek();
-    const reader = currentReader;
-    if (reader) {
+    if (mode > 1) {
+      const reader = currentOwner as Reader;
       const { prevReader } = this;
       // Also after an error, so that the reader runs again when this value works.
       addLink(this, result);
@@ -279,8 +292,8 @@ class Computed<T> extends Source implements Reader {
 
 /** Connect `source` with the current reader. Uses the link of the last run if it has the same place. */
 function addLink(source: Source, seen: unknown) {
-  const reader = currentReader;
-  if (!reader) return;
+  if (mode < 2) return;
+  const reader = currentOwner as Reader;
   const { cursor, run } = reader;
   const next = (cursor ?? reader).nextSource;
   // First, because most reads end here. A stopped reader has no links, so `next` is empty. V8 is
@@ -339,13 +352,6 @@ function notifyReaders(start: Place, end = start) {
   }
 }
 
-/** A source changed. If the current run of its reader read it already, that run used the old value. */
-function noteChange(reader: Reader, link: Link) {
-  if (reader.cursor) {
-    if (link.run === reader.run) reader.nextCheck = true;
-  } else if (reader.nextCheck === undefined) reader.nextCheck = link;
-}
-
 /**
  * Is the changed source of `link` different from what `reader` got? It is a function of its own,
  * because more code in hasChanged() makes a chain of computed values slower. It also removes the
@@ -374,31 +380,26 @@ function hasChanged(reader: Reader): boolean {
  * that `fn` reads.
  */
 export function untracked<T>(fn: () => T): T {
-  const prevReader = currentReader;
-  currentReader = null;
-  try {
-    return fn();
-  } finally {
-    currentReader = prevReader;
-  }
+  return runWith(currentOwner, fn, mode && 1);
 }
 
 function undoLastRun(reader: Reader) {
-  if (reader.cleanups?.length) untracked(() => undoWork(reader));
+  if (reader.cleanups?.length) undoWork(reader);
 }
 
 /** Call `fn` for `reader`, after undoLastRun(). The reader follows only the sources that `fn` reads. */
 function runReader<T>(reader: Reader, fn: () => T): T {
-  // Not in a shared function with untracked(): each call here makes long chains less deep.
-  const prevReader = currentReader;
+  const outerOwner = currentOwner;
+  const outerMode = mode;
   reader.run = ++runs;
   reader.nextCheck = undefined;
-  currentReader = reader;
+  setCurrent(reader, 2);
   try {
-    return runWith(reader, fn);
+    return fn();
   } finally {
-    currentReader = prevReader;
-    removeOldLinks(reader);
+    setCurrent(outerOwner, outerMode);
+    // Most runs read the same sources, and this check is faster than a call.
+    if ((reader.cursor ?? reader).nextSource) removeOldLinks(reader);
     reader.cursor = undefined;
     // `fn` can stop its own reader, then start more work.
     if (reader.stopped) undoLastRun(reader);
@@ -418,27 +419,37 @@ function stopReader(reader: Reader) {
 }
 
 function enqueueEffect(effect: Effect) {
-  effect.queued = true;
-  if (queuedEffects.length === 0) addBatch(runEffects);
-  queuedEffects.push(effect);
+  if (lastEffect) {
+    effect.next = lastEffect.next;
+    lastEffect.next = effect;
+  } else {
+    effect.next = effect;
+    addBatch(runEffects);
+  }
+  lastEffect = effect;
 }
 
 export function runEffects() {
   runBatch(runEffects, () => {
-    const batch = queuedEffects;
-    queuedEffects = [];
-    let done = 0;
+    let effect: Effect | undefined;
+    const last = lastEffect as Effect;
+    let first = last.next as Effect;
+    lastEffect = undefined;
     try {
-      // An index is faster here than for…of with a counter.
-      while (done < batch.length) {
-        const effect = batch[done++] as Effect;
-        effect.queued = false;
+      while (effect !== last) {
+        effect = first;
+        first = effect.next as Effect;
+        effect.next = undefined;
         // The check calculates computed values, and these can stop the effect.
         if (hasChanged(effect) && !effect.stopped) effect.start();
       }
     } finally {
       // If an error stopped the batch, the other effects wait for the next one.
-      batch.slice(done).forEach(enqueueEffect);
+      while (effect !== last) {
+        effect = first;
+        first = effect.next as Effect;
+        enqueueEffect(effect);
+      }
     }
   });
 }
