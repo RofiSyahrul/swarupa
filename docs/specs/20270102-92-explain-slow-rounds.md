@@ -21,8 +21,8 @@ In some rounds, plain JavaScript needs about 3.7 ms to remove 1,000 components, 
 |---|---|---|
 | How often | Many turns in sequence, for some minutes | 5 of 150 rounds in six full sequences, and then 0 of 750. In three of five older runs, 5 to 13 of 25 rounds |
 | Script time | Up to 1.4 times as long | 0.8 to 0.9 ms longer, mostly in `abort()` |
-| Cycles of the processor | The same: 12.1 and 12.2 million | Almost the same |
-| Clock | 2.4 GHz, and not 3.2 GHz | The same |
+| Cycles of the processor | Almost the same: 12.3 and 12.1 million for plain JavaScript | Almost the same |
+| Clock | 2.6 GHz, and not 3.3 GHz | The same |
 | Cause | The computer lowers the clock | Not known. The page does not calculate more during this time |
 
 The second kind did not occur in tests with a low battery, or beside one to four programs that each used 60% of a core. This does not prove that they have no effect.

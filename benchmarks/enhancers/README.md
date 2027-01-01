@@ -87,7 +87,7 @@ On a quiet computer, a round can still be slow. Two kinds can change a median. T
 | Script time | Up to 1.4 times as long, for some minutes | About 3.7 ms, and not 2.8 ms. One round, or a group of rounds |
 | Cause | The computer lowers the clock of its processor | Not known |
 
-**All libraries are slow.** In one test, the clock of an Apple M2 went from 3.2 to 2.4 GHz. The pages needed the same number of processor cycles, so each round was longer. No other program was busy. The run does not read the speed of the processor, so its report cannot name this cause.
+**All libraries are slow.** In one test, the clock of an Apple M2 went from 3.3 to 2.6 GHz. The pages needed the same number of processor cycles, so each round was longer. No other program was busy. The run does not read the speed of the processor, so its report cannot name this cause.
 
 **Only plain JavaScript is slow.** The page waits for 0.8 to 0.9 ms, mostly in `abort()`. The speed of the processor and the processor time of the page stay almost the same. Code that removes the listeners one by one needs the same time, so the benchmark keeps `abort()`. The slow rounds came directly after a round of petite-vue, but plain JavaScript almost always has this place. In a test with 750 rounds, after petite-vue and after other libraries, none was slow.
 
