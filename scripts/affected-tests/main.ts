@@ -33,6 +33,8 @@ function run(args: string[], env: NodeJS.ProcessEnv = {}) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
+const linesOf = (files: string[]) => files.map((file) => `  ${file}`).join('\n');
+
 const also = values.also.map(toBrowser);
 // Later commits on `main` are not a part of the change.
 const base = execFileSync('git', ['merge-base', 'origin/main', 'HEAD'], {
@@ -50,21 +52,19 @@ console.log(
   `${changed.size} changed files since ${base.slice(0, 7)}, the last common commit with origin/main`,
 );
 if (skipped.length > 0) {
-  console.log(
-    `\nThese files cannot affect a browser test:\n${skipped.map((file) => `  ${file}\n`).join('')}`,
-  );
+  console.log(`\nThese files cannot affect a browser test:\n${linesOf(skipped)}`);
 }
 if (unknown.length > 0) {
   console.warn(
-    `\n! scripts/affected-tests/rules.ts does not know these files, so all tests run:\n${unknown.map((file) => `  ${file}\n`).join('')}`,
+    `\n! scripts/affected-tests/rules.ts does not know these files, so all tests run:\n${linesOf(unknown)}`,
   );
 }
 if (tests.length === 0) {
-  console.log('No change can affect a browser test.');
+  console.log('\nNo change can affect a browser test.');
   process.exit();
 }
 
-console.log('Selected tests:');
+console.log('\nSelected tests:');
 for (const { file, page, browsers, reasons } of tests) {
   console.log(
     `  ${file}${page ? ` for ${page}` : ''} (${browsers.join(', ')}): ${reasons.join(', ')}`,
