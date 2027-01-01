@@ -1,4 +1,4 @@
-> **Superseded in part by [#26](./20261230-26-149-groups-and-row-animation.md):** decision 16 (`size-form` uses `bindGroup()`).
+> **Superseded in part by [#26](./20261230-26-149-groups-and-row-animation.md):** decision 16 (`size-form` uses `bindGroup()`). **Also by [#167](./20270101-167-keep-top-link-hidden.md):** decisions 14 and 15 ("Back to top" uses `readOnEvent()`, without a delay).
 
 # A component can follow the view and an event of the browser
 
