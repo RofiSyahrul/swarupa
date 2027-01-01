@@ -77,6 +77,24 @@ Before and after each case of a turn, a full run also reads how much processor t
 
 A memory case has no clock. It collects the garbage before and after the start, and compares the used JavaScript memory.
 
+## Slow rounds
+
+On a quiet computer, a round can still be slow. There are two kinds. To tell them apart, compare the `rounds` of the libraries in the JSON file. The same index is the same turn.
+
+| | All libraries are slow in the same turns | Only plain JavaScript is slow |
+|---|---|---|
+| Case | Seen in all cases | Seen in "Remove 1,000 components" |
+| Script time | Up to 1.4 times as long, for some minutes | About 3.7 ms, and not 2.8 ms. One round, or a group of rounds |
+| Cause | The computer lowers the clock of its processor | Not known |
+
+**All libraries are slow.** In one test, the clock of an Apple M2 went from 3.2 to 2.4 GHz. The pages needed the same number of processor cycles, so each round was longer. No other program was busy. The run does not read the clock, and its report does not show this.
+
+**Only plain JavaScript is slow.** The page waits for about 0.8 ms, mostly in `abort()`. Its clock and its processor time stay almost the same. Code that removes the listeners one by one needs the same time, so the benchmark keeps `abort()`. The slow rounds came directly after a round of petite-vue, but plain JavaScript almost always has this place. In a test with 750 rounds, after petite-vue and after other libraries, none was slow.
+
+The second kind is rare. In five full runs in sequence, none of the 125 rounds was slow, and all medians agreed. In older runs with many slow rounds, the median was up to 15% higher. Such a difference does not come from the code.
+
+The table does not show two levels, as the benchmark of `signals` does. Some slow rounds of other cases would then look like a level too.
+
 ## What it does not measure
 
 - **The load of the code.** The clock starts after Chrome ran the script file. The memory of the code at that time does not count.
