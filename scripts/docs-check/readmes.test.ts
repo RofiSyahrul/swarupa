@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkReadmes } from './readmes.ts';
 
-const SITE = 'https://swarupa.sr0f.workers.dev';
+const SITE = 'https://swarupa.dev';
 const REPO = 'https://github.com/RofiSyahrul/swarupa';
 const PACKAGE = 'packages/swarupa/README.md';
 

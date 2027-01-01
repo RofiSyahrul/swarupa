@@ -40,7 +40,7 @@ define('click-counter', ({ get }) => {
 });
 ```
 
-Without the script, the user still sees the 3. The code is in [`examples/click-counter`](examples/click-counter/). The site has [larger demos](https://swarupa.sr0f.workers.dev/demos), with and without JavaScript.
+Without the script, the user still sees the 3. The code is in [`examples/click-counter`](examples/click-counter/). The site has [larger demos](https://swarupa.dev/demos), with and without JavaScript.
 
 ## Size
 
@@ -52,15 +52,15 @@ Swarupa is under 5 KB, minified, with gzip. This includes all functions: compone
 - **You support old browsers.** Swarupa works in all browsers of [Baseline Widely Available](https://web.dev/baseline), without polyfills.
 - **You need a promise of support.** There is none.
 
-The [comparison](https://swarupa.sr0f.workers.dev/more/comparison) says when another library is the better choice. The [benchmarks](https://swarupa.sr0f.workers.dev/more/benchmarks) also show the cases that Swarupa loses.
+The [comparison](https://swarupa.dev/more/comparison) says when another library is the better choice. The [benchmarks](https://swarupa.dev/more/benchmarks) also show the cases that Swarupa loses.
 
 ## Documentation
 
-- [Getting started](https://swarupa.sr0f.workers.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
-- [The guide](https://swarupa.sr0f.workers.dev/guide) explains one subject on each page.
-- [The API](https://swarupa.sr0f.workers.dev/api) has a page for each function, with an example.
-- [How it works](https://swarupa.sr0f.workers.dev/more/how-it-works) explains the internals.
-- [Limits](https://swarupa.sr0f.workers.dev/more/limits) says what Swarupa cannot do.
+- [Getting started](https://swarupa.dev/start/getting-started) has a path for a bundler, for a CDN and for Astro.
+- [The guide](https://swarupa.dev/guide) explains one subject on each page.
+- [The API](https://swarupa.dev/api) has a page for each function, with an example.
+- [How it works](https://swarupa.dev/more/how-it-works) explains the internals.
+- [Limits](https://swarupa.dev/more/limits) says what Swarupa cannot do.
 
 ## Packages
 

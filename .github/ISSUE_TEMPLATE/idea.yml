@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The [limits](https://swarupa.sr0f.workers.dev/more/limits) name the features that will not come. The library must stay under 5 KB, so each new function needs a strong reason.
+        The [limits](https://swarupa.dev/more/limits) name the features that will not come. The library must stay under 5 KB, so each new function needs a strong reason.
   - type: textarea
     id: problem
     attributes:

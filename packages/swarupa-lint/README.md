@@ -28,4 +28,4 @@ export default [
 ];
 ```
 
-[Lint rules](https://swarupa.sr0f.workers.dev/guide/lint-rules) has the config of each linter, the options and the limits.
+[Lint rules](https://swarupa.dev/guide/lint-rules) has the config of each linter, the options and the limits.

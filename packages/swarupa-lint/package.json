@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Lint rules for components that use Swarupa. For ESLint, Oxlint and Biome, and with its own command.",
   "license": "MIT",
-  "homepage": "https://swarupa.sr0f.workers.dev/guide/lint-rules",
+  "homepage": "https://swarupa.dev/guide/lint-rules",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RofiSyahrul/swarupa.git",
