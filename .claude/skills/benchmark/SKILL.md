@@ -22,6 +22,8 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
 
    The command marks some differences with `level`. The same code then got one of two times, as [the README of `signals`](../../../benchmarks/signals/README.md) explains. Do not search for another cause, and do not run again for it. Name the case, the engine and both medians in the pull request of step 7.
    If the README does not have this case, add it in the same pull request. Edit the README only after step 5, because `--record` refuses a change in `benchmarks/`.
+   If only plain JavaScript in "Remove 1,000 components" differs, run `pnpm bench enhancers` again. ["Slow rounds"](../../../benchmarks/enhancers/README.md#slow-rounds) explains it. If it still differs after three runs, find the cause.
+   If all libraries of `enhancers` were slow in the same turns, the computer lowered its clock. The same section says how to see this. Such a run does not count: run again.
    For each other difference, find the cause. Then run again. A disturbed run does not count (see "A disturbed run"). The runs before and after it are then in sequence. *Done when:* two runs in sequence agree for each benchmark, except for differences with the mark `level`, and no program disturbed them.
 4. **Compare with the last results.** Run `pnpm bench:compare benchmarks/results/<name>.json .scratch/benchmarks/<name>.json` for each benchmark. Explain each median that differs. Possible causes are a new version of a library, a new browser, a change in Swarupa or the benchmark, and a change of level. Find the commit if Swarupa is slower.
    If a benchmark has no file in `benchmarks/results/`, skip its comparison. The pull request then says that these are its first results.
