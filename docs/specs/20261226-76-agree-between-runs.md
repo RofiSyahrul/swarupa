@@ -1,4 +1,4 @@
-> **Superseded in part by [#91](./20270101-91-name-programs-by-median.md):** decision 12 (the limit is for the median of the turns, and not for the average).
+> **Superseded in part by [#91](./20270101-91-193-ignore-short-disturbances.md):** decision 9 (the levels use only the turns without a disturbance). Decision 12 (the limit is for the median of the turns, and not for the average).
 
 # Two runs of the signals benchmark agree
 
