@@ -7,6 +7,8 @@
     "./demos": "./src/lib/demos.ts",
     "./links": "./src/lib/links.ts",
     "./markdown": "./src/features/docs/markdown.ts",
+    "./own-pages": "./src/lib/own-pages.ts",
+    "./page-types": "./e2e/page-types.ts",
     "./site-pages": "./src/site-pages.ts"
   },
   "imports": {

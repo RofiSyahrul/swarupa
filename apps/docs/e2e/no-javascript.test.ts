@@ -1,25 +1,46 @@
-import { DESKTOP, expect, OWN_PAGES, PAGES, PHONE, test } from './site.ts';
+import {
+  CHROMIUM_ONLY,
+  DESKTOP,
+  expect,
+  OWN_PAGES,
+  PAGE_TYPES,
+  PAGES,
+  PHONE,
+  pathnameOf,
+  resize,
+  test,
+} from './site.ts';
 
 test.use({ javaScriptEnabled: false });
+
+for (const path of PAGES) {
+  // The menu and the buttons come from the shared shell, so the other browsers open one page of each type.
+  const details = PAGE_TYPES.includes(pathnameOf(path)) ? {} : CHROMIUM_ONLY;
+  test(
+    `${path} shows its text and its menu, and no control that cannot work`,
+    details,
+    async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(path);
+      for (const viewport of [PHONE, DESKTOP]) {
+        await resize(page, viewport);
+        const at = `${path} at ${viewport.width} px`;
+        await expect.soft(page.getByRole('heading', { level: 1 }), at).toBeVisible();
+        if (OWN_PAGES.includes(path)) continue;
+        const menu = page.getByRole('navigation', { name: 'Main' });
+        await expect.soft(menu.getByRole('link', { name: 'Guide' }), at).toBeVisible();
+        for (const name of ['Search', 'Toggle theme', 'Menu']) {
+          const button = page.getByRole('banner').getByRole('button', { name });
+          await expect.soft(button, at).toBeHidden();
+        }
+      }
+    },
+  );
+}
 
 for (const viewport of [PHONE, DESKTOP]) {
   test.describe(`without JavaScript at ${viewport.width} px`, () => {
     test.use({ viewport });
-
-    for (const path of PAGES) {
-      test(`${path} shows its text and its menu, and no control that cannot work`, async ({
-        page,
-      }) => {
-        await page.goto(path);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        if (OWN_PAGES.includes(path)) return;
-        const menu = page.getByRole('navigation', { name: 'Main' });
-        await expect(menu.getByRole('link', { name: 'Guide' })).toBeVisible();
-        for (const name of ['Search', 'Toggle theme', 'Menu']) {
-          await expect(page.getByRole('banner').getByRole('button', { name })).toBeHidden();
-        }
-      });
-    }
 
     test('the menus are visible, and mark the open page', async ({ page }) => {
       await page.goto('/start/getting-started');
