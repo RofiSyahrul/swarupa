@@ -1,4 +1,4 @@
-> **Superseded in part by [#76](./20261226-76-agree-between-runs.md) and [#86](./20261226-86-spread-enhancer-rounds.md):** decision 2 (each turn measures all cases, in `signals` since #76 and in `enhancers` since #86. The run thus adds the parts of a case, and does not name a program that uses one core for a short time).
+> **Superseded in part by [#76](./20261226-76-agree-between-runs.md), [#86](./20261226-86-spread-enhancer-rounds.md) and [#91](./20270101-91-193-ignore-short-disturbances.md):** decision 2 (each turn measures all cases, in `signals` since #76 and in `enhancers` since #86. The run thus does not name a program that uses one core for a short time). Decision 3 (since #91, the limit is for the median of the turns, and not for the average).
 
 # A benchmark run shows the programs that disturbed it
 

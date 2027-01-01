@@ -1,10 +1,14 @@
 /** Finds the other programs that use the processor during a run, because they change its times. */
 import { execFileSync } from 'node:child_process';
 import { basename } from 'node:path';
+import { median } from './statistics.ts';
 
-/** A program that uses a full core during half of the rounds can change a median. */
+/**
+ * The limit for the median of the turns. The results are medians too. If a program works during fewer
+ * than half of the turns, each result is still the time of a turn without it.
+ */
 const MUCH = 0.5;
-const LIMIT = `${MUCH * 100}% or more of one core`;
+const LIMIT = `${MUCH * 100}% or more of one core (median of the turns)`;
 
 /** The columns of `ps`: the pid, the parent, the time as `[[days-]hours:]minutes:seconds`, the program. */
 const ROW = /^ *(\d+) +(\d+) +(?:(\d+)-)?([\d:]+(?:\.\d+)?)(?: +(.*?))? *$/;
@@ -35,8 +39,8 @@ interface Look {
 
 interface CaseUse {
   name: string;
-  seconds: number;
-  byProgram: Map<string, number>;
+  /** The use of each program in each turn, as a part of one core. */
+  turns: Map<string, number>[];
 }
 
 export function parsePrograms(text: string): Program[] {
@@ -83,9 +87,8 @@ function findOwn(self: number, programs: Program[]): Set<number> {
 }
 
 /**
- * Call `start()` before each case, and `look()` between two measurements. Both need some
- * milliseconds, so they cannot be a part of a measured time. A case can start again after another
- * case, and its use is then the average of all its parts.
+ * Call `start()` before each turn of a case, and `look()` after it. Both need some milliseconds, so
+ * they cannot be a part of a measured time. Other cases can run between two turns of a case.
  */
 export function watchPrograms({
   self = process.pid,
@@ -97,7 +100,8 @@ export function watchPrograms({
   let last: Look | undefined;
   const problems = new Map<string, string>();
 
-  function look() {
+  /** True if one program used much during the turn that ends now. False also if the search failed. */
+  function look(): boolean {
     let programs: Program[];
     try {
       programs = read();
@@ -105,11 +109,12 @@ export function watchPrograms({
       // The times are correct without the search, and a run needs many minutes.
       problems.set(current?.name ?? '', (error as Error).message.trim());
       last = undefined;
-      return;
+      return false;
     }
     const time = now();
+    const turn = new Map<string, number>();
     if (last && current) {
-      current.seconds += (time - last.time) / 1000;
+      const duration = (time - last.time) / 1000;
       const own = findOwn(self, programs);
       for (const { pid, seconds, name } of programs) {
         if (own.has(pid)) continue;
@@ -117,10 +122,12 @@ export function watchPrograms({
         // The system can give the pid of an ended process to a new one.
         const isSame = before?.name === name && before.seconds <= seconds;
         const used = isSame ? seconds - before.seconds : seconds;
-        current.byProgram.set(name, (current.byProgram.get(name) ?? 0) + used);
+        turn.set(name, (turn.get(name) ?? 0) + used / duration);
       }
+      current.turns.push(turn);
     }
     last = { time, programs: new Map(programs.map((one) => [one.pid, one])) };
+    return [...turn.values()].some((part) => part >= MUCH);
   }
 
   return {
@@ -128,7 +135,7 @@ export function watchPrograms({
       last = undefined;
       current = cases.find((one) => one.name === name);
       if (!current) {
-        current = { name, seconds: 0, byProgram: new Map() };
+        current = { name, turns: [] };
         cases.push(current);
       }
       look();
@@ -136,9 +143,13 @@ export function watchPrograms({
     look,
     /** The programs of each case. Only for the terminal: a recorded file is public. */
     report(): string {
-      const lines = cases.flatMap(({ name, seconds, byProgram }) => {
-        const much = [...byProgram]
-          .map(([program, used]) => ({ program, part: used / seconds }))
+      const lines = cases.flatMap(({ name, turns }) => {
+        const programs = new Set(turns.flatMap((turn) => [...turn.keys()]));
+        const much = [...programs]
+          .map((program) => ({
+            program,
+            part: median(turns.map((turn) => turn.get(program) ?? 0)),
+          }))
           .filter(({ part }) => part >= MUCH)
           .sort((a, b) => b.part - a.part)
           .map(({ program, part }) => `${program} ${(part * 100).toFixed(0)}%`);

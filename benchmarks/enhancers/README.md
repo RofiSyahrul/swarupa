@@ -73,7 +73,7 @@ Each turn measures all cases and libraries one time. If another program works fo
 
 The result is the median of all rounds, and the JSON file has each round. A failed check or an error in the page stops the run, and the command writes no file.
 
-Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends while it measures one case of a turn.
+Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the median of all turns of a case. A program that works for a short time is thus not in the list, also when it uses all cores. The names are only in the terminal, and not in the JSON file. The run does not see the work of a process in the turn in which it ends.
 
 A memory case has no clock. It collects the garbage before and after the start, and compares the used JavaScript memory.
 

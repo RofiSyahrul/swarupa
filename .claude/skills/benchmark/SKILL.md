@@ -40,7 +40,7 @@ If `benchmarks/` does not exist, stop. Tell the user which open issue adds it.
 
 ## A disturbed run
 
-Before its last line, each full run prints the other programs that used 50% or more of one core, with the case. Such a run is disturbed: its times can be wrong, also when it agrees with another run. The terminal is the only place with this list, so read it before the next command.
+Before its last line, each full run prints the other programs that used 50% or more of one core, with the case. This use is the median of all turns of the case. Such a run is disturbed: its times can be wrong, also when it agrees with another run. The terminal is the only place with this list, so read it before the next command.
 
 1. **Find what the program is.**
    - **A program of the user, or work of another agent:** ask the user to end it. Wait for the answer.

@@ -1,3 +1,5 @@
+> **Superseded in part by [#91](./20270101-91-193-ignore-short-disturbances.md):** decision 9 (the levels use only the turns without a disturbance). Decision 12 (the limit is for the median of the turns, and not for the average).
+
 # Two runs of the signals benchmark agree
 
 **Status:** implemented. **Issue:** #76

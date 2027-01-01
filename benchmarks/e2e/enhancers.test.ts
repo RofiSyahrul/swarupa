@@ -98,7 +98,10 @@ test('each turn measures all cases', async () => {
     names,
     watcher: {
       start: (name) => calls.push(name),
-      look: () => calls.push('look'),
+      look: () => {
+        calls.push('look');
+        return false;
+      },
       report: () => '',
     },
   });

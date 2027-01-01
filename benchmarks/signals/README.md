@@ -22,7 +22,7 @@ The numbers have these reasons:
 
 Each turn measures all engines and cases one time. If another program works for a short time, it thus changes only a few processes of each case.
 
-Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the average of all turns of a case. The names are only in the terminal, and not in the JSON file. The run does not see a process that starts and ends while it measures one case of a turn.
+Before and after each case of a turn, a full run also reads how much processor time the other programs on the computer used. At the end, it prints each one that used 50% or more of one core, as the median of all turns of a case. A program that works for a short time is thus not in the list, also when it uses all cores. The names are only in the terminal, and not in the JSON file. The run does not see the work of a process in the turn in which it ends.
 
 ## Cases with two levels
 
@@ -33,6 +33,8 @@ The exception is "1 of 1,000 signals changes, 1 computed value reads all". It ha
 The benchmark does not use these options, because a normal page or server does not.
 
 If the levels of a case are more than 8% apart, the table shows both, as in `0.359 (0.301 or 0.360)`. The JSON file has them in `levels`. A smaller distance does not make two runs differ.
+
+The levels do not use a turn in which the run saw another program with 50% or more of one core. Two processes that such a program made slow are thus not a level. The median and the list `medians` have all 15 processes.
 
 `pnpm bench:compare` marks a difference with `level` when both files have the same two levels. At least two processes of each file are then at each level.
 
