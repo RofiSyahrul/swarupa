@@ -17,6 +17,7 @@ From `1.0.0`, the three packages follow [Semantic Versioning](https://semver.org
 - A new export, a new option, or a new part of the setup context.
 - A lint rule finds more real problems.
 - A new version of TypeScript forces a change of a type.
+- A minor version needs a newer TypeScript that is at least 30 months old ([ADR 0019](0019-newer-typescript-after-30-months.md)).
 - A browser leaves Baseline Widely Available, as [ADR 0013](0013-browser-support.md) permits.
 - `swarupa-lint` stops the support of a Node version that the Node project does not maintain anymore.
 

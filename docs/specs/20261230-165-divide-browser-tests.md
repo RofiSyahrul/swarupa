@@ -1,3 +1,5 @@
+> **Superseded in part by [#154](./20270101-154-155-156-test-support-promises.md):** decision 6 (an image can also have the version of the old browsers).
+
 # A pull request has its checks in about 5 minutes
 
 **Status:** implemented. **Issue:** #165
