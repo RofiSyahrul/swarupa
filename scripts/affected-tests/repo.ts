@@ -31,7 +31,7 @@ export function readRepo(): Repo {
   );
   return {
     files: new Map(files.map((file) => [file, readFileSync(join(root, file), 'utf8')])),
-    examplePages: new Map([...DEMOS, ...OWN_PAGES].map(({ example, path }) => [example, [path]])),
+    examplePages: new Map([...DEMOS, ...OWN_PAGES].map(({ example, path }) => [example, path])),
     pageTypes: PAGE_TYPES,
   };
 }

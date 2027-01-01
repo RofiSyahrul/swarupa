@@ -9,10 +9,7 @@ const repo = readRepo();
 
 test('each path in the rules is in the repo', () => {
   const paths = [...WITHOUT_EFFECT, ...RULES.flatMap((rule) => rule.files)];
-  // The folder has no file after a release.
-  const missing = paths.filter(
-    (path) => path !== '.changeset/**' && !files.some((file) => matchesGlob(file, path)),
-  );
+  const missing = paths.filter((path) => !files.some((file) => matchesGlob(file, path)));
   assert.deepEqual(missing, []);
 });
 

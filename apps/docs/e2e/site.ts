@@ -122,7 +122,7 @@ export async function open(page: Page, path: string) {
   );
 }
 
-/** Changes the size of the open page. */
+/** Firefox and WebKit change the size a moment after the call. */
 export async function resize(page: Page, viewport: { width: number; height: number }) {
   await page.setViewportSize(viewport);
   await expect.poll(() => page.evaluate(() => innerWidth)).toBe(viewport.width);

@@ -2,7 +2,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, open, PAGES, test } from './site.ts';
+import { expect, open, PAGES, pathnameOf, test } from './site.ts';
 
 const root = join(import.meta.dirname, '../../..');
 const folder = join(root, 'docs/site');
@@ -31,7 +31,7 @@ test('the sitemap has each page without "noindex", and only these', async ({ pag
   const origin = await originOf(page);
   const sitemap = await read(request, '/sitemap.xml');
   const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
-  const paths = PAGES.map((path) => path.split('?')[0] ?? '');
+  const paths = PAGES.map(pathnameOf);
   const expected = await Promise.all(
     paths.map(async (path) => {
       const html = await (await request.get(path, { failOnStatusCode: false })).text();

@@ -8,7 +8,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { gitPaths, readRepo, root } from './repo.ts';
-import { BROWSERS, type Browser, grepOf, needsSite, selectTests } from './rules.ts';
+import { type Browser, grepOf, needsSite, selectTests } from './rules.ts';
 
 const { values } = parseArgs({
   options: {
@@ -18,9 +18,8 @@ const { values } = parseArgs({
 });
 
 function toBrowser(name: string): Browser {
-  const browser = BROWSERS.find((one) => one === name);
-  if (!browser) throw new Error(`--also needs one of ${BROWSERS.join(', ')}, and not "${name}"`);
-  return browser;
+  if (name === 'firefox' || name === 'webkit') return name;
+  throw new Error(`--also needs "firefox" or "webkit", and not "${name}"`);
 }
 
 function run(args: string[], env: NodeJS.ProcessEnv = {}) {
@@ -46,7 +45,7 @@ const changed = new Set([
   ...gitPaths('diff', '--name-only', '--no-renames', base),
   ...gitPaths('ls-files', '--others', '--exclude-standard'),
 ]);
-const { tests, skipped, unknown } = selectTests([...changed], readRepo(), also);
+const { tests, skipped, unknown, withoutTest } = selectTests([...changed], readRepo(), also);
 
 console.log(
   `${changed.size} changed files since ${base.slice(0, 7)}, the last common commit with origin/main`,
@@ -59,8 +58,13 @@ if (unknown.length > 0) {
     `\n! scripts/affected-tests/rules.ts does not know these files, so all tests run:\n${linesOf(unknown)}`,
   );
 }
+if (withoutTest.length > 0) {
+  console.warn(`\n! No browser test exists for these files:\n${linesOf(withoutTest)}`);
+}
 if (tests.length === 0) {
-  console.log('\nNo change can affect a browser test.');
+  console.log(
+    withoutTest.length > 0 ? '\nNo test is left to run.' : '\nNo change can affect a browser test.',
+  );
   process.exit();
 }
 

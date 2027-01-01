@@ -2,15 +2,14 @@
 import { matchesGlob, posix } from 'node:path';
 import { linkTargets } from '../docs-check/markdown.ts';
 
-export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
 export type Browser = (typeof BROWSERS)[number];
 
 export interface Repo {
   /** The text of each script of the library and the examples, each page in `docs/site/`, and each browser test. */
   files: ReadonlyMap<string, string>;
-  /** The addresses outside the documentation that show an example, by the name of its folder. */
-  examplePages: ReadonlyMap<string, readonly string[]>;
-  /** One page of each type. */
+  /** The addresses of the demos and the own pages, by the name of the folder of the example. */
+  examplePages: ReadonlyMap<string, string>;
   pageTypes: readonly string[];
 }
 
@@ -45,12 +44,27 @@ const EXPORTED = /export \{([^}]*)\} from '(\.\/[^']+)'/g;
 const USED = /import \{([^}]*)\} from 'swarupa'/g;
 const SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
+const isFolder = ({ file }: Target) => file.endsWith('/');
 const siteTests = (...names: string[]): Target[] =>
   names.map((name) => ({ file: `${SITE_TESTS}${name}.test.ts` }));
 const pageTests = (pages: readonly string[]): Target[] =>
   pages.flatMap((page) => siteTests('pages', 'no-javascript').map(({ file }) => ({ file, page })));
 const exampleTests = (names: readonly string[]) =>
   siteTests(...names.map((name) => `examples/${name}`));
+
+const examplePageTests = (
+  { examplePages }: Repo,
+  isSelected: (name: string, page: string) => boolean,
+): Target[] =>
+  pageTests([...examplePages].filter((entry) => isSelected(...entry)).map(([, page]) => page));
+
+/** The tests of the examples that have a page in a folder of the site, and of these pages. */
+const testsInFolder = (repo: Repo, folder: string): Target[] => [
+  ...exampleTests(
+    [...repo.examplePages].filter(([, page]) => page.startsWith(folder)).map(([name]) => name),
+  ),
+  ...examplePageTests(repo, (_, page) => page.startsWith(folder)),
+];
 
 /** The short tests that read all pages, or many of them. */
 const ALL_PAGES_TESTS = siteTests('code', 'commands', 'index-pages', 'text-files', 'whole-site');
@@ -122,7 +136,8 @@ export const WITHOUT_EFFECT = [
   'apps/docs/{live,redirect}/**',
   'apps/docs/CHANGELOG.md',
   'apps/docs/src/**/*.test.ts',
-  'benchmarks/*.{ts,json}',
+  'benchmarks/*.ts',
+  'benchmarks/tsconfig.json',
   'benchmarks/{e2e,enhancers,shared,signals}/**',
   'biome-plugins/**',
   'biome.json',
@@ -189,7 +204,7 @@ export const RULES: Rule[] = [
     select: (file, repo) => [
       ...exampleTests([exampleOf(file)]),
       ...pageTests(pagesWithLink(repo, `examples/${exampleOf(file)}`)),
-      ...pageTests(repo.examplePages.get(exampleOf(file)) ?? []),
+      ...examplePageTests(repo, (name) => name === exampleOf(file)),
     ],
   },
   {
@@ -203,7 +218,8 @@ export const RULES: Rule[] = [
     select: () => [{ file: `${SITE_TESTS}examples/` }],
   },
   {
-    files: ['benchmarks/results/**'],
+    // The site imports the results through this package.
+    files: ['benchmarks/results/**', 'benchmarks/package.json'],
     reason: 'the recorded results',
     select: (file, repo) => [
       ...siteTests('benchmarks', 'text-files'),
@@ -277,10 +293,11 @@ export const RULES: Rule[] = [
       'apps/docs/src/pages/demos/**',
     ],
     reason: 'the demos',
-    select: () => [
-      ...siteTests('demos'),
-      ...exampleTests(['booking-form', 'planet-table', 'task-board']),
-      ...pageTests(['/demos', '/demos/form', '/demos/table', '/demos/tasks']),
+    select: (_, repo) => [
+      // `whole-site` reads the answer to the booking, which is not in the list of pages.
+      ...siteTests('demos', 'whole-site'),
+      ...testsInFolder(repo, '/demos/'),
+      ...pageTests(['/demos']),
     ],
   },
   {
@@ -290,10 +307,12 @@ export const RULES: Rule[] = [
       'apps/docs/src/pages/examples/**',
     ],
     reason: 'the examples with their own page',
-    select: () => [
+    select: (_, repo) => [
       ...siteTests('own-pages'),
-      ...exampleTests(['contact-form', 'page-header', 'reading-page', 'user-search']),
-      ...pageTests(['/examples', '/examples/page-header', '/examples/reading-page']),
+      // These two use a route of the site.
+      ...exampleTests(['contact-form', 'user-search']),
+      ...testsInFolder(repo, '/examples/'),
+      ...pageTests(['/examples']),
     ],
   },
   {
@@ -309,35 +328,40 @@ const matches = (file: string, globs: readonly string[]) =>
 /** The tests for the changed files. `also` adds browsers to the tests that run only in Chromium. */
 export function selectTests(changed: readonly string[], repo: Repo, also: readonly Browser[]) {
   const skipped = changed.filter((file) => matches(file, WITHOUT_EFFECT));
-  const others = changed.filter((file) => !skipped.includes(file));
-  const unknown = others.filter((file) => !RULES.some(({ files }) => matches(file, files)));
+  const unknown: string[] = [];
+  const withoutTest: string[] = [];
   const found = new Map<string, Target & { reasons: Set<string> }>();
-  const add = (reason: string, targets: Target[]) => {
-    for (const target of targets) {
+
+  for (const file of changed.filter((one) => !skipped.includes(one))) {
+    const rules = RULES.filter(({ files }) => matches(file, files));
+    if (rules.length === 0) unknown.push(file);
+    const selected =
+      rules.length === 0
+        ? EVERYTHING.map((target) => ({ target, reason: `the unknown file ${file}` }))
+        : rules.flatMap(({ reason, select }) =>
+            select(file, repo).map((target) => ({
+              target,
+              reason: typeof reason === 'string' ? reason : reason(file),
+            })),
+          );
+    // A deleted test cannot run, and a new example can be without one.
+    const existing = selected.filter(
+      ({ target }) => isFolder(target) || repo.files.has(target.file),
+    );
+    if (existing.length === 0) withoutTest.push(file);
+    for (const { target, reason } of existing) {
       const key = `${target.file} ${target.page ?? ''}`;
       const entry = found.get(key) ?? { ...target, reasons: new Set() };
       entry.reasons.add(reason);
       found.set(key, entry);
     }
-  };
-
-  for (const file of others) {
-    for (const { files, reason, select } of RULES) {
-      if (!matches(file, files)) continue;
-      add(typeof reason === 'string' ? reason : reason(file), select(file, repo));
-    }
   }
-  for (const file of unknown) add(`the unknown file ${file}`, EVERYTHING);
 
-  const targets = [...found.values()];
-  const isInFolder = ({ file }: Target) =>
-    targets.some(
-      (other) => other.file.endsWith('/') && file !== other.file && file.startsWith(other.file),
-    );
-  const tests = targets
-    // A deleted test cannot run.
-    .filter(({ file }) => file.endsWith('/') || repo.files.has(file))
-    .filter((target) => !isInFolder(target))
+  const folders = [...found.values()].filter(isFolder);
+  const tests = [...found.values()]
+    .filter(
+      ({ file }) => !folders.some((other) => file !== other.file && file.startsWith(other.file)),
+    )
     .map(({ reasons, ...target }): SelectedTest => {
       const isLibrary = target.file.startsWith(LIBRARY_TESTS);
       const browsers = BROWSERS.filter(
@@ -345,7 +369,7 @@ export function selectTests(changed: readonly string[], repo: Repo, also: readon
       );
       return { ...target, browsers, reasons: [...reasons] };
     });
-  return { tests, skipped, unknown };
+  return { tests, skipped, unknown, withoutTest };
 }
 
 /** The tests of the library open no page of the site. */

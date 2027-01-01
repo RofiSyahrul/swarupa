@@ -37,6 +37,7 @@ export {
     [`${E2E}/examples/task-list.test.ts`, ''],
     [`${E2E}/examples/plain-box.test.ts`, ''],
     [`${E2E}/examples/planet-table.test.ts`, ''],
+    [`${E2E}/examples/tall-page.test.ts`, ''],
     [`${E2E}/benchmarks.test.ts`, ''],
     [`${E2E}/landing.test.ts`, "'/guide/forms-and-more'"],
     [`${E2E}/page-types.ts`, "'/guide/forms'"],
@@ -47,18 +48,21 @@ export {
     [`${E2E}/no-javascript.test.ts`, ''],
     ...ALL_PAGES_TESTS.map((file) => [file, ''] as const),
   ]),
-  examplePages: new Map([['planet-table', ['/demos/table']]]),
+  examplePages: new Map([
+    ['planet-table', '/demos/table'],
+    ['tall-page', '/examples/tall-page'],
+  ]),
   pageTypes: ['/', '/guide'],
 };
 
 /** The tests in a short form, such as `lists.test.ts [/page] (webkit)`. Chromium alone is not in the text. */
 function select(changed: string[], also: ('firefox' | 'webkit')[] = []) {
-  const { tests, skipped, unknown } = selectTests(changed, repo, also);
+  const { tests, ...others } = selectTests(changed, repo, also);
   const names = tests.map(({ file, page, browsers }) => {
-    const others = browsers.join() === 'chromium' ? '' : ` (${browsers.join()})`;
-    return `${file}${page ? ` [${page}]` : ''}${others}`;
+    const more = browsers.join() === 'chromium' ? '' : ` (${browsers.join()})`;
+    return `${file}${page ? ` [${page}]` : ''}${more}`;
   });
-  return { names: names.sort(), skipped, unknown };
+  return { names: names.sort(), ...others };
 }
 
 const pageTests = (...pages: string[]) =>
@@ -126,6 +130,8 @@ test('a feature of the site runs its own tests and pages', () => {
 });
 
 test('the recorded results run the pages that show them', () => {
+  // The site imports the results through this package.
+  assert.ok(select(['benchmarks/package.json']).names.includes(`${E2E}/benchmarks.test.ts`));
   assert.deepEqual(
     select(['benchmarks/results/signals.json']).names,
     all(pageTests('/more/numbers'), [`${E2E}/benchmarks.test.ts`, `${E2E}/text-files.test.ts`]),
@@ -139,16 +145,45 @@ test('a changed test runs, and a deleted one does not', () => {
   ]);
   assert.deepEqual(select([`${LIBRARY}library.ts`]).names, [libraryTests]);
   assert.deepEqual(select([`${E2E}/site.ts`]).names, [`${E2E}/`]);
-  assert.deepEqual(select([`${E2E}/old.test.ts`]).names, []);
+  assert.deepEqual(select([`${E2E}/old.test.ts`]), {
+    names: [],
+    skipped: [],
+    unknown: [],
+    withoutTest: [`${E2E}/old.test.ts`],
+  });
+});
+
+test('a new example without a test or a page is in the list of files without a test', () => {
+  const file = 'examples/new-box/new-box.ts';
+  assert.deepEqual(select([file]).withoutTest, [file]);
+  // Another file of the same change has a test.
+  assert.deepEqual(select([file, 'examples/size-form/index.html']).withoutTest, [file]);
+});
+
+test('the demos and the own pages come from their lists', () => {
+  const own = select(['apps/docs/src/features/examples/own-page.astro']).names;
+  assert.ok(own.includes(`${E2E}/pages.test.ts [/examples/tall-page]`));
+  assert.ok(own.includes(`${E2E}/examples/tall-page.test.ts`));
+  const demos = select(['apps/docs/src/features/demos/demo-page.astro']).names;
+  assert.ok(demos.includes(`${E2E}/pages.test.ts [/demos/table]`));
+  assert.ok(demos.includes(`${E2E}/examples/planet-table.test.ts`));
+  // It reads the page with the answer to the booking.
+  assert.ok(demos.includes(`${E2E}/whole-site.test.ts`));
 });
 
 test('a file that can affect everything, or that is not known, runs all tests', () => {
   const everything = all([`${E2E}/`, libraryTests]);
-  assert.deepEqual(select(['pnpm-lock.yaml']), { names: everything, skipped: [], unknown: [] });
+  assert.deepEqual(select(['pnpm-lock.yaml']), {
+    names: everything,
+    skipped: [],
+    unknown: [],
+    withoutTest: [],
+  });
   assert.deepEqual(select(['new-tool.config.ts', 'apps/docs/new.ts']), {
     names: everything,
     skipped: [],
     unknown: ['new-tool.config.ts', 'apps/docs/new.ts'],
+    withoutTest: [],
   });
 });
 
@@ -162,7 +197,7 @@ test('a file that cannot affect a browser test selects nothing, and is in the li
     'packages/swarupa-lint/src/index.ts',
     'packages/swarupa/src/each.test.ts',
   ];
-  assert.deepEqual(select(files), { names: [], skipped: files, unknown: [] });
+  assert.deepEqual(select(files), { names: [], skipped: files, unknown: [], withoutTest: [] });
 });
 
 test('a browser can be added, and a test that is in two selections runs one time', () => {

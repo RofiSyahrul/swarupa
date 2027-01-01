@@ -11,6 +11,7 @@ import {
   open,
   PAGES,
   PHONE,
+  pathnameOf,
   resize,
   test,
 } from './site.ts';
@@ -107,7 +108,7 @@ for (const path of PAGES) {
       expect(await content('twitter:description')).toBe(description);
       expect(await content('twitter:card')).toBe('summary_large_image');
 
-      const pathname = path.split('?')[0] ?? '';
+      const pathname = pathnameOf(path);
       const address = await content('og:url');
       expect(new URL(address ?? '').pathname).toBe(pathname);
       if (['/404', ...OWN_PAGES].includes(pathname))
