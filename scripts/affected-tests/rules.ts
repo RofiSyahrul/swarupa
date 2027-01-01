@@ -73,6 +73,7 @@ const EVERYTHING: Target[] = [{ file: SITE_TESTS }, { file: LIBRARY_TESTS }];
 const sharedLayout = (repo: Repo) => [
   ...pageTests(repo.pageTypes),
   ...siteTests('menus', 'shell', 'transitions'),
+  ...ALL_PAGES_TESTS,
 ];
 
 const exampleOf = (file: string) => file.split('/')[1] ?? '';
@@ -88,16 +89,22 @@ const pagesWithLink = ({ files }: Repo, path: string) =>
     })
     .map(([file]) => addressOf(file));
 
-/** The test files that contain the address of a page. */
-const testsWithAddress = ({ files }: Repo, address: string): Target[] =>
+const testsWithText = ({ files }: Repo, hasText: (text: string) => boolean): Target[] =>
   [...files]
     .filter(
-      ([file, text]) =>
-        file.startsWith(SITE_TESTS) &&
-        file.endsWith('.test.ts') &&
-        ["'", '#', '?'].some((end) => text.includes(`'${address}${end}`)),
+      ([file, text]) => file.startsWith(SITE_TESTS) && file.endsWith('.test.ts') && hasText(text),
     )
     .map(([file]) => ({ file }));
+
+/** The test files that contain the address of a page. */
+const testsWithAddress = (repo: Repo, address: string) =>
+  testsWithText(repo, (text) => ["'", '#', '?'].some((end) => text.includes(`'${address}${end}`)));
+
+/** The test files that contain the name of an example, such as `'save-button.ts'`. */
+const testsWithExample = (repo: Repo, name: string) => {
+  const fullName = new RegExp(`(?<![\\w-])${name}(?![\\w-])`);
+  return testsWithText(repo, (text) => fullName.test(text));
+};
 
 /** The examples that import a function whose code uses the changed file of the library. */
 function relatedExamples({ files }: Repo, changed: string): string[] {
@@ -159,6 +166,7 @@ export const RULES: Rule[] = [
   {
     files: [
       'apps/docs/package.json',
+      'apps/docs/{astro,cloudflare}.config.ts',
       'package.json',
       'packages/swarupa/{package,tsconfig}.json',
       'playwright.config.ts',
@@ -201,11 +209,20 @@ export const RULES: Rule[] = [
   {
     files: ['examples/*/**'],
     reason: (file) => `the example ${exampleOf(file)}`,
-    select: (file, repo) => [
-      ...exampleTests([exampleOf(file)]),
-      ...pageTests(pagesWithLink(repo, `examples/${exampleOf(file)}`)),
-      ...examplePageTests(repo, (name) => name === exampleOf(file)),
-    ],
+    select: (file, repo) => {
+      const example = exampleOf(file);
+      const pages = [
+        ...pageTests(pagesWithLink(repo, `examples/${example}`)),
+        ...examplePageTests(repo, (name) => name === example),
+      ];
+      return [
+        ...exampleTests([example]),
+        ...testsWithExample(repo, example),
+        ...pages,
+        // The text files have the code of each example that a page shows.
+        ...(pages.length > 0 ? siteTests('text-files') : []),
+      ];
+    },
   },
   {
     files: ['examples/city-filter/**', 'apps/docs/src/features/landing/**'],
@@ -228,7 +245,6 @@ export const RULES: Rule[] = [
   },
   {
     files: [
-      'apps/docs/{astro,cloudflare}.config.ts',
       'apps/docs/tsconfig.json',
       'apps/docs/src/*.ts',
       'apps/docs/src/{components,lib,shell}/**',
@@ -243,14 +259,10 @@ export const RULES: Rule[] = [
     select: (_, repo) => sharedLayout(repo),
   },
   {
-    files: [
-      'apps/docs/src/content.config.ts',
-      'apps/docs/src/features/docs/*',
-      'apps/docs/src/lib/{doc-pages,functions,highlight,load-doc-pages,section-pages}.ts',
-      'apps/docs/src/pages/*.ts',
-    ],
-    reason: 'the content of all pages',
-    select: () => ALL_PAGES_TESTS,
+    // This page contains the components of the next rules.
+    files: ['apps/docs/src/features/docs/doc-page/**'],
+    reason: 'the page of the documentation',
+    select: () => siteTests('benchmarks', 'problem-report', 'running-example', 'tables'),
   },
   {
     files: ['apps/docs/src/middleware.ts', 'apps/docs/src/lib/headers.ts'],

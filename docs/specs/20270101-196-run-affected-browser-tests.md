@@ -13,7 +13,7 @@ An agent ran all 2,493 browser tests on the local computer for almost each chang
 2. **The command compares the files with the commit where the branch left `origin/main`.** Later commits on `main` are not a part of the change. New files and changes without a commit count too, because an agent tests before it commits. The command does not run `git fetch`, because a newer `main` does not move this commit.
 3. **A change to one page of the documentation runs three groups of tests.** These are the tests of this page, the short tests that read all pages, and each test file that contains its address. Without the third group, a removed heading could break `menus.test.ts` first in CI.
 4. **The imports decide which examples a change of the library affects.** An example is related if it imports a function whose code uses the changed file. Nobody must keep a list.
-5. **A file that the command does not know runs all tests in Chromium, with a message.** The lockfile and the config of Playwright do the same. All of these also run the tests of the library in three browsers. A list has the files that cannot affect a browser test, and the command prints that it skips them.
+5. **A file that the command does not know runs all tests in Chromium, with a message.** The lockfile, the config of Playwright and the config of the site do the same. All of these also run the tests of the library in three browsers. A list has the files that cannot affect a browser test, and the command prints that it skips them.
 6. **`--also firefox` and `--also webkit` add a browser. `--list` prints the selection, and builds nothing.**
 7. **The command builds the site and starts its server only if a selected test needs them.** The tests of the library then run while another worktree uses the port 4521.
 8. **The config sets two workers everywhere.** More workers gave false failures on a busy computer.
@@ -34,8 +34,8 @@ An agent ran all 2,493 browser tests on the local computer for almost each chang
 |---|---|
 | `packages/swarupa/src/` | All tests of the library in three browsers, and the related examples |
 | `docs/site/<page>.md` | Decision 3 |
-| `examples/<name>/` | Its test, and the pages that show it |
-| The shell, the shared components, the config of the site, `design/` | One page of each type, and `menus`, `shell` and `transitions` |
+| `examples/<name>/` | Its test, the pages that show it, `text-files`, and each test file that contains its name |
+| The shell, the shared components, `design/` | One page of each type, the short tests that read all pages, and `menus`, `shell` and `transitions` |
 | One feature of the site | Its test files and its pages |
 | `benchmarks/results/` | `benchmarks`, `text-files`, and the pages with results |
 | A test file | This file. The tests of the library run in three browsers |

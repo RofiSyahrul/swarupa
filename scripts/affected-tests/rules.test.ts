@@ -39,10 +39,14 @@ export {
     [`${E2E}/examples/planet-table.test.ts`, ''],
     [`${E2E}/examples/tall-page.test.ts`, ''],
     [`${E2E}/benchmarks.test.ts`, ''],
-    [`${E2E}/landing.test.ts`, "'/guide/forms-and-more'"],
+    [`${E2E}/demos.test.ts`, "file: 'planet-table/planet-table.client.ts'"],
+    [`${E2E}/landing.test.ts`, "'/guide/forms-and-more', 'my-size-form', 'size-form-old'"],
     [`${E2E}/page-types.ts`, "'/guide/forms'"],
     [`${E2E}/menus.test.ts`, "await open(page, '/guide/forms#a-heading');"],
+    [`${E2E}/problem-report.test.ts`, ''],
+    [`${E2E}/running-example.test.ts`, "await waitForExample(page, 'size-form');"],
     [`${E2E}/shell.test.ts`, ''],
+    [`${E2E}/tables.test.ts`, ''],
     [`${E2E}/transitions.test.ts`, ''],
     [`${E2E}/pages.test.ts`, ''],
     [`${E2E}/no-javascript.test.ts`, ''],
@@ -99,27 +103,47 @@ test('a page runs its own tests, the tests of all pages, and the files with its 
   );
 });
 
-test('an example runs its test and the pages that show it', () => {
+test('an example runs its test, the pages that show it, and the files with its name', () => {
+  const textFiles = `${E2E}/text-files.test.ts`;
   assert.deepEqual(
     select(['examples/size-form/size-form.css']).names,
-    all(pageTests('/guide/forms'), [`${E2E}/examples/size-form.test.ts`]),
+    all(pageTests('/guide/forms'), [
+      `${E2E}/examples/size-form.test.ts`,
+      `${E2E}/running-example.test.ts`,
+      textFiles,
+    ]),
   );
   assert.deepEqual(
     select(['examples/planet-table/planets.ts']).names,
-    all(pageTests('/demos/table'), [`${E2E}/examples/planet-table.test.ts`]),
+    all(pageTests('/demos/table'), [
+      `${E2E}/demos.test.ts`,
+      `${E2E}/examples/planet-table.test.ts`,
+      textFiles,
+    ]),
   );
 });
 
-test('the shared layout runs one page of each type, and the tests of the menus and the shell', () => {
+test('the shared layout runs one page of each type, its own tests, and the tests of all pages', () => {
+  const layout = all(pageTests('/', '/guide'), SHARED_TESTS, ALL_PAGES_TESTS);
   for (const file of [
     'apps/docs/src/shell/site-footer.astro',
     'apps/docs/src/components/button.astro',
     'design/tokens.css',
     'docs/brand/favicon.svg',
-    'apps/docs/astro.config.ts',
+    'apps/docs/src/content.config.ts',
   ]) {
-    assert.deepEqual(select([file]).names, all(pageTests('/', '/guide'), SHARED_TESTS), file);
+    assert.deepEqual(select([file]).names, layout, file);
   }
+  // This page contains the running examples, the tables, the charts and the report.
+  assert.deepEqual(
+    select(['apps/docs/src/features/docs/doc-page/doc-page.astro']).names,
+    all(
+      layout,
+      ['benchmarks', 'problem-report', 'running-example', 'tables'].map(
+        (name) => `${E2E}/${name}.test.ts`,
+      ),
+    ),
+  );
 });
 
 test('a feature of the site runs its own tests and pages', () => {
@@ -173,12 +197,14 @@ test('the demos and the own pages come from their lists', () => {
 
 test('a file that can affect everything, or that is not known, runs all tests', () => {
   const everything = all([`${E2E}/`, libraryTests]);
-  assert.deepEqual(select(['pnpm-lock.yaml']), {
-    names: everything,
-    skipped: [],
-    unknown: [],
-    withoutTest: [],
-  });
+  for (const file of [
+    'pnpm-lock.yaml',
+    'apps/docs/astro.config.ts',
+    'apps/docs/cloudflare.config.ts',
+  ]) {
+    const expected = { names: everything, skipped: [], unknown: [], withoutTest: [] };
+    assert.deepEqual(select([file]), expected, file);
+  }
   assert.deepEqual(select(['new-tool.config.ts', 'apps/docs/new.ts']), {
     names: everything,
     skipped: [],
@@ -210,7 +236,7 @@ test('a browser can be added, and a test that is in two selections runs one time
     repo,
     [],
   );
-  assert.equal(tests.length, 3);
+  assert.equal(tests.length, 5);
   // Both files have the same reason.
   assert.deepEqual(tests[0]?.reasons, ['the example size-form']);
   // A full folder has each of its tests.
