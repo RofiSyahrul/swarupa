@@ -1,6 +1,6 @@
 # People and coding agents find Swarupa, and know how to use it
 
-**Status:** planned. **Issue:** #184
+**Status:** implemented. **Issue:** #184
 **ADRs:** [0008](../adr/0008-size-and-dependencies.md), [0011](../adr/0011-honest-benchmarks.md), [0012](../adr/0012-docs-in-markdown.md)
 
 A search for "custom elements" or "signals" does not find Swarupa, and no page says how to use it with a coding agent. The packages get keywords and a new tagline. The landing page says why to use Swarupa, and a new page sets up an agent.
@@ -64,12 +64,14 @@ The new page has four parts: the address for the agent, the text for `AGENTS.md`
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| The three packages have the keywords of the issue. | Read `package.json` in each packed package, and compare it with the lists of the issue. | |
-| The GitHub repo has the keywords of `swarupa` and `llms-txt` as topics. | After the merge: `gh repo view --json repositoryTopics`. | |
-| The tagline is in each place of the issue. | `tagline.test.ts` for the npm description, the READMEs and the source of the image. `llms.test.ts` for `llms.txt`. Browser test for the title. Look at the PNG. After the merge: `gh repo view --json description`, and the image in the settings of GitHub. | |
-| The large heading stays, and the first line below it is the tagline. | Browser test. | |
-| "Why Swarupa" is before the list of functions, with four points and their links. | Browser test: the sequence of the headings, and the address of each link. Each address opens. | |
-| "When to use something else" stays. | The browser tests of this section pass without a change. | |
-| The page "Use Swarupa with an AI agent" has the address, the lint rules and the text for `AGENTS.md`. | Browser test: the page, its Markdown and its entry in `llms.txt`. Do its steps in a new project. | |
-| The landing page and the README of `swarupa` link to this page. | Browser test for the landing page. `docs-check` for the README. | |
-| A new agent builds a component with only this page. | Decision 10: the output of the lint rules, of its tests and of the tests that it does not see. | |
+| The three packages have the keywords of the issue. | Read `package.json` in each packed package, and compare it with the lists of the issue. | The `package.json` in each of the three packed packages has the list of the issue. `pnpm test:package`: 37 passed. |
+| The GitHub repo has the keywords of `swarupa` and `llms-txt` as topics. | After the merge: `gh repo view --json repositoryTopics`. | **Not verified before the merge.** |
+| The tagline is in each place of the issue. | `tagline.test.ts` for the npm description, the READMEs and the source of the image. `llms.test.ts` for `llms.txt`. Browser test for the title. Look at the PNG. After the merge: `gh repo view --json description`, and the image in the settings of GitHub. | `tagline.test.ts` and `llms.test.ts` pass. With other words in the README, the first one failed. `landing.test.ts`: "the title and the first line below the heading have the tagline". The PNG has the new words. With the old words, the same drawing code gave the old image. **Not verified before the merge:** the description and the image on GitHub. |
+| The large heading stays, and the first line below it is the tagline. | Browser test. | `landing.test.ts`: the same test, in the three browsers. It failed before the change. |
+| "Why Swarupa" is before the list of functions, with four points and their links. | Browser test: the sequence of the headings, and the address of each link. Each address opens. | `landing.test.ts`: ""Why Swarupa" is before the functions, and each point links to its proof". It failed before the change. `pages.test.ts` opens each address of the site. The folder on GitHub exists on `main`. |
+| "When to use something else" stays. | The browser tests of this section pass without a change. | `landing.test.ts`: the older tests pass without a change. |
+| The page "Use Swarupa with an AI agent" has the address, the lint rules and the text for `AGENTS.md`. | Browser test: the page, its Markdown and its entry in `llms.txt`. Do its steps in a new project. | `pages.test.ts` and `text-files.test.ts` pass for the page, its Markdown and `llms.txt`. Three new agents did its steps in empty folders. Screenshots at 390 and 1,440 pixels, in light and dark, are correct. |
+| The landing page and the README of `swarupa` link to this page. | Browser test for the landing page. `docs-check` for the README. | `landing.test.ts`, and `docs-check` for the README. |
+| A new agent builds a component with only this page. | Decision 10: the output of the lint rules, of its tests and of the tests that it does not see. | Three new agents, and each one passed at its first try. In each folder, `npm run lint` and the 7 tests of the agent passed, and also 6 tests that it did not see. A script with mistakes got an error from each of the three rules. The transcripts have only permitted pages. After the first and the second run, the page became clearer. The third run used the final text. |
+
+The full run in Chromium, Firefox and WebKit had 2,484 passed and 3 skipped. The size of `swarupa` stays at 5,115 bytes.
