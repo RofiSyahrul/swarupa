@@ -37,9 +37,27 @@ test('an example needs its markup, its script and a browser test', async () => {
   }
 });
 
-test('an example can have more scripts, because the page shows each one', async () => {
-  for (const other of ['star-row.ts', 'save-button.shared.ts']) {
-    assert.deepEqual(await messages(PAGE, [...FILES, `examples/save-button/${other}`]), []);
+test('an example can have more scripts, if one of its scripts imports them', async () => {
+  const folder = 'examples/save-button';
+  const check = async (other: string, code: string) => {
+    const files = new Map([
+      [HTML, LOAD_SCRIPT + MARKUP],
+      [`${folder}/save-button.ts`, code],
+      [`${folder}/${other}`, ''],
+      [TEST, ''],
+    ]);
+    const problems = await checkExamples(new Map([['docs/site/start/events.md', PAGE]]), files, []);
+    return problems.map(({ file, message }) => `${file}: ${message}`);
+  };
+  assert.deepEqual(await check('star-row.ts', "import('./star-row.ts');"), []);
+  assert.deepEqual(
+    await check('save-button.shared.ts', "import { a } from './save-button.shared.ts';"),
+    [],
+  );
+  for (const other of ['star-row.ts', 'save-button.test.ts']) {
+    assert.deepEqual(await check(other, ''), [
+      `${folder}/${other}: no script of the example imports this file`,
+    ]);
   }
 });
 

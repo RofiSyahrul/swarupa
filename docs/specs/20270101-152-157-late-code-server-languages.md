@@ -14,7 +14,7 @@ The user approved all decisions, and skipped the approval of the spec. The user 
 
 1. **A parent component loads the code of its child with `import()`.** `query()` says if the child is on the page, and `onVisible()` says when it comes into view. This uses only the public API, and also works for a parent that comes on the page later.
 2. **The guide does not show a script that runs one time, or a `MutationObserver`.** The first one misses HTML that comes later. The second one is more code for each user.
-3. **An example can have more scripts, and each one gets its own tab.** The reader thus sees each file that runs. The script with the name of the example stays the first tab.
+3. **An example can have more scripts, if one of its scripts imports them. Each one gets its own tab.** The reader thus sees each file that runs. The script with the name of the example stays the first tab.
 4. **The browser test changes the HTML of the page, or keeps the element out of view.** It then checks that the browser does not request the file of the child.
 
 ### PHP, Rails and Django (#157)

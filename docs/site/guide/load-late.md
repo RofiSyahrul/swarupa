@@ -24,11 +24,13 @@ The server sends the sizes only for some hats. `query()` returns `null` if they 
 
 [Recipe page](../../../examples/recipe-page/)
 
-To load the code before the user sees the element, use [`margin`](../api/setup/on-visible.md#set-the-distance). Here, the load starts 300 pixels before:
+To load the code before the user sees the element, use [`margin`](../api/setup/on-visible.md#set-the-distance). If the element scrolls with the window, this load starts 300 pixels before:
 
 ```ts
 onVisible(get('rice-amount'), () => import('./rice-amount.ts'), { margin: '300px' });
 ```
+
+`margin` has no effect in a box that scrolls, such as the one in the example.
 
 An element with `hidden` is never in view, so its code does not load.
 
@@ -57,6 +59,7 @@ define('page-content', ({ queryAll }) => {
 
 - **A click does nothing.** Send a button with `hidden`, and show it at the end of the setup, as the two examples do.
 - **The user can change an input.** [Start from its value](../api/page/bind-input.md#example), and not from a fixed one.
+- **A property from [`exposeProp()`](../api/setup/expose-prop.md) is `undefined`.** If the parent needs it, for example when it sends a form, load the code with the page.
 - **Load the CSS with the page.** If it comes with the code, the content can move.
 - **The code can fail to load,** for example without a network. The HTML stays on the page, and the browser shows the error in the console. To tell the user, add a [`catch()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch) to `import()`.
 

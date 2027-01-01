@@ -25,7 +25,7 @@ The user can read all of the JSON. Send only the fields that the component needs
 The script and the CSS are the same for each server. There are two ways to load them:
 
 - **With [a bundler](getting-started.md#with-a-bundler),** load the file that it built.
-- **With [a CDN](getting-started.md#with-a-cdn),** save the script as `product-list.js`. Remove the types, and import from the address of the CDN.
+- **With [a CDN](getting-started.md#with-a-cdn),** save the script as `product-list.js`. Remove the types: the `interface`, `<Product[]>` and `: Product`. Then import from the address of the CDN.
 
 The sections below use the second way.
 
@@ -82,12 +82,12 @@ function product_row(?array $product = null): void
 </html>
 ```
 
-- [`JSON_HEX_TAG`](https://www.php.net/manual/en/json.constants.php) writes `<` and `>` as `<` and `>`.
+- [`JSON_HEX_TAG`](https://www.php.net/manual/en/json.constants.php) writes `<` and `>` as `\u003C` and `\u003E`.
 - `JSON_THROW_ON_ERROR` gives an error for a text that is not correct UTF-8. Without it, the JSON is empty.
 
 ## Rails
 
-The model `Product` has the fields `name`, `price` and `kind`. We ran this with Rails 8.1 and its default import map.
+The model `Product` has the fields `name`, `price` and `kind`. The route is `resources :products, only: :index`. We ran this with Rails 8.1 and its default import map.
 
 `app/controllers/products_controller.rb`:
 
@@ -142,7 +142,7 @@ import "product-list"
 
 ## Django
 
-The app `shop` has the model `Product`, with the fields `name`, `price` and `kind`. We ran this with Django 6.1.
+The app `shop` has the model `Product`, with the fields `name`, `price` and `kind`. It is in `INSTALLED_APPS`, and `urls.py` has a path to the view. We ran this with Django 6.1.
 
 The filter [`json_script`](https://docs.djangoproject.com/en/stable/ref/templates/builtins/#json-script) of Django writes safe JSON, but it cannot write the attribute `data-json`. This tag does the same with `data-json`.
 
@@ -214,16 +214,19 @@ def products(request):
 `shop/templates/shop/product.html`:
 
 ```jinja
-<li {% if product %}data-key="{{ product.id }}"{% endif %}>
+{% load l10n %}
+<li {% if product %}data-key="{{ product.id|unlocalize }}"{% endif %}>
   <span class="name">{{ product.name }}</span>:
-  $<span class="price">{{ product.price }}</span>
+  $<span class="price">{{ product.price|unlocalize }}</span>
 </li>
 ```
+
+[`unlocalize`](https://docs.djangoproject.com/en/stable/topics/i18n/formatting/#std-templatefilter-unlocalize) keeps a number equal to the JSON. Without it, some settings of Django write `1234` as `1,234`, and the key is then different.
 
 Put the script and the CSS in `shop/static/shop/`.
 
 ## Next steps
 
-1. [Components](../guide/components.md#start-from-the-html-of-the-server) has the other places for the first state, such as a text or a `data-*` attribute.
+1. [Components](../guide/components.md#start-from-the-html-of-the-server) has the other places for the first state, such as a text or a [`data-*`](https://developer.mozilla.org/docs/Web/HTML/How_to/Use_data_attributes) attribute.
 2. [Lists](../guide/lists.md) explains how to add, change and sort rows.
 3. [Lint rules](../guide/lint-rules.md) says which rules you can use with the templates of your server.
