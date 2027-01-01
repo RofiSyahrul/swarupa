@@ -10,8 +10,11 @@ export default defineConfig({
   workers: 2,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4521', trace: 'retain-on-failure' },
-  // The built documentation site. `pnpm test:browser` builds it.
-  webServer: { command: 'pnpm --filter swarupa-docs preview', url: 'http://localhost:4521' },
+  // The built documentation site. `pnpm test:browser` builds it. `pnpm test:affected` sets the variable
+  // when it runs only tests of the library, which do not open the site.
+  webServer: process.env.WITHOUT_SITE
+    ? undefined
+    : { command: 'pnpm --filter swarupa-docs preview', url: 'http://localhost:4521' },
   projects: [
     { name: 'chromium', grepInvert: /@not-chromium/, use: devices['Desktop Chrome'] },
     { name: 'firefox', grepInvert: /@chromium-only/, use: devices['Desktop Firefox'] },
