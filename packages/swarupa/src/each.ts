@@ -14,16 +14,19 @@ interface Row<T> {
 function readList(list: HTMLElement) {
   const template = list.querySelector<HTMLTemplateElement>(':scope > template');
   const markup = template?.content.firstElementChild;
-  if (template && markup) return { template, markup };
-  throw new Error(`The list ${nameOf(list)} has no <template> with one element`);
+  if (!markup) throw new Error(`The list ${nameOf(list)} has no <template> with one element`);
+  return { template: template as HTMLTemplateElement, markup };
 }
 
-/** Put `element` after `previous`. A row that is already in the list keeps the focus. */
+/** Put `element` after `previous`. A row that is already in the list keeps the focus (ADR 0005). */
 function placeAfter(previous: Element, element: Element) {
   const list = previous.parentElement;
+  const active = document.activeElement as HTMLElement | null;
   // Some browsers do not have moveBefore(). The browser does not permit it for a new element.
-  if (list && element.parentElement === list && 'moveBefore' in list) {
+  if (list?.moveBefore && element.parentElement === list) {
     list.moveBefore(element, previous.nextSibling);
+    // Firefox takes the focus from a <textarea>. Not after each move, because focus() is slow.
+    if (active !== document.activeElement) active?.focus({ preventScroll: true });
   } else {
     previous.after(element);
   }
@@ -141,6 +144,6 @@ export function each<T>(
     });
   } finally {
     // Also when the first run throws, because it can have rows already.
-    onCleanup(() => undoWork({ cleanups: [...rows.values()].map(({ scope }) => scope).reverse() }));
+    onCleanup(() => undoWork({ cleanups: [...rows.values()].map((row) => row.scope).reverse() }));
   }
 }

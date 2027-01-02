@@ -6,16 +6,20 @@ const row = (attributes: string, value: string) => `
   <input aria-label="Task" value="${value}"> <key-count></key-count> <button>Remove</button>
 </li>`;
 
-const LIST = `
+const listOf = (rowOf: typeof row) => `
 <task-list>
   <button>Add</button>
   <ul>
-    <template>${row('', '')}</template>
-    ${row('data-key="a"', 'Apple')}
-    ${row('data-key="b"', 'Bread')}
-    ${row('data-key="c"', 'Coffee')}
+    <template>${rowOf('', '')}</template>
+    ${rowOf('data-key="a"', 'Apple')}
+    ${rowOf('data-key="b"', 'Bread')}
+    ${rowOf('data-key="c"', 'Coffee')}
   </ul>
 </task-list>`;
+const LIST = listOf(row);
+const TEXTAREA_LIST = listOf((attributes, value) =>
+  row(attributes, value).replace(/<input (.*) value="(.*)">/, '<textarea $1>$2</textarea>'),
+);
 
 /** The user moves a row up with Alt+ArrowUp in its field, and to the end with Alt+End. `key-count` counts the `keydown` events in its row. */
 const defineList = () => {
@@ -40,7 +44,7 @@ const defineList = () => {
         on(row.get('button'), 'click', () => {
           keys.value = keys.value.filter((key) => key !== item.value);
         });
-        on(row.get('input'), 'keydown', (event) => {
+        on(row.get('input, textarea'), 'keydown', (event) => {
           if (!event.altKey || !['ArrowUp', 'End'].includes(event.key)) return;
           event.preventDefault();
           const others = keys.value.filter((key) => key !== item.value);
@@ -87,30 +91,40 @@ test('a row from the server keeps the text that the user typed before the script
   await expectValues(page, ['Apple', 'Butter', 'Coffee', '']);
 });
 
-test('a row that moves keeps the focus and the selection', async ({
-  browserName,
-  isOldBrowser,
-  page,
-  open,
-}) => {
-  await open(LIST);
-  const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
-  if (browserName !== 'webkit' && !isOldBrowser) expect(canMove).toBe(true);
-  test.skip(!canMove, 'This browser does not have moveBefore()');
+for (const [field, list] of [
+  ['<input>', LIST],
+  ['<textarea>', TEXTAREA_LIST],
+] as const) {
+  test(`a row that moves keeps the focus and the selection of its ${field}`, async ({
+    browser,
+    browserName,
+    isOldBrowser,
+    page,
+    open,
+  }) => {
+    await open(list);
+    const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
+    if (browserName !== 'webkit' && !isOldBrowser) expect(canMove).toBe(true);
+    test.skip(!canMove, 'This browser does not have moveBefore()');
+    test.skip(
+      browserName === 'chromium' && Number.parseInt(browser.version(), 10) < 147,
+      'Chromium 133 to 146 ignores the keys after moveBefore()',
+    );
 
-  await page.evaluate(defineList);
-  const coffee = page.getByRole('textbox').last();
-  await coffee.fill('Coffee');
-  await page.keyboard.press('Shift+ArrowLeft');
-  await page.keyboard.press('Shift+ArrowLeft');
-  await page.keyboard.press('Alt+ArrowUp');
-  await expectValues(page, ['Apple', 'Coffee', 'Bread']);
-  await expect(page.getByRole('textbox').nth(1)).toBeFocused();
+    await page.evaluate(defineList);
+    const coffee = page.getByRole('textbox').last();
+    await coffee.fill('Coffee');
+    await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('Alt+ArrowUp');
+    await expectValues(page, ['Apple', 'Coffee', 'Bread']);
+    await expect(page.getByRole('textbox').nth(1)).toBeFocused();
 
-  // The new text replaces the selection.
-  await page.keyboard.type('in');
-  await expectValues(page, ['Apple', 'Coffin', 'Bread']);
-});
+    // The new text replaces the selection.
+    await page.keyboard.type('in');
+    await expectValues(page, ['Apple', 'Coffin', 'Bread']);
+  });
+}
 
 /** The next tests also run without moveBefore(), as in an older browser. */
 const removeMoveBefore = async (page: Page) => {
