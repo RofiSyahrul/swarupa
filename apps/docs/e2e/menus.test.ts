@@ -134,7 +134,7 @@ test('a link to a section at the end of the page marks it, also without a scroll
   page,
 }) => {
   // The last two sections and the end of the page must fit on the screen.
-  await page.setViewportSize({ ...DESKTOP, height: 1000 });
+  await page.setViewportSize({ ...DESKTOP, height: 1200 });
   await open(page, LONG);
   await scrollToEnd(page);
   await expect(currentSection(page)).toHaveText('Limits');
