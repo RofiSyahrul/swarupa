@@ -133,7 +133,10 @@ test.describe('the search', () => {
     await page.keyboard.type('define');
     const answer = page.waitForResponse('**/search.json*');
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Escape');
+    // The first Escape in a field with text only empties it in Chromium and Firefox.
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
     release();
     await (await answer).finished();
     await page.waitForTimeout(300);
