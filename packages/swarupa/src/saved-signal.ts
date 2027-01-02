@@ -14,7 +14,7 @@ interface ParseOption<T> extends StorageOption {
 /**
  * A signal that the browser saves with the name `key`. It has the saved text, or the result of
  * `parse`. Without a saved value it is null, and a write of null removes the saved value. It follows
- * the changes of the other tabs until the current scope goes away.
+ * the changes of the other tabs and pages until the current scope goes away.
  */
 export function savedSignal(
   key: string,
@@ -25,19 +25,26 @@ export function savedSignal<T>(
   key: string,
   { parse, storage = () => localStorage }: Partial<ParseOption<T>> = {},
 ): Signal<T | string | null> {
+  /** The last text in the storage that this signal knows. It is not the value that the storage refused. */
+  let saved: string | null = null;
+  const current = signal<T | string | null>(null);
   const read = () => {
     try {
       const text = storage().getItem(key);
-      return parse && text !== null ? parse(JSON.parse(text)) : text;
+      if (text !== saved) {
+        saved = text;
+        // For an error in the next line.
+        current.value = null;
+        current.value = parse && text !== null ? parse(JSON.parse(text)) : text;
+      }
     } catch {
-      return null;
+      // Without the storage, the signal keeps its value.
     }
   };
-  const current = signal(read());
-  on(window, 'storage', (event) => {
-    // There is no key after clear().
-    if ((event.key ?? key) === key) current.value = read();
-  });
+  read();
+  // After the Back button, Firefox and Safari can show the old page again. They send no event `storage`
+  // for the changes of a later page.
+  on(window, ['storage', 'pageshow'], read);
   return {
     get value() {
       return current.value;
@@ -49,8 +56,9 @@ export function savedSignal<T>(
       try {
         if (next === null) storage().removeItem(key);
         else storage().setItem(key, text);
+        saved = storage().getItem(key);
       } catch {
-        // The browser can block the storage, or it is full. The value then lasts until the page closes.
+        // The browser can block the storage, or it is full. The value then lasts until the saved text changes.
       }
     },
   };
