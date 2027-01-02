@@ -25,6 +25,7 @@ export function readRepo(): Repo {
   const files = listFiles(
     'packages/swarupa/src/*.ts',
     'packages/swarupa/e2e/*.ts',
+    'tests/htmx-and-turbo/*.ts',
     'apps/docs/e2e/*.ts',
     'docs/site/*.md',
     'examples/*.ts',

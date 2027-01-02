@@ -4,6 +4,7 @@ packages:
   - benchmarks
   - examples
   - design
+  - tests/htmx-and-turbo
 allowBuilds:
   esbuild: true
   lefthook: true

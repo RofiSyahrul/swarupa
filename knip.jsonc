@@ -26,6 +26,8 @@
         "enhancers/{libraries,test-libraries}/*/{index,html}.ts"
       ]
     },
+    // The tests give these files to the browser, by their path.
+    "tests/htmx-and-turbo": { "ignoreDependencies": ["@hotwired/turbo", "htmx-4", "htmx.org"] },
     // The tests start these linters as commands.
     "packages/swarupa-lint": { "ignoreDependencies": ["@biomejs/biome", "oxlint"] }
   }

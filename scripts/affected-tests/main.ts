@@ -8,7 +8,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { gitPaths, readRepo, root } from './repo.ts';
-import { type Browser, grepOf, needsSite, selectTests } from './rules.ts';
+import { type Browser, grepOf, needsSite, selectTests, TESTS_WITHOUT_SITE } from './rules.ts';
 
 const { values } = parseArgs({
   options: {
@@ -81,13 +81,6 @@ const hasSite = needsSite(tests);
 if (hasSite) run(['build:docs']);
 run(
   // Without the site, Playwright must not load the tests that read its build.
-  [
-    'exec',
-    'playwright',
-    'test',
-    ...(hasSite ? [] : ['packages/swarupa/e2e/']),
-    '--grep',
-    grepOf(tests),
-  ],
+  ['exec', 'playwright', 'test', ...(hasSite ? [] : TESTS_WITHOUT_SITE), '--grep', grepOf(tests)],
   hasSite ? {} : { WITHOUT_SITE: '1' },
 );
