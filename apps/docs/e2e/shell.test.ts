@@ -10,6 +10,13 @@ const searchButton = (page: Page) =>
 const themeOf = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
 
+/** In Chromium and Firefox, the first Escape only empties a field with text. The dialog stays open. */
+async function closeSearch(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+}
+
 test.describe('the search', () => {
   test('a keyboard opens it, moves in the results and opens a page', async ({ page }) => {
     await open(page, '/');
@@ -131,12 +138,17 @@ test.describe('the search', () => {
     });
     await searchButton(page).click();
     await page.keyboard.type('define');
-    const answer = page.waitForResponse('**/search.json*');
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Escape');
+    await closeSearch(page);
+    // The router sends this event when it starts to open a page. The address changes later.
+    const opened = await page.evaluateHandle(() => {
+      const events: Event[] = [];
+      document.addEventListener('astro:before-preparation', (event) => events.push(event));
+      return events;
+    });
     release();
-    await (await answer).finished();
-    await page.waitForTimeout(300);
+    await expect(page.locator('site-search .message')).toHaveText(RESULTS);
+    expect(await opened.evaluate((events) => events.length)).toBe(0);
     await expect(page).toHaveURL('/');
   });
 
@@ -320,7 +332,7 @@ test.describe('a navigation', () => {
     await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.type('define');
     await expect(page.getByRole('dialog').getByRole('status')).toHaveText(RESULTS);
-    await page.keyboard.press('Escape');
+    await closeSearch(page);
 
     await page.goBack();
     await expect(page).toHaveURL('/guide');
