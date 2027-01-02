@@ -1,6 +1,6 @@
 # A user can type after a row moved
 
-**Status:** planned. **Issue:** #205
+**Status:** implemented. **Issue:** #205
 **ADRs:** [0005](../adr/0005-lists-use-server-rows.md), [0008](../adr/0008-size-and-dependencies.md), [0013](../adr/0013-browser-support.md)
 
 A row that moves keeps the focus in its field, but two browsers have a defect in `moveBefore()`. Chrome 133 to 146 then loses the typed text. Firefox takes the focus from a `<textarea>`. Now `each()` corrects the second defect, and "Limits" names the first one.
@@ -30,6 +30,6 @@ The review added the two conditions of decision 4, the exception in decision 5, 
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| A text says which versions of Chromium have the problem. | "Limits" and the page of `each()` name Chrome 133 to 146. A direct call of `moveBefore()` in Chrome 133 to 151 shows the first and the last version. | |
-| In these versions, a user can type in the input of a row that moved, or "Limits" names the problem and the versions. | The built pages show the text. The test "a row that moves keeps the focus and the selection of its `<input>`" is skipped in Chrome 146 and passes in Chrome 147. | |
-| If the code changes, a browser test proves it in an affected version. | "a row that moves keeps the focus and the selection of its `<textarea>`", and the tests in "the focus after a move". Without decision 3, they fail in Firefox 162. | |
+| A text says which versions of Chromium have the problem. | "Limits" and the page of `each()` name Chrome 133 to 146. A direct call of `moveBefore()` in Chrome 133 to 151 shows the first and the last version. | Both pages have the text at 390 and 1440 px, in light and dark. With a direct call, typed text was lost in each version from 133 to 146. It was not lost in 147 to 151, 155, 161 and 162. Edge was not tested. |
+| In these versions, a user can type in the input of a row that moved, or "Limits" names the problem and the versions. | The built pages show the text. The test "a row that moves keeps the focus and the selection of its `<input>`" is skipped in Chrome 146 and passes in Chrome 147. | Chrome 133 and 146: the typing is skipped, and the focus is correct. Chrome 147: passed. Before the skip, the test failed in 133 and 146. |
+| If the code changes, a browser test proves it in an affected version. | "a row that moves keeps the focus and the selection of its `<textarea>`", and the tests in "the focus after a move". Without decision 3, they fail in Firefox 162. | Passed in Firefox 162.0.1, the build of Playwright. Without the correction, 3 tests failed there. `pnpm test:affected`: 447 passed, 8 skipped. The size was 5,119 bytes, and is 5,118. |
