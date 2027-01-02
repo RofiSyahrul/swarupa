@@ -6,18 +6,17 @@ The test "Enter opens no page when the reader closes the search before the answe
 
 The test "it keeps the header, marks the new page and announces its title" had the same wrong step. It passed, but with an open dialog in Chromium and Firefox. The user added it to the issue after the first review.
 
-The user approved decisions 1 to 3, and skipped the approval of this spec. Decision 4 is a detail of the agent.
+The user approved the decisions, and skipped the approval of this spec.
 
 ## Decisions
 
-1. **The test closes the search with the button "Close", and not with Escape.** In Chromium and Firefox, the first Escape in a search field with text only empties the field. The button closes the dialog in each browser, and the text stays.
-2. **The test checks that the dialog is hidden before the answer comes.** If the dialog stays open, the test fails at this step, and the reason is clear.
+1. **Both tests close the search with the button "Close", and not with Escape.** In Chromium and Firefox, the first Escape in a search field with text only empties the field. The button closes the dialog in each browser, and the text stays.
+2. **Both tests check that the dialog is hidden before their next step.** If the dialog stays open, a test fails at this step, and the reason is clear.
 3. **`search.client.ts` does not change.** The browser empties the field. The search then correctly cancels the request for the old text.
-4. **Both tests use the function `closeSearch()` of the test file.** It has the click on the button and the check of decision 2, so the two tests cannot differ.
 
 ## Design
 
-The cause, in Chromium and Firefox:
+The cause in the first test, in Chromium and Firefox:
 
 1. Escape empties the field, and the dialog stays open.
 2. The event `input` starts the timer of the search, which waits 150 ms.
@@ -26,7 +25,7 @@ The cause, in Chromium and Firefox:
 
 WebKit closes the dialog at the first Escape, so nothing cancels the request there.
 
-The old test waited 300 ms and then read the address. On a busy computer, the address can change later. The test now waits for the message in the closed dialog, and then counts the events `astro:before-preparation`. The router sends this event when it starts to open a page.
+The first test waited 300 ms and then read the address. On a busy computer, the address can change later. It now waits for the message in the closed dialog, and then counts the events `astro:before-preparation`. The router sends this event when it starts to open a page.
 
 ## Out of scope
 

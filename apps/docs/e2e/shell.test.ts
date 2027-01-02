@@ -10,7 +10,7 @@ const searchButton = (page: Page) =>
 const themeOf = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
 
-/** Closes the search with its button. In Chromium and Firefox, the first Escape only empties a field with text. */
+/** In Chromium and Firefox, the first Escape only empties a field with text. The dialog stays open. */
 async function closeSearch(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Search' });
   await dialog.getByRole('button', { name: 'Close' }).click();
