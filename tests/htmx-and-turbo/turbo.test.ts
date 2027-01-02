@@ -7,9 +7,9 @@ import {
   defineLists,
   defineOrder,
   list,
-  listContent,
   orderPart,
   row,
+  rowWithoutKey,
 } from './components.ts';
 import { expect, pageOf, TURBO, test } from './server.ts';
 
@@ -105,21 +105,43 @@ test('a list works after its component is replaced', async ({ page, visit }) => 
   await expect(rows).toHaveText(['Bread', 'Rice', 'Tea']);
 });
 
-test('a list removes a row that Turbo adds', async ({ page, visit }) => {
+test('a list removes a row that Turbo adds, except without a key', async ({ page, visit }) => {
   await visit(TURBO, { '/': pageOf(list('Milk')) });
   await page.evaluate(defineLists);
   const rows = page.locator('li span');
-  await stream(page, 'append', 'rows', row('Bread'));
-  await expect(rows).toHaveText(['Milk', 'Bread']);
+  await stream(page, 'append', 'rows', row('Bread') + rowWithoutKey('Salt'));
+  await expect(rows).toHaveText(['Milk', 'Bread', 'Salt']);
   await press(page, 'Add');
-  await expect(rows).toHaveText(['Milk', 'Tea']);
+  await expect(rows).toHaveText(['Milk', 'Tea', 'Salt']);
+});
+
+test('delegate() also works for the rows that the server adds', async ({ page, visit }) => {
+  const item = (name: string) => `<li><button>${name}</button></li>`;
+  await visit(TURBO, {
+    '/': pageOf(`<plain-list><ul id="rows">${item('Milk')}</ul><output></output></plain-list>`),
+  });
+  await page.evaluate(() => {
+    const { bindText, define, delegate, signal } = swarupa;
+    define('plain-list', ({ get }) => {
+      const selected = signal('');
+      bindText(get('output'), () => selected.value);
+      delegate(get('ul'), 'click', 'button', (_, button) => {
+        selected.value = button.textContent;
+      });
+    });
+  });
+  await stream(page, 'append', 'rows', item('Bread'));
+  for (const name of ['Bread', 'Milk']) {
+    await press(page, name);
+    await expect(page.getByRole('status')).toHaveText(name);
+  }
 });
 
 test('a list is empty after its content is replaced and it changes', async ({ page, visit }) => {
   await visit(TURBO, { '/': pageOf(list('Milk')) });
   await page.evaluate(defineLists);
   const rows = page.locator('li span');
-  await stream(page, 'update', 'rows', listContent('Bread'));
+  await stream(page, 'update', 'rows', row('Bread'));
   await expect(rows).toHaveText(['Bread']);
   await press(page, 'Add');
   await expect(rows).toHaveCount(0);
@@ -196,6 +218,27 @@ test('a permanent component starts again after a visit', async ({ page, visit })
   // The element stays, so its text has the last value.
   await expect(page.getByRole('status')).toHaveText('4');
   expect(await page.evaluate(() => life)).toEqual(['start 3', 'stop 4', 'start 4']);
+});
+
+test('a permanent component keeps its inputs, and loses a value that only a signal has', async ({
+  page,
+  visit,
+}) => {
+  const permanent = `<my-order id="stays" data-turbo-permanent>
+    <label>Name <input></label>${orderPart('Add')}</my-order>`;
+  await visit(TURBO, {
+    '/': pageOf(`<a href="/two">Next</a>${permanent}`),
+    '/two': pageOf(`<h1>Second page</h1>${permanent}`),
+  });
+  await page.evaluate(defineOrder);
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Typed');
+  await press(page, 'Add');
+  await expect(page.getByRole('status')).toHaveText('1');
+  await follow(page, 'Next');
+  await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
+  await expect(name).toHaveValue('Typed');
+  await expect(page.getByRole('status')).toHaveText('0');
 });
 
 test('a morph changes the page and not the signal, except in a permanent component', async ({

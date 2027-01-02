@@ -21,7 +21,8 @@ htmx and Turbo replace a part of the page with new HTML from the server. The doc
 ## Design
 
 - `docs/site/guide/htmx-and-turbo.md`, after "Load a component late": what works, the two ways (decisions 3 and 4), lists, morphing, htmx and Turbo. "Components", "Lists" and "Comparison" link to it.
-- The tests import `test`, `open()` and the check for errors from `packages/swarupa/e2e/library.ts`. Playwright gives the answers of the server.
+- The tests import `test`, with its check for errors, from `packages/swarupa/e2e/library.ts`. Their own `visit()` opens the page, and Playwright gives the answers of the server.
+- `guide.test.ts` runs the code of the guide, and compares its versions with the installed ones.
 
 The limits that the guide names and the tests prove:
 

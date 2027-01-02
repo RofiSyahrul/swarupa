@@ -47,14 +47,21 @@ for (const [name, file, link] of [
     page,
     visit,
   }) => {
-    await visit(file, { ...HINT, '/': pageOf(`${link}<my-hint></my-hint>`, SCRIPT) });
+    await visit(file, {
+      ...HINT,
+      '/': pageOf(`${link}<my-hint></my-hint><my-note></my-note>`, SCRIPT),
+    });
+    // Without the check of the guide, the element is there two times.
+    await page.evaluate(() => swarupa.define('my-note', ({ host }) => host.append('Note.')));
+    const note = page.locator('my-note');
+    await expect(note).toHaveText('Note.');
     const hint = page.getByText('Press Escape to close.');
     await expect(hint).toHaveCount(1);
     await page.getByRole('link', { name: 'Next' }).click();
     await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole('link', { name: 'Next' })).toBeVisible();
-    // The setup ran again in a microtask, before this.
+    await expect(note).toHaveText('Note.Note.');
     await expect(hint).toHaveCount(1);
   });
 }

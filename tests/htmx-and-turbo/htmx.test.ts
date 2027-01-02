@@ -121,20 +121,20 @@ for (const [version, file] of Object.entries(HTMX)) {
       await expect(rows).toHaveText(['Milk', 'Tea', 'Salt']);
     });
 
-    test('a list is empty after its content is replaced and it changes', async ({
+    test('a list loses its rows with a key after its content is replaced and it changes', async ({
       page,
       visit,
     }) => {
       await visit(file, {
         '/': pageOf(`${load('hx-target="#rows"')}${list('Milk')}`),
-        '/part': listContent('Bread'),
+        '/part': listContent('Bread') + rowWithoutKey('Salt'),
       });
       await page.evaluate(defineLists);
       const rows = page.locator('li span');
       await press(page, 'Load');
-      await expect(rows).toHaveText(['Bread']);
+      await expect(rows).toHaveText(['Bread', 'Salt']);
       await press(page, 'Add');
-      await expect(rows).toHaveCount(0);
+      await expect(rows).toHaveText(['Salt']);
     });
 
     test('the attributes of a new row work only with htmx.process() in its setup', async ({
@@ -176,6 +176,7 @@ for (const [version, file] of Object.entries(HTMX)) {
       await settled;
       await expect(output).toHaveText('7');
       await expect(output).not.toHaveClass('high');
+      await expect(output).toHaveCSS('opacity', '1');
       // htmx 2 changes only the class, the style and the size.
       if (version === 'htmx 2') await expect(output).toHaveAttribute('title', 'Value 7');
       else await expect(output).not.toHaveAttribute('title');
@@ -184,6 +185,7 @@ for (const [version, file] of Object.entries(HTMX)) {
       await press(page, 'Load now');
       await settledNow;
       await expect(output).toHaveClass('high');
+      await expect(output).toHaveCSS('opacity', '0.5');
       await expect(output).toHaveAttribute('title', 'Value 7');
     });
 
@@ -249,28 +251,30 @@ for (const [version, file] of Object.entries(HTMX)) {
   });
 }
 
-test('a morph of htmx 4 changes the page and not the signal, except with hx-morph-skip', async ({
-  page,
-  visit,
-}) => {
-  const part = (value: number) =>
-    counter(value, 'id="a"', 'aria-label="Morph"') +
-    counter(value, 'id="b" hx-morph-skip', 'aria-label="Skip"');
-  await visit(HTMX['htmx 4'], {
-    '/': pageOf(`${load('hx-target="#part" hx-swap="innerMorph"')}<div id="part">${part(1)}</div>`),
-    '/part': part(7),
+for (const swap of ['innerMorph', 'outerMorph']) {
+  test(`${swap} of htmx 4 changes the page and not the signal, except with hx-morph-skip`, async ({
+    page,
+    visit,
+  }) => {
+    const part = (value: number) =>
+      counter(value, 'id="a"', 'aria-label="Morph"') +
+      counter(value, 'id="b" hx-morph-skip', 'aria-label="Skip"');
+    await visit(HTMX['htmx 4'], {
+      '/': pageOf(`${load(`hx-target="#part" hx-swap="${swap}"`)}<div id="part">${part(1)}</div>`),
+      '/part': swap === 'innerMorph' ? part(7) : `<div id="part">${part(7)}</div>`,
+    });
+    await page.evaluate(defineCounter);
+    const morphed = page.getByRole('status', { name: 'Morph' });
+    const skipped = page.getByRole('status', { name: 'Skip' });
+    await press(page, 'Load');
+    await expect(morphed).toHaveText('7');
+    await expect(skipped).toHaveText('1');
+    await page.locator('#a button').click();
+    await page.locator('#b button').click();
+    await expect(morphed).toHaveText('2');
+    await expect(skipped).toHaveText('2');
   });
-  await page.evaluate(defineCounter);
-  const morphed = page.getByRole('status', { name: 'Morph' });
-  const skipped = page.getByRole('status', { name: 'Skip' });
-  await press(page, 'Load');
-  await expect(morphed).toHaveText('7');
-  await expect(skipped).toHaveText('1');
-  await page.locator('#a button').click();
-  await page.locator('#b button').click();
-  await expect(morphed).toHaveText('2');
-  await expect(skipped).toHaveText('2');
-});
+}
 
 test('htmx 2 saves a page without the typed text and the filtered rows', async ({
   page,

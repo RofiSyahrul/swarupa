@@ -89,7 +89,7 @@ There are two ways that work:
 - **Replace the component that contains the list.** Its setup reads the new rows.
 - **Do not use `each()`.** If the server makes each row, `delegate()` on the list is sufficient.
 
-A new row of `each()` is a copy of the template, and htmx does not know it. If the row has `hx-*` attributes, call [`htmx.process(host)`](https://htmx.org/api/#process) in the setup of the row. Turbo needs no call.
+A new row of `each()` is a copy of the template, and htmx does not know it. If the row has `hx-*` attributes, call [`htmx.process(host)`](https://htmx.org/api/#process) in the setup of the row.
 
 ## Morphing
 
@@ -108,9 +108,9 @@ The component then keeps its state, and does not get the new HTML.
 
 ## A bound attribute is wrong after a swap of htmx
 
-htmx connects a new element with an old one if both have the same `id`. It does this for CSS transitions: the new element gets the old `class`, and a short time later its own one from the server. The bindings ran between these two steps, so their result is lost.
+htmx connects a new element with an old one if both have the same `id`. It does this for [CSS transitions](https://developer.mozilla.org/docs/Web/CSS/Guides/Transitions): the new element gets the old `class`, and a short time later its own one from the server. The bindings ran between these two steps, so their result is lost.
 
-- **htmx 2** does this with `class`, `style`, `width` and `height`.
+- **htmx 2** does this with `class`, `style` and the size. [`attributesToSettle`](https://htmx.org/reference/#config) has the list.
 - **htmx 4** also removes each other attribute that the server did not send, such as a bound `hidden` or `aria-expanded`.
 
 There are three solutions:
@@ -125,7 +125,7 @@ Turbo and htmx 2 save a page when the user leaves it. They show this copy after 
 
 The copy has the HTML as the components changed it, and each component starts again from it:
 
-- **A component that reads its state from a text or an attribute continues with the last value.** In the preview of Turbo, it starts one more time when the page of the server comes.
+- **A component that reads its state from a text continues with the last value.** In the preview of Turbo, it starts one more time when the page of the server comes.
 - **The value of an input stays with Turbo, and not with htmx 2.** htmx 2 saves only the HTML, and the text that the user typed is not in it.
 - **A list that reads its rows from the page can miss rows.** If a filter removed a row, the copy does not have it. Read the data of this list with [`getJson()`](../api/setup/get-json.md).
 - **An element that the setup adds is there already.** Send it from the server with `hidden`, or look for it first:

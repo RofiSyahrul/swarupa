@@ -8,7 +8,7 @@ declare global {
 
 /** It reads its first value from the page. From 5, it has the class `high`. */
 export const defineCounter = () => {
-  const { bindAttr, bindClass, bindText, define, on, onCleanup, signal } = swarupa;
+  const { bindAttr, bindClass, bindStyle, bindText, define, on, onCleanup, signal } = swarupa;
   globalThis.life = [];
   define('my-counter', ({ get }) => {
     const output = get('output');
@@ -17,6 +17,7 @@ export const defineCounter = () => {
     onCleanup(() => life.push(`stop ${count.value}`));
     bindText(output, () => count.value);
     bindClass(output, 'high', () => count.value >= 5);
+    bindStyle(output, 'opacity', () => (count.value >= 5 ? 0.5 : 1));
     bindAttr(output, 'title', () => `Value ${count.value}`);
     on(get('button'), 'click', () => {
       count.value++;
