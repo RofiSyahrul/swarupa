@@ -21,12 +21,17 @@ function readList(list: HTMLElement) {
 /** Put `element` after `previous`. A row that is already in the list keeps the focus (ADR 0005). */
 function placeAfter(previous: Element, element: Element) {
   const list = previous.parentElement;
-  const active = document.activeElement as HTMLElement | null;
   // Some browsers do not have moveBefore(). The browser does not permit it for a new element.
   if (list?.moveBefore && element.parentElement === list) {
+    // The document, or a shadow root.
+    const root = list.getRootNode() as Document;
+    const active = root.activeElement as HTMLElement;
     list.moveBefore(element, previous.nextSibling);
-    // Firefox takes the focus from a <textarea>. Not after each move, because focus() is slow.
-    if (active !== document.activeElement) active?.focus({ preventScroll: true });
+    // Firefox takes the focus from a <textarea>. An element in a row can also take it, and keeps it.
+    // Without this check, each move calls focus(), and the browser then calculates the layout.
+    if (element.contains(active) && !list.contains(root.activeElement)) {
+      active.focus({ preventScroll: true });
+    }
   } else {
     previous.after(element);
   }
@@ -43,8 +48,8 @@ function findPlace(
   elements: ReadonlyMap<string, Element>,
 ) {
   let last: Element | undefined;
-  for (let i = index; i < ids.length; i++) {
-    const element = elements.get(ids[i] as string);
+  while (index < ids.length) {
+    const element = elements.get(ids[index++] as string);
     if (!element) continue;
     if (element === current) return last;
     if (last && last.nextElementSibling !== element) return;
@@ -72,9 +77,10 @@ export function each<T>(
   };
 
   const addRow = (id: string, value: T, element: HTMLElement) => {
-    const row = { element, item: signal(value), scope: createScope() };
-    rows.set(id, row);
-    row.scope.setUp(() => setup(createContext(element), row.item));
+    const item = signal(value);
+    const scope = createScope();
+    rows.set(id, { element, item, scope });
+    scope.setUp(() => setup(createContext(element), item));
   };
 
   const update = (next: Map<string, T>) => {

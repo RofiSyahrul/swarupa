@@ -1,25 +1,25 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './library.ts';
 
-const row = (attributes: string, value: string) => `
+const input = (value: string) => `<input aria-label="Task" value="${value}">`;
+const textarea = (value: string) => `<textarea aria-label="Task">${value}</textarea>`;
+
+const rowOf = (field: string, attributes = '') => `
 <li ${attributes}>
-  <input aria-label="Task" value="${value}"> <key-count></key-count> <button>Remove</button>
+  ${field} <key-count></key-count> <button>Remove</button>
 </li>`;
 
-const listOf = (rowOf: typeof row) => `
+const listOf = (fieldOf: (value: string) => string) => `
 <task-list>
   <button>Add</button>
   <ul>
-    <template>${rowOf('', '')}</template>
-    ${rowOf('data-key="a"', 'Apple')}
-    ${rowOf('data-key="b"', 'Bread')}
-    ${rowOf('data-key="c"', 'Coffee')}
+    <template>${rowOf(fieldOf(''))}</template>
+    ${rowOf(fieldOf('Apple'), 'data-key="a"')}
+    ${rowOf(fieldOf('Bread'), 'data-key="b"')}
+    ${rowOf(fieldOf('Coffee'), 'data-key="c"')}
   </ul>
 </task-list>`;
-const LIST = listOf(row);
-const TEXTAREA_LIST = listOf((attributes, value) =>
-  row(attributes, value).replace(/<input (.*) value="(.*)">/, '<textarea $1>$2</textarea>'),
-);
+const LIST = listOf(input);
 
 /** The user moves a row up with Alt+ArrowUp in its field, and to the end with Alt+End. `key-count` counts the `keydown` events in its row. */
 const defineList = () => {
@@ -93,7 +93,7 @@ test('a row from the server keeps the text that the user typed before the script
 
 for (const [field, list] of [
   ['<input>', LIST],
-  ['<textarea>', TEXTAREA_LIST],
+  ['<textarea>', listOf(textarea)],
 ] as const) {
   test(`a row that moves keeps the focus and the selection of its ${field}`, async ({
     browser,
@@ -106,10 +106,6 @@ for (const [field, list] of [
     const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
     if (browserName !== 'webkit' && !isOldBrowser) expect(canMove).toBe(true);
     test.skip(!canMove, 'This browser does not have moveBefore()');
-    test.skip(
-      browserName === 'chromium' && Number.parseInt(browser.version(), 10) < 147,
-      'Chromium 133 to 146 ignores the keys after moveBefore()',
-    );
 
     await page.evaluate(defineList);
     const coffee = page.getByRole('textbox').last();
@@ -120,11 +116,111 @@ for (const [field, list] of [
     await expectValues(page, ['Apple', 'Coffee', 'Bread']);
     await expect(page.getByRole('textbox').nth(1)).toBeFocused();
 
+    test.skip(
+      browserName === 'chromium' && Number.parseInt(browser.version(), 10) < 147,
+      'Chromium 133 to 146 loses the typed text after moveBefore()',
+    );
     // The new text replaces the selection.
     await page.keyboard.type('in');
     await expectValues(page, ['Apple', 'Coffin', 'Bread']);
   });
 }
+
+/** A list of two rows. `swapRows()` changes their places, and the second row moves up. */
+const defineSwap = () => {
+  const { each, flush, signal } = swarupa;
+  const root = document.querySelector('.shadow')?.shadowRoot ?? document;
+  const keys = signal(['a', 'b']);
+  each(
+    root.querySelector('ul') as HTMLElement,
+    () => keys.value,
+    (key) => key,
+    () => {},
+  );
+  Object.assign(globalThis, {
+    swapRows: () => {
+      keys.value = [...keys.value].reverse();
+      flush();
+    },
+  });
+};
+const swapRows = (page: Page) =>
+  page.evaluate(() => (globalThis as unknown as { swapRows(): void }).swapRows());
+const listOfTwo = (field: string) => `
+<ul>
+  <template><li></li></template>
+  <li data-key="a">First</li>
+  <li data-key="b">${field}</li>
+</ul>`;
+
+test.describe('the focus after a move', () => {
+  test.beforeEach(async ({ page }) => {
+    const canMove = await page.evaluate(() => 'moveBefore' in Element.prototype);
+    test.skip(!canMove, 'This browser does not have moveBefore()');
+  });
+
+  test('a row in a shadow root keeps the focus of its <textarea>', async ({ page, open }) => {
+    await open(`
+      <div class="shadow"><template shadowrootmode="open">${listOfTwo(textarea(''))}</template></div>`);
+    await page.evaluate(defineSwap);
+    await page.getByRole('textbox').focus();
+    await swapRows(page);
+    await expect(page.getByRole('listitem').first().getByRole('textbox')).toBeFocused();
+  });
+
+  test('the page does not scroll to the field of a row that moves', async ({
+    browserName,
+    page,
+    open,
+  }) => {
+    test.skip(browserName === 'chromium', 'moveBefore() itself scrolls to the field in Chromium');
+    const space = '<div style="height: 3000px"></div>';
+    await open(`${space}${listOfTwo(textarea(''))}${space}`);
+    await page.evaluate(defineSwap);
+    await page.getByRole('textbox').focus();
+    await page.evaluate(() => {
+      scrollTo(0, 0);
+    });
+    await swapRows(page);
+    await expect(page.getByRole('textbox')).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('an element that takes the focus during a move keeps it', async ({ page, open }) => {
+    await open(listOfTwo(`${input('')}<takes-focus tabindex="0" role="button">x</takes-focus>`));
+    await page.evaluate(defineSwap);
+    await page.evaluate(() => {
+      // biome-ignore lint/plugin: another library can make this element, without connectedMoveCallback().
+      customElements.define(
+        'takes-focus',
+        // biome-ignore lint/plugin: as above.
+        class extends HTMLElement {
+          connectedCallback() {
+            this.focus();
+          }
+        },
+      );
+    });
+    await page.getByRole('textbox').focus();
+    await swapRows(page);
+    await expect(page.getByRole('button')).toBeFocused();
+  });
+
+  test('a row without the focus moves without a call of focus()', async ({ page, open }) => {
+    await open(listOfTwo(input('')));
+    await page.evaluate(defineSwap);
+    const calls = await page.evaluateHandle(() => {
+      const calls: Element[] = [];
+      HTMLElement.prototype.focus = function () {
+        calls.push(this);
+      };
+      return calls;
+    });
+    await swapRows(page);
+    await expect(page.getByRole('listitem').first().getByRole('textbox')).toBeVisible();
+    expect(await calls.evaluate((list) => list.length)).toBe(0);
+  });
+});
 
 /** The next tests also run without moveBefore(), as in an older browser. */
 const removeMoveBefore = async (page: Page) => {
