@@ -58,7 +58,7 @@ export function savedSignal<T>(
         else storage().setItem(key, text);
         saved = storage().getItem(key);
       } catch {
-        // The browser can block the storage, or it is full. The value then lasts until the page closes.
+        // The browser can block the storage, or it is full. The value then lasts until the saved text changes.
       }
     },
   };

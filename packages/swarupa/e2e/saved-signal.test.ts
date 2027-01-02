@@ -106,6 +106,7 @@ test('savedSignal has the newest value after the Back button', async ({
   const textAfterBack = new Promise<string>((resolve) => {
     sendText = resolve;
   });
+  let loads = 0;
   // Not with route(), because the browser then loads the page again.
   const server = createServer(async (request, response) => {
     if (request.method === 'POST') {
@@ -114,6 +115,7 @@ test('savedSignal has the newest value after the Back button', async ({
     } else if (request.url === '/swarupa.min.js') {
       response.setHeader('Content-Type', 'text/javascript').end(readFileSync(library));
     } else {
+      if (request.url === '/' && ++loads > 1) sendText('The browser loaded the page again');
       const html = request.url === '/' ? PAGE_THAT_COMES_BACK : '<title>Later page</title>';
       response.setHeader('Content-Type', 'text/html').end(html);
     }

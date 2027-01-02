@@ -55,7 +55,7 @@ const view = savedSignal('view', { parse: (saved) => View.parse(saved) });
 
 Load the page again, and the time changes.
 
-`parse` runs only at the start, and after a change of the saved text by another page. A write uses [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Thus `parse` must accept the JSON of its own result. It must return the value immediately, and not a promise.
+`parse` runs only when the signal reads a new text from the storage. A write uses [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Thus `parse` must accept the JSON of its own result. It must return the value immediately, and not a promise.
 
 ## Use another storage
 
@@ -88,5 +88,5 @@ For a theme, this change is a flash. There are two solutions:
 ## Limits
 
 - Each call makes its own signal. Two signals with the same key on one page do not follow each other. Make one at the top of a file, and [import it](../../guide/signals.md#share-a-signal) in each component that needs it.
-- The signal does not follow a change by other code on the same page, such as `localStorage.setItem()`.
+- The signal does not follow a change by other code on the same page, such as `localStorage.setItem()`. It can get this change later, with the next change from another page.
 - After the Back button, Firefox can show the page as the user left it. If a later page of the same tab changed `sessionStorage`, the signal then keeps its old value, because [Firefox returns the old text](https://bugzilla.mozilla.org/show_bug.cgi?id=1868833). With `localStorage`, it has the new value.
