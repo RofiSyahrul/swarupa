@@ -16,7 +16,7 @@ A spec is the record of the decisions of one issue, in [`docs/specs/`](../specs/
 - **Name:** `YYYYMMDD-<issue>-<words>.md`, with the date when you write the spec, for example `20270104-8-add-bind.md`. Use 2 to 5 words, because the page of the pull request has the same name. For two issues: `20270104-8-9-<words>.md`. Two specs cannot have the same issue.
 - **Decisions:** a numbered list. Include a choice that later work must respect. Leave out what the code shows clearly.
 - **Out of scope:** each item ends with its owner: `→ #<issue>` or `→ not planned`.
-- **Checks:** one row for each acceptance criterion of the issue.
+- **Checks:** one row for each acceptance criterion of the issue, and one for each related problem that the pull request also fixes. Step 9 of [`/dev`](../../.claude/skills/dev/SKILL.md) says which problems these are.
 - **Supersedes:** a new spec can replace a decision of an older one. Then add this line at the top of the older spec: `> **Superseded in part by [#<issue>](./<file>.md):** decision <n> (<what changed>).`
 
 Keep a spec near 50 lines. A decision that stays true for the full repo is an ADR ([`domain.md`](domain.md)).

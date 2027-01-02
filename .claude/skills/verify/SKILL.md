@@ -24,7 +24,7 @@ Put screenshots, traces and logs in `.scratch/verify/<issue>/`. Git ignores this
 3. Do each check of the spec that is not a unit test.
 4. Write the evidence in the "Checks" table of the spec: the test name, or the command and the line of its output that proves the criterion.
 
-*Done when:* each acceptance criterion and each kind of change has evidence, or the report says that it is not verified.
+*Done when:* each row of "Checks" and each kind of change has evidence, or the report says that it is not verified.
 
 | Kind | Paths | Evidence |
 |---|---|---|
