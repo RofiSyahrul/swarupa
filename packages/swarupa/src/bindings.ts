@@ -10,7 +10,7 @@ const NEEDS_TEXT = /^(aria-.*|draggable|spellcheck|contenteditable)$/i;
  * error if the element has child elements, because new text deletes them.
  */
 export function bindText(element: Element, fn: () => string | number): Fn {
-  if (element.childElementCount > 0) {
+  if (element.childElementCount) {
     throw new Error(`bindText() cannot change ${nameOf(element)}, because it has child elements`);
   }
   return effect(() => {
@@ -32,12 +32,9 @@ export function bindAttr(
   return effect(() => {
     let value = fn();
     if (typeof value === 'boolean' && NEEDS_TEXT.test(name)) value = String(value);
-    if (value === false || value === null) {
-      element.removeAttribute(name);
-      return;
-    }
     const next = value === true ? '' : String(value);
-    if (element.getAttribute(name) !== next) element.setAttribute(name, next);
+    if (value === false || value === null) element.removeAttribute(name);
+    else if (element.getAttribute(name) !== next) element.setAttribute(name, next);
   });
 }
 

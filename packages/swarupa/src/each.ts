@@ -14,16 +14,24 @@ interface Row<T> {
 function readList(list: HTMLElement) {
   const template = list.querySelector<HTMLTemplateElement>(':scope > template');
   const markup = template?.content.firstElementChild;
-  if (template && markup) return { template, markup };
-  throw new Error(`The list ${nameOf(list)} has no <template> with one element`);
+  if (!markup) throw new Error(`The list ${nameOf(list)} has no <template> with one element`);
+  return { template: template as HTMLTemplateElement, markup };
 }
 
-/** Put `element` after `previous`. A row that is already in the list keeps the focus. */
+/** Put `element` after `previous`. A row that is already in the list keeps the focus (ADR 0005). */
 function placeAfter(previous: Element, element: Element) {
   const list = previous.parentElement;
   // Some browsers do not have moveBefore(). The browser does not permit it for a new element.
-  if (list && element.parentElement === list && 'moveBefore' in list) {
+  if (list?.moveBefore && element.parentElement === list) {
+    // The document, or a shadow root.
+    const root = list.getRootNode() as Document;
+    const active = root.activeElement as HTMLElement;
     list.moveBefore(element, previous.nextSibling);
+    // Firefox takes the focus from a <textarea>. An element in a row can also take it, and keeps it.
+    // Without this check, each move calls focus(), and the browser then calculates the layout.
+    if (element.contains(active) && !list.contains(root.activeElement)) {
+      active.focus({ preventScroll: true });
+    }
   } else {
     previous.after(element);
   }
@@ -40,8 +48,8 @@ function findPlace(
   elements: ReadonlyMap<string, Element>,
 ) {
   let last: Element | undefined;
-  for (let i = index; i < ids.length; i++) {
-    const element = elements.get(ids[i] as string);
+  while (index < ids.length) {
+    const element = elements.get(ids[index++] as string);
     if (!element) continue;
     if (element === current) return last;
     if (last && last.nextElementSibling !== element) return;
@@ -69,9 +77,10 @@ export function each<T>(
   };
 
   const addRow = (id: string, value: T, element: HTMLElement) => {
-    const row = { element, item: signal(value), scope: createScope() };
-    rows.set(id, row);
-    row.scope.setUp(() => setup(createContext(element), row.item));
+    const item = signal(value);
+    const scope = createScope();
+    rows.set(id, { element, item, scope });
+    scope.setUp(() => setup(createContext(element), item));
   };
 
   const update = (next: Map<string, T>) => {
@@ -86,9 +95,9 @@ export function each<T>(
     };
 
     // Not from the page, because other code can remove the element of a row.
-    for (const [id, { scope }] of rows) {
+    for (const [id, row] of rows) {
       if (next.has(id)) continue;
-      attempt(() => scope.dispose());
+      attempt(() => row.scope.dispose());
       rows.delete(id);
     }
     // It is slow to read the key of each element, so a row that started gives its own.
@@ -141,6 +150,6 @@ export function each<T>(
     });
   } finally {
     // Also when the first run throws, because it can have rows already.
-    onCleanup(() => undoWork({ cleanups: [...rows.values()].map(({ scope }) => scope).reverse() }));
+    onCleanup(() => undoWork({ cleanups: [...rows.values()].map((row) => row.scope).reverse() }));
   }
 }

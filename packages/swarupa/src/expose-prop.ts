@@ -14,10 +14,10 @@ export function exposeProp<Host extends HTMLElement, Name extends keyof Host & s
 ): Signal<Host[Name]> {
   const ofHost = signals.get(host) ?? new Map<string, unknown>();
   signals.set(host, ofHost);
-  const known = ofHost.get(name) as Signal<Host[Name]> | undefined;
-  if (known) return known;
+  let value = ofHost.get(name) as Signal<Host[Name]>;
+  if (value) return value;
 
-  const value = signal(Object.hasOwn(host, name) ? host[name] : initial);
+  value = signal(Object.hasOwn(host, name) ? host[name] : initial);
   ofHost.set(name, value);
   Object.defineProperty(host, name, {
     configurable: true,

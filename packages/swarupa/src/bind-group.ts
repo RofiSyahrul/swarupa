@@ -31,7 +31,7 @@ export function bindGroup(
       const values = readInputs()
         .filter((input) => input[property])
         .map((input) => input.value);
-      return isList ? values : `${values}`;
+      return isList ? values : String(values);
     },
     set value(next: string | string[]) {
       const values = [next].flat();

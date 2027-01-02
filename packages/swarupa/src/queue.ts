@@ -37,8 +37,8 @@ export function enqueue(job: Job) {
 function byDocumentOrder(a: Job, b: Job): number {
   // Not a.compareDocumentPosition(b). Chrome walks back from the argument to find the other one, and
   // its sort() gives the later one as `a` when the jobs are in order already.
-  const aIsEarlier = b.host.compareDocumentPosition(a.host) & Node.DOCUMENT_POSITION_PRECEDING;
-  return aIsEarlier ? -1 : 1;
+  const aIsLater = b.host.compareDocumentPosition(a.host) & Node.DOCUMENT_POSITION_FOLLOWING;
+  return aIsLater ? 1 : -1;
 }
 
 /**
@@ -57,7 +57,7 @@ export function runQueue() {
       for (const job of jobs) {
         if (!job.host.isConnected) job.stop();
       }
-      for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
+      for (const job of jobs.filter((job) => job.host.isConnected).sort(byDocumentOrder)) {
         // The setup of an earlier component can remove this one.
         if (job.host.isConnected) job.start();
       }
