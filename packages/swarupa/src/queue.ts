@@ -57,7 +57,7 @@ export function runQueue() {
       for (const job of jobs) {
         if (!job.host.isConnected) job.stop();
       }
-      for (const job of jobs.filter(({ host }) => host.isConnected).sort(byDocumentOrder)) {
+      for (const job of jobs.filter((job) => job.host.isConnected).sort(byDocumentOrder)) {
         // The setup of an earlier component can remove this one.
         if (job.host.isConnected) job.start();
       }

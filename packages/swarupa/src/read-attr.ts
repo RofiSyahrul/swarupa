@@ -6,9 +6,10 @@ import { type ReadonlySignal, readOnly, signal } from './signals.ts';
  * of the attribute, it changes in the next microtask. flush() does not include this change.
  */
 export function readAttr(element: Element, name: string): ReadonlySignal<string | null> {
-  const current = signal(element.getAttribute(name));
+  const read = () => element.getAttribute(name);
+  const current = signal(read());
   const observer = new MutationObserver(() => {
-    current.value = element.getAttribute(name);
+    current.value = read();
   });
   // Without `attributeFilter`: HTML ignores the case of a name, but the filter does not.
   observer.observe(element, { attributes: true });
