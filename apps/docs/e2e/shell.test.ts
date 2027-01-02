@@ -131,15 +131,20 @@ test.describe('the search', () => {
     });
     await searchButton(page).click();
     await page.keyboard.type('define');
-    const answer = page.waitForResponse('**/search.json*');
     await page.keyboard.press('Enter');
-    // The first Escape in a field with text only empties it in Chromium and Firefox.
     const dialog = page.getByRole('dialog');
+    // The button, because the first Escape only empties the field in Chromium and Firefox.
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
+    // The router sends this event when it starts to open a page. The address changes later.
+    const opened = await page.evaluateHandle(() => {
+      const events: Event[] = [];
+      document.addEventListener('astro:before-preparation', (event) => events.push(event));
+      return events;
+    });
     release();
-    await (await answer).finished();
-    await page.waitForTimeout(300);
+    await expect(page.locator('site-search .message')).toHaveText(RESULTS);
+    expect(await opened.evaluate((events) => events.length)).toBe(0);
     await expect(page).toHaveURL('/');
   });
 
