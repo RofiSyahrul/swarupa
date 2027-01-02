@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testMatch: '**/{packages,apps}/*/e2e/**/*.test.ts',
+  testMatch: ['**/{packages,apps}/*/e2e/**/*.test.ts', '**/tests/htmx-and-turbo/*.test.ts'],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   // A retry hides an unstable test.

@@ -28,7 +28,7 @@
     "test:redirect": "pnpm --filter swarupa-docs test:redirect",
     "test:old-browsers": "pnpm build && node tests/old-browsers/main.ts",
     "test:package": "node --test 'tests/package/*.test.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks && pnpm --filter swarupa-docs --filter swarupa-examples typecheck",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/swarupa && tsc --noEmit -p packages/swarupa/e2e && tsc --noEmit -p tests/htmx-and-turbo && tsc --noEmit -p packages/swarupa-testing && tsc --noEmit -p packages/swarupa-lint && tsc --noEmit -p benchmarks && pnpm --filter swarupa-docs --filter swarupa-examples typecheck",
     "version-packages": "changeset version && node scripts/thank-authors/main.ts"
   },
   "devDependencies": {

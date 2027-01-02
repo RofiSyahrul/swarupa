@@ -10,7 +10,7 @@ const ORIGIN = 'http://swarupa.test';
 const END = 'The end of the test';
 export const library = join(import.meta.dirname, '..', 'dist', 'swarupa.min.js');
 
-const documentOf = (html: string) => `<!doctype html>
+export const documentOf = (html: string) => `<!doctype html>
 <html lang="en">
 <title>Test</title>
 <script type="module">

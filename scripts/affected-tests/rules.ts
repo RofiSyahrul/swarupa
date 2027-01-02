@@ -32,6 +32,9 @@ interface Rule {
 
 const SITE_TESTS = 'apps/docs/e2e/';
 const LIBRARY_TESTS = 'packages/swarupa/e2e/';
+const HTMX_AND_TURBO_TESTS = 'tests/htmx-and-turbo/';
+/** The folders whose tests open no page of the site. They run in three browsers. */
+export const TESTS_WITHOUT_SITE = [LIBRARY_TESTS, HTMX_AND_TURBO_TESTS];
 const LIBRARY = 'packages/swarupa/src/';
 const PAGES = 'docs/site/';
 const INDEX = `${LIBRARY}index.ts`;
@@ -68,7 +71,10 @@ const testsInFolder = (repo: Repo, folder: string): Target[] => [
 
 /** The short tests that read all pages, or many of them. */
 const ALL_PAGES_TESTS = siteTests('code', 'commands', 'index-pages', 'text-files', 'whole-site');
-const EVERYTHING: Target[] = [{ file: SITE_TESTS }, { file: LIBRARY_TESTS }];
+const TARGETS_WITHOUT_SITE: Target[] = TESTS_WITHOUT_SITE.map((file) => ({ file }));
+const EVERYTHING: Target[] = [{ file: SITE_TESTS }, ...TARGETS_WITHOUT_SITE];
+const needsNoSite = ({ file }: Target) =>
+  TESTS_WITHOUT_SITE.some((folder) => file.startsWith(folder));
 
 const sharedLayout = (repo: Repo) => [
   ...pageTests(repo.pageTypes),
@@ -158,7 +164,7 @@ export const WITHOUT_EFFECT = [
   'packages/swarupa/src/testing/**',
   'scripts/!(build)/**',
   'scripts/*.ts',
-  'tests/**',
+  'tests/{old-browsers,package}/**',
 ];
 
 /** A file can match more than one rule. Its tests are then the tests of all these rules. */
@@ -180,17 +186,27 @@ export const RULES: Rule[] = [
   {
     files: ['packages/swarupa/src/**'],
     reason: 'the library',
-    select: (file, repo) => [{ file: LIBRARY_TESTS }, ...exampleTests(relatedExamples(repo, file))],
+    select: (file, repo) => [...TARGETS_WITHOUT_SITE, ...exampleTests(relatedExamples(repo, file))],
   },
   {
-    files: ['packages/swarupa/e2e/**/*.test.ts', 'apps/docs/e2e/**/*.test.ts'],
+    files: [
+      'packages/swarupa/e2e/**/*.test.ts',
+      'apps/docs/e2e/**/*.test.ts',
+      'tests/htmx-and-turbo/*.test.ts',
+    ],
     reason: 'a changed test',
     select: (file) => [{ file }],
   },
   {
     files: ['packages/swarupa/e2e/!(*.test.ts)'],
     reason: 'the helpers of the tests of the library',
-    select: () => [{ file: LIBRARY_TESTS }],
+    // The tests with htmx and Turbo import them too.
+    select: () => TARGETS_WITHOUT_SITE,
+  },
+  {
+    files: ['tests/htmx-and-turbo/!(*.test.ts)'],
+    reason: 'the helpers of the tests with htmx and Turbo',
+    select: () => [{ file: HTMX_AND_TURBO_TESTS }],
   },
   {
     files: ['apps/docs/e2e/!(*.test.ts)'],
@@ -205,6 +221,11 @@ export const RULES: Rule[] = [
       ...ALL_PAGES_TESTS,
       ...testsWithAddress(repo, addressOf(file)),
     ],
+  },
+  {
+    files: ['docs/site/guide/htmx-and-turbo.md'],
+    reason: 'the code of the guide for htmx and Turbo',
+    select: () => [{ file: `${HTMX_AND_TURBO_TESTS}guide.test.ts` }],
   },
   {
     files: ['examples/*/**'],
@@ -375,18 +396,16 @@ export function selectTests(changed: readonly string[], repo: Repo, also: readon
       ({ file }) => !folders.some((other) => file !== other.file && file.startsWith(other.file)),
     )
     .map(({ reasons, ...target }): SelectedTest => {
-      const isLibrary = target.file.startsWith(LIBRARY_TESTS);
       const browsers = BROWSERS.filter(
-        (browser) => isLibrary || browser === 'chromium' || also.includes(browser),
+        (browser) => needsNoSite(target) || browser === 'chromium' || also.includes(browser),
       );
       return { ...target, browsers, reasons: [...reasons] };
     });
   return { tests, skipped, unknown, withoutTest };
 }
 
-/** The tests of the library open no page of the site. */
 export const needsSite = (tests: readonly SelectedTest[]) =>
-  tests.some(({ file }) => !file.startsWith(LIBRARY_TESTS));
+  tests.some((target) => !needsNoSite(target));
 
 const escapeText = (text: string) => text.replace(SPECIAL, '\\$&');
 
