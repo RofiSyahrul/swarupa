@@ -36,7 +36,7 @@ Use [petite-vue](https://github.com/vuejs/petite-vue) if you want the template s
 
 ### htmx
 
-Use [htmx](https://htmx.org/docs/) if the server answers each action with new HTML, and the browser only puts it on the page. It solves a different problem, so it is not in the benchmarks. You can also use it together with a library on this page.
+Use [htmx](https://htmx.org/docs/) if the server answers each action with new HTML, and the browser only puts it on the page. It solves a different problem, so it is not in the benchmarks. You can also use it [together with Swarupa](../guide/htmx-and-turbo.md), or with a different library on this page.
 
 ### A framework that renders
 

@@ -26,7 +26,7 @@ The HTML must be useful before the script runs, and also without it. For example
 
 An element that only moves on the page keeps its state. Steps 3 and 4 do not happen.
 
-A component can also come later, for example in HTML from [`fetch()`](https://developer.mozilla.org/docs/Web/API/Window/fetch). Put this HTML on the page, and its components start.
+A component can also come later, for example in HTML from [`fetch()`](https://developer.mozilla.org/docs/Web/API/Window/fetch). Put this HTML on the page, and its components start. If a library replaces a part of the page, read [htmx and Turbo](htmx-and-turbo.md).
 
 The code of a component can also come later. [Load a component late](load-late.md) shows how.
 
