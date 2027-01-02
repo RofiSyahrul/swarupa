@@ -23,7 +23,7 @@ The review added the two conditions of decision 4, the exception in decision 5, 
 ## Out of scope
 
 - Typed text in a row that moved in Chrome 133 to 146 → not planned
-- A `<textarea>` in a shadow root inside a row, in Firefox. "Limits" of `each()` names it → not planned
+- A `<textarea>` in a shadow root inside a row, in Firefox: it loses the focus, or the first field gets it with `delegatesFocus`. A check needs 1 byte more than the limit permits, and "Limits" of `each()` names the case → not planned
 - The selection in a `contenteditable` element after a move → not planned
 
 ## Checks
