@@ -1,6 +1,6 @@
 # Use Swarupa together with htmx and Turbo
 
-**Status:** planned. **Issue:** #151
+**Status:** implemented. **Issue:** #151
 **ADRs:** [0001](../adr/0001-enhance-server-html.md), [0002](../adr/0002-setup-in-a-microtask.md), [0005](../adr/0005-lists-use-server-rows.md), [0008](../adr/0008-size-and-dependencies.md), [0016](../adr/0016-stable-api.md)
 
 htmx and Turbo replace a part of the page with new HTML from the server. The documentation did not say what Swarupa then does, and no test used one of these libraries. A new guide says what works and what does not, and browser tests prove each of its statements.
@@ -30,13 +30,15 @@ The limits that the guide names and the tests prove:
 |---|---|
 | Only the content of a component is replaced | Its listeners and bindings stay on the old elements. |
 | A morph keeps a component | The page has the value of the server, and the signal has the old one. |
-| A row comes into a list of `each()` | The next change of the list removes it. |
-| The content of this list is replaced, with its `<template>` | The next change empties the list. |
+| A row with a `data-key` comes into a list of `each()` | The next change of the list removes it. Without a `data-key`, it stays. |
+| The content of this list is replaced, with its `<template>` | The next change removes all rows with a `data-key`, and adds none. |
 | A new row of `each()` has `hx-*` attributes | They do nothing before `htmx.process()`. |
 | htmx replaces an element with the same `id` | htmx writes over a bound `class` or `style`. htmx 4 also removes other bound attributes. `settle:0` prevents this. |
 | `data-turbo-permanent` during the visit of a page | The component stops and starts again. |
 | The user filters a list that reads its rows from the page, and comes back | The hidden rows are missing. With `getJson()`, they are there. |
-| An inline script in the `<body>` calls `define()`, with Turbo Drive | The second visit gives an error. A file in the `<head>` works. |
+| An inline script in the HTML that changes calls `define()` | The second time gives an error. With Turbo Drive, a file in the `<head>` works. |
+| The user types in an input, and comes back | Turbo keeps the text, and htmx 2 does not. |
+| A setup adds an element, and the user comes back | The element is there two times, if the setup does not look for it first. |
 
 ## Out of scope
 
@@ -48,10 +50,10 @@ The limits that the guide names and the tests prove:
 
 | Acceptance criterion | Check | Evidence |
 |---|---|---|
-| Browser tests use htmx and Turbo. | `tests/htmx-and-turbo/` has tests with htmx 2, htmx 4 and Turbo 8, in the three browsers. CI runs them. | |
-| They cover a new component, a component that goes away, and a replaced content of a component. | A test of each case with each library, and with the way of decision 4. | |
-| They cover a list of `each()`. | Tests of a replaced component with a list, and of the limits for lists. | |
-| They cover the navigation of Turbo with its cache. | Tests of a visit, the Back button, the preview, `data-turbo-permanent` and a page refresh with a morph. | |
-| A guide page says what works, and how to write a component whose content changes. | The page is on the built site. Its links and its accessibility are correct in the tests of the site. A review compares each statement with a test. | |
-| A bug, or a change that would break the API later, is corrected before 1.0. | No test finds one. `git diff origin/main -- packages/swarupa/src` is empty. | |
-| A new function gets its own issue for a later version. | #206 has the error for the list. No other idea needs a new function. | |
+| Browser tests use htmx and Turbo. | `tests/htmx-and-turbo/` has tests with htmx 2, htmx 4 and Turbo 8, in the three browsers. CI runs them. | `pnpm test:affected`: "954 passed", 2 skipped. These include the 153 tests of this folder, 51 in each browser. The pull request has the result of CI. |
+| They cover a new component, a component that goes away, and a replaced content of a component. | A test of each case with each library, and with the way of decision 4. | `htmx.test.ts` and `turbo.test.ts`, for example "a component keeps its state when only a part inside it changes". Without the code that stops a component, 9 tests failed in Chromium. |
+| They cover a list of `each()`. | Tests of a replaced component with a list, and of the limits for lists. | "a list works after its component is replaced", "a list removes a row that htmx adds, except without a key", and the same tests with Turbo. |
+| They cover the navigation of Turbo with its cache. | Tests of a visit, the Back button, the preview, `data-turbo-permanent` and a page refresh with a morph. | `turbo.test.ts`: "components work after a visit, and after the Back button", "a component starts in the preview, and again in the new page", and the tests of permanent components and of the morph. |
+| A guide page says what works, and how to write a component whose content changes. | The page is on the built site. Its links and its accessibility are correct in the tests of the site. A review compares each statement with a test. | `/guide/htmx-and-turbo` at 390 and 1,440 pixels, in light and dark, in three browsers: no errors and no horizontal scrolling. `pages.test.ts` passed for it. `guide.test.ts` runs its code. A new subagent compared the statements with the tests, and its findings are corrected. |
+| A bug, or a change that would break the API later, is corrected before 1.0. | No test finds one. `git diff origin/main -- packages/swarupa/src` is empty. | It is empty. `swarupa` still has 5,119 bytes. |
+| A new function gets its own issue for a later version. | #206 has the error for the list. No other idea needs a new function. | #206 is open. |
