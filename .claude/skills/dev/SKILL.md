@@ -47,21 +47,20 @@ After gate 2, continue to the report without more approvals. The sections "Gates
 
 ## Build
 
-6. **Build test-first.** Load `tdd`. For agent files, load `writing-for-agents`. Make one commit for each logical change. *Done when:* each criterion that a test can prove has a green test, and `pnpm check` passes.
+6. **Build test-first.** Load `tdd`. For agent files, load `writing-for-agents`. Make one commit for each logical change. For a problem that the issue does not cover, read step 9. *Done when:* each criterion that a test can prove has a green test, and `pnpm check` passes.
 7. **Review.** A change that a user of the packages can notice needs a changeset. Write the file as [`.changeset/README.md`](../../../.changeset/README.md) says, because `pnpm changeset` asks questions in a terminal. Run `code-review` at the `high` level on the diff against `origin/main`. Then give a new subagent only the spec, `docs/coding-standards.md` and the diff. Ask it which line breaks a decision or a rule. *Done when:* each finding is fixed, or has a reason in the pull request.
 
 ## Verify
 
 8. **Run `/verify`.** It comes after the review, so that it also covers the fixes. If you change code after this step, run it again. *Done when:* each row of "Checks" in the spec has evidence.
-9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it.
+9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it. Tell the user about a security problem only in the chat.
 
-   A **related problem** is the exception. Fix it in this pull request, without an approval, and add a row for it to "Checks" in the spec. All of these are true for it:
-   - it has the same cause as the issue;
-   - it is in a file that this pull request already changes. Its fix can change other files;
-   - its fix needs no new decision;
-   - it has no issue yet.
+   A **related problem** is the exception. Before you file an issue, search for one. If there is none, and all of these are true, it is a related problem:
+   - It has the same cause as the issue.
+   - It is in a file that the pull request already changes. Its fix can change other files.
+   - Its fix needs no new decision.
 
-   If you are not sure, it is not a related problem.
+   Fix a related problem in the same pull request when you find it, without an approval. Do steps 6 to 8 for the fix too. Add a row for it to "Checks" in the spec, and name it in the report. If you are not sure, file an issue.
 
    Set the status to `implemented`. Run `pnpm check` and commit.
 
@@ -109,7 +108,7 @@ Read the full error first. "Try again" means two more times, with a short wait. 
 | A status in the project | Each cause | Continue. The report names the issue and the status that it needs. |
 | A CI check | Your change, or a cause that you do not know | Read the log: `gh run view <run> --log-failed`. See the failure on your computer if you can. Correct it, and do "After each later push". |
 | A CI check | The log shows a cause outside the repo, such as the network or the runner | Run it again one time: `gh run rerun <run> --failed`. Then do step 13 again. If it fails again, stop. |
-| A CI check | The same check fails on `main` without your change | File an issue with `/manage-issues`, unless one exists. Then stop. |
+| A CI check | The same check fails on `main` without your change, and this is not a related problem (step 9) | File an issue with `/manage-issues`, unless one exists. Then stop. |
 | No CI checks after one minute, or `mergeable` is `CONFLICTING` | The pull request has a conflict with `main` | Run `git fetch origin`, and merge `origin/main` into the branch. Correct the conflicts. Do "After each later push". |
 | No CI checks after one minute | `mergeable` is `MERGEABLE` | Look at `gh run list --branch <branch>` and the status of GitHub. If no run starts in ten minutes, stop. |
 
@@ -117,7 +116,7 @@ Read the full error first. "Try again" means two more times, with a short wait. 
 
 Stop at each step when one of these becomes true. Say what you found, give the options, and recommend one:
 
-- a new decision is necessary, and the user did not skip gate 1;
+- a new decision is necessary for the issue, and the user did not skip gate 1;
 - a decision that the user approved does not work;
 - the work contradicts an ADR;
 - the change goes outside the acceptance criteria, and it is not the fix of a related problem (step 9);
