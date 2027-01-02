@@ -59,4 +59,5 @@ The server sends two tasks. The user can add and remove tasks.
 ## Limits
 
 - Some browsers do not have [`moveBefore()`](https://developer.mozilla.org/docs/Web/API/Element/moveBefore), for example Safari 26. There, a row that moves loses the focus.
+- Chrome and Edge 133 to 146 have a defect in `moveBefore()`. A field in a row that moved still has the focus, but the browser ignores the keys. The user must click in the field again. Version 147 is correct.
 - When one row moves down one place, the row after it moves up instead. When two or more rows move down in one change, the rows after them can move instead.
