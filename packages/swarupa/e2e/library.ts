@@ -6,7 +6,7 @@ declare global {
   var swarupa: typeof import('../src/index.ts');
 }
 
-const ORIGIN = 'http://swarupa.test';
+export const ORIGIN = 'http://swarupa.test';
 const END = 'The end of the test';
 export const library = join(import.meta.dirname, '..', 'dist', 'swarupa.min.js');
 

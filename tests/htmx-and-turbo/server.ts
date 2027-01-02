@@ -1,6 +1,12 @@
 /** For the tests: `visit()` opens a page with Swarupa and htmx or Turbo, and gives the answers of the server. */
 import { fileURLToPath } from 'node:url';
-import { test as base, documentOf, expect, library } from '../../packages/swarupa/e2e/library.ts';
+import {
+  test as base,
+  documentOf,
+  expect,
+  library,
+  ORIGIN,
+} from '../../packages/swarupa/e2e/library.ts';
 
 declare global {
   /** Only the functions that the tests call. */
@@ -10,8 +16,6 @@ declare global {
     visit(url: string, options: { action: 'replace' }): void;
   };
 }
-
-const ORIGIN = 'http://swarupa.test';
 
 const pathOf = (file: string) => fileURLToPath(import.meta.resolve(file));
 export const HTMX = {

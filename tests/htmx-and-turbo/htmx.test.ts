@@ -10,6 +10,7 @@ import {
   listContent,
   orderPart,
   row,
+  rowWithoutKey,
 } from './components.ts';
 import { expect, HTMX, pageOf, test } from './server.ts';
 
@@ -107,17 +108,17 @@ for (const [version, file] of Object.entries(HTMX)) {
       await expect(rows).toHaveText(['Bread', 'Rice', 'Tea']);
     });
 
-    test('a list removes a row that htmx adds', async ({ page, visit }) => {
+    test('a list removes a row that htmx adds, except without a key', async ({ page, visit }) => {
       await visit(file, {
         '/': pageOf(`${load('hx-target="#rows" hx-swap="beforeend"')}${list('Milk')}`),
-        '/part': row('Bread'),
+        '/part': row('Bread') + rowWithoutKey('Salt'),
       });
       await page.evaluate(defineLists);
       const rows = page.locator('li span');
       await press(page, 'Load');
-      await expect(rows).toHaveText(['Milk', 'Bread']);
+      await expect(rows).toHaveText(['Milk', 'Bread', 'Salt']);
       await press(page, 'Add');
-      await expect(rows).toHaveText(['Milk', 'Tea']);
+      await expect(rows).toHaveText(['Milk', 'Tea', 'Salt']);
     });
 
     test('a list is empty after its content is replaced and it changes', async ({
@@ -179,7 +180,9 @@ for (const [version, file] of Object.entries(HTMX)) {
       if (version === 'htmx 2') await expect(output).toHaveAttribute('title', 'Value 7');
       else await expect(output).not.toHaveAttribute('title');
 
+      const settledNow = waitForSettle(page);
       await press(page, 'Load now');
+      await settledNow;
       await expect(output).toHaveClass('high');
       await expect(output).toHaveAttribute('title', 'Value 7');
     });
@@ -221,6 +224,28 @@ for (const [version, file] of Object.entries(HTMX)) {
       await press(page, 'Count');
       await expect(output).toHaveText(`${value + 1}`);
     });
+
+    test('an inline script defines its component again each time it comes', async ({
+      page,
+      visit,
+    }) => {
+      await visit(file, {
+        '/': pageOf(`${load('hx-target="#part"')}<div id="part"></div><output></output>`),
+        '/part': `<script>
+          try {
+            swarupa.define('inline-note', () => {});
+            document.querySelector('output').append('First. ');
+          } catch {
+            document.querySelector('output').append('Error.');
+          }
+        </script>`,
+      });
+      const output = page.getByRole('status');
+      await press(page, 'Load');
+      await expect(output).toHaveText('First.');
+      await press(page, 'Load');
+      await expect(output).toHaveText('First. Error.');
+    });
   });
 }
 
@@ -245,4 +270,30 @@ test('a morph of htmx 4 changes the page and not the signal, except with hx-morp
   await page.locator('#b button').click();
   await expect(morphed).toHaveText('2');
   await expect(skipped).toHaveText('2');
+});
+
+test('htmx 2 saves a page without the typed text and the filtered rows', async ({
+  page,
+  visit,
+}) => {
+  const link = '<button hx-get="/two" hx-target="main" hx-push-url="true">Next</button>';
+  await visit(HTMX['htmx 2'], {
+    '/': pageOf(
+      `${link}<label>Name <input></label>${list('Milk', 'Bread')}${dataList('Milk', 'Bread')}`,
+    ),
+    '/two': '<h1>Second page</h1>',
+  });
+  await page.evaluate(defineLists);
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Typed');
+  for (const button of await page.getByRole('button', { name: 'Filter' }).all()) {
+    await button.click();
+  }
+  await expect(page.locator('li span')).toHaveText(['Milk', 'Milk']);
+  await press(page, 'Next');
+  await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
+  await page.goBack();
+  await expect(name).toHaveValue('');
+  await expect(page.locator('my-list li span')).toHaveText(['Milk']);
+  await expect(page.locator('my-data-list li span')).toHaveText(['Milk', 'Bread']);
 });

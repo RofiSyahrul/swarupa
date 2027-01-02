@@ -1,4 +1,5 @@
 /** The components of the tests. Each `define…` function runs in the browser, so it uses no other code of this file. */
+import type { Token } from 'swarupa';
 
 declare global {
   /** The components that started and stopped, in this order. */
@@ -31,7 +32,7 @@ export const counter = (value: number, attributes = '', outputAttributes = '') =
 /** The state is in the parent, so a part inside it can change. */
 export const defineOrder = () => {
   const { bindText, define, delegate, readFromParent, shareWithChildren, signal } = swarupa;
-  const amount: import('../../packages/swarupa/src/index.ts').Token<number> = Symbol('amount');
+  const amount: Token<number> = Symbol('amount');
   define('my-order', ({ host }) => {
     const count = signal(0);
     shareWithChildren(host, amount, () => count.value);
@@ -79,6 +80,7 @@ export const defineLists = () => {
 };
 
 export const row = (name: string) => `<li data-key="${name}"><span>${name}</span></li>`;
+export const rowWithoutKey = (name: string) => `<li><span>${name}</span></li>`;
 
 const TEMPLATE =
   '<template><li><span></span> <a hx-get="/part" hx-target="#part">Open</a></li></template>';

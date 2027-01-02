@@ -35,19 +35,39 @@ for (const [version, file] of Object.entries(HTMX)) {
   });
 }
 
-test('the hint of the guide is there one time after the Back button of Turbo', async ({
-  page,
-  visit,
-}) => {
-  await visit(TURBO, {
-    '/': pageOf('<a href="/two">Next</a><my-hint></my-hint>', SCRIPT),
-    '/component.js': await codeWith('ts', "define('my-hint'"),
-    '/two': pageOf('<h1>Second page</h1>'),
+const HINT = {
+  '/two': pageOf('<h1>Second page</h1>'),
+  '/component.js': await codeWith('ts', "define('my-hint'"),
+};
+for (const [name, file, link] of [
+  ['Turbo', TURBO, '<a href="/two">Next</a>'],
+  ['htmx 2', HTMX['htmx 2'], '<a href="/two" hx-boost="true">Next</a>'],
+] as const) {
+  test(`${name}: the hint of the guide is there one time after the Back button`, async ({
+    page,
+    visit,
+  }) => {
+    await visit(file, { ...HINT, '/': pageOf(`${link}<my-hint></my-hint>`, SCRIPT) });
+    const hint = page.getByText('Press Escape to close.');
+    await expect(hint).toHaveCount(1);
+    await page.getByRole('link', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('link', { name: 'Next' })).toBeVisible();
+    // The setup ran again in a microtask, before this.
+    await expect(hint).toHaveCount(1);
   });
-  const hint = page.getByText('Press Escape to close.');
-  await expect(hint).toHaveCount(1);
-  await page.getByRole('link', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
-  await page.goBack();
-  await expect(hint).toHaveCount(1);
+}
+
+test('the guide has the versions that the tests use', async () => {
+  const guide = await readFile(GUIDE, 'utf8');
+  for (const [name, title] of [
+    ['htmx.org', 'htmx 2'],
+    ['htmx-4', 'htmx 4'],
+    ['@hotwired/turbo', 'Turbo 8'],
+  ] as const) {
+    const file = join(import.meta.dirname, 'node_modules', name, 'package.json');
+    const { version } = JSON.parse(await readFile(file, 'utf8'));
+    expect(guide).toContain(`${title}${version.slice(1)}`);
+  }
 });

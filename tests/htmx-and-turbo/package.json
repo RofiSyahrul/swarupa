@@ -6,6 +6,7 @@
   "devDependencies": {
     "@hotwired/turbo": "^8.0.23",
     "htmx-4": "npm:htmx.org@^4.0.2",
-    "htmx.org": "^2.0.11"
+    "htmx.org": "^2.0.11",
+    "swarupa": "workspace:*"
   }
 }

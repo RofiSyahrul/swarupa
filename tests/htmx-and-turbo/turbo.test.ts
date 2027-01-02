@@ -245,34 +245,17 @@ for (const [name, component, rowsAfterBack] of [
   });
 }
 
-test('an element that a setup adds comes two times after the Back button, if the setup does not remove it', async ({
-  page,
-  visit,
-}) => {
+test('the page that Turbo saves has the typed text', async ({ page, visit }) => {
   await visit(TURBO, {
-    '/': pageOf('<a href="/two">Next</a><my-hint></my-hint><my-clean-hint></my-clean-hint>'),
+    '/': pageOf('<a href="/two">Next</a><label>Name <input></label>'),
     '/two': pageOf('<h1>Second page</h1>'),
   });
-  await page.evaluate(() => {
-    const addText = (host: HTMLElement) => {
-      const hint = document.createElement('p');
-      hint.textContent = 'Hint';
-      host.append(hint);
-      return hint;
-    };
-    swarupa.define('my-hint', ({ host }) => {
-      addText(host);
-    });
-    swarupa.define('my-clean-hint', ({ host }) => {
-      const hint = addText(host);
-      swarupa.on(document, 'turbo:before-cache', () => hint.remove());
-    });
-  });
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Typed');
   await follow(page, 'Next');
   await expect(page.getByRole('heading', { name: 'Second page' })).toBeVisible();
   await page.goBack();
-  await expect(page.locator('my-hint p')).toHaveText(['Hint', 'Hint']);
-  await expect(page.locator('my-clean-hint p')).toHaveText(['Hint']);
+  await expect(name).toHaveValue('Typed');
 });
 
 test('a file in the head defines its component one time, and an inline script does it at each visit', async ({

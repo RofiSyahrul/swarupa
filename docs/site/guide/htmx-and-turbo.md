@@ -80,8 +80,9 @@ With Turbo, the part is a `<turbo-frame id="menu">` in the component.
 
 | Other code | Result |
 |---|---|
-| Adds a row to the list | The row is on the page until the array changes. `each()` then removes it. |
-| Replaces the content of the list | The next change of the array removes all rows. |
+| Adds a row with a `data-key` | The row is on the page until the array changes. `each()` then removes it. |
+| Adds a row without a `data-key` | The row stays, but the array does not have it. |
+| Replaces the content of the list | The next change of the array removes all rows with a `data-key`, and adds none. |
 
 There are two ways that work:
 
@@ -105,9 +106,7 @@ Replace the component, or exclude it from the morph:
 
 The component then keeps its state, and does not get the new HTML.
 
-## htmx
-
-### A bound attribute is wrong after the swap
+## A bound attribute is wrong after a swap of htmx
 
 htmx connects a new element with an old one if both have the same `id`. It does this for CSS transitions: the new element gets the old `class`, and a short time later its own one from the server. The bindings ran between these two steps, so their result is lost.
 
@@ -120,38 +119,36 @@ There are three solutions:
 - Remove the `id` of the element that has the binding.
 - Send the correct first attributes from the server. They are then also correct before the script runs.
 
-### The Back button
+## Start from a saved page
 
-With `hx-push-url`, htmx 2 saves the page as the user left it, and htmx 4 asks the server again. The components start in both cases. For htmx 2, read [Start from a saved page](#start-from-a-saved-page).
+Turbo and htmx 2 save a page when the user leaves it. They show this copy after the Back button. Turbo also shows it as a preview while a new page loads. htmx 4 saves no page, and asks the server again.
 
-## Turbo
+The copy has the HTML as the components changed it, and each component starts again from it:
 
-### Load the scripts
-
-Load the file of each component in the `<head>`. Turbo Drive runs this file one time, also if only the next page has it.
-
-Do not call `define()` in an inline script in the `<body>`. Turbo runs this script at each visit, and the second `define()` with the same name is an error.
-
-### Start from a saved page
-
-Turbo saves a page when the user leaves it. It shows this copy after the Back button, and as a preview while a new page loads. The copy has the HTML as the components changed it, and each component starts again from it:
-
-- **A component that reads its state from the page continues with the last value.** In the preview, it starts one more time when the page of the server comes.
+- **A component that reads its state from a text or an attribute continues with the last value.** In the preview of Turbo, it starts one more time when the page of the server comes.
+- **The value of an input stays with Turbo, and not with htmx 2.** htmx 2 saves only the HTML, and the text that the user typed is not in it.
 - **A list that reads its rows from the page can miss rows.** If a filter removed a row, the copy does not have it. Read the data of this list with [`getJson()`](../api/setup/get-json.md).
-- **An element that the setup adds is there two times.** Send it from the server with `hidden`, or remove it before Turbo saves the page:
+- **An element that the setup adds is there already.** Send it from the server with `hidden`, or look for it first:
 
 ```ts
-import { define, on } from 'swarupa';
+import { define } from 'swarupa';
 
-define('my-hint', ({ host }) => {
+define('my-hint', ({ host, query }) => {
+  if (query('.hint')) return;
   const hint = document.createElement('p');
+  hint.className = 'hint';
   hint.textContent = 'Press Escape to close.';
   host.append(hint);
-  on(document, 'turbo:before-cache', () => hint.remove());
 });
 ```
 
-### A permanent element
+## Load the scripts
+
+Load the file of each component in the `<head>` of the page. With Turbo Drive, a new page can have a new file in its `<head>`. Turbo then runs it one time.
+
+Do not call `define()` in an inline script in the HTML that changes. Both libraries run this script each time, and the second `define()` with the same name is an error.
+
+## A permanent element of Turbo
 
 Turbo takes an element with `data-turbo-permanent` to the next page. Swarupa stops its component and starts it again, because the element leaves the page for a short time. The text and the inputs stay, but a value that is only in a signal is lost. Read the first value from the page.
 

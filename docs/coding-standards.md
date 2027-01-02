@@ -5,7 +5,7 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 ## Files and imports
 
 - Use kebab-case for each file and folder. Biome checks this. Fixed names such as `SKILL.md` are exceptions.
-- A relative import goes up at most two parents, and does not leave its package. Biome checks this.
+- A relative import goes up at most two parents, and does not leave its package. Biome checks this. Only `tests/htmx-and-turbo/` imports the test helpers of `packages/swarupa/e2e/`.
 - Node runs the TypeScript files directly. Use `import type` for types, `.ts` in imports, and erasable syntax only.
 - Code that the browser shares with Node, the server or the build has its own file. Do not add a function to it that the browser does not need. A bundler does not always remove unused code.
 
