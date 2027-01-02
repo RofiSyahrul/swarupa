@@ -53,7 +53,7 @@ After gate 2, continue to the report without more approvals. The sections "Gates
 ## Verify
 
 8. **Run `/verify`.** It comes after the review, so that it also covers the fixes. If you change code after this step, run it again. *Done when:* each row of "Checks" in the spec has evidence.
-9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it. Tell the user about a security problem only in the chat.
+9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it.
 
    A **related problem** is the exception. Before you file an issue, search for one. If there is none, and all of these are true, it is a related problem:
    - It has the same cause as the issue.
@@ -61,6 +61,8 @@ After gate 2, continue to the report without more approvals. The sections "Gates
    - Its fix needs no new decision.
 
    Fix a related problem in the same pull request when you find it, without an approval. Do steps 6 to 8 for the fix too. Add a row for it to "Checks" in the spec, and name it in the report. If you are not sure, file an issue.
+
+   A security problem is never a related problem. Tell the user about it only in the chat.
 
    Set the status to `implemented`. Run `pnpm check` and commit.
 
