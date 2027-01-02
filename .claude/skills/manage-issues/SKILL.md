@@ -1,6 +1,6 @@
 ---
 name: manage-issues
-description: Create or update GitHub issues in this repo. Use when work finds a bug, an idea or a follow-up that the current issue does not cover, when the user asks for an issue, or when the scope, blockers or milestone of an issue change.
+description: Create or update GitHub issues in this repo. Use when work finds a bug, an idea or a follow-up that the current issue does not cover (but not for a related problem that `/dev` fixes in the same pull request), when the user asks for an issue, or when the scope, blockers or milestone of an issue change.
 ---
 
 # Manage issues

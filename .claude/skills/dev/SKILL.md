@@ -53,7 +53,17 @@ After gate 2, continue to the report without more approvals. The sections "Gates
 ## Verify
 
 8. **Run `/verify`.** It comes after the review, so that it also covers the fixes. If you change code after this step, run it again. *Done when:* each row of "Checks" in the spec has evidence.
-9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it. Set the status to `implemented`. Run `pnpm check` and commit.
+9. **Complete the spec.** Each problem or idea that this issue does not cover has its own issue, and "Out of scope" has its number. File it with `/manage-issues` when you find it.
+
+   A **related problem** is the exception. Fix it in this pull request, without an approval, and add a row for it to "Checks" in the spec. All of these are true for it:
+   - it has the same cause as the issue;
+   - it is in a file that this pull request already changes. Its fix can change other files;
+   - its fix needs no new decision;
+   - it has no issue yet.
+
+   If you are not sure, it is not a related problem.
+
+   Set the status to `implemented`. Run `pnpm check` and commit.
 
 ## Pull request
 
@@ -71,7 +81,7 @@ Make and publish the page (steps 10 and 12) for each pull request, unless the us
     Then set the status of each issue to In Review.
 12. **Publish the page:** `gh pr-artifact publish <pull request> <path of the page>`. Add the line `Visual summary: [the changes on one page](<link>)` to the body, below the link to the spec. If this fails, continue. The report then has the failure and the path of the local file. If the extension is missing, it also has `gh extension install github/gh-pr-artifact`.
 13. **Wait for the CI checks:** `gh pr checks <pull request> --watch`, or the tool of your environment that watches a pull request. GitHub needs some seconds to start them, so "no checks reported" is normal at first. Then run `gh pr view <pull request> --json mergeable`. For a failed check or a conflict, read "Failures". *Done when:* each check of the newest commit passes, and `mergeable` is `MERGEABLE`. While it is `UNKNOWN`, GitHub calculates it: ask again.
-14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed or that the user did not approve, and each new issue. The user merges.
+14. **Report** in the chat: the pull request, the link to the page, the result of the CI checks, each decision that changed or that the user did not approve, each related problem that you fixed, and each new issue. The user merges.
 
 ## After each later push
 
@@ -110,7 +120,7 @@ Stop at each step when one of these becomes true. Say what you found, give the o
 - a new decision is necessary, and the user did not skip gate 1;
 - a decision that the user approved does not work;
 - the work contradicts an ADR;
-- the change goes outside the acceptance criteria;
+- the change goes outside the acceptance criteria, and it is not the fix of a related problem (step 9);
 - the change breaks the public API, and the user did not approve the break;
 - the size limit does not hold;
 - the same check fails after two fixes, on your computer or in CI;
