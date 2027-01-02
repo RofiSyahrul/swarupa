@@ -1,5 +1,17 @@
 # swarupa
 
+## 0.3.2
+
+### Patch Changes
+
+- [#200](https://github.com/RofiSyahrul/swarupa/pull/200) [`fbfca68`](https://github.com/RofiSyahrul/swarupa/commit/fbfca683ae7d76bcde1986795da03d52bde98ead) - `bindInput()` with `'valueAsNumber'` clears the input for `NaN` also in Safari 18.0 and older. There, the input kept its old number.
+
+- [#212](https://github.com/RofiSyahrul/swarupa/pull/212) [`2a0588d`](https://github.com/RofiSyahrul/swarupa/commit/2a0588d3b906b20b3843de83d6caa3b4d52a1b2e) - When `each()` moves a row in Firefox, a `<textarea>` in it now keeps the focus. Firefox 150 and later lost it.
+
+- [#211](https://github.com/RofiSyahrul/swarupa/pull/211) [`f425c0e`](https://github.com/RofiSyahrul/swarupa/commit/f425c0e367f0764b45715703f2317e73bcfbbcdf) - After the Back button, `savedSignal()` has the newest value in Firefox and Safari. There, it kept its old value when a later page of the same tab changed it. In Firefox, this does not work with `sessionStorage`. If the browser blocks the storage later, the signal keeps its value, and does not become `null`.
+
+Thanks to [@RofiSyahrul](https://github.com/RofiSyahrul)!
+
 ## 0.3.1
 
 ### Patch Changes

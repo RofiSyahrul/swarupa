@@ -1,6 +1,6 @@
 {
   "name": "swarupa",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "description": "Tiny custom elements with signals, for HTML from any server.",
   "keywords": [
