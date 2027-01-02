@@ -44,9 +44,8 @@ export function delegate<Type extends string, Selector extends string>(
     root as Element & GlobalEventHandlers,
     type,
     (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const match = target.closest<Match<Selector>>(selector);
+      const { target } = event;
+      const match = target instanceof Element && target.closest<Match<Selector>>(selector);
       if (match && root.contains(match)) {
         handler(event, match);
       }

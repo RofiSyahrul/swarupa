@@ -22,13 +22,15 @@ export function createContext<Host extends HTMLElement>(host: Host): SetupContex
   ];
   const query = <S extends string>(selector: S) => {
     const found = host.querySelectorAll<Match<S>>(selector);
-    if (found.length < 2) return found[0] ?? null;
-    throw new Error(`${nameOf(host)} has ${found.length} elements for "${selector}", not one`);
+    if (found.length > 1) {
+      throw new Error(`${nameOf(host)} has ${found.length} elements for "${selector}", not one`);
+    }
+    return found[0] ?? null;
   };
   const get = <S extends string>(selector: S) => {
     const element = query(selector);
-    if (element) return element;
-    throw new Error(`${nameOf(host)} has no "${selector}"`);
+    if (!element) throw new Error(`${nameOf(host)} has no "${selector}"`);
+    return element;
   };
   return { host, get, query, queryAll };
 }
