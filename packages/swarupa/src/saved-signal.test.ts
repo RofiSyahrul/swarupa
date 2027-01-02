@@ -16,6 +16,9 @@ function changeInOtherTab(key: string | null, text: string | null) {
   window.dispatchEvent(new StorageEvent('storage', { key, newValue: text }));
 }
 
+/** What the browser does when it shows a page again after the Back button. */
+const comeBack = () => window.dispatchEvent(new Event('pageshow'));
+
 const isTexts = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((part) => typeof part === 'string');
 
@@ -163,5 +166,76 @@ test('a change of another key does not replace a value that the storage refused'
   });
   theme.value = 'dark';
   changeInOtherTab('names', '["Ada"]');
+  assert.equal(theme.value, 'dark');
+});
+
+test('when the page comes back, the signal has the newest value, until its scope goes away', () => {
+  const scope = createScope();
+  let theme: Signal<string | null> | undefined;
+  scope.run(() => {
+    theme = savedSignal('theme');
+  });
+  localStorage.setItem('theme', 'dark');
+  comeBack();
+  assert.equal(theme?.value, 'dark');
+  localStorage.removeItem('theme');
+  comeBack();
+  assert.equal(theme?.value, null);
+  scope.dispose();
+  localStorage.setItem('theme', 'light');
+  comeBack();
+  assert.equal(theme?.value, null);
+});
+
+test('a value that the storage refused stays when the page comes back, but not after a change', () => {
+  const fail = () => {
+    throw new DOMException('The storage is full', 'QuotaExceededError');
+  };
+  for (const refuse of [fail, () => {}]) {
+    let text = 'light';
+    const theme = savedSignal('theme', {
+      storage: () => ({ getItem: () => text, setItem: refuse, removeItem: refuse }),
+    });
+    for (const refused of ['dark', null]) {
+      theme.value = refused;
+      comeBack();
+      assert.equal(theme.value, refused);
+    }
+    text = 'blue';
+    comeBack();
+    assert.equal(theme.value, 'blue');
+  }
+});
+
+test('parse runs only after a change of the saved text', () => {
+  let runs = 0;
+  const parse = (value: unknown) => {
+    runs++;
+    return parseTexts(value);
+  };
+  localStorage.setItem('names', '["Ada"]');
+  const names = savedSignal('names', { parse });
+  names.value = ['Alan'];
+  comeBack();
+  changeInOtherTab('theme', 'dark');
+  assert.equal(runs, 1);
+  changeInOtherTab('names', '["Grace"]');
+  assert.deepEqual(names.value, ['Grace']);
+  assert.equal(runs, 2);
+  changeInOtherTab('names', '{}');
+  assert.equal(names.value, null);
+});
+
+test('the signal keeps its value when the browser blocks the storage later', () => {
+  let isBlocked = false;
+  const theme = savedSignal('theme', {
+    storage: () => {
+      if (isBlocked) throw new DOMException('The storage is blocked', 'SecurityError');
+      return localStorage;
+    },
+  });
+  theme.value = 'dark';
+  isBlocked = true;
+  changeInOtherTab('theme', 'light');
   assert.equal(theme.value, 'dark');
 });

@@ -4,6 +4,7 @@ import { grepOf, needsSite, type Repo, selectTests } from './rules.ts';
 
 const E2E = 'apps/docs/e2e';
 const LIBRARY = 'packages/swarupa/e2e/';
+const HTMX_AND_TURBO = 'tests/htmx-and-turbo/';
 const THREE = ['chromium', 'firefox', 'webkit'];
 const SHARED_TESTS = ['menus', 'shell', 'transitions'].map((name) => `${E2E}/${name}.test.ts`);
 const ALL_PAGES_TESTS = ['code', 'commands', 'index-pages', 'text-files', 'whole-site'].map(
@@ -27,6 +28,8 @@ export {
     ['packages/swarupa/src/signals.ts', "import type { Owner } from './types.ts';"],
     ['packages/swarupa/src/types.ts', ''],
     ['packages/swarupa/e2e/lists.test.ts', ''],
+    ['tests/htmx-and-turbo/guide.test.ts', ''],
+    ['tests/htmx-and-turbo/turbo.test.ts', ''],
     ['examples/size-form/size-form.ts', "import { bindGroup, define } from 'swarupa';"],
     ['examples/task-list/task-list.ts', "import {\n  define,\n  each,\n} from 'swarupa';"],
     ['examples/plain-box/plain-box.ts', "import { define } from 'swarupa';"],
@@ -75,22 +78,22 @@ const pageTests = (...pages: string[]) =>
     `${E2E}/pages.test.ts [${page}]`,
   ]);
 const all = (...lists: string[][]) => lists.flat().sort();
-const libraryTests = `${LIBRARY} (${THREE})`;
+const libraryTests = [LIBRARY, HTMX_AND_TURBO].map((folder) => `${folder} (${THREE})`);
 
 test('a file of the library runs its tests in three browsers, and the examples that use it', () => {
   const names = (file: string) => select([`packages/swarupa/src/${file}.ts`]).names;
   const example = (name: string) => `${E2E}/examples/${name}.test.ts`;
-  assert.deepEqual(names('bind-group'), all([libraryTests, example('size-form')]));
+  assert.deepEqual(names('bind-group'), all([...libraryTests, example('size-form')]));
   assert.deepEqual(
     names('each'),
-    all([libraryTests, example('planet-table'), example('task-list')]),
+    all([...libraryTests, example('planet-table'), example('task-list')]),
   );
   // `bindGroup()` and `each()` import it.
   assert.deepEqual(
     names('signals'),
-    all([libraryTests, example('planet-table'), example('size-form'), example('task-list')]),
+    all([...libraryTests, example('planet-table'), example('size-form'), example('task-list')]),
   );
-  assert.deepEqual(names('types'), [libraryTests]);
+  assert.deepEqual(names('types'), libraryTests);
 });
 
 test('a page runs its own tests, the tests of all pages, and the files with its address', () => {
@@ -101,6 +104,11 @@ test('a page runs its own tests, the tests of all pages, and the files with its 
       `${E2E}/menus.test.ts`,
     ]),
   );
+});
+
+test('the guide for htmx and Turbo also runs the test of its code', () => {
+  const { names } = select(['docs/site/guide/htmx-and-turbo.md']);
+  assert.ok(names.includes(`${HTMX_AND_TURBO}guide.test.ts (${THREE})`));
 });
 
 test('an example runs its test, the pages that show it, and the files with its name', () => {
@@ -167,7 +175,14 @@ test('a changed test runs, and a deleted one does not', () => {
   assert.deepEqual(select([`${LIBRARY}lists.test.ts`]).names, [
     `${LIBRARY}lists.test.ts (${THREE})`,
   ]);
-  assert.deepEqual(select([`${LIBRARY}library.ts`]).names, [libraryTests]);
+  assert.deepEqual(select([`${HTMX_AND_TURBO}turbo.test.ts`]).names, [
+    `${HTMX_AND_TURBO}turbo.test.ts (${THREE})`,
+  ]);
+  // The tests with htmx and Turbo import it.
+  assert.deepEqual(select([`${LIBRARY}library.ts`]).names, libraryTests);
+  for (const file of ['server.ts', 'package.json']) {
+    assert.deepEqual(select([`${HTMX_AND_TURBO}${file}`]).names, [`${HTMX_AND_TURBO} (${THREE})`]);
+  }
   assert.deepEqual(select([`${E2E}/site.ts`]).names, [`${E2E}/`]);
   assert.deepEqual(select([`${E2E}/old.test.ts`]), {
     names: [],
@@ -196,7 +211,7 @@ test('the demos and the own pages come from their lists', () => {
 });
 
 test('a file that can affect everything, or that is not known, runs all tests', () => {
-  const everything = all([`${E2E}/`, libraryTests]);
+  const everything = all([`${E2E}/`], libraryTests);
   for (const file of [
     'pnpm-lock.yaml',
     'apps/docs/astro.config.ts',
@@ -222,6 +237,7 @@ test('a file that cannot affect a browser test selects nothing, and is in the li
     'docs/adr/0001-a.md',
     'packages/swarupa-lint/src/index.ts',
     'packages/swarupa/src/each.test.ts',
+    'tests/old-browsers/main.ts',
   ];
   assert.deepEqual(select(files), { names: [], skipped: files, unknown: [], withoutTest: [] });
 });
@@ -246,6 +262,7 @@ test('a browser can be added, and a test that is in two selections runs one time
 test('only the tests of the library need no site', () => {
   const needs = (file: string) => needsSite(selectTests([file], repo, []).tests);
   assert.equal(needs(`${LIBRARY}lists.test.ts`), false);
+  assert.equal(needs(`${HTMX_AND_TURBO}turbo.test.ts`), false);
   assert.equal(needs(`${E2E}/landing.test.ts`), true);
 });
 

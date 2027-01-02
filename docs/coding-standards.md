@@ -5,7 +5,7 @@ The rules for code, tests and development text. `pnpm check` checks the rules th
 ## Files and imports
 
 - Use kebab-case for each file and folder. Biome checks this. Fixed names such as `SKILL.md` are exceptions.
-- A relative import goes up at most two parents, and does not leave its package. Biome checks this.
+- A relative import goes up at most two parents, and does not leave its package. Biome checks this. Only `tests/htmx-and-turbo/` imports the test helpers of `packages/swarupa/e2e/`.
 - Node runs the TypeScript files directly. Use `import type` for types, `.ts` in imports, and erasable syntax only.
 - Code that the browser shares with Node, the server or the build has its own file. Do not add a function to it that the browser does not need. A bundler does not always remove unused code.
 
@@ -66,7 +66,7 @@ These rules are for each folder in `apps/`.
 - Test behavior through the public API. Count runs and calculations; do not measure time.
 - Find an element that a user sees by its role and name. Simulate the user with `user-event`.
 - Compare two elements with `assert.ok(a === b)`. When `assert.equal()` fails, it prints the full DOM, which takes minutes.
-- Test focus, form values, moved elements, visibility and layout in real browsers with Playwright, in the folder `e2e/` of the package or app. happy-dom does not have them, or has them differently.
+- Test focus, form values, moved elements, visibility and layout in real browsers with Playwright, in the folder `e2e/` of the package or app. The tests with htmx and Turbo are in `tests/htmx-and-turbo/`. happy-dom does not have them, or has them differently.
 - The browser tests of the site ask for less motion, because a text that fades in has a weak contrast for a moment. In a test of a motion, call `page.emulateMedia({ reducedMotion: 'no-preference' })` before you open the page.
 
 ## Writing

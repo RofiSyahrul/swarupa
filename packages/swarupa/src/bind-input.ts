@@ -19,7 +19,6 @@ export function connect<Source, Name extends keyof Source>(
   selector: string,
 ): Fn {
   const scope = createScope();
-  let stopped = false;
   /** The last value that the input or the signal got from the other one. */
   let last = source[property];
 
@@ -57,7 +56,8 @@ export function connect<Source, Name extends keyof Source>(
     const before = last;
     // The browser resets the input after the event and its microtasks.
     nextTask(() => {
-      if (stopped || event.defaultPrevented) return;
+      // A scope that stopped has no cleanups.
+      if (!scope.cleanups?.length || event.defaultPrevented) return;
       // The signal wins if code changed it after the event.
       // As text, because the getter of an object can make a new array each time.
       if (String(signal.value) === String(before)) read();
@@ -77,9 +77,6 @@ export function connect<Source, Name extends keyof Source>(
     on(element, 'change', write);
     // On the root, because the component can move to another form without a new setup.
     on(element.getRootNode(), 'reset', onReset, { capture: true });
-    onCleanup(() => {
-      stopped = true;
-    });
 
     // The browser selects another option when the options change, and sends no event. A late checkbox
     // does not know the signal. Not only for these elements, because a check costs too many bytes.

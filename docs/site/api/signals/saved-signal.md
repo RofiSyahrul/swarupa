@@ -55,7 +55,7 @@ const view = savedSignal('view', { parse: (saved) => View.parse(saved) });
 
 Load the page again, and the time changes.
 
-`parse` runs only when the signal reads the storage. A write uses [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Thus `parse` must accept the JSON of its own result. It must return the value immediately, and not a promise.
+`parse` runs only when the signal reads a new text from the storage. A write uses [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify). Thus `parse` must accept the JSON of its own result. It must return the value immediately, and not a promise.
 
 ## Use another storage
 
@@ -79,13 +79,14 @@ For a theme, this change is a flash. There are two solutions:
 ## Details
 
 - A change in another tab changes the signal too, in `localStorage`. This includes [`clear()`](https://developer.mozilla.org/docs/Web/API/Storage/clear).
+- After the Back button, the browser can show the page as the user left it. The signal then reads the storage again, and gets a change from a later page of the same tab.
 - A write goes to the storage immediately. The page changes in a [microtask](https://developer.mozilla.org/docs/Web/API/HTML_DOM_API/Microtask_guide), as with each signal.
-- If the browser blocks the storage, or if it is full, there is no error. The signal then works until the page closes.
+- If the browser blocks the storage, or if it is full, there is no error. The signal then works until the page closes, or until the saved text changes.
 - If JSON cannot contain a value, such as an object that contains itself, the write throws an error and changes nothing. JSON leaves out other values without an error, such as `undefined` or a function. They are `null` after a reload.
 - At the top of a file, the signal follows the other tabs until the page closes. In a setup, it stops when the component leaves the page.
 
 ## Limits
 
 - Each call makes its own signal. Two signals with the same key on one page do not follow each other. Make one at the top of a file, and [import it](../../guide/signals.md#share-a-signal) in each component that needs it.
-- The signal does not see a change by other code on the same page, such as `localStorage.setItem()`.
-- After the Back button, Firefox can show the page as the user left it. The signal then does not have a change from a later page of the same tab.
+- The signal does not follow a change by other code on the same page, such as `localStorage.setItem()`. It can get this change later, with the next change from another page.
+- After the Back button, Firefox can show the page as the user left it. If a later page of the same tab changed `sessionStorage`, the signal then keeps its old value, because [Firefox returns the old text](https://bugzilla.mozilla.org/show_bug.cgi?id=1868833). With `localStorage`, it has the new value.

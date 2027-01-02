@@ -77,11 +77,10 @@ export function canStart(host: HTMLElement): boolean {
   // Two batches more than for a change: one that adds the component, and one that starts it. A loop
   // with both thus gives the error at the change.
   const limit = reachedLimit(2);
-  if (!limit) return true;
-  if (!refusedComponent) {
+  if (limit && !refusedComponent) {
     // Before the report, because an error handler of the page can add a component too.
     refusedComponent = true;
     reportError(loopError(`${nameOf(host)} came on the page`, limit));
   }
-  return false;
+  return !limit;
 }

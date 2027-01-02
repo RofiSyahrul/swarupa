@@ -95,9 +95,9 @@ export function each<T>(
     };
 
     // Not from the page, because other code can remove the element of a row.
-    for (const [id, { scope }] of rows) {
+    for (const [id, row] of rows) {
       if (next.has(id)) continue;
-      attempt(() => scope.dispose());
+      attempt(() => row.scope.dispose());
       rows.delete(id);
     }
     // It is slow to read the key of each element, so a row that started gives its own.

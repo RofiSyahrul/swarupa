@@ -147,7 +147,9 @@ Signals, computed values and effects are classes in [`signals.ts`](../../../pack
 
 1. The signal starts with the text of the storage. With `parse`, it starts with the result of `parse` for the JSON.
 2. The setter makes the JSON first, then changes the signal, then writes the storage. An error of [`JSON.stringify()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) thus changes nothing. The setter ignores an error of the storage.
-3. The browser sends the event [`storage`](https://developer.mozilla.org/docs/Web/API/Window/storage_event) to the other tabs, and not to the page that made the change. An `on()` listener reads the storage again if the event has the same key. After `clear()`, the event has no key.
+3. The browser sends the event [`storage`](https://developer.mozilla.org/docs/Web/API/Window/storage_event) to the other tabs, and not to the page that made the change. An `on()` listener then reads the storage again.
+4. After the Back button, a browser can show the page as the user left it. Firefox and Safari then send no event `storage`. Thus the same listener also gets the event [`pageshow`](https://developer.mozilla.org/docs/Web/API/Window/pageshow_event).
+5. The signal keeps the last text that it read. After a write, it reads the text again. The listener changes the signal only if the text in the storage is different. A value that the storage refused thus stays.
 
 ## Links
 

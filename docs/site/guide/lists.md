@@ -38,6 +38,8 @@ Read the value of an input always from the input, also if the other data comes f
 
 > **Do not start with an empty array.** `signal([])` removes all rows of the server.
 
+Other code must not change the rows. For a library that puts HTML from the server on the page, read [htmx and Turbo](htmx-and-turbo.md#lists).
+
 ## Change the list
 
 The array is a value of a signal. Give the signal a new array for each change:

@@ -12,6 +12,7 @@ Some folders come with a later issue. If a folder or a command is missing, look 
 | `packages/swarupa-testing/` | Helpers for component tests. It uses only the public API of `swarupa`. |
 | `packages/swarupa-lint/` | Lint rules for components: a plugin for ESLint and Oxlint, a rule for Biome, and a command. |
 | `tests/package/` | The test that installs the packed packages in a project outside the repo. |
+| `tests/htmx-and-turbo/` | The browser tests of the library together with htmx and Turbo. |
 | `tests/old-browsers/` | The command that runs the browser tests of the library in browsers that are about 30 months old. |
 | `biome-plugins/` | The style rules of this repo only. |
 | `apps/docs/` | The documentation site: Astro and Swarupa, on Cloudflare Workers. It has its own version and changelog. |
@@ -33,7 +34,7 @@ The user starts a change with `/dev #<issue>`: decisions, spec, build, review, v
 - Run `pnpm check` after each change.
 - If `pnpm api` fails, read the changed lines. If the issue asks for this change of the public API, run `pnpm api:update`. Then commit `docs/public-api.md`.
 - Run `pnpm test:package` after a change to a `package.json` in `packages/`, or to the build. It needs the network, and Chromium from `pnpm exec playwright install chromium`.
-- Run `pnpm test:affected` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/`, `design/` or `benchmarks/results/`. It builds what it needs, and runs the browser tests that the changes since `origin/main` can affect. It needs the browsers from `pnpm exec playwright install`.
+- Run `pnpm test:affected` after a change to `packages/swarupa/`, `apps/docs/`, `docs/site/`, `examples/`, `design/`, `benchmarks/results/` or `tests/htmx-and-turbo/`. It builds what it needs, and runs the browser tests that the changes since `origin/main` can affect. It needs the browsers from `pnpm exec playwright install`.
 - To correct a problem of one browser, add this browser: `pnpm test:affected --also firefox`, or `--also webkit`. The tests of the site run only in Chromium without it.
 - Leave the full run of the browser tests, `pnpm test:browser`, to CI. Each pull request runs it in three browsers.
 - Run `pnpm test:old-browsers` after a change to `packages/swarupa/`. It installs its own old browsers. A test of a function that they do not have uses `isOldBrowser`, as `lists.test.ts` does.

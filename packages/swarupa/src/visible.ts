@@ -28,7 +28,7 @@ function makeView(rootMargin: string): View {
       for (const { isIntersecting, target } of entries) {
         const fns = answers.get(target) ?? new Set();
         // A copy, because a function can add a new one for the same element.
-        for (const run of [...fns]) {
+        for (const run of new Set(fns)) {
           try {
             // A function before this one can cancel it.
             if (fns.has(run)) run(isIntersecting);

@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { Page } from '@playwright/test';
-import { expect, test } from './library.ts';
+import { expect, library, test } from './library.ts';
 
 /** Show the value of each signal, or "none". */
 const start = (page: Page) =>
@@ -69,4 +72,73 @@ test('savedSignal in the sessionStorage stays in its own tab', async ({ page, op
   await page.reload();
   await start(page);
   await expect(page.locator('.tab')).toHaveText('second');
+});
+
+/** Two saved signals. The storage refuses `size`. When the browser shows the page again, it sends its text. */
+const PAGE_THAT_COMES_BACK = `<!doctype html>
+<html lang="en">
+<title>Test</title>
+<p></p>
+<script type="module">
+  import { bindText, savedSignal } from '/swarupa.min.js';
+  const refuse = () => {
+    throw new Error('The storage is full');
+  };
+  const theme = savedSignal('theme');
+  const size = savedSignal('size', {
+    storage: () => ({ getItem: (key) => localStorage.getItem(key), setItem: refuse, removeItem: refuse }),
+  });
+  theme.value = 'dark';
+  size.value = 'large';
+  const text = document.querySelector('p');
+  bindText(text, () => theme.value + ' ' + size.value);
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) setTimeout(() => fetch('/text', { method: 'POST', body: text.textContent }));
+  });
+</script>`;
+
+test('savedSignal has the newest value after the Back button', async ({
+  browserName,
+  playwright,
+}) => {
+  test.skip(browserName !== 'firefox', 'Only Firefox can keep a page for the Back button here');
+  let sendText: (text: string) => void;
+  const textAfterBack = new Promise<string>((resolve) => {
+    sendText = resolve;
+  });
+  let loads = 0;
+  // Not with route(), because the browser then loads the page again.
+  const server = createServer(async (request, response) => {
+    if (request.method === 'POST') {
+      sendText(Buffer.concat(await request.toArray()).toString());
+      response.end();
+    } else if (request.url === '/swarupa.min.js') {
+      response.setHeader('Content-Type', 'text/javascript').end(readFileSync(library));
+    } else {
+      if (request.url === '/' && ++loads > 1) sendText('The browser loaded the page again');
+      const html = request.url === '/' ? PAGE_THAT_COMES_BACK : '<title>Later page</title>';
+      response.setHeader('Content-Type', 'text/html').end(html);
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  // Playwright turns this cache off. With it, Playwright also loses the page that comes back.
+  const browser = await playwright.firefox.launch({
+    firefoxUserPrefs: { 'fission.bfcacheInParent': true },
+  });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${origin}/`);
+    await expect(page.getByRole('paragraph')).toHaveText('dark large');
+    await page.goto(`${origin}/later`);
+    await page.evaluate(() => {
+      localStorage.setItem('theme', 'light');
+      setTimeout(() => history.back());
+    });
+    expect(await textAfterBack).toBe('light large');
+  } finally {
+    await browser.close();
+    server.closeAllConnections();
+    server.close();
+  }
 });
